@@ -2,6 +2,30 @@
 
 ## Yayımlanmamış
 
+- **Font uyumsuzlukları.**
+  - `type-library.md`'ye yeni bir "Wiring the faces" bölümü eklendi. Yedi
+    kaynağı tek tek ele alıyor:
+    - yüklenmeyen ağırlık (sahte kalın);
+    - `latin-ext` alt kümesi yüklenmediği için ğ, ş, ı ve İ'nin yedek
+      fonta düşmesi;
+    - `font` özelliğini miras almayan form alanları;
+    - token dışında font adı kullanan bileşenler;
+    - yedek font yığını;
+    - aile sayısı;
+    - tanımlı olup yüklenmeyen aile.
+  - `verify.js`'e yeni bir `fontMatch` kontrolü eklendi. CSS'in istediği
+    fontla tarayıcının gerçekte çizdiği fontu karşılaştırıyor. Eksik
+    harfleri canvas ölçümüyle buluyor, font dosyası okumuyor.
+    - Font hatalı test sayfasında beş sorunun beşini de buldu; doğru
+      sayfada, eski test sayfalarında ve apple.com'da uyarı vermedi.
+  - Stack notları güncellendi:
+    - Next.js: `subsets: ['latin', 'latin-ext']` ve kullanılan her
+      ağırlık.
+    - Vuetify/PrimeVue: fontun token'a bağlanması ve Nuxt Fonts için alt
+      kümeler.
+    - Flux: tema notu.
+  - `SKILL.md`: token tanımına fontların bağlanması eklendi.
+
 - **Referans incelemesi: apple.com/airpods-pro.**
   - `high-end.md`:
     - §6'ya "bölüm merdiveni" eklendi. Her bölüm 28 px'lik, cümle

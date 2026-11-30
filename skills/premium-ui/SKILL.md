@@ -12,7 +12,7 @@ understand what the product does by watching the page move.
 Reference files (read the one the task needs, not all):
 
 - `references/direction-finding.md` — how to derive directions from the product's world so every project doesn't get the same look. Read before any proposal or "you choose".
-- `references/type-library.md` — faces grouped by genre with character notes, all checked for Turkish glyphs. Pick faces from here, not from memory.
+- `references/type-library.md` — faces grouped by genre with character notes, all checked for Turkish glyphs, and how to wire them (weights, latin-ext, form controls, tokens) so nothing falls back. Pick faces from here, not from memory.
 - `references/high-end.md` — the bar: scenes instead of stacked sections, the brand shape as a system, real pictures, explorable real data, chrome, choreographed motion, and the level check. Read before planning or reviewing a landing page.
 - `references/component-craft.md` — when the request is one component family (inputs, buttons, tables…): scope rules, state matrix, variants, recipes.
 - `references/proposal-board.md` — how to propose 2–3 directions with live mini-designs before building.
@@ -116,7 +116,10 @@ before any component:
 - Type: one face for UI (from `type-library.md`), and one emphasis device chosen with the direction
   (weight contrast, colour, case/tracking, a second face, highlight…) used
   sparingly in headings. Tracking and line-height follow the face — tight
-  for large grotesks, looser for condensed or mono.
+  for large grotesks, looser for condensed or mono. Wire the faces by
+  `type-library.md` "Wiring the faces": exactly the weights used,
+  `latin-ext` loaded, `font: inherit` on form controls, components use
+  only the tokens.
 - Shape: one shape language from the direction (soft, small radius, sharp,
   cut corners, heavy borders…). Apply it everywhere, including buttons and
   inputs.

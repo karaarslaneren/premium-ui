@@ -31,7 +31,11 @@ a variant rather than changing the default.
 ## 2. Fonts
 
 Next.js: `next/font/google` (self-hosted, no layout shift), exposed as CSS
-variables and mapped in the Tailwind theme. Vite/CRA: Google Fonts `<link>`
+variables and mapped in the Tailwind theme. Always
+`subsets: ['latin', 'latin-ext']` (Turkish ğ ş ı İ live in latin-ext), and
+list every weight the CSS uses (`weight: ['400', '600']`), or use the
+variable version. Fontsource: import the `latin-ext` file too. See
+`type-library.md` "Wiring the faces". Vite/CRA: Google Fonts `<link>`
 with `display=swap` + `preconnect`.
 
 ## 3. Motion in React

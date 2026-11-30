@@ -226,6 +226,53 @@ is an overused pattern; prefer mono for codes, numbers and labels only.
 | Shrikhand | Fat italic display, *single*; ice cream, festivals |
 | Tenor Sans | Elegant humanist caps, *single*; fashion, perfume |
 
+## Wiring the faces (where mismatches come from)
+
+A good pair still looks broken if it is wired wrong. Every one of these
+has happened, and `verify.js` `fontMatch` measures all of them in the
+browser:
+
+1. **Weights.** Load exactly the weights the CSS uses, and use only the
+   weights you load. A `font-weight: 700` heading on a family loaded as
+   `wght@400` gets a smeared fake bold, and a `500` falls back to the
+   nearest loaded weight. A variable font loads the range in one file
+   (`wght@300..700`). Add `font-synthesis: none` to `html` so a missing
+   weight shows up as wrong rather than faked.
+2. **Turkish letters.** `latin` alone has ç ö ü but not ğ ş ı İ; those
+   live in `latin-ext`. Google Fonts CSS2 links include every subset, but
+   these setups drop it:
+   - `&text=`;
+   - `&subset=latin`;
+   - `next/font` with `subsets: ['latin']`;
+   - fontsource imports of `latin` only;
+   - a hand-made `@font-face` with `unicode-range` set to Latin.
+
+   Otherwise the face itself lacks the glyph (the failing list below).
+   Either way the letter is drawn from the fallback face mid-word.
+3. **Form controls.** `button`, `input`, `select` and `textarea` don't
+   inherit `font`; they render in the system face. Add
+   `button, input, select, textarea { font: inherit; }` once in the base
+   layer. Tailwind's preflight already does this; a hand-written CSS
+   reset often doesn't.
+4. **One source of truth.** Declare the faces once as tokens
+   (`--font-sans`, `--font-display`, `--font-mono`). Components use the
+   tokens and never a family name. A component library themed separately
+   (shadcn, Flux, Vuetify) is pointed at the same tokens; otherwise its
+   dialogs and menus keep the library's default face (stack files §1).
+5. **Fallback stack.** End every token with a close fallback and a
+   generic: `'Inter', ui-sans-serif, system-ui, sans-serif`. With
+   `next/font` (`adjustFontFallback`) or a `size-adjust` fallback
+   `@font-face`, the swap doesn't shift the layout.
+6. **Count.** One family, or two (UI + display), plus a mono at most. A
+   fourth face is almost always an accident (a library default, a
+   copied snippet).
+7. **Declared but absent.** A family name in CSS that isn't loaded or
+   installed (a brand face not added yet, a typo) silently renders the
+   fallback. Load it, or remove the name.
+
+After wiring, run `verify.js` and read `fontMatch`; it lists the element
+and the missing weight or letters.
+
 ## Checked and failing (do not use for Turkish)
 
 Missing ğ ş or İ as of the last check: Arvo, Atkinson Hyperlegible (no İ),

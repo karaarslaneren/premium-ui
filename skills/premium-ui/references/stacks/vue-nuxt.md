@@ -20,6 +20,13 @@ Find where the library takes its tokens and change them there:
 - **Vuetify**: `createVuetify({ theme: { themes: { light, dark } } })` and
   global `defaults` for rounded/variant.
 
+Fonts go through the same tokens: Vuetify sets its own `font-family` on
+`.v-application` (override `$body-font-family` or the `--v-font-family`
+variable), PrimeVue presets have `fontFamily`. If you skip this, dialogs and
+menus render in the library's default face. Nuxt Fonts / `@nuxtjs/google-fonts`
+need `subsets: ['latin', 'latin-ext']` for Turkish (`type-library.md`
+"Wiring the faces").
+
 Check the installed major version first; these APIs change between majors.
 
 ## 2. Motion in Vue

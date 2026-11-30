@@ -7,6 +7,8 @@
 // (WCAG AA), infinite animations under reduced motion, non-composited
 // animated properties, images without alt / size, fonts without swap,
 // document basics, performance (LCP, CLS, weight, long frames; lab numbers, warn only).
+// Font match (`fontMatch`): weights used but not loaded, letters outside the
+// loaded subset, form controls on the system face, too many families.
 // Heuristic: focus styles (confirm with the Tab key), and the countable AI
 // tells from visual-critique.md §2b (`ai*` checks, warn only), hijacked
 // scroll (`nativeScroll`) and per-letter split text (`splitText`).
@@ -245,6 +247,72 @@
     add('lazyAboveFold', lazyAbove.length ? 'warn' : 'pass', lazyAbove.map((i) => i.currentSrc || i.src), 'above-the-fold (likely LCP) images should not be loading="lazy"');
     const fonts = [...document.fonts].filter((f) => f.status === 'loaded' && !['swap', 'optional', 'fallback'].includes(f.display));
     add('fontDisplay', fonts.length ? 'warn' : 'pass', fonts.map((f) => `${f.family} ${f.weight} display=${f.display}`), 'use font-display: swap (Google Fonts: &display=swap)');
+  }
+
+  // 6a. Font match: what the CSS asks for vs what actually renders (type-library.md "Wiring the faces").
+  {
+    const generic = /^(serif|sans-serif|monospace|cursive|fantasy|system-ui|ui-[a-z-]+|-apple-system|blinkmacsystemfont|emoji|math|fangsong|inherit|initial)$/i;
+    const iconFont = /icon|awesome|material symbols|material icons|symbols|glyph/i;
+    const clean = (s) => s.replace(/["']/g, '').trim();
+    const famOf = (cs) => clean(cs.fontFamily.split(',')[0]);
+    const declared = new Map();
+    for (const f of document.fonts) { const k = clean(f.family).toLowerCase(); if (!declared.has(k)) declared.set(k, []); declared.get(k).push(f); }
+    // A glyph test that needs no font file: if a string measures differently with
+    // two different fallbacks, the browser is drawing it from the fallback.
+    const mctx = document.createElement('canvas').getContext('2d');
+    const fallsBack = (fam, weight, style, str) => {
+      const w = (fb) => { mctx.font = `${style} ${weight} 40px "${fam}", ${fb}`; return mctx.measureText(str).width; };
+      return Math.abs(w('monospace') - w('serif')) > 0.5;
+    };
+    // Text in use: family → weights/styles and the non-ASCII letters it has to draw.
+    const used = new Map();
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) {
+      const el = tw.currentNode.parentElement, t = tw.currentNode.textContent;
+      if (!el || !t.trim() || !visible(el) || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(el.tagName)) continue;
+      const cs = getComputedStyle(el), fam = famOf(cs);
+      if (generic.test(fam) || iconFont.test(fam)) continue;
+      if (!used.has(fam)) used.set(fam, { combos: new Map(), chars: new Set(), el });
+      const u = used.get(fam), style = cs.fontStyle === 'normal' ? 'normal' : 'italic';
+      const key = `${cs.fontWeight}|${style}`;
+      if (!u.combos.has(key)) u.combos.set(key, el);
+      for (const ch of t) if (ch.charCodeAt(0) > 127 && /\p{L}/u.test(ch)) u.chars.add(ch);
+    }
+    const items = [];
+    const wr = (f) => { const [a, b] = String(f.weight).split(' ').map((n) => parseFloat(n) || 400); return [a, b ?? a]; };
+    for (const [fam, u] of used) {
+      const faces = declared.get(fam.toLowerCase());
+      if (!faces) {
+        if (fallsBack(fam, 400, 'normal', 'Hamburgefonstiv')) items.push(`"${fam}" is asked for but neither loaded nor installed: ${sel(u.el)} renders in the fallback`);
+        continue; // an installed system face: nothing more to compare
+      }
+      if (!faces.some((f) => f.status === 'loaded')) { items.push(`"${fam}" is declared but never loaded (${[...new Set(faces.map((f) => f.status))].join('/')})`); continue; }
+      for (const [key, el] of u.combos) {
+        const [w, style] = key.split('|'), wn = +w;
+        const ok = faces.some((f) => { const [a, b] = wr(f); return wn >= a && wn <= b && (style === 'normal' ? f.style === 'normal' : f.style !== 'normal'); });
+        if (!ok) {
+          const have = [...new Set(faces.filter((f) => (style === 'normal') === (f.style === 'normal')).map((f) => f.weight))].join(', ') || 'none';
+          items.push(`"${fam}" ${w}${style === 'italic' ? ' italic' : ''} is used (${sel(el)}) but not loaded; loaded: ${have}. The browser fakes or swaps it`);
+        }
+      }
+      if (u.chars.size) {
+        const missing = [...u.chars].filter((ch) => fallsBack(fam, 400, 'normal', ch));
+        if (missing.length) items.push(`"${fam}" lacks ${missing.join(' ')} (subset or glyph missing): those letters render in the fallback face`);
+      }
+    }
+    // Form controls don't inherit font by default and drop to the system face.
+    const bodyFam = famOf(getComputedStyle(document.body));
+    if (!generic.test(bodyFam)) {
+      const systemFace = /^(arial|helvetica|helvetica neue|segoe ui|roboto|-apple-system|system-ui|sans-serif|serif)$/i;
+      const controls = [...document.querySelectorAll('button, input:not([type=hidden]), select, textarea')].filter((c) => {
+        const f = famOf(getComputedStyle(c));
+        return visible(c) && f.toLowerCase() !== bodyFam.toLowerCase() && systemFace.test(f);
+      });
+      if (controls.length) items.push(`${controls.length} form controls use "${famOf(getComputedStyle(controls[0]))}" instead of "${bodyFam}" (${sel(controls[0])}): add button, input, select, textarea { font: inherit }`);
+    }
+    const families = [...used.keys()];
+    if (families.length > 3) items.push(`${families.length} text families in use (${families.join(', ')}): a page needs 1–2, plus a mono at most`);
+    add('fontMatch', items.length ? 'warn' : 'pass', items, 'missing weights (faux bold), letters outside the loaded subset, form controls on the system face, too many families');
   }
 
   // 6b. Performance (lab numbers from this load; warn only — confirm at 4× CPU slowdown in DevTools)

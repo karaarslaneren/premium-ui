@@ -17,6 +17,7 @@ only show *where* things go — write your direction's own values:
 @theme {
   --font-sans: '[UI face]', ui-sans-serif, system-ui, sans-serif;
   --font-display: '[emphasis face, if the direction has one]', ui-sans-serif, sans-serif;
+  /* load these with latin-ext and every weight used: type-library.md "Wiring the faces" */
   /* the direction's neutral scale, light end to dark end */
   --color-zinc-50: #f7f6f2; --color-zinc-100: #f1efea; --color-zinc-200: #e6e3dc;
   --color-zinc-300: #d3cfc7; --color-zinc-400: #a3a09a; --color-zinc-500: #73726e;
