@@ -32,8 +32,31 @@ Section padding on landing pages: 96–128 desktop, 64 mobile.
 `card radius − padding` (nested radii look right only when they shrink).
 
 **Elevation**: at most three levels (flat, raised, overlay). Shadows are
-long, soft and low-opacity (`0 1px 2px #0000000d, 0 12px 32px -12px #0000001f`);
-in dark mode use a lighter surface instead of a shadow.
+long, soft and low-opacity, layered (a tight contact shadow + a wide
+diffusion one), **tinted with the background's hue instead of pure black**
+and lit from one direction across the whole page:
+`0 1px 2px hsl(var(--shadow-hue) 30% 20% / .06), 0 20px 40px -15px hsl(var(--shadow-hue) 30% 20% / .10)`.
+Negative spread keeps the shadow under the card instead of around it
+(`0 30px 45px -30px` + `0 18px 36px -18px`, tinted toward the brand's
+darkest hue).
+In dark mode use a lighter surface and a 1px top highlight
+(`inset 0 1px 0 rgb(255 255 255 / .06)`) instead of a shadow.
+
+**Z-index**: a token scale, never ad-hoc numbers: base 0, raised 10,
+sticky 20, overlay/scrim 40, modal 50, toast 100.
+
+**Icons**: one family per project, one stroke width (1.5 or 2) everywhere,
+sizes as tokens (16 / 20 / 24), filled vs outline decided per hierarchy
+level (e.g. active nav filled, rest outline), optically aligned to the
+text's cap height (often 1–2px nudge; play triangles shift right). Avoid
+cliché metaphors (rocket = launch, shield = security, lightbulb = idea).
+Ship a favicon in the direction's motif.
+
+**Optical corrections**: bottom padding in buttons and cards often needs
+1–2px more than top; in card rows pin the CTA to the card bottom; pricing
+feature lists start on the same baseline in every column; italic display
+words with descenders (g j p y ş ç ğ) need line-height ≥ 1.1 or a little
+bottom padding so they aren't clipped.
 
 ## 2. Accessibility (non-negotiable)
 
@@ -56,11 +79,31 @@ in dark mode use a lighter surface instead of a shadow.
   controls — and remove it when they become the visible state.
 - **Carousels**: arrows are buttons with labels ("Önceki", "Sonraki"); slides
   are reachable by keyboard; nothing auto-advances without a pause control.
+- **Diagrams and live demos**: an interactive diagram gets a one-sentence
+  text description of what it shows ("Siparişin pazaryerinden depoya üç
+  adımda geçtiğini gösteren diyagram"), via
+  `aria-describedby` or a visually hidden paragraph; looping mock UIs are
+  `aria-hidden` with that sentence in their place.
 - **Images**: meaningful ones have alt text describing the content;
   decorative ones `alt=""`.
 - **Language**: `<html lang>` matches the content; one `<h1>` per page,
   headings in order.
-- **Hit areas**: ≥ 22×22px (aim for 44 on mobile primary actions).
+- **Hit areas**: ≥ 22×22px (aim for 44 on mobile primary actions), with
+  ≥ 8px between neighbouring touch targets.
+- **Viewport hygiene**: never disable zoom; full-height scenes use
+  `min-height: 100dvh` (not `100vh`/`h-screen`, which jumps on mobile);
+  fixed bars respect `env(safe-area-inset-*)`; `touch-action: manipulation`
+  on custom controls. Scroll stays native: Space, PgDn and arrow keys must
+  move the page (`motion-engine.md` §4, `verify.js` `nativeScroll`).
+- **Navigation**: a "İçeriğe geç" skip link; after a client-side route
+  change, move focus to the new page's `<h1>`/main; Back restores scroll
+  position and filters. Modal scrims 40–60 % opacity; modals open from
+  their trigger and return focus to it. A closed menu or drawer is `inert`
+  (or `display: none`), not just `opacity: 0` / `pointer-events: none`:
+  otherwise Tab walks through invisible links. The toggle carries
+  `aria-expanded`.
+- **Focus ring on any surface**: `box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ring)`
+  stays visible on coloured and image backgrounds.
 
 ## 3. Performance budget
 
@@ -84,6 +127,16 @@ in dark mode use a lighter surface instead of a shadow.
   feel broken on touch.
 - **Blur is expensive**: large `backdrop-filter` / `filter: blur` areas on
   scrolling content cost frames on mid-range phones; keep them small or static.
+  Glass belongs on fixed/sticky chrome (nav, sheet, toolbar) and should
+  mean "the background is dismissed": `backdrop-filter: blur(20px)
+  saturate(160%)`, a 1px inner hairline (`inset 0 1px 0 rgb(255 255 255 / .1)`),
+  and a solid fallback under `@media (prefers-reduced-transparency: reduce)`
+  and `@supports not (backdrop-filter: blur(1px))`.
+- **Grain / noise**: only on one `position: fixed; inset: 0;
+  pointer-events: none` layer (opacity .03–.06), never on scrolling
+  containers or per card — repainting noise on scroll drops frames.
+- **Animated blur**: ≤ 8px, one-shot (an entrance), never continuous or on
+  a full-screen surface.
 - **No new dependency** for something the motion catalog does in 20 lines.
 
 ## 4. Copy (microcopy is part of the design)
@@ -111,6 +164,13 @@ Every list, card and dashboard tile has five states — check each one:
 | Partial | A few items should still look intentional (don't stretch 2 cards across a 4-column grid) |
 | Error | Human message + retry; keeps the rest of the page usable |
 | No permission / limit | Disabled with reason, or the upgrade path; never a silent hidden button |
+
+State priority when several apply: disabled > loading > active > focus >
+hover. Disabled is opacity .4–.5 plus `cursor: not-allowed` and a reason
+nearby. After a failed submit, focus the first invalid field (several
+errors → a summary with links to each). Destructive actions get an
+"Geri al" toast (3–5 s, `aria-live="polite"`, doesn't steal focus) rather
+than a confirm dialog when the action is reversible.
 
 Also: long names (truncate with tooltip), huge numbers (compact format
 `1,2 B`), zero values, and right-to-left only if the product supports it.

@@ -13,7 +13,12 @@ other like camera moves instead of hard cuts. This file is how.
 | No new dependency allowed, effects are simple (parallax, progress bar, fade with scroll) | **CSS scroll-driven animations** (`animation-timeline`), wrapped in `@supports` |
 | Moving between pages or states (list → detail, tab → tab, filter) | **View Transitions API**, feature-detected |
 | Smooth "weighted" scrolling | **Lenis**, optional, only with GSAP or for long editorial pages |
+| React/Vue project that already ships `motion` / `framer-motion`, or UI motion (layout changes, shared elements, presence, gestures, springs) inside an app | **Motion** (motion.dev), §8 |
 | A handful of one-shot reveals | the IntersectionObserver bootstrap in `motion-catalog.md`; no library |
+
+GSAP and Motion overlap; never ship both for the same job. Rule of thumb:
+GSAP for long pinned/scrubbed landing choreography, Motion for component
+and app motion in React/Vue (layout, presence, springs, gestures).
 
 Ask before adding a dependency to the user's project; say what it adds
 (GSAP core + ScrollTrigger ≈ 45 kB gz, Lenis ≈ 4 kB gz). Install from npm
@@ -44,6 +49,14 @@ Write the personality in one word in the plan.
 **Sequence inside a scene:** eyebrow → headline (by line) → visual → body
 → actions, each `--stagger` apart, overlapping, never waiting for the
 previous one to finish. Exits are faster than entrances (≈ 60 %).
+
+**Direction carries meaning:** forward / deeper moves in from the right or
+below, back returns the way it came; a modal or popover grows from its
+trigger, not from the screen centre. A user gesture (click, scroll, Esc)
+always interrupts a running animation; nothing blocks input while it
+plays. Inactive states dimmed for storytelling stay at opacity ≥ .25 and
+get `aria-hidden` (an element at .1 reads as a rendering bug). Stagger
+60–120 ms for scene reveals; 30–50 ms per row when a list mounts.
 
 ## 3. GSAP + ScrollTrigger recipes
 
@@ -101,8 +114,10 @@ gsap.utils.toArray('.converge img').forEach((img, i) => {
 
 **Headline by lines/words:** GSAP SplitText (free) with `mask: 'lines'`,
 or split by hand into `<span>` lines; animate `yPercent: 110 → 0` with
-`--stagger`. Keep the real text in the DOM once (`aria-label` on the
-heading if you duplicate it).
+`--stagger`. Keep the real text in the DOM once: a visually hidden span
+with the phrase, and `aria-hidden="true"` on the split pieces (letters,
+or the duplicate copy a hover text-roll keeps). Otherwise screen readers
+spell "L e t ' s" or read the label twice; `verify.js` `splitText` finds it.
 
 **Velocity-aware motion:** fast flicks shouldn't trigger long
 choreography. Read `self.getVelocity()` in `onUpdate`; above ~2500 px/s,
@@ -120,6 +135,12 @@ gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
 Only with `(prefers-reduced-motion: no-preference)`. Check that anchor
 links (`lenis.scrollTo(hash)`), keyboard scrolling (Space, PgDn) and
 scrollable children (`data-lenis-prevent`) still work. Never on panels.
+
+Never replace native scroll with a "virtual scroll" (body `overflow:
+hidden`, the page in a container moved by `transform` on wheel events):
+Space/PgDn/arrows, find-in-page, anchor links, scroll restoration and
+the scrollbar all stop working. Lenis keeps native scroll and only eases
+it; `verify.js` `nativeScroll` warns on the virtual kind.
 
 ## 5. CSS scroll-driven animations (no library)
 
@@ -173,6 +194,16 @@ cross-fade-everything.
 - Animate only transform, opacity, filter, clip-path, and CSS variables
   that feed them. `scrub` tweens of `width/height/top/left` are the most
   common cause of jank on scroll.
+- Measure layout once (on resize), then animate with transforms (FLIP);
+  never read `getBoundingClientRect` inside a scroll/frame loop.
+- `will-change` only while animating; remove it after. Don't animate a CSS
+  custom property that many descendants inherit — each frame restyles the
+  whole subtree; animate the element's own transform instead.
+- One animation system per component tree: GSAP and Motion both measure
+  layout; mixing them on the same elements causes fights and jumps.
+- React: pointer and scroll values never go through `useState` (a
+  re-render per frame); use refs, GSAP `quickTo`, or Motion's
+  `useMotionValue` / `useTransform`.
 - One scrubbed scene active at a time; kill or pause triggers off-screen
   (`toggleActions`, `ScrollTrigger.batch`).
 - After building, scroll the whole page at 4× CPU slowdown (DevTools) and
@@ -181,3 +212,120 @@ cross-fade-everything.
 - Log the moves you used with `learn.py build` (`scroll-scrub`,
   `pinned-steps`, `view-transition`, `smooth-scroll`, `split-lines`,
   `image-converge`…).
+
+## 8. Motion (motion.dev, formerly Framer Motion)
+
+Package `motion` (`framer-motion` is the old name; same API). React imports
+from `motion/react`, vanilla JS from `motion`. If the Motion MCP server /
+`/motion` skill is installed (`npx motion-ai`), use it to look up current
+API details instead of guessing.
+
+**Springs, not durations, for UI.** Interactive things (toggles, sheets,
+drag release, tab indicators) feel physical with springs. Use the
+designer-friendly form so the personality token maps directly:
+
+```tsx
+const spring = {
+  calm:       { type: 'spring', visualDuration: 0.5, bounce: 0 },
+  mechanical: { type: 'spring', visualDuration: 0.25, bounce: 0 },
+  playful:    { type: 'spring', visualDuration: 0.4, bounce: 0.25 },
+};
+// entrances that aren't interactive keep the CSS tokens: ease [.16, 1, .3, 1]
+```
+
+Bounce above 0.3 reads as a toy; never on panels.
+
+**Reduced motion once, globally:**
+
+```tsx
+<MotionConfig reducedMotion="user" transition={spring.calm}>{children}</MotionConfig>
+```
+
+`"user"` drops transform/layout animation for users who ask, keeps opacity.
+Infinite loops still need their own `useReducedMotion()` check.
+
+**SSR and the armed rule.** `initial={{ opacity: 0 }}` is written into the
+server HTML: without JS (or before hydration) the content is invisible —
+this breaks the `armed` rule in SKILL.md §5. Do one of:
+
+- First screen: animate transform only (`initial={{ y: 24 }}`), never
+  opacity, or `initial={false}`.
+- Below the fold: a `<Reveal>` client component that renders a plain
+  `<div>` until mounted, then `<motion.div initial="hidden" whileInView="show"
+  viewport={{ once: true, amount: 0.35 }}>`.
+
+**Recipes that earn the dependency:**
+
+```tsx
+// Shared element: the tab/nav highlight slides between items
+{active && <motion.span layoutId="nav-pill" className="pill" transition={spring.mechanical} />}
+
+// Presence: list rows/toasts leave instead of vanishing (exit ≈ 60 % of enter)
+<AnimatePresence mode="popLayout" initial={false}>
+  {items.map(i => <motion.li key={i.id} layout exit={{ opacity: 0, scale: .96, transition: { duration: .18 } }} />)}
+</AnimatePresence>
+
+// Scroll-linked without GSAP: progress of one element through the viewport
+const ref = useRef(null);
+const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
+const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30 }); // for progress bars
+
+// Stagger children with variants (title → visual → details)
+const list = { show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } } };
+const item = { hidden: { y: 16, opacity: 0 }, show: { y: 0, opacity: 1 } };
+```
+
+Vanilla (Laravel/Blade, plain HTML, Astro):
+
+```js
+import { animate, scroll, inView, stagger } from 'motion';
+inView('.scene', (el) => { animate(el.querySelectorAll('[data-rise]'), { y: [24, 0], opacity: [0, 1] }, { delay: stagger(0.09) }); });
+scroll(animate('.read-progress', { scaleX: [0, 1] }));   // uses ScrollTimeline when the browser has it
+```
+
+(Hidden start states for vanilla still live under `.armed`.)
+
+**Bundle:** in large apps use `LazyMotion` + `m.div` with `domAnimation`
+(add `domMax` only for layout/drag). Don't import `motion` into a server
+component; wrap it in a small `'use client'` file.
+
+**Pitfalls:** `layout` on an element inside a scaled/transformed parent
+distorts children (add `layout` to the child too, or `layout="position"`);
+`AnimatePresence` needs a stable `key` and a direct child; animating
+`height: 'auto'` is a layout animation — prefer `layout` (transform-based)
+or a fade; `whileHover` alone has no touch answer (`high-end.md` §5).
+
+## 9. WebGL scenes (three.js, OGL, raw WebGL)
+
+Only when the signature moment is genuinely spatial (a product you can
+turn, a material, a field of objects that reacts) — `high-end.md` §1b.
+A 3D blob behind a headline is decoration, not a reason.
+
+- **One canvas, many scenes.** A single fixed, full-viewport canvas behind
+  the DOM, with each scene drawn into the rectangle of a DOM placeholder
+  (read the placeholder's rect on resize/scroll, set viewport + scissor).
+  Many canvases mean many GL contexts; browsers drop the oldest after ~16.
+- **DOM stays the content layer.** Headings, copy, links and work titles
+  are real DOM over the canvas — selectable, translatable, readable. Images
+  used as textures still exist as `<img alt>` in the DOM (the texture
+  source, or visually hidden); a portfolio whose work only lives in GL
+  textures is invisible to search and screen readers.
+- **Canvas is decoration to assistive tech:** `aria-hidden="true"` on the
+  canvas, plus a text equivalent when the scene explains something
+  (`craft-baseline.md` §2).
+- **Pixel budget:** `renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))`
+  (2 at most); halve it while the user scrolls fast or on low-end
+  (`navigator.hardwareConcurrency <= 4`). Render on demand when nothing
+  moves; stop the loop when the tab is hidden or the canvas is off screen.
+- **Fallbacks:** no WebGL / context lost → a poster image of the scene's
+  best frame. Reduced motion → that same still frame, or the scene frozen
+  with pointer reactions only.
+- **Loading:** compress geometry (Draco/Meshopt) and textures (KTX2/Basis);
+  first screen interactive in ≤ 3 s on a mid laptop. A preloader is allowed
+  only with real progress (bytes, not a timer) and the DOM headline
+  visible underneath it (`high-end.md` §7).
+- **Pointer reactions** (objects that push away, follow, tilt) go behind
+  `(hover: hover) and (pointer: fine)`; touch gets the idle animation.
+- Check: Performance panel at 4× CPU slowdown while scrolling, GPU < 16 ms
+  per frame; `verify.js` `nativeScroll` must pass.

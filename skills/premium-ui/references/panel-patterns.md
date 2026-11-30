@@ -83,3 +83,13 @@ dates, page titles). Format numbers and dates with the user's locale and
 timezone. Update tests that assert English copy, and tell the user if the
 production environment needs a locale setting changed too. Where each
 framework keeps these strings: `stacks/<your-stack>.md`.
+
+
+## Choosing a chart
+
+Pick the chart from the question the tile answers (trend → line, part of
+whole with ≤ 5 parts → bar or stacked bar, not pie; distribution →
+histogram; ranking → sorted horizontal bar). For an unusual data type the
+UI UX Pro Max dataset lists chart + accessible fallback per data type:
+`search.py "<data type>" --domain chart` (path in `type-library.md`). Every
+chart has a table or text fallback for screen readers.

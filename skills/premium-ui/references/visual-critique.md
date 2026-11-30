@@ -72,6 +72,30 @@ cards, purple/blue gradient, glassmorphism on everything, emoji icons,
 generic "Geleceği…" headlines, identical section rhythm, a giant footer
 wordmark, stock-like illustrations. Name each tell you find and remove it.
 
+Then the **countable tells**. `verify.js` measures most of them (its
+`ai*` checks, warn only: a listed item means look at it, not that it is
+wrong); read those results, then check the rest by eye:
+
+- Eyebrows (small tracked caps above headings): at most one per three
+  scenes. Numbered eyebrows ("02 — Konum", "06 · Nasıl çalışır") only
+  when the page really is a numbered sequence the visitor follows.
+- Em/en dash (— –) as a separator in visible copy, or more than one middle
+  dot (·) per line: rewrite with a period or a line break.
+- One label per intent: "İletişime geç" and "Bize yaz" for the same action
+  is two buttons too many. CTA labels never wrap at desktop width.
+- Hero: ≤ 4 text elements, headline ≤ 2 lines (3 for long Turkish words),
+  sub-text ≤ 20 words. Nav fits on one line, ≤ 80px tall.
+- No decorative status dots ("● Canlı") unless something is really live;
+  no version / BETA / locale strips; a logo wall is logos only.
+- Not more than two image+text zigzag rows in a row; no "split header"
+  (big headline left, a small paragraph floating at the right edge).
+- First screen: at most one floating layer besides the nav (promo bar,
+  cookie banner, popup, chat launcher all at once = clutter).
+- No decorative scroll cue ("Kaydır ↓", bouncing mouse) — it is a tell; a
+  first screen that crops the next scene's top edge invites scroll better.
+- Mini product UI on boards is a real, small component with real data, not
+  grey `div` bars pretending to be an app.
+
 For a build in a real browser, also scroll once at 4× CPU slowdown and
 read `verify.js` → `performance`.
 

@@ -7,7 +7,9 @@
 // (WCAG AA), infinite animations under reduced motion, non-composited
 // animated properties, images without alt / size, fonts without swap,
 // document basics, performance (LCP, CLS, weight, long frames; lab numbers, warn only).
-// Heuristic: focus styles (confirm with the Tab key).
+// Heuristic: focus styles (confirm with the Tab key), and the countable AI
+// tells from visual-critique.md §2b (`ai*` checks, warn only), hijacked
+// scroll (`nativeScroll`) and per-letter split text (`splitText`).
 (() => {
   const MAX = 12; // items listed per check
   if (!innerWidth || !innerHeight || document.visibilityState === 'hidden') {
@@ -278,6 +280,164 @@
     if (!document.title.trim()) items.push('empty <title>');
     if (document.querySelectorAll('h1').length !== 1) items.push(`${document.querySelectorAll('h1').length} <h1> elements`);
     add('document', items.length ? 'warn' : 'pass', items);
+  }
+
+  // 8. Countable AI tells (visual-critique.md §2b). Heuristic, warn only: a
+  // listed item is a prompt to look, not proof. Each check reports what it found.
+  {
+    const desktop = innerWidth >= 1024;
+    const textOf = (el) => (el.innerText || '').trim().replace(/\s+/g, ' ');
+    // Case-fold in the page's language: Turkish maps I↔ı, English I↔i.
+    const lang = document.documentElement.lang || undefined;
+    const shown = (el) => visible(el) && !el.closest('[aria-hidden="true"], script, style, noscript, svg, code, pre');
+    // Distinct line boxes of an element's own text (wrapping). Only text that
+    // paints inside the element's box counts: hover "text roll" labels keep a
+    // second copy clipped outside it, and icons above a label aren't lines.
+    const lines = (el) => {
+      const box = el.getBoundingClientRect(), range = document.createRange(), tops = [];
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+      while (tw.nextNode()) {
+        range.selectNodeContents(tw.currentNode);
+        for (const r of range.getClientRects()) {
+          const midY = r.top + r.height / 2;
+          if (r.width > 1 && r.height > 1 && midY > box.top && midY < box.bottom) tops.push(Math.round(r.top));
+        }
+      }
+      tops.sort((a, b) => a - b);
+      const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2;
+      return tops.filter((t, i) => i === 0 || Math.abs(t - tops[i - 1]) > lh * 0.5).length;
+    };
+    const all = [...document.body.querySelectorAll('*')].filter((el) => !/^(SCRIPT|STYLE|SVG|PATH|NOSCRIPT)$/i.test(el.tagName));
+
+    // Scenes: <section>s, else main's children, else viewport-heights of the page.
+    let scenes = [...document.querySelectorAll('main section, body > section, [data-scene]')].filter((s) => visible(s) && !s.parentElement.closest('section')).length;
+    if (!scenes) scenes = document.querySelector('main')?.children.length || 0;
+    // Virtual-scroll pages keep scrollHeight at one viewport; their height lives in a tall container.
+    const tallest = Math.max(document.documentElement.scrollHeight, ...[...document.querySelectorAll('body > *, body > * > *')].map((e) => e.getBoundingClientRect().height));
+    if (!scenes) scenes = Math.max(1, Math.round(tallest / innerHeight));
+
+    // Eyebrows: short tracked caps right before a heading.
+    const isCaps = (el, cs) => cs.textTransform === 'uppercase' || (/[A-ZÇĞİÖŞÜ]{3}/.test(textOf(el)) && textOf(el) === textOf(el).toLocaleUpperCase(lang));
+    const eyebrows = all.filter((el) => {
+      if (!shown(el) || el.children.length > 2) return false;
+      const t = textOf(el); if (!t || t.length < 3 || t.length > 40 || !/\p{L}{2}/u.test(t)) return false;
+      const cs = getComputedStyle(el);
+      if (parseFloat(cs.fontSize) > 15 || !isCaps(el, cs) || parseFloat(cs.letterSpacing || 0) / parseFloat(cs.fontSize) < 0.04) return false;
+      const next = el.nextElementSibling || el.parentElement?.nextElementSibling;
+      return !!next && (/^H[1-3]$/.test(next.tagName) || !!next.querySelector?.(':scope > h1, :scope > h2, :scope > h3'));
+    });
+    const maxEyebrows = Math.ceil(scenes / 3);
+    add('aiEyebrows', eyebrows.length > maxEyebrows ? 'warn' : 'pass', eyebrows.map((e) => sel(e)),
+      `${eyebrows.length} eyebrow labels for ${scenes} scenes (max ${maxEyebrows})`);
+    const numbered = eyebrows.filter((e) => /^\s*\(?\d{1,2}\)?\s*[—–·/|.:-]|[—–·/|]\s*\d{1,2}\s*$/.test(textOf(e)));
+    add('aiNumberedEyebrows', numbered.length ? 'warn' : 'pass', numbered.map((e) => sel(e)), 'numbered eyebrows ("02 — Konum") only when the page is a real numbered sequence');
+
+    // Dash separators and dot chains in visible copy.
+    const dashes = [], dots = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const n = walker.currentNode, el = n.parentElement, t = n.textContent;
+      if (!el || !t.trim() || !shown(el)) continue;
+      // Separators live in short copy (headings, labels, list items). A parenthetical
+      // dash inside running prose ("the case — with a speaker — finds itself") is punctuation.
+      const block = el.closest('p, li, h1, h2, h3, h4, h5, h6, a, button, td, figcaption') || el;
+      if (textOf(block).length <= 90 && /\s[—–]\s|^\s*[—–]\s|\s[—–]\s*$/.test(t)) dashes.push(`${sel(el)}`);
+      if ((t.match(/·/g) || []).length > 1) dots.push(`${sel(el)}`);
+    }
+    add('aiDashSeparators', dashes.length ? 'warn' : 'pass', [...new Set(dashes)], 'em/en dash used as a separator in visible copy: rewrite with a period or a line break');
+    add('aiDotChains', dots.length ? 'warn' : 'pass', [...new Set(dots)], 'more than one middle dot (·) in one line');
+
+    // CTAs: wrapping labels at desktop, and how many distinct labels there are.
+    const ctas = [...document.querySelectorAll('button, a[href], [role=button]')].filter((el) => {
+      if (!shown(el) || el.closest('nav, footer, header')) return false;
+      const cs = getComputedStyle(el), t = textOf(el);
+      // Button-sized only: a whole clickable card (bento tile) isn't a CTA label.
+      const r = el.getBoundingClientRect();
+      return t && t.length <= 40 && /\p{L}{2}/u.test(t) && r.height <= 72 && r.width <= 480 && (el.tagName === 'BUTTON' || rgba(cs.backgroundColor).a > 0.5 || parseFloat(cs.borderTopWidth) >= 1 || cs.display.includes('flex') || cs.display === 'inline-block');
+    });
+    const wrapped = desktop ? ctas.filter((el) => lines(el) > 1) : [];
+    add('aiCtaWrap', wrapped.length ? 'warn' : 'pass', wrapped.map((e) => sel(e)), desktop ? 'button labels that wrap at desktop width' : 'checked only at ≥ 1024px wide');
+    const labels = [...new Set(ctas.map((el) => textOf(el).toLocaleLowerCase(lang)))];
+    add('aiCtaLabels', 'pass', labels, `${labels.length} distinct button labels outside nav/footer: read the list, one label per intent ("İletişime geç" + "Bize yaz" for one action = too many)`);
+
+    // Nav: height and wrapping.
+    // A real nav: near the top (a cookie, locale or promo strip may sit above it)
+    // and holding at least two links (a title block isn't one).
+    const nav = [...document.querySelectorAll('header, nav, [role=banner]')].find((el) => shown(el) && el.getBoundingClientRect().top < Math.min(160, innerHeight * 0.2) && el.querySelectorAll('a[href]').length >= 2);
+    const navItems = [];
+    if (nav) {
+      // Measure the bar, not a closed menu panel inside it (pointer-events: none / opacity 0).
+      const live = [...nav.querySelectorAll('a, button')].filter((a) => { const cs = getComputedStyle(a); return visible(a) && cs.pointerEvents !== 'none' && +cs.opacity > 0; });
+      let bar = nav;
+      if (live.length && live.length < nav.querySelectorAll('a, button').length) {
+        bar = live[0].parentElement;
+        while (bar !== nav && !live.every((a) => bar.contains(a))) bar = bar.parentElement;
+      }
+      const h = Math.round(bar.getBoundingClientRect().height);
+      if (h > 80 && h < innerHeight * 0.5) navItems.push(`${sel(nav)} is ${h}px tall (> 80)`);
+      const tops = live.map((a) => Math.round(a.getBoundingClientRect().top));
+      if (desktop && tops.length && Math.max(...tops) - Math.min(...tops) > 24) navItems.push('nav items sit on more than one line');
+    }
+    add('aiNav', navItems.length ? 'warn' : 'pass', navItems, nav ? 'nav ≤ 80px, one line' : 'no header/nav at the top found');
+
+    // Hero: headline lines, sub-text length, text elements in the first screen.
+    const h1 = document.querySelector('h1');
+    const heroItems = [];
+    if (h1 && shown(h1)) {
+      const n = lines(h1);
+      const maxLines = desktop ? 3 : 5;
+      if (n > maxLines) heroItems.push(`h1 runs ${n} lines (≤ ${maxLines} at this width; aim for 2 on desktop)`);
+      const hero = h1.closest('section, header, [data-scene]') || h1.parentElement;
+      const sub = [...hero.querySelectorAll('p')].find((p) => shown(p) && p.getBoundingClientRect().top > h1.getBoundingClientRect().top);
+      const words = sub ? textOf(sub).split(' ').length : 0;
+      if (words > 20) heroItems.push(`hero sub-text ${words} words (≤ 20)`);
+      const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p'));
+      if (texts.length > 4) heroItems.push(`${texts.length} text elements in the first screen's hero (≤ 4)`);
+    }
+    add('aiHero', heroItems.length ? 'warn' : 'pass', heroItems, h1 ? 'headline ≤ 2 lines, sub-text ≤ 20 words, ≤ 4 text elements' : 'no h1 found');
+
+    // Phrases and badges: scroll cues, BETA/version strips, decorative "live" dots.
+    const phrase = [];
+    for (const el of all) {
+      if (!shown(el) || el.children.length) continue;
+      const t = textOf(el);
+      if (!t || t.length > 30) continue;
+      if (/^(scroll|kaydır|aşağı kaydır|keşfetmek için kaydır)\b/i.test(t)) phrase.push(`scroll cue: ${sel(el)}`);
+      else if (/^(beta|alpha|v\d+(\.\d+)+)$/i.test(t) || /\bv\d+\.\d+(\.\d+)?\b/.test(t)) phrase.push(`badge/version: ${sel(el)}`);
+      else if (/^(canlı|live|online|çevrimiçi|aktif)$/i.test(t)) {
+        const dot = el.previousElementSibling || el.parentElement?.querySelector('span:empty, i:empty');
+        if (dot && Math.max(dot.getBoundingClientRect().width, dot.getBoundingClientRect().height) <= 14 && getComputedStyle(dot).borderRadius !== '0px') phrase.push(`status dot: ${sel(el)} (keep only if something is really live)`);
+      }
+    }
+    add('aiPhrases', phrase.length ? 'warn' : 'pass', phrase, 'scroll cues, BETA/version strips, decorative status dots');
+  }
+
+  // 9. Scroll and split text (craft-baseline.md "Viewport hygiene"). Hard to see by eye.
+  {
+    // Hijacked scroll: the document can't scroll, but a transformed container
+    // holds pages of content. Keyboard (Space, PageDown, arrows), find-in-page
+    // and anchor links then do nothing. Lenis-style smooth scroll keeps native scroll and passes.
+    const root = document.scrollingElement || document.documentElement;
+    const locked = root.scrollHeight <= innerHeight + 2 && [document.documentElement, document.body].some((e) => /hidden|clip/.test(getComputedStyle(e).overflowY));
+    const holder = locked && [...document.querySelectorAll('body *')].find((e) => e.getBoundingClientRect().height > innerHeight * 2 && getComputedStyle(e).overflowY === 'visible' && getComputedStyle(e).transform !== 'none');
+    add('nativeScroll', holder ? 'warn' : 'pass', holder ? [`${sel(holder)} is ${Math.round(holder.getBoundingClientRect().height / innerHeight)} viewports tall inside a page that cannot scroll`] : [],
+      'scroll is hijacked: keep native scroll (Lenis-style) so keys, find-in-page and anchors work');
+
+    // Split text: headings cut into per-letter elements read as "L e t ' s" in screen
+    // readers unless the parent carries the whole phrase (aria-label) and the pieces are aria-hidden.
+    const split = [];
+    for (const el of document.querySelectorAll('body *')) {
+      const kids = [...el.children];
+      if (kids.length < 4 || !visible(el)) continue;
+      const single = kids.filter((k) => !k.children.length && (k.textContent || '').trim().length === 1).length;
+      if (single / kids.length < 0.6) continue;
+      if (el.closest('[aria-hidden="true"]') || kids.every((k) => k.getAttribute('aria-hidden') === 'true')) continue;
+      // Report the phrase (heading, link, paragraph), not every split word inside it.
+      const block = el.closest('h1, h2, h3, h4, h5, h6, p, a, button, li') || el;
+      if (!split.includes(block)) split.push(block);
+    }
+    add('splitText', split.length ? 'warn' : 'pass', split.map((e) => sel(e)),
+      'per-letter spans: keep the phrase once as readable text (visually hidden span) and put aria-hidden="true" on the letters');
   }
 
   const statuses = Object.values(report.checks).map((c) => c.status);

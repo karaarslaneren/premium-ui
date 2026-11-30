@@ -110,3 +110,38 @@ Three colour swaps of one input are one variant. Vary on these axes:
 List what was changed and where (`components/ui/input.tsx` + the theme
 token), how many usages it covers, and anything left out (e.g. "3 eski
 form `<input>` doğrudan stilli, ortak bileşene taşınmadı").
+
+
+## Material option: nested enclosure ("machined" depth)
+
+One possible material when the direction calls for depth (hardware,
+fintech, precision tools) — never a default. A card or media frame sits in
+a thin outer shell, like a part in a housing:
+
+```css
+.shell { padding: 6px; border-radius: 28px; background: color-mix(in oklab, var(--ink) 4%, transparent);
+         box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 6%, transparent); }
+.core  { border-radius: calc(28px - 6px); background: var(--surface);
+         box-shadow: inset 0 1px 1px rgb(255 255 255 / .15), 0 1px 2px hsl(var(--shadow-hue) 30% 20% / .06); }
+```
+
+The inner radius is always outer radius − padding. The matching button:
+the trailing arrow lives in its own small circle inside the button and
+nudges `translate(3px, -1px)` on hover, so the button has a moving part.
+Use it on one component family per page, not on everything.
+
+
+## Material option: lit dark surfaces
+
+For dark directions. On a near-black page, drop shadows disappear; edges
+come from light instead:
+
+```css
+.surface { background: #111; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), inset 0 0 0 1px rgb(255 255 255 / .04); }
+.btn-lit { background: #1d1d1d; border-radius: 999px;
+           box-shadow: inset 0 1px 1px rgb(255 255 255 / .16), inset 0 -14px 24px -16px rgb(255 255 255 / .16); }
+```
+
+Build the page from several near-black steps (page < section < card <
+control, each ≈ 3–6 % lighter), not one black and one grey. Check muted
+text contrast on every step (`verify.js`).

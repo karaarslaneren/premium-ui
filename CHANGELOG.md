@@ -2,6 +2,139 @@
 
 ## Yayımlanmamış
 
+- **Referans incelemesi: apple.com/airpods-pro.**
+  - `high-end.md`:
+    - §6'ya "bölüm merdiveni" eklendi. Her bölüm 28 px'lik, cümle
+      düzeninde yazılmış bir h2 etiketi, 96 px'lik espirili bir h3, 24 px
+      soluk bir giriş ve 17 px özellik başlıklarından oluşuyor.
+    - §5'e eyebrow'un sessiz biçimi eklendi: bölüm adı gerçek bir h2.
+    - §5'e ürün sayfası için yapışkan alt menü eklendi (≤ 52 px, tek Buy
+      eylemiyle).
+    - Apple girdisi eklendi: hero'da ad, iddia, dipnotlu kanıt ve fiyat;
+      zayıf nokta olarak hero'nun üstüne yığılan dört katman.
+  - `art-direction.md` §5:
+    - Ürün filmleri bir kez oynayıp son karede duruyor; yalnızca ortam
+      dokuları döngüde.
+    - Hareket eden her klibin, neyin hareket ettiğini söyleyen bir durdur
+      düğmesi var (WCAG 2.2.2).
+  - `verify.js`:
+    - `aiDashSeparators` artık yalnızca kısa metne bakıyor (≤ 90 karakter:
+      başlık, etiket, liste öğesi). Düzyazıdaki ara söz tiresi uyarı
+      vermiyor.
+    - Nav, üstte bir dil, çerez ya da kampanya şeridi olsa da bulunuyor
+      (üst sınır 40 px yerine 160 px ya da ekranın %20'si).
+    - Test sayfalarının sonuçları değişmedi.
+
+- **Referans incelemesi: lusion.co (WebGL).**
+  - `motion-engine.md`:
+    - Yeni §9 "WebGL scenes":
+      - Tek sabit canvas, birden çok sahne.
+      - İçerik katmanı DOM'da kalıyor (doku olarak kullanılan görsellerin
+        DOM'da `<img alt>` karşılığı var).
+      - DPR üst sınırı 1,5.
+      - İhtiyaç olduğunda render, sekme gizliyken duruyor.
+      - Poster ve azaltılmış hareket yedekleri.
+      - Gerçek ilerleme gösteren preloader.
+    - §4: sanal kaydırma (transform ile taşınan sayfa) yasak.
+    - Harflere bölünmüş başlıklar artık gizli tam metin + `aria-hidden`
+      harflerle yazılıyor.
+  - `craft-baseline.md`:
+    - Kaydırma yerel kalır (Space/PgDn çalışmalı).
+    - Kapalı menü `inert` olur, `aria-expanded` taşır.
+  - `high-end.md`:
+    - Preloader ilerlemesi gerçek olmalı, başlık altında hazır durmalı.
+    - Lusion girdisi:
+      - Sakin 36 px h1, 144 px statement ile 4× sıçrama.
+      - Çerçeveli (inset) hero paneli.
+      - Dokunulabilir imza anı.
+      - Zayıf noktalar.
+  - `verify.js`:
+    - Yeni `nativeScroll` kontrolü: ele geçirilmiş kaydırmayı buluyor.
+    - Yeni `splitText` kontrolü: gizli metni olmayan harf harf bölünmüş
+      ifadeleri buluyor.
+    - Nav yüksekliği artık kapalı menü paneli yerine görünen çubuktan
+      ölçülüyor.
+    - Sanal kaydırmalı sayfalarda sahne sayısı uzun kapsayıcıdan
+      hesaplanıyor.
+    - Test sayfalarının sonuçları değişmedi (bad 8/7, good 0, board 0).
+  - `SKILL.md`: motion-engine açıklamasına WebGL eklendi.
+
+- **Referans incelemesi: stripe.com.**
+  - `high-end.md`:
+    - "Statement" paragrafı başlık sistemi olarak kullanılıyor (eyebrow + h2
+      + lead yerine).
+    - Tek bileşenin ürün yelpazesinde dönmesi (aynı ödeme ekranı üç para
+      birimi ve dilde).
+    - Gerçek veriden gelen, hassas ve canlı rakam.
+  - `craft-baseline.md`:
+    - Negatif yayılımlı gölge.
+    - Diyagram ve canlı demolar için metin açıklaması.
+  - `copy.md` §3b: düzenlemeye tabi iddialarda başlık temiz kalıyor, dipnot
+    üst simgeyle veriliyor.
+
+  `verify.js`'te iki yanlış pozitif giderildi. Kart büyüklüğündeki
+  tıklanabilir bento kartları artık CTA sayılmıyor. Yazısız logolar hero
+  metni sayılmıyor.
+- **Referans incelemesi: linear.app.** `high-end.md`'ye eklenenler:
+  - Seri istisnası: 3–5 bölümlük etiketli bir seri aynı kompozisyonu
+    paylaşabilir.
+  - Başlık satırları her kırılım için elle kırılıyor.
+  - Değişken fontta ara ağırlıklar (510/590) ve boyuta göre daralan
+    harf aralığı.
+  - "Statement" paragrafı: ilk cümle tam renkte, kalanı soluk.
+  - Teknik ses için mono font.
+  - Ekran görüntüsü yerine canlı DOM ile ürün arayüzü.
+
+  `verify.js`: büyük/küçük harf dönüşümü artık sayfanın diliyle yapılıyor.
+  Önceden `tr` sabit olduğu için İngilizce "I", "ı" oluyordu. Linear'da
+  `ai*` kontrolleri yalnız ürün demosundaki bir tireyi işaretledi; eşikler
+  iyi bir sitede makul çıktı.
+- **Referans incelemesi: getlayers.ai.** `study.js` ve ekran görüntüleriyle
+  ölçüldü. Yalnız yöntemi alındı, görünümü değil:
+  - `high-end.md` "Studied references" bölümü;
+  - ürün görselleri gösteriyorsa sakin başlık istisnası;
+  - ⌘K arama ve gruplanmış nav;
+  - ilk ekranda en fazla bir yüzen katman;
+  - `art-direction.md` §5: çok videolu galeri tarifi (`preload="none"`, src
+    görünce, aynı anda ≈ 4 oynatma, poster, reduced motion);
+  - `component-craft.md`: koyu temada ışıklı yüzeyler (inset hairline, ışıklı
+    pill buton, kademeli siyahlar).
+
+  `verify.js`'in `ai*` kontrolleri bu gerçek sitede denendi. Üç yanlış
+  pozitif giderildi:
+  - Hover "text roll" için gizlenmiş ikinci kopya, buton yazısını iki satır
+    sandırıyordu.
+  - Sayaçlar buton yazısı sayılıyordu.
+  - Kartlardaki "New" rozeti işaretleniyordu.
+- **Motion (motion.dev) motoru:** `motion-engine.md` §8 — kişiliğe göre
+  spring ayarları (`visualDuration`/`bounce`), `MotionConfig reducedMotion`,
+  `layoutId`, `AnimatePresence`, `useScroll`/`useTransform`, vanilla
+  `inView`/`scroll`, `LazyMotion`. SSR'da `initial={{opacity:0}}` sayfayı
+  JS'siz boş bırakıyor: yalnız transform ile ilk ekran, aşağıda mount sonrası
+  `<Reveal>`. GSAP ↔ Motion seçim kuralı motor tablosunda.
+- **Diğer tasarım skill'lerinden damıtılanlar** (preset stil listeleri ve
+  rastgele seçim alınmadı; yönler hâlâ üründen türetiliyor):
+  - `scripts/verify.js`: bu izlerin çoğunu artık ölçüyor (`aiEyebrows`,
+    `aiNumberedEyebrows`, `aiDashSeparators`, `aiDotChains`, `aiCtaWrap`,
+    `aiCtaLabels`, `aiNav`, `aiHero`, `aiPhrases`; yalnız uyarı). İzlerle dolu
+    bir test sayfası, temiz bir sayfa ve öneri panosu şablonunda denendi;
+    tek harfli etiketler ve başlık bloğu yanlış pozitifleri giderildi.
+  - `visual-critique.md`: sayılabilir yapay-zekâ izleri (eyebrow sayısı,
+    tire ayırıcı, tek niyet tek CTA, hero metin sınırı, zigzag, kaydırma
+    ipucu, sahte UI).
+  - `craft-baseline.md`: zemine renk verilmiş katmanlı gölge, z-index ölçeği,
+    ikon sistemi, optik düzeltmeler, `100dvh`/safe-area/zoom, skip link ve
+    rota sonrası odak, her zeminde görünen odak halkası, cam ve grain
+    kuralları, durum önceliği, "Geri al" toast'u.
+  - `motion-engine.md`: hareket yönü anlamı, kesilebilir animasyon, soluk
+    durum ≥ .25, FLIP / `will-change` / miras değişken / tek animasyon
+    sistemi, React'te `useState` ile pointer takibi yok.
+  - `component-craft.md`: "machined" iç içe kasa malzemesi (seçenek, varsayılan değil).
+  - `copy.md`: numaralı eyebrow örneği düzeltildi, mikro metin izleri.
+  - `high-end.md`: "Kaydır" ipucu yerine bir sonraki sahnenin üst kenarını göstermek.
+  - `type-library.md` / `panel-patterns.md`: UI UX Pro Max'in Google Fonts ve
+    grafik veri setini (kuruluysa) arama aracı olarak kullanma.
+
 - **Sektör kıyaslamaları:** yeni `references/sectors/` klasörü. İlk dosya
   `womens-health.md`: 53 canlı kadın doğum, tüp bebek, kadın sağlığı ve
   premium doktor sitesinin (Kasım 2026) incelenmesinden çıktı. Kategorinin

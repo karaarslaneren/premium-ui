@@ -40,9 +40,22 @@ Rules:
 "güçlü", "akıllı", "yeni nesil", "inovatif", "seamless", "next-level",
 "unlock", "elevate", emoji in headlines, three adjectives in a row.
 
+Microcopy tells: "Oops"/"Hay aksi", exclamation marks in success messages
+("Kaydedildi!"), Title Case In Turkish Headings (use sentence case),
+quotes longer than three lines, cute-but-vague lines that name no object.
+
+## 3b. Regulated or qualified claims
+
+When a claim needs a legal qualifier (banking, health, finance: "Stripe
+is not a bank", "sonuçlar kişiden kişiye değişir"), keep the headline
+clean and put a superscript footnote number on the word. The note goes in
+small type above the footer. Don't hedge the headline itself
+("…olabilir*").
+
 ## 4. The scene text stack
 
-Each scene has at most: eyebrow (2–3 words, often a number: "02 — Konum"),
+Each scene has at most: eyebrow (2–3 words; on at most a third of scenes,
+numbered only for a real sequence — `visual-critique.md` §2b),
 headline, one sentence of body (≤ 25 words), one action. More text goes to
 a detail page or an expandable list, not the scene.
 

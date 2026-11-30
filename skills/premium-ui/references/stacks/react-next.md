@@ -37,7 +37,8 @@ with `display=swap` + `preconnect`.
 ## 3. Motion in React
 
 - **Dependencies**: if `motion` / `framer-motion` is already installed, use it
-  (`whileInView`, `layout`, `AnimatePresence`, `useReducedMotion`). Otherwise
+  (`whileInView`, `layout`, `AnimatePresence`, `useReducedMotion`) with the
+  recipes, spring presets and SSR rule in `motion-engine.md` §8. Otherwise
   write the vanilla techniques from `motion-catalog.md` inside a hook — don't
   add a dependency without asking.
 - **Armed reveals**: add the `armed` class in a `useEffect` on the client, so
@@ -74,4 +75,5 @@ with `display=swap` + `preconnect`.
 | Content flashes then hides, or stays hidden | Hidden state rendered on the server | Hide only under `.armed`, added in `useEffect` |
 | "Text content does not match server-rendered HTML" | Time/locale-dependent text on first render | Stable first render, adjust in an effect |
 | Reveals stop after client navigation | Observer created once at module scope | Create/disconnect per component in an effect |
+| Hero invisible until JS loads / blank on slow 3G | Motion `initial={{ opacity: 0 }}` is serialised into the server HTML | Transform-only `initial` on the first screen, mount-gated `<Reveal>` below the fold (`motion-engine.md` §8) |
 | Theme change ignored | Edited a component class while it reads `var(--primary)` | Change the variable |

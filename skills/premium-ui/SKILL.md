@@ -17,7 +17,7 @@ Reference files (read the one the task needs, not all):
 - `references/component-craft.md` — when the request is one component family (inputs, buttons, tables…): scope rules, state matrix, variants, recipes.
 - `references/proposal-board.md` — how to propose 2–3 directions with live mini-designs before building.
 - `references/motion-catalog.md` — single animation techniques, with when to use them and drop-in code.
-- `references/motion-engine.md` — scroll-linked, choreographed motion: choosing GSAP/ScrollTrigger, CSS scroll timelines or View Transitions, choreography tokens, master timelines, page transitions, motion budget.
+- `references/motion-engine.md` — scroll-linked, choreographed motion: choosing GSAP/ScrollTrigger, Motion (motion.dev), CSS scroll timelines or View Transitions, choreography tokens, master timelines, page transitions, WebGL scenes (one canvas, DOM as content layer, fallbacks), motion budget.
 - `references/art-direction.md` — image inventory and one treatment for all photos, shot lists when there are none, visuals drawn from real data, type as image.
 - `references/copy.md` — headlines and scene text that carry the design; patterns, banned phrases.
 - `references/webgl.md` — the optional 3D tier: when it earns its place, stack, device tiers, fallback.
@@ -192,7 +192,9 @@ After each section: load it in the browser at desktop (1440×900) and mobile
   animations settle, at both sizes, and in light and dark. It checks
   horizontal overflow, hit areas, text contrast, focus styles, infinite
   animations / missing reduced-motion support, animated layout properties,
-  image alt/size, lazy hero images, font-display and document basics.
+  image alt/size, lazy hero images, font-display, document basics and the
+  countable AI tells (`ai*`: eyebrows, dash separators, wrapping CTAs, nav
+  height, hero length, scroll cues/badges; `visual-critique.md` §2b).
   Fix every `fail`; fix or justify every `warn`; `unverified` means a
   cross-origin stylesheet hid the rules from the script, so check that item by
   hand. The tab must be in front (a hidden tab returns an `error`). If the

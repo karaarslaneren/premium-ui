@@ -138,7 +138,7 @@ function progress(section) {
 - Without JS the section must still read as a normal list: put the sticky
   frame, the dimmed inactive screens and the hidden step bodies under
   `.armed` (added by JS), so the no-JS page shows every step stacked.
-- Screens: a flex track of `flex: 0 0 100%` panels; inactive ones `opacity:.2; scale(.9); blur(3px)`.
+- Screens: a flex track of `flex: 0 0 100%` panels; inactive ones `opacity:.3; scale(.9); blur(3px)` (≥ .25, plus `aria-hidden`).
 - Give the grid column with the track `min-width: 0`, or the track's width
   blows out the grid.
 - No ancestor of the sticky element may have `overflow: hidden`.

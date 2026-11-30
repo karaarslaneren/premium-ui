@@ -86,7 +86,39 @@ page:
 
 Keep real text real: selectable, translated, in the accessibility tree once.
 
-## 5. Check
+## 5. Many videos on one page
+
+A gallery of product clips (templates, case studies, UI loops) can carry a
+page, if only what's visible costs anything:
+
+```html
+<video muted playsinline loop preload="none" poster="clip-first-frame.avif" data-src="clip.mp4" width="640" height="400"></video>
+```
+```js
+const io = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
+  if (isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { rootMargin: '200px 0px' });
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
+```
+
+- Always a poster (the first frame, AVIF/WebP): screenshots, reduced motion
+  and slow networks see it. Under reduced motion only the poster shows; offer
+  play on hover/tap.
+- Clips are short (4–8 s), silent, ≤ 1–2 MB, 720p at most, H.264 + a
+  WebM/AV1 source; no `autoplay` attribute on more than the first screen.
+- With dozens of clips, cap how many play at once (≈ 4) and pause the rest.
+- **Product films play once, ambient clips loop.** A clip that shows
+  something happening (the case opens, the sound ripple spreads) plays once
+  when it enters the view and rests on its last frame; drop `loop` and
+  `play()` only on the first intersection. Only textures (smoke, water, a UI
+  idling) loop.
+- **Every moving clip gets a pause button.** It needs a label that says
+  what moves ("Dalga animasyonunu durdur", not "Pause"). It turns into
+  Replay when a play-once clip ends. WCAG 2.2.2 asks for a pause on
+  anything that moves for more than 5 s, and Apple's product pages put one
+  on every film.
+
+## 6. Check
 
 Look at the screenshots of the image-heavy scenes next to each other: do
 they read as one series (same grade, same crop logic, same motif)? If one

@@ -232,3 +232,20 @@ Missing ğ ş or İ as of the last check: Arvo, Atkinson Hyperlegible (no İ),
 Bagel Fat One, Fredoka, Gochi Hand, Italiana, Josefin Slab, Lilita One,
 Permanent Marker, Prata, Titan One (no İ). A missing glyph falls back to
 another font mid-word and looks broken.
+
+
+## Finding a face outside this list
+
+When no face here fits the direction, the UI UX Pro Max plugin (if
+installed) ships a Google Fonts dataset (≈1900 families with subsets,
+popularity rank and variable axes):
+
+```bash
+python3 ~/.claude/plugins/cache/ui-ux-pro-max-skill/ui-ux-pro-max/*/.claude/skills/ui-ux-pro-max/scripts/search.py "<character words>" --domain google-fonts -n 15
+```
+
+Prefer `latin-ext` families outside the top popularity ranks (the top ones
+are what every generated site uses), then confirm Turkish glyphs with
+`scripts/check-fonts.py` — `latin-ext` alone doesn't prove ğ ş ı İ. Ignore
+the plugin's style presets and `--design-system` mode: directions come from
+the product (`direction-finding.md`), never from a catalogue.
