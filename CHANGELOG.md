@@ -2,6 +2,126 @@
 
 ## Yayımlanmamış
 
+- **Bileşen özelleştirme sırası (Astryx'ten damıtıldı).**
+  - `component-craft.md`'ye "Where a change lives: the override ladder"
+    bölümü eklendi. Altı basamak var:
+    1. tema ayarları;
+    2. ham token'lar;
+    3. bileşen varyantı;
+    4. tek kullanım;
+    5. proje sarmalayıcısı (`AppButton`);
+    6. kaynağı projeye kopyalama (eject).
+  - Her basamak için Flux, shadcn, Nuxt UI, PrimeVue ve Vuetify örnekleri
+    var.
+  - Kurallar:
+    - Bir değişiklik, onu ifade edebilen ilk basamakta yapılır.
+    - Aynı tek kullanımlık düzeltme üç yerde tekrarlanıyorsa eksik bir
+      varyant vardır; 3. basamağa taşınır.
+    - Eject için kullanıcının onayı ve gerekçe gerekir.
+    - `!important` ve üretilmiş sınıf adlarına seçici yazılmaz.
+    - Raporda her değişikliğin hangi basamakta yapıldığı yazılır.
+  - Ek kurallar:
+    - Yoğun veri kartlarda değil satırlarda gösterilir.
+    - Durum dekoratif rozetle değil, nokta ya da sade metinle gösterilir.
+  - `panel-patterns.md` §1 bu merdivene bağlandı.
+
+- **Yeniden tasarım (Hallmark ve Unslop'tan damıtıldı).**
+  - Yeni `references/redesign.md`:
+    - Önce bakıp derinliğe karar verme: baştan kur, rötuş ya da dokunma.
+      "Sağlam" sonucu da geçerli bir sonuç.
+    - Asla değişmeyecekler: gerçekler, linkler, alanlar, bağlamalar,
+      handler'lar, test id'leri, yasal metin, marka.
+    - Önce/sonra envanter karşılaştırması.
+    - Düzeltme sırası: boşluk → renk → ikon → metin → tip → düzen →
+      detay → görsel → hareket. Metin tipten önce gelir, çünkü başlığın
+      uzunluğu boyutunu belirler.
+    - `verify.js` uyarıları için gerekçeli muafiyet.
+  - Yeni `scripts/inventory.js`:
+    - Önce sayfanın linklerini, formlarını, alanlarını, `wire:model` /
+      `v-model` bağlamalarını, handler'larını (`wire:click`, `@click`,
+      `hx-*`; React/Vue için sayım), test id'lerini ve başka öğelerin
+      işaret ettiği id'leri kaydeder.
+    - Sonra yeni sayfada kaybolanları `fail` / `warn` olarak listeler.
+    - Test sayfasında beklenen dört kaybın dördünü buldu. Aynı sayfaya
+      giden `#çapa` linkleri rota adı değişse de eşleşir.
+  - `SKILL.md`: kapsam tablosuna "var olan ekran" satırı eklendi. Adım 6'ya
+    envanter karşılaştırması ve piksel kontrastı eklendi.
+
+- **`verify.js` yeni kontroller (uyarı düzeyi).**
+  - `aiFold`: başlık, bir cümle ve ana eylem kaydırmadan görünüyor mu.
+  - `aiWordBudget`: tanıtım sayfasında ekran başına ~80 kelime (ekran
+    yüksekliğine göre ölçeklenir).
+  - `aiProof`: "10.000+ mutlu müşteri", "Trusted by", yıldız satırı, puan.
+    "3 kullanıcı" gibi plan limitlerine uyarı vermez.
+  - `cardInCard`: çerçeveli kart içinde çerçeveli kart. Uygulama kabuğu
+    (geniş ve yüksek tabaka) muaftır.
+  - `gridTracks`: medya ya da kod içeren çok sütunlu gridde `minmax(0, 1fr)`
+    eksikliği.
+  - `overflowClip`: html/body'de `overflow-x: hidden` (sticky'yi bozar) ve
+    akış içindeki `width: 100vw`.
+  - `visual-critique.md` §2b bu maddelerle ve dashboard kurallarıyla
+    güncellendi: her stat kartına sparkline yok, ana grafik en büyük,
+    değişim neye göre olduğunu söyler.
+
+- **Gerekçeli muafiyet (`.premium-ui/waivers.json`).**
+  - `{ check, match?, reason }`.
+  - Şunlar reddedilir: `fail` düzeyindeki kontroller, 24 karakterden kısa
+    gerekçeler, kalıp gerekçeler ("kasıtlı", "tasarım gereği", "by
+    design"…) ve aynı gerekçenin tekrarı.
+  - Üçten fazla muafiyet varsa "bu artık ev tarzı, yönün kurallarına yaz"
+    notu çıkar. Artık gerekmeyen muafiyetler `unused` olarak listelenir.
+  - `snapshot.py` dosyayı kendisi bulup uygular.
+
+- **Piksel kontrastı: `scenes.mjs --contrast`.**
+  - `verify.js`'in ölçemediği metni (görsel, gradyan ya da video üstünde)
+    alır, öğeye kaydırır ve ekran görüntüsünde harflerin arkasındaki
+    piksellerden medyanı ve en kötü çeyreği ölçer.
+  - Bağımlılık yok: PNG, Node'un zlib modülüyle çözülüyor.
+  - Öğeyi kapatan katmanı raporlar (preloader, modal). Yatay izdeki
+    öğeleri "gözle bak" olarak ayırır. Uzun intro'lar için `--wait`
+    seçeneği var.
+  - hyro.uzem.tv'de 45 metni ölçtü ve CSS kontrolünün atladığı 4 gerçek
+    kontrast hatasını buldu. Bunlardan biri tarayıcıda doğrulandı
+    (#00aeef / #eef4f8 ≈ 2.3:1).
+
+- **Yön → token kuralları (tema kataloglarından öğrenilen ilkeler).**
+  - `direction-finding.md` §2b. Hallmark'ın tema dosyaları ve Unslop'un
+    paletleri incelendi.
+  - Katalog, palet ve font listesi eklenmedi. Yalnızca yöntem eklendi:
+    - malzeme cümlesi;
+    - renk duruşu (ölçülü / kararlı / tam palet / boyanmış) ve ekrandaki
+      payı;
+    - kâğıt açıklık bantları ve kroma;
+    - yüzey adımları;
+    - mürekkep ve üç metin rolü;
+    - aksanın açıklığı ve ton stratejisi (kâğıdın tonunu yükselt ya da
+      90–130° uzaklaş);
+    - taklit edilen nesneden yazı yüzü seçimi;
+    - role göre eşleştirme;
+    - sınıfa göre izleme ve satır aralığı;
+    - tek fotoğraf işlemi;
+    - fotoğrafsız kompozisyonlar;
+    - malzemeye uyan hareket;
+    - kısa yapma listesi.
+
+- **Referans incelemesi: hyro.uzem.tv.**
+  - `high-end.md` "Studied references":
+    - Tek kaydırma değerinin her katmanı sürmesi: renk bandı, 3D ürün,
+      başlık, garnitür, ürün kartı ve nav logosunun rengi.
+    - Hero'da parçacık olarak ürün gerçekleri.
+    - Klasör sekmesi gibi yığılan içerik kartı ve sayan rakam.
+    - "Gün boyu" yatay zaman çizelgesi.
+    - Mağazanın sahnenin renk sistemini sürdürmesi.
+    - Atlanabilir intro.
+  - Zayıf noktaları yeni kontrollerle ölçüldü: reduced-motion kuralı yok,
+    `overflow-x: hidden`, 100vw, düşük kontrastlı etiketler, dev footer
+    yazısı.
+
+- **Kaynaklar** (yalnızca teknikler, kendi cümlelerimizle):
+  - Nutlope/hallmark (MIT);
+  - heydamir/unslop (CC BY 4.0, Damir Sokolovsky);
+  - meta/astryx (MIT).
+
 - **Font uyumsuzlukları.**
   - `type-library.md`'ye yeni bir "Wiring the faces" bölümü eklendi. Yedi
     kaynağı tek tek ele alıyor:

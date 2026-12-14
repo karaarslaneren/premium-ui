@@ -12,6 +12,17 @@
 // Heuristic: focus styles (confirm with the Tab key), and the countable AI
 // tells from visual-critique.md §2b (`ai*` checks, warn only), hijacked
 // scroll (`nativeScroll`) and per-letter split text (`splitText`).
+// Page shape (§10, warn only): first screen (`aiFold`), words per screen
+// (`aiWordBudget`), cards inside cards, grid tracks that can't shrink,
+// `overflow-x: hidden` / 100vw, and unverifiable proof (`aiProof`).
+//
+// Optional inputs, set before this file runs (prepend the line):
+//   window.__PUI_WAIVERS = [{ check, match?, reason }]  — the project's
+//     `.premium-ui/waivers.json`; a warn the design answers on purpose.
+//     Fails can't be waived; weak, boilerplate or reused reasons are rejected.
+//   window.__PUI_PROBE = true  — also list text whose background is an image,
+//     gradient or media (`contrastProbe`), for `scenes.mjs --contrast` to
+//     measure on real pixels.
 (() => {
   const MAX = 12; // items listed per check
   if (!innerWidth || !innerHeight || document.visibilityState === 'hidden') {
@@ -173,6 +184,7 @@
     const els = new Set();
     while (walker.nextNode()) els.add(walker.currentNode.parentElement);
     const sx = scrollX, sy = scrollY;
+    const probe = [];
     for (const el of els) {
       if (!visible(el) || el.closest('[aria-hidden="true"], script, style, noscript, svg')) continue;
       if (effectiveOpacity(el) < 0.99 || unmeasurable(el)) { skipped++; continue; } // mid-reveal, decorative, gradient/blended text
@@ -180,11 +192,22 @@
       // An off-screen failure may only look like one because whatever paints its
       // background isn't an ancestor: scroll it into view and measure what's really behind it.
       if (m && m.r < m.need && offScreen(el)) { el.scrollIntoView({ block: 'center', behavior: 'instant' }); m = measure(el); }
-      if (!m) { skipped++; continue; }
+      if (!m) {
+        skipped++;
+        // Text over an image, gradient or video: hand it to scenes.mjs --contrast,
+        // which reads the pixels behind it from a screenshot.
+        if (window.__PUI_PROBE && probe.length < 60) {
+          const r = el.getBoundingClientRect(), cs = getComputedStyle(el), c = rgba(cs.color);
+          const size = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700;
+          if (r.width >= 4 && r.height >= 4 && c.a >= 0.99) el.setAttribute('data-pui-probe', probe.length), probe.push({ sel: sel(el), x: Math.round(r.left + scrollX), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height), fg: [c.r, c.g, c.b], need: size >= 24 || (bold && size >= 18.66) ? 3 : 4.5 });
+        }
+        continue;
+      }
       checked++;
       if (m.r < m.need) items.push(`${sel(el)} ${m.r.toFixed(2)}:1 (need ${m.need}) ${m.text}`);
     }
     scrollTo({ left: sx, top: sy, behavior: 'instant' });
+    if (window.__PUI_PROBE) report.contrastProbe = probe;
     add('contrast', items.length ? 'fail' : 'pass', items, `${checked} text elements checked, ${skipped} skipped (image/gradient/media behind, gradient text, opacity < 1, or off-screen with an unknown background — scroll and re-run, and check those by eye)`);
   }
 
@@ -464,6 +487,44 @@
     }
     add('aiHero', heroItems.length ? 'warn' : 'pass', heroItems, h1 ? 'headline ≤ 2 lines, sub-text ≤ 20 words, ≤ 4 text elements' : 'no h1 found');
 
+    // First screen: headline, one sentence and the primary action are all
+    // visible before any scroll. Positions are page positions, so this holds
+    // wherever the page is scrolled to now.
+    const foldItems = [];
+    if (desktop && h1 && shown(h1)) {
+      const bottom = (el) => el.getBoundingClientRect().bottom + scrollY;
+      const hero = h1.closest('section, header, [data-scene]') || h1.parentElement;
+      const sub = [...hero.querySelectorAll('p')].find((p) => shown(p) && textOf(p) && p.getBoundingClientRect().top > h1.getBoundingClientRect().top);
+      const cta = ctas.find((el) => hero.contains(el)) || ctas[0];
+      if (bottom(h1) > innerHeight) foldItems.push(`headline ends at ${Math.round(bottom(h1))}px, below the ${innerHeight}px fold`);
+      if (sub && bottom(sub) > innerHeight) foldItems.push(`first sentence ends at ${Math.round(bottom(sub))}px (${sel(sub)})`);
+      if (!cta) foldItems.push('no primary action found near the headline');
+      else if (bottom(cta) > innerHeight) foldItems.push(`primary action ends at ${Math.round(bottom(cta))}px (${sel(cta)})`);
+    }
+    add('aiFold', foldItems.length ? 'warn' : 'pass', foldItems, desktop ? `landing pages: headline, one sentence and the primary action above the fold at ${innerWidth}×${innerHeight}; run once more at 1280×800` : 'checked only at ≥ 1024px wide');
+
+    // Proof nobody can check: counts of customers, "trusted by", star rows, scores.
+    const proofRe = [
+      /\b(trusted|used|loved|chosen) by\b/i,
+      /(tarafından (güveniliyor|tercih ediliyor|kullanılıyor)|bize güvenen|güvenen \d)/i,
+      // A count of people or companies: "10.000+", "500", "2k" — not a plan limit like "3 kullanıcı".
+      /(\d[\d.,]*\s*\+|\d{1,3}([.,]\d{3})+|\d{3,}|\d+([.,]\d)?\s*[kKbBmM]\b)\s*(mutlu |memnun |aktif )?(kullanıcı|müşteri|firma|şirket|ekip|işletme|mağaza|marka|users|customers|teams|companies|businesses|brands)/i,
+      /\b(mutlu|memnun) (kullanıcı|müşteri)|\bhappy (users|customers)/i,
+      /\b(binlerce|yüzlerce|milyonlarca|thousands of|millions of)\s+\p{L}+/iu,
+      /[★⭐]{4,}/,
+      /\b[3-5][.,]\d\s*\/\s*5\b/,
+      /(%\s?\d{2,3}([.,]\d+)?|\d{2,3}([.,]\d+)?\s?%)\s*(memnun|müşteri memnuniyeti|satisfaction|uptime|başarı)/i,
+    ];
+    const proof = [];
+    for (const el of all) {
+      if (!shown(el) || el.closest('footer [data-credits], code, pre, table, form')) continue;
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').trim();
+      if (!own) continue;
+      const t = textOf(el);
+      if (t.length <= 160 && proofRe.some((re) => re.test(t))) proof.push(`${sel(el)}`);
+    }
+    add('aiProof', proof.length ? 'warn' : 'pass', [...new Set(proof)], 'customer counts, "trusted by", star rows, scores: each must come from config, the database or the user; otherwise remove it (SKILL.md step 1)');
+
     // Phrases and badges: scroll cues, BETA/version strips, decorative "live" dots.
     const phrase = [];
     for (const el of all) {
@@ -508,7 +569,111 @@
       'per-letter spans: keep the phrase once as readable text (visually hidden span) and put aria-hidden="true" on the letters');
   }
 
+  // 10. Page shape (warn only).
+  {
+    const shown = (el) => visible(el) && !el.closest('[aria-hidden="true"], script, style, noscript, svg');
+
+    // Words per screen: landing pages read in seconds. Nav, footer, code,
+    // tables and forms don't count. Panels and docs are exempt: read the note.
+    const perScreen = Math.round(80 * innerHeight / 900);
+    const buckets = new Map();
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    while (tw.nextNode()) {
+      const el = tw.currentNode.parentElement;
+      if (!el || !shown(el) || el.closest('nav, header, footer, code, pre, table, form, [data-credits], [role=dialog]')) continue;
+      const words = (tw.currentNode.textContent.match(/\p{L}[\p{L}\p{N}'’-]*/gu) || []).length;
+      const i = Math.floor((el.getBoundingClientRect().top + scrollY) / innerHeight);
+      buckets.set(i, (buckets.get(i) || 0) + words);
+    }
+    const heavy = [...buckets].sort((a, b) => a[0] - b[0]).filter(([, n]) => n > perScreen).map(([i, n]) => `screen ${i + 1} (${i * innerHeight}–${(i + 1) * innerHeight}px): ${n} words`);
+    add('aiWordBudget', heavy.length ? 'warn' : 'pass', heavy, `landing pages: ≤ ${perScreen} words per ${innerHeight}px screen outside nav/footer; panels, docs and legal pages are exempt`);
+
+    // Cards inside cards: a framed box (border or shadow, rounded) holding another.
+    // App shells (a raised sheet ≥ 90% wide and ≥ 60% of the screen tall) may hold cards.
+    const framed = (el) => {
+      if (/^(BUTTON|INPUT|SELECT|TEXTAREA|IMG|VIDEO|IFRAME|CANVAS|PICTURE|PRE|CODE|svg)$/i.test(el.tagName)) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 160 || r.height < 80) return false;
+      const cs = getComputedStyle(el);
+      if (parseFloat(cs.borderTopLeftRadius) < 6) return false;
+      const border = parseFloat(cs.borderTopWidth) >= 1 && rgba(cs.borderTopColor).a > 0.05;
+      const shadow = cs.boxShadow !== 'none';
+      const fill = rgba(cs.backgroundColor).a > 0.05;
+      return (border || shadow) && (fill || border) && !(el.children.length === 1 && /^(IMG|VIDEO|PICTURE|IFRAME|CANVAS)$/.test(el.children[0].tagName));
+    };
+    const cards = [...document.body.querySelectorAll('*')].filter((el) => shown(el) && framed(el));
+    const nested = [];
+    for (const outer of cards) {
+      const or = outer.getBoundingClientRect();
+      if (or.width >= vw * 0.9 && or.height >= innerHeight * 0.6) continue;
+      const inner = cards.find((c) => c !== outer && outer.contains(c));
+      if (inner) nested.push(`${sel(outer)} holds ${sel(inner)}`);
+      if (nested.length >= MAX) break;
+    }
+    add('cardInCard', nested.length ? 'warn' : 'pass', nested, 'a framed card inside a framed card: drop the inner frame and group with spacing, a hairline or a surface step');
+
+    // Grid tracks that can't shrink: `1fr` means minmax(auto, 1fr), so an image,
+    // a code block or a long word widens the column past the screen.
+    const grids = [];
+    walkRules((r) => {
+      const g = r.style?.gridTemplateColumns;
+      if (!g || !r.selectorText) return;
+      const rest = g.replace(/minmax\(\s*0(px)?\s*,\s*[\d.]+fr\s*\)/g, '');
+      if (!/[\d.]+fr\b/.test(rest)) return;
+      // One column rarely fights for width; the problem is siblings sharing a row.
+      const tracks = g.replace(/repeat\(\s*(\d+)\s*,([^)]*\))*[^)]*\)/g, (m, n) => Array(+n).fill('x').join(' ')).replace(/\([^)]*\)/g, '').trim().split(/\s+/).length;
+      if (tracks < 2) return;
+      let els = []; try { els = [...document.querySelectorAll(r.selectorText)]; } catch { return; }
+      for (const el of els) {
+        const kids = [...el.children].filter((k) => getComputedStyle(k).minWidth !== '0px');
+        if (kids.some((k) => k.querySelector('img, video, picture, canvas, pre, table, iframe'))) { grids.push(`${sel(el)} grid-template-columns: ${g}`); break; }
+      }
+    });
+    add('gridTracks', grids.length ? 'warn' : 'pass', [...new Set(grids)].slice(0, MAX), 'grid columns holding media or code: use minmax(0, 1fr), or min-width: 0 on the items');
+
+    // overflow-x: hidden on html/body turns them into scroll containers, which
+    // breaks position: sticky; 100vw includes the scrollbar and overflows.
+    const clipItems = [];
+    for (const el of [document.documentElement, document.body]) if (getComputedStyle(el).overflowX === 'hidden') clipItems.push(`${el.tagName.toLowerCase()} has overflow-x: hidden: use clip`);
+    walkRules((r) => {
+      if (!r.selectorText || !/(^|\s)100vw/.test(r.style?.width || '')) return;
+      // Fixed and absolute layers (drawers, overlays) don't push the page sideways.
+      let els = []; try { els = [...document.querySelectorAll(r.selectorText)]; } catch { return; }
+      if (els.some((el) => !/fixed|absolute/.test(getComputedStyle(el).position))) clipItems.push(`${r.selectorText} width: 100vw: use 100% (100vw includes the scrollbar)`);
+    });
+    add('overflowClip', clipItems.length ? 'warn' : 'pass', [...new Set(clipItems)].slice(0, MAX), 'overflow-x: clip on html and body, never hidden; never width: 100vw');
+  }
+
+  // Waivers: a warn the design answers on purpose, with a reason that names
+  // this page. Fails can't be waived (they are the floor).
+  {
+    const list = Array.isArray(window.__PUI_WAIVERS) ? window.__PUI_WAIVERS : [];
+    const boiler = /^(intentional|by design|aesthetic|required|fine|ok|okay|on purpose|design choice|kasıtlı|bilerek|tasarım gereği|tasarım tercihi|gerekli|sorun yok|uygun|estetik)\b/i;
+    const seen = new Map(), accepted = [], rejected = [], unused = [];
+    for (const w of list) {
+      const reason = String(w?.reason || '').trim(), c = report.checks[w?.check];
+      const key = reason.toLocaleLowerCase();
+      seen.set(key, (seen.get(key) || 0) + 1);
+      let why = '';
+      if (!c) why = 'no such check';
+      else if (c.status === 'fail') why = 'fails are the floor and cannot be waived';
+      else if (reason.length < 24) why = 'reason under 24 characters';
+      else if (boiler.test(reason)) why = 'boilerplate reason: say what on this page needs it';
+      if (why) { rejected.push({ check: w?.check, why }); continue; }
+      accepted.push({ w, c, reason, key });
+    }
+    for (const { w, c, reason, key } of accepted) {
+      if (seen.get(key) > 1) { rejected.push({ check: w.check, why: 'same reason used on another waiver' }); continue; }
+      if (c.status !== 'warn' && c.status !== 'unverified') { unused.push(w.check); continue; }
+      const keep = w.match ? c.items.filter((i) => !String(i).includes(w.match)) : [];
+      if (keep.length) { c.items = keep; c.count = keep.length; c.waived = (c.waived || []).concat({ match: w.match, reason }); }
+      else { c.status = 'waived'; c.waived = [{ match: w.match, reason }]; }
+    }
+    const ok = Object.values(report.checks).filter((c) => c.waived).length;
+    if (list.length) report.waivers = { accepted: ok, rejected, ...(unused.length ? { unused: `${unused.join(', ')} pass here: delete the waiver if no page needs it` } : {}), ...(ok > 3 ? { note: `${ok} waivers: this is a house style, not an exception; write it into the direction's tokens and rules instead` } : {}) };
+  }
+
   const statuses = Object.values(report.checks).map((c) => c.status);
-  report.summary = Object.fromEntries(['fail', 'warn', 'unverified', 'pass'].map((k) => [k, statuses.filter((s) => s === k).length]));
+  report.summary = Object.fromEntries(['fail', 'warn', 'unverified', 'waived', 'pass'].map((k) => [k, statuses.filter((s) => s === k).length]));
   return report;
 })();

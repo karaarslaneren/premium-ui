@@ -221,6 +221,7 @@ ulaşabilir:
 | [`art-direction.md`](skills/premium-ui/references/art-direction.md) | Görsel envanteri, tüm fotoğraflara tek işlem (grade, duotone, grain, marka maskesi), fotoğraf yoksa çekim listesi, gerçek veriden SVG görseller, görsel olarak tipografi |
 | [`copy.md`](skills/premium-ui/references/copy.md) | Tasarımı taşıyan başlıklar: kalıplar, yasak klişeler, sahne metni düzeni |
 | [`webgl.md`](skills/premium-ui/references/webgl.md) | İsteğe bağlı 3D katmanı: ne zaman değer, three.js, cihaz kademeleri, yedek |
+| [`redesign.md`](skills/premium-ui/references/redesign.md) | Var olan bir ekranı yeniden tasarlamak: önce bakıp derinliğe karar verme (baştan / rötuş / dokunma), asla değişmeyecekler, önce/sonra envanter karşılaştırması, düzeltme sırası, `verify.js` uyarıları için gerekçeli muafiyet |
 | [`component-craft.md`](skills/premium-ui/references/component-craft.md) | Tek bileşen ailesi istendiğinde: kapsam kuralları, durum matrisi, varyantlar; input, select, checkbox, buton, tablo tarifleri |
 | [`visual-critique.md`](skills/premium-ui/references/visual-critique.md) | Panoyu ve her bölümü kullanıcıdan önce görmek: ekran görüntüsü, altı soru, düzelt ve tekrar çek |
 | [`learning.md`](skills/premium-ui/references/learning.md) | Oturumlar arası hafıza: neyin hatırlanacağı, ne zaman kaydedileceği, kuralların nasıl çıkarılacağı |
@@ -230,9 +231,10 @@ ulaşabilir:
 | [`prompt-template.md`](skills/premium-ui/references/prompt-template.md) | Doldurulacak istek şablonu |
 | [`assets/proposal-board.html`](skills/premium-ui/assets/proposal-board.html) | Öneri panosu şablonu: 3 yön, mini giriş bölümü ve panel, CSS animasyonu, sayfa kurgusu |
 | [`assets/component-board.html`](skills/premium-ui/assets/component-board.html) | Bileşen panosu şablonu: varyantlar × durumlar, açık ve koyu |
-| [`scripts/verify.js`](skills/premium-ui/scripts/verify.js) | Tarayıcıda çalışan denetim: yatay taşma, tıklama alanı, kontrast, odak, reduced-motion, görsel ve font kontrolleri (JSON rapor) |
+| [`scripts/verify.js`](skills/premium-ui/scripts/verify.js) | Tarayıcıda çalışan denetim: yatay taşma, tıklama alanı, kontrast, odak, reduced-motion, görsel ve font kontrolleri, ilk ekran, ekran başına kelime, doğrulanamayan sosyal kanıt, kart içinde kart, daralamayan grid sütunları; `.premium-ui/waivers.json` ile gerekçeli muafiyet (JSON rapor) |
 | [`scripts/study.js`](skills/premium-ui/scripts/study.js) | Referans siteyi ölçer: sahneler, sabitlenen bölümler, tip ölçeği, palet, hareket kütüphaneleri, detaylar |
-| [`scripts/scenes.mjs`](skills/premium-ui/scripts/scenes.mjs) | Kaydırmaya bağlı sayfalar için: headless Chrome'da gerçek zamanlı kaydırıp her ekranın görüntüsünü alır (Node 22+) |
+| [`scripts/scenes.mjs`](skills/premium-ui/scripts/scenes.mjs) | Kaydırmaya bağlı sayfalar için: headless Chrome'da gerçek zamanlı kaydırıp her ekranın görüntüsünü alır; `--contrast` ile görsel, gradyan ve video üstündeki metnin kontrastını gerçek piksellerden ölçer (Node 22+) |
+| [`scripts/inventory.js`](skills/premium-ui/scripts/inventory.js) | Yeniden tasarımda korunanlar: önce sayfanın linklerini, formlarını, alanlarını, bağlamalarını, handler'larını ve test id'lerini kaydeder, sonra yeni sayfada neyin kaybolduğunu listeler |
 | [`scripts/snapshot.py`](skills/premium-ui/scripts/snapshot.py) | Tarayıcı aracı yokken makinedeki Chrome ile masaüstü ve mobil ekran görüntüsü alır, `verify.js` raporunu verir |
 | [`scripts/check-fonts.py`](skills/premium-ui/scripts/check-fonts.py) | Seçilen Google Fonts yazı tiplerinde Türkçe karakterlerin (ğ ş ı İ…) gerçekten olup olmadığını kontrol eder |
 | [`scripts/learn.py`](skills/premium-ui/scripts/learn.py) | Hafıza: başta `recall`, oturum sırasında `board` / `choice` / `feedback` / `issue`, sonda `lesson`; `share` ile onaylı, anonim paylaşım |

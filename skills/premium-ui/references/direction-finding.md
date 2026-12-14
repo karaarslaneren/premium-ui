@@ -58,6 +58,108 @@ From the nouns, pick 5–6 metaphors that could carry a whole visual system
 The emphasis device is a real choice: an italic serif word is one option of
 six, not the default.
 
+## 2b. From a metaphor to tokens
+
+These are the rules behind theme catalogues that work, learnt from studying
+them. The catalogues themselves stay out: the point is to derive a new
+palette and pairing from *this* product's world every time.
+
+**Write the material sentence first.** One line, in this order: the stock
+(what the page is printed or lit on), the ink, the faces, the rules and
+corners, the photo treatment, the one signal. "Soğuk arduvaz zemin üstünde
+açık bir baskı sayfası, mavi-siyah mürekkep, yapıyı kuran bir grotesk,
+rakamlar için mono, iki çizgi kalınlığı ve keskin köşeler, fotoğraflar
+soluk, tek sinyal olarak bir grafik çizgisi." If you can't write it, the
+direction isn't decided yet.
+
+**Posture: how much of the screen is colour.** Decide it before any hex:
+
+| Posture | Footprint |
+| --- | --- |
+| Restrained | the accent is a signal under ~5% of any screen: active nav, focus, the primary control, one chart series |
+| Committed | one colour carries 30–60% of the surface as a field or a paper family; the accent stays a signal |
+| Full palette | 3–4 named colours, each with one job (e.g. orders, stock, returns) and its own footprint |
+| Drenched | the surface itself is the colour; ink and lines are derived from it |
+
+Panels used all day are almost always restrained. Two colour bands per
+page at most.
+
+**Paper (the stock).** Its lightness comes from the world's light: dark
+(OKLCH L 12–18) for night, print rooms, instruments; light (L 92–98.5) for
+daylight, paper, stationery; mid (L 35–85) only for one coloured sheet or a
+slate. Its chroma comes from the material: 0.005–0.012 for cool or neutral
+stock, 0.028–0.032 for cream, buff, manila, kraft; about 0.10 only when
+drenched. Its hue is the anchor every other neutral tints toward.
+
+**Surface steps.** Three paper steps plus one raised sheet where needed.
+Light: a card is ~2 L lighter than the page, a well 2.5–4 L darker, a deep
+well 5.5–9 L darker. Dark: each step ~3.5–4.5 L lighter, and a raised
+surface is never darker than what it sits on. Small steps are what make
+dark mode read as surfaces instead of one black.
+
+**Ink and text roles.** Never pure black or white. On light paper, ink at
+L 16–23; on dark paper, L 92–97; chroma 0.01–0.03, hue from the paper's
+family (warm ink on warm stock, cool on cool). Three text roles: primary,
+secondary (~7:1), muted pinned at ~4.5:1 and used only for meta.
+Hairlines at L 73–90 on light paper and L 27–36 on dark, or the ink at
+~8% alpha when one line must work on every surface. One heavier rule
+(2–5px) can be the firm line of the page.
+
+**Accent.** Its lightness mirrors the paper: L 45–54 with near-white text
+on light paper; L 73–80 with near-black text on dark paper; chroma
+0.15–0.21 for a signal; a "deep" variant 8–10 L darker at the same hue for
+hover and pressed. Two ways to find its hue: lift the paper's own hue
+(amber on a brown-black, terracotta on cream), or go 90–130° away from it
+(magenta on slate, brass on violet). Never the hue the category expects
+(see §1 "neighbours"). A real brand colour beats both.
+
+**Faces from the object.** Pick the display face from the object the page
+imitates, not from a mood word: a printed bill wants wood-type capitals, a
+tin label a fat slab, a lab notebook a quiet lowercase serif, a drafting
+sheet squared capitals, a card-stock toy a rounded heavy sans. Then
+`type-library.md` gives the face.
+
+**Pair by role.** Display sets structure and voice; body sets reading; an
+optional outlier (usually mono) sets only measured values: figures, units,
+code, timecodes, never labels. At most two families plus that outlier. A
+second display voice (a serif word, a script) appears once per page as a
+moment, or not at all.
+
+**Display by class.** Use weight extremes on headlines (200 or 400 for a
+hairline face, 700–800 for a heavy one), never a middle weight. Tracking
+and leading follow the class:
+
+| Display class | Tracking | Line-height |
+| --- | --- | --- |
+| regular grotesk, 500–700 | −0.02 to −0.035em | 1.02–1.08 |
+| condensed or very heavy | 0 to −0.015em | 1.0 |
+| slab | about +0.005em | 1.08 |
+| fitted uppercase on one line (never wraps) | +0.02em | down to 0.88 |
+| thin or lowercase serif | about −0.015em | 0.95–1.02, one scale step larger |
+
+**One photo treatment per page,** written as CSS on every image, the
+user's own included: natural (saturation −6 to −15 to let the page lead),
+muted, mono (contrast 30–45 for documentary or gritty voices), warm (lamp
+or low-sun worlds), duotone into the page's own ink and paper (when the
+page is "printed in one ink"), or tinted to the accent (loud poster pages
+only). Photos are few and large, a caption under each carries a fact, and
+text never sits on a photo without a 40–70% scrim.
+
+**Three non-photo compositions.** For each direction, name 3–4 sections
+built only from its material: a table set like a printed page, one chart
+set large, a timeline, a diagram, one figure set as a numeral. When the
+page has no pictures, the data is the picture (`high-end.md` §4).
+
+**Motion follows the material.** Print is still (state changes only);
+keys have press travel; card stock may have one spring on the primary
+control; glass and light may glide. One reveal style per page.
+
+**A short do-not list.** Each direction ends with 4–6 specific do-nots
+drawn from its material ("never a second ink", "never a rounded corner",
+"never a drawn ornament", "a fact not yet known prints as a muted fill,
+not an invented number"). They keep the build from drifting back to
+defaults.
+
 ## 3. Choose three that are actually different
 
 - Every pair of directions differs on **at least three axes**, and at least

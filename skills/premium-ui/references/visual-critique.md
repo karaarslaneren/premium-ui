@@ -95,6 +95,17 @@ wrong); read those results, then check the rest by eye:
   first screen that crops the next scene's top edge invites scroll better.
 - Mini product UI on boards is a real, small component with real data, not
   grey `div` bars pretending to be an app.
+- First screen at 1280×800 and 1440×900: headline, one sentence and the
+  primary action are all visible before any scroll (`aiFold`).
+- Landing copy stays near 80 words per screen outside nav and footer
+  (`aiWordBudget`); a scene that needs more is a table or a list, not prose.
+- No customer counts, "trusted by", star rows or scores unless the number
+  comes from config, the database or the user (`aiProof`).
+- No framed card inside a framed card (`cardInCard`): group with spacing,
+  a hairline or a surface step.
+- Dashboards: no sparkline on every stat card (number, label, change);
+  one main chart clearly the largest; every change says what it compares
+  to; dense data in rows, not a grid of cards.
 
 For a build in a real browser, also scroll once at 4× CPU slowdown and
 read `verify.js` → `performance`.

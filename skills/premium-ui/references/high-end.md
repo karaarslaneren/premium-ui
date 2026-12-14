@@ -382,3 +382,50 @@ never the look.
     the sub-nav stack up above the hero. They push the claim to the bottom
     of the first screen, so the "one floating layer" rule (§5) holds even
     for Apple.
+
+- **hyro.uzem.tv** (electrolyte drink, Dec 2026; one family, Montserrat
+  900; GSAP + ScrollTrigger + Lenis + three.js; 22 viewports).
+  - Hero: a WebGL bottle rises from the bottom edge between the two lines
+    of a 261 px uppercase headline (16× the body size, line-height 0.8),
+    so the product sits in the type, not beside it. The product's facts
+    float around it as labelled spheres (K⁺, Mg²⁺, B6, B12, %10) and drift
+    a little with the pointer: the particles are product truths, not
+    decoration.
+  - The signature: one scroll value drives every layer. The variant scene
+    is a 6.6-viewport track with a sticky stage, and each flavour is a
+    state. A diagonal colour band wipes across, the bottle turns to show
+    its label, the headline swaps behind a mask, the floating garnish
+    becomes that fruit, the product card (price, pack size, add to cart)
+    updates, and the nav's centre logo tab takes the flavour's colour.
+    The flavour buttons along the bottom are both the progress indicator
+    and a way to jump. Take the method: list the product's variants, make
+    them states, and let one value change colour, object, type and
+    chrome together.
+  - Ingredients: a pinned card where each fact adds a folder tab, in the
+    next flavour's colour, above the previous one, and the large number
+    counts up (%10, 702,5 mg, 132,5 mg…). The growing stack is the list.
+    Bottles drift around it, with depth-of-field blur on the near ones.
+  - "Gün boyu": a pinned horizontal track of moments (07:00, 12:30,
+    18:00, 21:00) with a progress line along the bottom. Each moment is a
+    tilted card holding the flavour for that time of day: a use-case
+    section shown as a timeline of the user's day, not as a feature grid.
+  - The shop keeps the scene's colour system (one card per flavour, each
+    in its flavour colour), so buying continues the story instead of
+    switching to a catalogue look.
+  - The preloader (stripes in the four flavour colours plus the logo) has
+    a "Geç" button. If an intro is unavoidable, it must be skippable.
+  - Weak points (measured with `verify.js` and `scenes.mjs --contrast`):
+    - No `prefers-reduced-motion` rule, and only 2 focus rules.
+    - `body { overflow-x: hidden }` and `width: 100vw` slides
+      (`overflowClip`).
+    - 12 px accent text (#00aeef on #eef4f8) is about 2.3:1, and the
+      moment numbers over the cards are 2.2 to 2.9:1. Only the pixel probe
+      found these: the CSS contrast check skips text over images and
+      cards it can't read.
+    - 38 tracked uppercase labels, all in the one display family down to
+      12 px.
+    - A giant particle wordmark in the footer (see "The footer is not a
+      signature").
+    - The intro covers the page for several seconds. In headless Chrome it
+      did not finish within 9 s.
+    - 127 words on one screen of the ingredients scene.

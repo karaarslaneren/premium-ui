@@ -14,6 +14,7 @@ Reference files (read the one the task needs, not all):
 - `references/direction-finding.md` — how to derive directions from the product's world so every project doesn't get the same look. Read before any proposal or "you choose".
 - `references/type-library.md` — faces grouped by genre with character notes, all checked for Turkish glyphs, and how to wire them (weights, latin-ext, form controls, tokens) so nothing falls back. Pick faces from here, not from memory.
 - `references/high-end.md` — the bar: scenes instead of stacked sections, the brand shape as a system, real pictures, explorable real data, chrome, choreographed motion, and the level check. Read before planning or reviewing a landing page.
+- `references/redesign.md` — an existing page or panel: look first and decide the depth (rebuild, polish, or leave it), what a redesign may never change, the before/after keeps check, the order of passes, waivers for `verify.js` warnings. Read before touching a screen that already works.
 - `references/component-craft.md` — when the request is one component family (inputs, buttons, tables…): scope rules, state matrix, variants, recipes.
 - `references/proposal-board.md` — how to propose 2–3 directions with live mini-designs before building.
 - `references/motion-catalog.md` — single animation techniques, with when to use them and drop-in code.
@@ -38,7 +39,8 @@ Bundled files:
 - `assets/proposal-board.html` — the proposal board template (step 0).
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
 - `scripts/verify.js` — the page audit run in step 6 (now with lab performance: LCP, CLS, weight, long frames).
-- `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them).
+- `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them). `--contrast` measures text over images, gradients and video on real pixels.
+- `scripts/inventory.js` — the keeps check for redesigns: records a page's links, forms, fields, bindings, handlers and test ids before, and lists what the new page lost after (`redesign.md` §3).
 - `scripts/study.js` — measures a reference site (scenes, type scale, palette, motion stack, chrome) in the browser; step 2.
 - `scripts/snapshot.py` — when there is no browser tool: headless Chrome screenshots (desktop, mobile) of a local HTML file plus the `verify.js` report.
 - `scripts/learn.py` — the memory: `recall` at the start, `board` / `choice` / `feedback` / `issue` as they happen, `lesson` at the end, `share` (opt-in) to send anonymous lessons to the skill's repo. Stored in `~/.claude/premium-ui/`, outside the plugin.
@@ -56,7 +58,8 @@ Decide what was asked, and do only that:
 
 | Request | Scope | Path |
 | --- | --- | --- |
-| "landing", "tanıtım sayfası", "siteyi yeniden tasarla" | whole page(s) | steps 0–7 |
+| "landing", "tanıtım sayfası" | whole page(s) | steps 0–7 |
+| an existing page or panel: "yeniden tasarla", "toparla", "polish", "daha profesyonel" | depth decided by looking | `redesign.md` §1 first (rebuild / polish / sound), record the keeps (§3), then steps 0–7 or only the fixes |
 | "panel", "dashboard" | app screens | steps 0–7, `panel-patterns.md` |
 | "şu bölüm", "hero'yu" | one section | skip the board unless no direction exists; build that section only |
 | "inputlar", "butonlar", "form alanları", "tablolar" | one component family | `component-craft.md` + component board; no sections, no footer, no layout changes |
@@ -197,12 +200,20 @@ After each section: load it in the browser at desktop (1440×900) and mobile
   animations / missing reduced-motion support, animated layout properties,
   image alt/size, lazy hero images, font-display, document basics and the
   countable AI tells (`ai*`: eyebrows, dash separators, wrapping CTAs, nav
-  height, hero length, scroll cues/badges; `visual-critique.md` §2b).
-  Fix every `fail`; fix or justify every `warn`; `unverified` means a
+  height, hero length, scroll cues/badges, first screen, words per screen,
+  unverifiable proof; `visual-critique.md` §2b) and the page shape (cards in
+  cards, grid tracks that can't shrink, `overflow-x: hidden`).
+  Fix every `fail`; fix every `warn`, or answer it with a waiver in
+  `.premium-ui/waivers.json` (`redesign.md` §5) — never silently; `unverified` means a
   cross-origin stylesheet hid the rules from the script, so check that item by
   hand. The tab must be in front (a hidden tab returns an `error`). If the
   browser can emulate `prefers-reduced-motion`, run it once more with it on —
   infinite loops must be 0.
+- Text over a photo, gradient or video is skipped by `contrast`: measure
+  it with `node scripts/scenes.mjs <url> --contrast` (pixels behind the
+  letters), or zoom into the screenshot and judge by eye, and say which.
+- Redesign of an existing screen: run `inventory.js` against the before
+  record (`redesign.md` §3); every `fail` is restored or reported.
 - Press Tab through the new section once: focus is visible and in order.
 - Screenshots after animations settle (reveals are mid-transition right after
   scroll — wait or force the revealed class before judging), then the

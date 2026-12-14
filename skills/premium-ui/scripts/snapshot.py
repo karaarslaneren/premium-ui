@@ -12,7 +12,8 @@ Writes to DIR (default: next to the page, in `snapshots/`):
     desktop-top.png   1440×900, what the first screen shows
     mobile.png        390 wide, full page height
 And prints the verify.js report for desktop and mobile: summary plus every
-fail/warn item. Exit code 1 if any check fails.
+fail/warn item. Exit code 1 if any check fails. Waivers in the project's
+`.premium-ui/waivers.json` (searched from the page's folder upward) are applied.
 
 Read the PNGs (they are images you can look at) and do the visual critique.
 Animations are captured at one moment (--wait, default 4000ms of virtual
@@ -82,11 +83,24 @@ def render(chrome, profile, page, width, height, wait, args):
         wrapper.unlink(missing_ok=True)
 
 
+def waivers(page):
+    """The project's .premium-ui/waivers.json, found from the page's folder upward."""
+    for d in [Path(page).resolve().parent, *Path(page).resolve().parents]:
+        f = d / ".premium-ui" / "waivers.json"
+        if f.is_file():
+            try:
+                return json.loads(f.read_text())
+            except ValueError as e:
+                sys.exit(f"{f}: not valid JSON ({e})")
+    return []
+
+
 def audit(chrome, profile, page, width, height, wait):
     """Load a copy of the page with verify.js appended; read the report from the DOM."""
     src = (HERE / "verify.js").read_text()
     hook = (
-        "<script>addEventListener('load',()=>setTimeout(()=>{let r;"
+        f"<script>window.__PUI_WAIVERS={json.dumps(waivers(page))};"
+        "addEventListener('load',()=>setTimeout(()=>{let r;"
         f"try{{r=eval({json.dumps(src)})}}catch(e){{r={{error:String(e)}}}}"
         "r.pageHeight=document.documentElement.scrollHeight;const j=JSON.stringify(r);"
         "if(parent!==window){parent.postMessage(j,'*');return}"
@@ -139,7 +153,10 @@ def brief(report):
     if "error" in report:
         return {"error": report["error"]}
     issues = {k: v["items"] for k, v in report["checks"].items() if v["status"] in ("fail", "warn")}
-    return {"summary": report["summary"], "issues": issues}
+    out = {"summary": report["summary"], "issues": issues}
+    if "waivers" in report:
+        out["waivers"] = report["waivers"]
+    return out
 
 
 def main(argv):

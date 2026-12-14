@@ -19,6 +19,8 @@ MUI...). Do NOT restyle page by page. Instead:
 
 Inspect a rendered element first (`outerHTML`) to find the real data
 attributes and classes before writing overrides.
+Steps 1–2 are rungs 1–3 of the override ladder in `component-craft.md`;
+climb past them only for a real one-off or with the user's yes to eject.
 
 Library-specific recipes (Flux, shadcn/ui, Nuxt UI, PrimeVue, Vuetify) are in
 `stacks/<your-stack>.md`.

@@ -13,7 +13,7 @@ appears. Do exactly that, at the same level a full redesign would get.
   import, raw `<input>`/`<button>` tags) and list them before changing
   anything. Change it **centrally**: the component file, the library's
   theme, or one shared class. Editing 30 pages one by one is the wrong
-  layer.
+  layer. Which central layer: the override ladder below.
 - Keep the project's existing direction: its colours, radius, fonts. If
   there is no direction, take tokens from what exists and say so. Ask only
   if the project has two conflicting styles.
@@ -23,6 +23,40 @@ appears. Do exactly that, at the same level a full redesign would get.
   which variant, then apply it.
 - Then run the usual checks on the real pages that use it (`verify.js`,
   visual critique, keyboard), at desktop and mobile, light and dark.
+
+## Where a change lives: the override ladder
+
+Every change to a library component has a right level. Too low, and
+the same fix is copied across 30 pages. Too high, and the project owns a
+fork that breaks on every upgrade. Start at the first rung that can
+express the change, and climb only when it can't:
+
+| Rung | Reach | Examples |
+| --- | --- | --- |
+| 1. Theme settings | every component | the library's own theme options: accent, radius, font, density, motion durations. shadcn `--primary` / `--radius`; Nuxt UI `app.config` `ui.colors`; PrimeVue `definePreset`; Vuetify `createVuetify({ theme })`; Flux `--color-accent` |
+| 2. Raw tokens | every component that reads that variable | the neutral scale, surface, border and ring variables, light and dark (`stacks/*.md` §1) |
+| 3. Component variant | one component, all its uses | a new or changed variant: shadcn `cva` variants in `button.tsx`; Nuxt UI `ui.button` slots/variants; PrimeVue preset `components.button`; Vuetify `defaults.VBtn`; Flux selectors on its stable `data-flux-*` attributes |
+| 4. One instance | one usage | a class or prop on a single element, for a real one-off |
+| 5. Project wrapper | where the wrapper is used | `AppButton` composes the library component with the project's defaults; the library stays untouched |
+| 6. Eject | the copied component | copy the source into the project (`php artisan flux:publish`, copying a Vue/Nuxt UI component, rewriting a shadcn file beyond its variants). Last resort: the project now maintains it through upgrades |
+
+- Read the component's documented props, slots and variants before
+  writing anything; a prop that already exists beats any override.
+  Never invent a prop or data attribute the library doesn't document.
+- The same rung-4 override on three or more elements is a missing
+  variant: move it up to rung 3.
+- A rung-6 ejection needs the user's yes and a one-line reason in the
+  report ("Flux select has no slot for the trailing icon").
+- No `!important` and no selectors on generated class names: they break
+  on the next library release. Target the stable attributes rung 3 names.
+- Report which rung each change used ("radius: rung 1; filled input
+  variant: rung 3; pricing toggle: rung 4, one place").
+
+Composition rules from the same source:
+
+- Dense data goes in rows (table, list), not a grid of cards. Cards are
+  for separate objects: widgets, a gallery, plans.
+- Status is a dot or a quiet text token, not a decorative badge.
 
 ## The state matrix (every variant shows all of them)
 
