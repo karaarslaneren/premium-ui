@@ -20,6 +20,8 @@
 //   window.__PUI_WAIVERS = [{ check, match?, reason }]  — the project's
 //     `.premium-ui/waivers.json`; a warn the design answers on purpose.
 //     Fails can't be waived; weak, boilerplate or reused reasons are rejected.
+//   window.__PUI_MARKS = true  — tag each element named in a warn or fail with
+//     data-pui-mark="<check> …", for `story.mjs` to draw redlines on.
 //   window.__PUI_PROBE = true  — also list text whose background is an image,
 //     gradient or media (`contrastProbe`), for `scenes.mjs --contrast` to
 //     measure on real pixels.
@@ -31,14 +33,19 @@
   const vw = document.documentElement.clientWidth;
   const report = { url: location.href, viewport: `${innerWidth}×${innerHeight}`, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, checks: {} };
 
+  const named = new Map(); // selector text → element, for __PUI_MARKS
   const sel = (el) => {
     if (!el || el === document) return 'document';
     let s = el.tagName.toLowerCase();
-    if (el.id) return `${s}#${el.id}`;
-    const cls = [...el.classList].filter((c) => !/[:[\]/]/.test(c)).slice(0, 3);
-    if (cls.length) s += '.' + cls.join('.');
-    const text = (el.innerText || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-    return text ? `${s} "${text}"` : s;
+    if (el.id) s = `${s}#${el.id}`;
+    else {
+      const cls = [...el.classList].filter((c) => !/[:[\]/]/.test(c)).slice(0, 3);
+      if (cls.length) s += '.' + cls.join('.');
+      const text = (el.innerText || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (text) s = `${s} "${text}"`;
+    }
+    if (window.__PUI_MARKS && el.nodeType === 1) named.set(s, el);
+    return s;
   };
   const visible = (el) => {
     const r = el.getBoundingClientRect();
@@ -48,6 +55,15 @@
   };
   const add = (name, status, items = [], note) => {
     report.checks[name] = { status, count: items.length, items: items.slice(0, MAX), ...(note ? { note } : {}) };
+    if (window.__PUI_MARKS && (status === 'warn' || status === 'fail')) {
+      for (const item of items) for (const [s, el] of named) {
+        const at = String(item).indexOf(s), before = String(item)[at - 1], after = String(item)[at + s.length];
+        if (at < 0 || (at > 0 && !/[\s(]/.test(before)) || (after !== undefined && !/[\s):,]/.test(after))) continue;
+        const had = (el.getAttribute('data-pui-mark') || '').split(' ').filter(Boolean);
+        if (!had.includes(name)) el.setAttribute('data-pui-mark', [...had, name].join(' '));
+      }
+    }
+    named.clear();
   };
 
   // Colour parsing through canvas handles rgb(), oklch(), color(), named colours.
@@ -539,6 +555,27 @@
       }
     }
     add('aiPhrases', phrase.length ? 'warn' : 'pass', phrase, 'scroll cues, BETA/version strips, decorative status dots');
+
+    // Emoji as icons: in headings, buttons, nav, labels and badges (a sparkle for "AI",
+    // a rocket for "fast"). Emoji inside running prose or user content are not counted.
+    const emoji = [];
+    for (const el of all) {
+      if (!shown(el) || !el.matches('h1, h2, h3, h4, h5, h6, a, button, label, nav *, li, dt, th, [class*=badge], [class*=pill], [class*=tag], [class*=icon]') || el.closest('[contenteditable], blockquote, .prose, article p')) continue;
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('');
+      if (/(?![©®™])\p{Extended_Pictographic}/u.test(own) && textOf(el).length <= 80) emoji.push(sel(el));
+    }
+    add('aiEmoji', emoji.length ? 'warn' : 'pass', [...new Set(emoji)], 'emoji used as icons or decoration: one line-icon set, or nothing');
+
+    // Gradient-filled headline text (background-clip: text over a gradient).
+    const gradText = [...document.querySelectorAll('h1, h2, h3, [class*=title], [class*=headline]')].filter((el) => {
+      if (!shown(el)) return false;
+      for (let p = el; p && p !== document.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if ((cs.backgroundClip === 'text' || cs.webkitBackgroundClip === 'text') && /gradient/.test(cs.backgroundImage)) return true;
+      }
+      return false;
+    });
+    add('aiGradientText', gradText.length ? 'warn' : 'pass', gradText.map((e) => sel(e)), 'gradient-filled heading text: solid ink; colour belongs to one signal, not the headline');
   }
 
   // 9. Scroll and split text (craft-baseline.md "Viewport hygiene"). Hard to see by eye.

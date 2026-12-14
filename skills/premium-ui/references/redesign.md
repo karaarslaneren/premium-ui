@@ -56,7 +56,9 @@ Whatever the depth, carry these over as they are:
    `inventory.js` in the browser (like `verify.js`) and save the JSON as
    `.premium-ui/before/<route>.json` in the project. Open closed menus and
    dialogs first if they render on demand; otherwise they aren't in the
-   record. Take the before screenshots in the same step.
+   record. Take the before screenshots in the same step; if a before → after
+   video may be wanted (§6), run `story.mjs capture … --name before` now —
+   the old screen is gone after the first edit.
 2. **After the redesign**, prepend `window.__PUI_BEFORE = <that JSON>;` to
    `inventory.js` and run it on the same route. It returns `kept` (e.g.
    `links 14/14`) and what was lost:
@@ -131,3 +133,32 @@ please the script. Write a waiver in the project's
 `snapshot.py` reads the file by itself. With a browser tool, prepend
 `window.__PUI_WAIVERS = <file contents>;` to `verify.js`. The report shows
 waived checks as `waived`, with the reason, and lists rejected waivers.
+
+## 6. Before → after video (optional)
+
+For a demo, a client update or a pull request: a 10-second clip that shows
+what changed and why, instead of two screenshots side by side.
+`scripts/story.mjs` (Node 22+, Chrome; ffmpeg for the mp4).
+
+```
+node scripts/story.mjs capture <url> --name before   # before the first edit (§3)
+node scripts/story.mjs capture <url> --name after    # same route, size and --y
+node scripts/story.mjs render --title "Sipariş paneli" [--size 1920x1080] [--lang en]
+```
+
+- The redlines are not drawn by hand: `capture` runs `verify.js` with
+  `__PUI_MARKS` and pixel contrast, and boxes only the problems a viewer
+  can see (contrast, small targets, overflow, eyebrows, dash separators,
+  unverifiable claims, emoji icons, gradient headlines, cards in cards, …).
+  At most 12; one of each kind first.
+- Timeline: the before screen settles, the marks appear one by one (~4 s),
+  a wipe reveals the after screen while the visible-issue count runs down,
+  the after screen holds. One ease-out curve, no bounce.
+- Output in `.premium-ui/story/`: `before.png`, `after.png`, their JSON,
+  `story.html` (plays in a browser) and `story.mp4`. Keep it out of git
+  unless the user wants it.
+- The count is what verify.js found, not a score. If the after page still
+  has visible issues, the video shows that number: fix them or say so; don't
+  crop the capture to hide them.
+- Both captures need the same width, height and scroll position (`--y`).
+  Long preloaders: raise `--wait`.

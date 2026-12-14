@@ -40,6 +40,7 @@ Bundled files:
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
 - `scripts/verify.js` — the page audit run in step 6 (now with lab performance: LCP, CLS, weight, long frames).
 - `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them). `--contrast` measures text over images, gradients and video on real pixels.
+- `scripts/story.mjs` — before → after video of a redesign (10 s, 1080², or 1920×1080): verify.js marks the before screen's problems with redlines, a wipe reveals the after screen, the issue count drops (`redesign.md` §6). Needs ffmpeg for the mp4; `story.html` plays without it. `scripts/cdp.mjs` is its shared Chrome/pixel code with scenes.mjs.
 - `scripts/inventory.js` — the keeps check for redesigns: records a page's links, forms, fields, bindings, handlers and test ids before, and lists what the new page lost after (`redesign.md` §3).
 - `scripts/study.js` — measures a reference site (scenes, type scale, palette, motion stack, chrome) in the browser; step 2.
 - `scripts/snapshot.py` — when there is no browser tool: headless Chrome screenshots (desktop, mobile) of a local HTML file plus the `verify.js` report.
@@ -201,7 +202,7 @@ After each section: load it in the browser at desktop (1440×900) and mobile
   image alt/size, lazy hero images, font-display, document basics and the
   countable AI tells (`ai*`: eyebrows, dash separators, wrapping CTAs, nav
   height, hero length, scroll cues/badges, first screen, words per screen,
-  unverifiable proof; `visual-critique.md` §2b) and the page shape (cards in
+  unverifiable proof, emoji as icons, gradient headline text; `visual-critique.md` §2b) and the page shape (cards in
   cards, grid tracks that can't shrink, `overflow-x: hidden`).
   Fix every `fail`; fix every `warn`, or answer it with a waiver in
   `.premium-ui/waivers.json` (`redesign.md` §5) — never silently; `unverified` means a
@@ -213,7 +214,9 @@ After each section: load it in the browser at desktop (1440×900) and mobile
   it with `node scripts/scenes.mjs <url> --contrast` (pixels behind the
   letters), or zoom into the screenshot and judge by eye, and say which.
 - Redesign of an existing screen: run `inventory.js` against the before
-  record (`redesign.md` §3); every `fail` is restored or reported.
+  record (`redesign.md` §3); every `fail` is restored or reported. If the
+  user wants to show the change, `story.mjs` makes the before → after video
+  (§6): capture the before screen before the first edit.
 - Press Tab through the new section once: focus is visible and in order.
 - Screenshots after animations settle (reveals are mid-transition right after
   scroll — wait or force the revealed class before judging), then the

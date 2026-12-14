@@ -1,0 +1,103 @@
+// Shared by scenes.mjs and story.mjs: headless Chrome over the DevTools protocol,
+// a minimal PNG decoder, and the pixel contrast measurement. No dependencies (Node 22+).
+import { spawn, execSync } from 'node:child_process';
+import { existsSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { inflateSync } from 'node:zlib';
+
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const which = (c) => { try { return execSync(`command -v ${c}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
+
+const chromePath = () => [process.env.CHROME,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  ...['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'].map(which),
+].find((p) => p && existsSync(p));
+
+// Start a headless browser with one page at width×height.
+export const browser = async (width, height) => {
+  const chrome = chromePath();
+  if (!chrome) { console.error('No Chrome/Chromium/Edge found; set CHROME=/path/to/browser'); process.exit(2); }
+  const port = 9300 + Math.floor(Math.random() * 600);
+  const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'pui-'))}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+  let target;
+  for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} }
+  if (!target) { proc.kill(); throw new Error('Chrome did not open a debugging port'); }
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => (ws.onopen = r));
+  let id = 0; const pending = new Map();
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d.result); pending.delete(d.id); } };
+  const send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const run = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+  await send('Page.enable');
+  return {
+    send, run,
+    go: async (url, wait) => { await send('Page.navigate', { url }); await sleep(wait); },
+    shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
+    // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.
+    scroll: (y) => run(`(async()=>{const a=scrollY,b=${y};for(let i=1;i<=12;i++){scrollTo(0,a+(b-a)*i/12);await new Promise(r=>setTimeout(r,40));}})()`),
+    close: () => { try { ws.close(); } catch {} proc.kill(); },
+  };
+};
+
+// Minimal PNG decoder for Chrome's screenshots (8-bit RGB / RGBA, not interlaced).
+export const decodePng = (buf) => {
+  let i = 8, width, height, type; const idat = [];
+  while (i < buf.length) {
+    const len = buf.readUInt32BE(i), name = buf.toString('latin1', i + 4, i + 8), data = buf.subarray(i + 8, i + 8 + len);
+    if (name === 'IHDR') { width = data.readUInt32BE(0); height = data.readUInt32BE(4); type = data[9]; if (data[8] !== 8 || data[12]) throw new Error('unsupported PNG'); }
+    else if (name === 'IDAT') idat.push(data);
+    else if (name === 'IEND') break;
+    i += 12 + len;
+  }
+  const bpp = type === 6 ? 4 : 3, stride = width * bpp, raw = inflateSync(Buffer.concat(idat)), px = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y++) {
+    const f = raw[y * (stride + 1)], row = y * stride, src = y * (stride + 1) + 1;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? px[row + x - bpp] : 0, b = y ? px[row - stride + x] : 0, c = x >= bpp && y ? px[row - stride + x - bpp] : 0;
+      let v = raw[src + x];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
+      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      px[row + x] = v & 255;
+    }
+  }
+  return { width, height, bpp, px };
+};
+
+const lum = ([r, g, b]) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+// Where probe element i (tagged data-pui-probe by verify.js) is now, and whether
+// another layer (a preloader, a modal, a sticky bar) covers it.
+export const locate = (b, i) => b.run(`(() => { const el = document.querySelector('[data-pui-probe="${i}"]'); if (!el) return null;
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  if (cx < 0 || cy < 0 || cx >= innerWidth || cy >= innerHeight) return { x: r.left, y: r.top, w: r.width, h: r.height, off: true };
+  const t = document.elementFromPoint(cx, cy);
+  // A decorative child of the same control (an icon, a ripple) is not a cover.
+  const own = el.parentElement?.parentElement?.contains(t) && !(t.innerText || '').trim();
+  const cover = t && !own && !el.contains(t) && !t.contains(el) ? (t.id ? t.tagName.toLowerCase() + '#' + t.id : t.tagName.toLowerCase() + (t.classList[0] ? '.' + t.classList[0] : '')) : null;
+  return { x: r.left, y: r.top, w: r.width, h: r.height, cover }; })()`);
+
+// Contrast of probe p at rect `at` in decoded screenshot img. Background pixels are
+// those clearly unlike the text colour (glyphs and their anti-aliasing drop out).
+// Returns { med, q, status: 'fail'|'warn'|'pass', line } or { unclear }.
+export const measure = (img, at, p) => {
+  if (!at) return { unclear: 'gone from the page' };
+  if (at.off) return { unclear: 'outside the viewport (horizontal track or hidden slide): check by eye' };
+  if (at.cover) return { unclear: `covered by ${at.cover} (preloader or overlay? raise --wait)` };
+  const x0 = Math.max(0, Math.round(at.x)), y0 = Math.max(0, Math.round(at.y));
+  const x1 = Math.min(img.width, Math.round(at.x + at.w)), y1 = Math.min(img.height, Math.round(at.y + at.h));
+  if (x1 - x0 < 2 || y1 - y0 < 2) return { unclear: 'not on screen' };
+  const bg = [];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const o = (y * img.width + x) * img.bpp, c = [img.px[o], img.px[o + 1], img.px[o + 2]];
+    if (Math.hypot(c[0] - p.fg[0], c[1] - p.fg[1], c[2] - p.fg[2]) > 80) bg.push(ratio(c, p.fg));
+  }
+  if (bg.length < (x1 - x0) * (y1 - y0) * 0.2) return { unclear: 'background too close to the text colour to separate (check by eye)' };
+  bg.sort((a, b) => a - b);
+  const med = bg[bg.length >> 1], q = bg[Math.floor(bg.length / 4)];
+  return { med, q, status: med < p.need - 0.05 ? 'fail' : q < p.need ? 'warn' : 'pass', line: `${p.sel}: median ${med.toFixed(2)}:1, worst quarter ${q.toFixed(2)}:1 (need ${p.need})` };
+};

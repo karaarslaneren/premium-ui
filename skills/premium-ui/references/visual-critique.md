@@ -101,6 +101,9 @@ wrong); read those results, then check the rest by eye:
   (`aiWordBudget`); a scene that needs more is a table or a list, not prose.
 - No customer counts, "trusted by", star rows or scores unless the number
   comes from config, the database or the user (`aiProof`).
+- No emoji as icons in headings, buttons, nav or labels (`aiEmoji`), and
+  no gradient fill on headline text (`aiGradientText`): one line-icon set,
+  solid ink.
 - No framed card inside a framed card (`cardInCard`): group with spacing,
   a hairline or a surface step.
 - Dashboards: no sparkline on every stat card (number, label, change);

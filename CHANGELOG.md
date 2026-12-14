@@ -2,6 +2,35 @@
 
 ## Yayımlanmamış
 
+- **Önce → sonra hikâye videosu (Unslop'tan damıtıldı).**
+  - Yeni `scripts/story.mjs`, üç adım:
+    1. `capture --name before`: ilk düzenlemeden önce çalıştırılır.
+    2. `capture --name after`: aynı sayfa, aynı boyut ve aynı kaydırma
+       konumu.
+    3. `render`: 10 saniyelik video üretir; 1080×1080 ya da 1920×1080, Türkçe
+       ya da İngilizce etiket.
+  - Kırmızı çerçeveler elle çizilmez, `verify.js` bulgularından gelir:
+    - Yalnız ekranda görülebilen sorunlar işaretlenir. En fazla 12 tane;
+      önce her türden bir tane.
+    - Metin, görsel ya da gradyan üstündeyse kontrastı piksellerden ölçülür.
+    - Çerçeveler bloğa değil metne oturur, etiketler çakışmaz.
+  - Akış: işaretler tek tek belirir, perde açılır gibi yeni ekran gelir,
+    görünür sorun sayısı düşer.
+  - Çıktı `.premium-ui/story/` klasöründe: `story.html` tarayıcıda kendi
+    kendine oynar; `story.mp4` ffmpeg ile üretilir.
+  - `redesign.md`'ye §6 eklendi. Sayı bir puan değil, bulunan sorun
+    sayısıdır; kalan sorun kırpılarak gizlenmez.
+- **`verify.js`'e iki yeni kontrol.**
+  - `aiEmoji`: başlık, buton, menü ve etiketlerde ikon yerine kullanılan
+    emoji.
+  - `aiGradientText`: gradyan dolgulu başlık metni.
+  - İsteğe bağlı `window.__PUI_MARKS`: uyarı ya da hata veren öğeleri
+    `data-pui-mark` ile işaretler.
+- **`scripts/cdp.mjs` eklendi.**
+  - Chrome bağlantısı, PNG çözücü ve piksel kontrast ölçümü artık
+    `scenes.mjs` ile `story.mjs` arasında ortak.
+  - `scenes.mjs`'in davranışı değişmedi.
+
 - **Bileşen özelleştirme sırası (Astryx'ten damıtıldı).**
   - `component-craft.md`'ye "Where a change lives: the override ladder"
     bölümü eklendi. Altı basamak var:
