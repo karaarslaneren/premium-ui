@@ -15,9 +15,13 @@
 // Page shape (§10, warn only): first screen (`aiFold`), words per screen
 // (`aiWordBudget`), cards inside cards, grid tracks that can't shrink,
 // `overflow-x: hidden` / 100vw, and unverifiable proof (`aiProof`).
+// Forms, panels, phones (§11, warn only): field labels, types and borders,
+// numbers in tables, equal stat tiles (`aiStatTiles`), unnamed charts, text
+// under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
+// transformed parent, fixed bars eating a phone screen, color-scheme.
 //
 // Optional inputs, set before this file runs (prepend the line):
-//   window.__PUI_WAIVERS = [{ check, match?, reason }]  — the project's
+//   window.__PUI_WAIVERS = [{ check, match?, page?, reason }]  — the project's
 //     `.premium-ui/waivers.json`; a warn the design answers on purpose.
 //     Fails can't be waived; weak, boilerplate or reused reasons are rejected.
 //   window.__PUI_MARKS = true  — tag each element named in a warn or fail with
@@ -112,8 +116,8 @@
       `scrollWidth ${document.documentElement.scrollWidth} vs viewport ${vw}`);
   }
 
-  // 2. Hit areas ≥ 22px. Exempt (as in WCAG 2.5.8): inline links inside running
-  // text, and small targets with enough free space — a 22×22 box centred on
+  // 2. Hit areas: fail under 22px, warn under 24 (the WCAG 2.5.8 minimum). Exempt (as in WCAG 2.5.8): inline links inside running
+  // text, and small targets with enough free space — a 24×24 box centred on
   // the target touches no other target.
   const focusables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [tabindex]:not([tabindex="-1"])')]
     .filter((el) => visible(el) && !el.disabled);
@@ -122,17 +126,17 @@
     const rects = focusables.map((el) => [el, el.getBoundingClientRect()]);
     const spaced = (el, r) => {
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      const box = { left: Math.min(r.left, cx - 11), right: Math.max(r.right, cx + 11), top: Math.min(r.top, cy - 11), bottom: Math.max(r.bottom, cy + 11) };
+      const box = { left: Math.min(r.left, cx - 12), right: Math.max(r.right, cx + 12), top: Math.min(r.top, cy - 12), bottom: Math.max(r.bottom, cy + 12) };
       return !rects.some(([o, q]) => o !== el && !o.contains(el) && !el.contains(o) && q.left < box.right && q.right > box.left && q.top < box.bottom && q.bottom > box.top);
     };
     for (const [el, r] of rects) {
-      if (Math.min(r.width, r.height) >= 22) continue;
+      if (Math.min(r.width, r.height) >= 24) continue;
       if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && (el.parentElement?.innerText || '').length > (el.innerText || '').length + 10) continue;
-      if (el.type === 'checkbox' || el.type === 'radio') { const label = el.closest('label') || (el.id && document.querySelector(`label[for="${el.id}"]`)); if (label && Math.min(label.getBoundingClientRect().height, 99) >= 22) continue; }
-      (spaced(el, r) ? roomy : items).push(`${sel(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      if (el.type === 'checkbox' || el.type === 'radio') { const label = el.closest('label') || (el.id && document.querySelector(`label[for="${el.id}"]`)); if (label && Math.min(label.getBoundingClientRect().height, 99) >= 24) continue; }
+      (spaced(el, r) || Math.min(r.width, r.height) >= 22 ? roomy : items).push(`${sel(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
     }
     add('hitAreas', items.length ? 'fail' : 'pass', items, 'targets under 22×22px that crowd other targets');
-    add('smallTargets', roomy.length ? 'warn' : 'pass', roomy, 'under 22×22px but with free space around (allowed by WCAG 2.5.8); enlarge controls you own, e.g. with padding');
+    add('smallTargets', roomy.length ? 'warn' : 'pass', roomy, 'under 24×24px (WCAG 2.5.8) with free space around, or 22–24px in a crowd; enlarge controls you own, e.g. with padding');
   }
 
   // Stylesheets we cannot read (cross-origin) make the CSS-based checks below uncertain.
@@ -167,6 +171,12 @@
         if (p !== el && MEDIA.has(p.tagName)) return null;
         const cs = getComputedStyle(p);
         if (cs.backgroundImage !== 'none') return null;
+        // A fill painted by a pseudo-element (sliding hover, tab pill) is under the
+        // text too, but its box can't be read: leave it to the pixel probe.
+        for (const w of ['::before', '::after']) {
+          const ps = getComputedStyle(p, w);
+          if (ps.content !== 'none' && ps.position === 'absolute' && ps.display !== 'none' && +ps.opacity > 0 && (rgba(ps.backgroundColor).a > 0 || ps.backgroundImage !== 'none') && parseFloat(ps.width) > p.offsetWidth * 0.5 && parseFloat(ps.height) > p.offsetHeight * 0.5) return null;
+        }
         const c = rgba(cs.backgroundColor);
         if (c.a > 0) { layers.push(c); if (c.a >= 1) { opaque = true; break; } }
       }
@@ -260,7 +270,7 @@
     const anims = document.getAnimations().filter((a) => a.playState === 'running');
     const loops = anims.filter((a) => a.effect?.getTiming().iterations === Infinity);
     // Composited or paint-only properties; anything else (width, height, top, margin, max-height…) causes layout.
-    const ok = new Set(['offset', 'composite', 'easing', 'computedOffset', 'transform', 'opacity', 'filter', 'backdropFilter', 'translate', 'scale', 'rotate', 'offsetDistance', 'offsetRotate', 'strokeDashoffset', 'strokeDasharray', 'clipPath', 'fill', 'stroke', 'boxShadow', 'textShadow', 'visibility', 'backgroundPosition', 'backgroundImage', 'maskPosition']);
+    const ok = new Set(['offset', 'composite', 'easing', 'computedOffset', 'transform', 'opacity', 'filter', 'backdropFilter', 'translate', 'scale', 'rotate', 'offsetDistance', 'offsetRotate', 'strokeDashoffset', 'strokeDasharray', 'clipPath', 'fill', 'stroke', 'boxShadow', 'textShadow', 'visibility', 'backgroundPosition', 'backgroundImage', 'maskPosition', 'display', 'overlay', 'contentVisibility']);
     const paintOnly = (k) => ok.has(k) || /Color$/.test(k) || k === 'color' || k === 'all';
     const layout = [];
     for (const a of anims) {
@@ -269,10 +279,15 @@
       const bad = [...keys].filter((k) => !paintOnly(k));
       if (bad.length) layout.push(`${sel(a.effect?.target)} animates ${bad.join(', ')}`);
     }
-    const noRule = !reducedRule && anims.length;
-    add('reducedMotion', report.reducedMotion && loops.length ? 'fail' : (noRule ? (unreadable ? 'unverified' : 'warn') : 'pass'),
-      loops.map((a) => `${sel(a.effect?.target)} ${a.animationName || a.transitionProperty || 'WAAPI'} (infinite)`),
-      `${reducedRule ? 'has' : 'no readable'} prefers-reduced-motion rule${unreadable ? ` (${unreadable} cross-origin stylesheets unreadable)` : ''}; ${anims.length} running animations, ${loops.length} infinite. Re-run with reduced motion emulated: infinite loops must be 0.`);
+    const noRule = !reducedRule && (anims.length || document.querySelector('animate, animateMotion, animateTransform'));
+    // SMIL loops don't show up in getAnimations() and ignore the media query.
+    const smil = [...document.querySelectorAll('animate, animateMotion, animateTransform')].filter((a) => {
+      const svg = a.ownerSVGElement;
+      return a.getAttribute('repeatCount') === 'indefinite' && svg && visible(svg) && !svg.animationsPaused();
+    });
+    add('reducedMotion', report.reducedMotion && (loops.length || smil.length) ? 'fail' : (noRule ? (unreadable ? 'unverified' : 'warn') : 'pass'),
+      [...loops.map((a) => `${sel(a.effect?.target)} ${a.animationName || a.transitionProperty || 'WAAPI'} (infinite)`), ...smil.map((a) => `${sel(a.ownerSVGElement)} <${a.tagName}> SMIL (infinite; svg.pauseAnimations() under reduced motion)`)],
+      `${reducedRule ? 'has' : 'no readable'} prefers-reduced-motion rule${unreadable ? ` (${unreadable} cross-origin stylesheets unreadable)` : ''}; ${anims.length} running animations, ${loops.length + smil.length} infinite. Re-run with reduced motion emulated: infinite loops must be 0.`);
     add('layoutAnimations', layout.length ? 'warn' : 'pass', layout, 'animate transform/opacity/filter/stroke-dash only');
   }
 
@@ -472,7 +487,8 @@
     // and holding at least two links (a title block isn't one).
     const nav = [...document.querySelectorAll('header, nav, [role=banner]')].find((el) => shown(el) && el.getBoundingClientRect().top < Math.min(160, innerHeight * 0.2) && el.querySelectorAll('a[href]').length >= 2);
     const navItems = [];
-    if (nav) {
+    const rail = nav && desktop && nav.getBoundingClientRect().width < vw * 0.35; // a sidebar, not a bar
+    if (nav && !rail) {
       // Measure the bar, not a closed menu panel inside it (pointer-events: none / opacity 0).
       const live = [...nav.querySelectorAll('a, button')].filter((a) => { const cs = getComputedStyle(a); return visible(a) && cs.pointerEvents !== 'none' && +cs.opacity > 0; });
       let bar = nav;
@@ -483,9 +499,9 @@
       const h = Math.round(bar.getBoundingClientRect().height);
       if (h > 80 && h < innerHeight * 0.5) navItems.push(`${sel(nav)} is ${h}px tall (> 80)`);
       const tops = live.map((a) => Math.round(a.getBoundingClientRect().top));
-      if (desktop && tops.length && Math.max(...tops) - Math.min(...tops) > 24) navItems.push('nav items sit on more than one line');
+      if (desktop && h < innerHeight * 0.5 && tops.length && Math.max(...tops) - Math.min(...tops) > 24) navItems.push('nav items sit on more than one line');
     }
-    add('aiNav', navItems.length ? 'warn' : 'pass', navItems, nav ? 'nav ≤ 80px, one line' : 'no header/nav at the top found');
+    add('aiNav', navItems.length ? 'warn' : 'pass', navItems, rail ? 'side rail: not measured' : nav ? 'nav ≤ 80px, one line' : 'no header/nav at the top found');
 
     // Hero: headline lines, sub-text length, text elements in the first screen.
     const h1 = document.querySelector('h1');
@@ -623,7 +639,10 @@
       buckets.set(i, (buckets.get(i) || 0) + words);
     }
     const heavy = [...buckets].sort((a, b) => a[0] - b[0]).filter(([, n]) => n > perScreen).map(([i, n]) => `screen ${i + 1} (${i * innerHeight}–${(i + 1) * innerHeight}px): ${n} words`);
-    add('aiWordBudget', heavy.length ? 'warn' : 'pass', heavy, `landing pages: ≤ ${perScreen} words per ${innerHeight}px screen outside nav/footer; panels, docs and legal pages are exempt`);
+    // An app screen: a tall side rail, or a data table.
+    const app = [...document.querySelectorAll('nav, aside, [role=navigation]')].some((el) => { const q = el.getBoundingClientRect(); return shown(el) && q.height >= innerHeight * 0.7 && q.width <= 360 && q.width < vw * 0.5; })
+      || [...document.querySelectorAll('table')].some((t) => t.rows.length > 5 && shown(t));
+    add('aiWordBudget', heavy.length && !app ? 'warn' : 'pass', app ? [] : heavy, app ? 'app screen (side rail or data table): not counted' : `landing pages: ≤ ${perScreen} words per ${innerHeight}px screen outside nav/footer; panels, docs and legal pages are exempt`);
 
     // Cards inside cards: a framed box (border or shadow, rounded) holding another.
     // App shells (a raised sheet ≥ 90% wide and ≥ 60% of the screen tall) may hold cards.
@@ -681,6 +700,169 @@
     add('overflowClip', clipItems.length ? 'warn' : 'pass', [...new Set(clipItems)].slice(0, MAX), 'overflow-x: clip on html and body, never hidden; never width: 100vw');
   }
 
+  // 11. Forms, panels and phones (warn only).
+  {
+    const shown = (el) => visible(el) && !el.closest('[aria-hidden="true"], [inert]');
+    const uniq = (a) => [...new Set(a)].slice(0, MAX);
+    const nameOf = (el) => (el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') || '').split(/\s+/).map((id) => id && document.getElementById(id)?.textContent || '').join(' ')).trim();
+    const bgOf = (el) => { // nearest opaque ground, or null when an image or translucency decides it
+      for (let p = el; p; p = p.parentElement) {
+        const cs = getComputedStyle(p); if (cs.backgroundImage !== 'none') return null;
+        const c = rgba(cs.backgroundColor); if (c.a > 0.98) return c; if (c.a > 0.02) return null;
+      }
+      return { r: 255, g: 255, b: 255, a: 1 };
+    };
+
+    // Fields: names, autofill, wrong types, iOS zoom, borders you can't see.
+    const fields = [...document.querySelectorAll('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=submit], [type=button], [type=reset], [type=image], [type=file], [type=color]), select, textarea')].filter(shown);
+    const form = [], zoom = [], faint = [];
+    for (const el of fields) {
+      const id = `${sel(el)}${el.name ? ` [${el.name}]` : ''}`, cs = getComputedStyle(el);
+      const search = el.type === 'search' || el.closest('[role=search]');
+      if (!nameOf(el) && !el.title && ![...(el.labels || [])].some((l) => l.textContent.trim())) form.push(`${id}: no label${el.placeholder ? ' (a placeholder is not one)' : ''}`);
+      if (/^(email|tel|password)$/.test(el.type) && !el.getAttribute('autocomplete')) form.push(`${id}: ${el.type} field without autocomplete`);
+      if (el.type === 'number' && /kart|card|iban|cvc|cvv|otp|kod|code|zip|posta|tckn|vergi|phone|telefon/i.test(`${el.name} ${el.id} ${el.autocomplete}`)) form.push(`${id}: an identifier, not a quantity: type="text" inputmode="numeric"`);
+      if (vw <= 480 && parseFloat(cs.fontSize) < 16) zoom.push(`${id} ${cs.fontSize}`);
+      // The frame may be drawn by a wrapper (icon + input in one box) or as a shadow ring.
+      const e = el.getBoundingClientRect(); let best = 0, known = !el.disabled && !el.readOnly && !search;
+      for (let p = el, i = 0; known && p && i < 4; p = p.parentElement, i++) {
+        const q = p.getBoundingClientRect(), ps = getComputedStyle(p);
+        if (p !== el && (q.height > e.height + 28 || q.width > e.width + 140)) break;
+        const ground = p.parentElement && bgOf(p.parentElement), fill = bgOf(p);
+        if (!ground || !fill) { known = false; break; }
+        const edge = parseFloat(ps.borderBottomWidth) >= 1 && ps.borderBottomStyle !== 'none' ? ratio(over(rgba(ps.borderBottomColor), ground), ground) : 1;
+        const ring = [...ps.boxShadow.matchAll(/((?:rgba?|oklch|oklab|color|lab|lch)\([^)]*\))\s+0px\s+0px\s+0px\s+[1-9]/g)].map((m) => ratio(over(rgba(m[1]), ground), ground));
+        best = Math.max(best, edge, ratio(fill, ground), ...ring);
+      }
+      if (known && best < 3) faint.push(`${id} ${best.toFixed(2)}:1`);
+    }
+    add('fieldBorder', faint.length ? 'warn' : 'pass', uniq(faint), 'the edge that shows where a field is needs 3:1; a divider colour is too faint for it'); // first: its marks need the names registered above
+    add('formFields', form.length ? 'warn' : 'pass', uniq(form), 'every field: a label, the right type, autocomplete (component-craft.md)');
+    add('inputZoom', zoom.length ? 'warn' : 'pass', uniq(zoom), vw <= 480 ? 'iOS zooms the page when a focused field is under 16px' : 'checked only at ≤ 480px wide');
+
+    // Tables: figures line up only when right-aligned with tabular numerals.
+    const nums = [];
+    for (const t of [...document.querySelectorAll('table')].filter(shown)) {
+      const rows = [...t.tBodies].flatMap((b) => [...b.rows]).filter(shown);
+      if (rows.length < 3) continue;
+      for (let i = 0; i < rows[0].cells.length; i++) {
+        const cells = rows.map((row) => row.cells[i]).filter(Boolean);
+        // Quantities only: codes, phones, dates and times stay left-aligned.
+        const qty = cells.filter((c) => /^[₺$€£%+\-−\s]*\d{1,3}([.,\s]\d{3})*([.,]\d{1,2})?\s*(₺|TL|%|\$|€)?$/.test(c.innerText.trim()));
+        if (qty.length < 3 || qty.length < cells.length * 0.7) continue;
+        const cs = getComputedStyle(qty[0]), why = [];
+        if (!/right|end/.test(cs.textAlign) && !(cs.direction === 'rtl')) why.push('not right-aligned');
+        if (!/tabular/.test(cs.fontVariantNumeric) && !/tnum/.test(cs.fontFeatureSettings) && !/mono/i.test(cs.fontFamily)) why.push('no tabular-nums');
+        if (why.length) nums.push(`column ${i + 1} (${(t.tHead?.rows[0]?.cells[i]?.innerText || qty[0].innerText).trim().slice(0, 24)}): ${why.join(', ')}`);
+      }
+    }
+    add('tableNumbers', nums.length ? 'warn' : 'pass', uniq(nums), 'quantities in tables: right-aligned, tabular-nums (panel-patterns.md §8)');
+
+    // The generic dashboard: four or more equal tiles, each a short label and one figure.
+    const tiles = [];
+    for (const p of document.querySelectorAll('main *, body > div *, [role=main] *')) {
+      const kids = [...p.children].filter(visible);
+      if (kids.length < 4 || kids.length > 8 || p.closest('table, nav, header, footer, svg')) continue;
+      const rs = kids.map((k) => k.getBoundingClientRect());
+      const row = rs.filter((q) => Math.abs(q.top - rs[0].top) < 4 && Math.abs(q.width - rs[0].width) < 4 && q.height >= 64 && q.height <= 260);
+      if (row.length < 4 || !kids.every((k) => { const x = k.innerText.trim(); return /\d/.test(x) && x.length < 90 && [...k.querySelectorAll('*'), k].some((e) => parseFloat(getComputedStyle(e).fontSize) >= 22 && /^[^\p{L}]*\d/u.test((e.innerText || '').trim())); })) continue;
+      tiles.push(`${sel(p)}: ${row.length} equal figure tiles`);
+    }
+    add('aiStatTiles', tiles.length ? 'warn' : 'pass', uniq(tiles), 'a row of equal stat tiles fits any product: choose the shape from the operator’s decision (panel-patterns.md §1, §3)');
+
+    // Charts without a name say nothing to a screen reader.
+    const charts = [...document.querySelectorAll('canvas, svg')].filter((el) => {
+      const q = el.getBoundingClientRect();
+      if (!shown(el) || q.width < 200 || q.height < 100) return false;
+      if (el.tagName !== 'CANVAS' && el.querySelectorAll('text').length < 3) return false; // illustration, logo
+      return !nameOf(el) && !el.querySelector?.(':scope > title') && !el.closest('figure')?.querySelector('figcaption, table') && !(el.closest('[role=img]') && nameOf(el.closest('[role=img]')));
+    });
+    add('chartNames', charts.length ? 'warn' : 'pass', uniq(charts.map((e) => sel(e))), 'charts: the takeaway as a caption or aria-label, plus a table view; decorative canvases need aria-hidden="true"');
+
+    // Text under 12px.
+    const tiny = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      if (tiny.length >= MAX) break;
+      if (el.closest('svg, sup, sub') || ![...el.childNodes].some((n) => n.nodeType === 3 && /\p{L}{2}/u.test(n.textContent)) || !shown(el)) continue;
+      const px = parseFloat(getComputedStyle(el).fontSize);
+      if (px < 12) tiny.push(`${sel(el)} ${px}px`);
+    }
+    add('tinyText', tiny.length ? 'warn' : 'pass', tiny, 'nothing meant to be read under 12px');
+
+    // Turkish capitals: without lang="tr" CSS prints "IPTAL" for "iptal"; tight lines collide (İ, Ğ over Ş, Ç).
+    const caps = [];
+    const turkish = /[ğışİ]/.test(document.body.innerText) || /^tr/i.test(document.documentElement.lang);
+    if (turkish) for (const el of document.body.querySelectorAll('*')) {
+      if (caps.length >= MAX) break;
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      if (own.length < 3 || !shown(el)) continue;
+      const cs = getComputedStyle(el), up = cs.textTransform === 'uppercase';
+      if (up && /i/.test(own) && !el.closest('[lang]')) caps.push(`${sel(el)}: uppercase without lang="tr"`);
+      if ((up || (own.length > 6 && own === own.toLocaleUpperCase('tr') && /\p{Lu}/u.test(own))) && parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) < 1.2) {
+        const range = document.createRange(); range.selectNodeContents(el);
+        if (new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size > 1) caps.push(`${sel(el)}: multi-line capitals at line-height ${(parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)).toFixed(2)}`);
+      }
+    }
+    add('turkishCaps', caps.length ? 'warn' : 'pass', uniq(caps), 'lang="tr" on <html> (brand names: <span lang="en">), and line-height ≥ 1.2 for multi-line capitals');
+
+    // Turkish that reads translated or bureaucratic (copy.md §8).
+    const stiff = [];
+    if (turkish) {
+      const text = document.body.innerText;
+      for (const [re, why] of [
+        [/\bbaşarıyla\b[^\n.]{0,30}/giu, 'drop "başarıyla"'],
+        [/[^\s]+m[ae]kt[ae]d[ıi]r[^\s]*/giu, 'plain verb instead of -maktadır'],
+        [/\bgerçekleştir[^\s]*/giu, 'use the real verb'],
+        [/(?<![\d.,:/'’])\b\d+\s+(sipariş|ürün|müşteri|mağaza|kullanıcı|gün|kişi|kayıt|mesaj|dosya|fatura)l[ae]r\b/giu, 'singular after a number'],
+      ]) for (const m of text.match(re) || []) stiff.push(`"${m.trim().slice(0, 48)}": ${why}`);
+    }
+    add('turkishCopy', stiff.length ? 'warn' : 'pass', uniq(stiff), 'phrases that sound translated; legal text may keep them');
+
+    // position: fixed inside a transformed (or filtered, contained) ancestor scrolls with the page.
+    const stuck = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      if (getComputedStyle(el).position !== 'fixed') continue;
+      for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.position === 'fixed') break; // moves with a fixed parent: fine
+        if (cs.transform !== 'none' || cs.translate !== 'none' || cs.scale !== 'none' || cs.rotate !== 'none' || cs.filter !== 'none' || (cs.backdropFilter || 'none') !== 'none' || cs.perspective !== 'none' || /paint|layout|strict|content/.test(cs.contain) || /transform|filter|perspective/.test(cs.willChange)) { stuck.push(`${sel(el)} inside ${sel(p)}`); break; }
+      }
+    }
+    add('fixedInTransform', stuck.length ? 'warn' : 'pass', uniq(stuck), 'the ancestor becomes the containing block, so the bar scrolls away: move it out of that wrapper');
+
+    // Fixed bars on a phone: how much of the screen is left to read.
+    if (vw <= 480) {
+      const bars = [...document.body.querySelectorAll('*')].filter((el) => /fixed|sticky/.test(getComputedStyle(el).position) && shown(el)).map((el) => [el, el.getBoundingClientRect()])
+        .filter(([, q]) => q.width >= vw * 0.8 && q.height < innerHeight * 0.5 && ((q.top <= 1 && q.bottom > 0) || (q.bottom >= innerHeight - 1 && q.top < innerHeight)));
+      const outer = bars.filter(([e]) => !bars.some(([o]) => o !== e && o.contains(e)));
+      const sum = outer.reduce((n, [, q]) => n + q.height, 0);
+      add('phoneChrome', sum > innerHeight * 0.22 ? 'warn' : 'pass', sum > innerHeight * 0.22 ? outer.map(([e, q]) => `${sel(e)} ${Math.round(q.height)}px`) : [], `fixed bars take ${Math.round(sum / innerHeight * 100)}% of the screen; keep them under ~20%`);
+    }
+
+    // Viewport meta and long words (mobile.md §3–4).
+    const phone = [], vp = document.querySelector('meta[name=viewport]')?.content || '';
+    const maxScale = parseFloat((vp.match(/maximum-scale\s*=\s*([\d.]+)/) || [])[1]);
+    if (/user-scalable\s*=\s*(no|0)/i.test(vp) || maxScale < 2) phone.push(`viewport "${vp}" blocks zoom`);
+    let safe = false; walkRules((r) => { if (/safe-area-inset/.test(r.cssText || '')) safe = true; });
+    if (safe && !/viewport-fit\s*=\s*cover/.test(vp)) phone.push('env(safe-area-inset-*) is always 0 without viewport-fit=cover');
+    if (vw <= 480) for (const h of [...document.querySelectorAll('h1, h2, h3')].filter(shown)) {
+      if (h.scrollWidth > h.clientWidth + 2 && getComputedStyle(h).display !== 'inline') phone.push(`${sel(h)}: a word is wider than its box`);
+      const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) for (const w of walk.currentNode.textContent.matchAll(/[\p{L}\p{N}]{8,}/gu)) { // a soft or hard hyphen ends the match, so those words may break
+        const range = document.createRange(); range.setStart(walk.currentNode, w.index); range.setEnd(walk.currentNode, w.index + w[0].length);
+        const tops = new Set([...range.getClientRects()].map((q) => Math.round(q.top)));
+        if (tops.size > 1 && getComputedStyle(h).hyphens !== 'auto') phone.push(`${sel(h)}: "${w[0]}" is cut without a hyphen`);
+      }
+    }
+    add('phoneBasics', phone.length ? 'warn' : 'pass', uniq(phone), 'zoom allowed, viewport-fit=cover when safe areas are used, long heading words with &shy; or a smaller size (mobile.md)');
+
+    // A dark page without color-scheme keeps white scrollbars, selects and autofill.
+    const page = bgOf(document.body);
+    const dark = page && lum(page) < 0.12;
+    const scheme = getComputedStyle(document.documentElement).colorScheme;
+    add('colorScheme', dark && !/dark/.test(scheme) ? 'warn' : 'pass', dark && !/dark/.test(scheme) ? [`page background is dark, color-scheme is "${scheme}"`] : [], 'set color-scheme: dark so native controls match');
+  }
+
   // Waivers: a warn the design answers on purpose, with a reason that names
   // this page. Fails can't be waived (they are the floor).
   {
@@ -688,6 +870,7 @@
     const boiler = /^(intentional|by design|aesthetic|required|fine|ok|okay|on purpose|design choice|kasıtlı|bilerek|tasarım gereği|tasarım tercihi|gerekli|sorun yok|uygun|estetik)\b/i;
     const seen = new Map(), accepted = [], rejected = [], unused = [];
     for (const w of list) {
+      if (w?.page && !location.href.includes(w.page)) continue; // written for another page
       const reason = String(w?.reason || '').trim(), c = report.checks[w?.check];
       const key = reason.toLocaleLowerCase();
       seen.set(key, (seen.get(key) || 0) + 1);

@@ -115,7 +115,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelec
 - **Every moving clip gets a pause button.** It needs a label that says
   what moves ("Dalga animasyonunu durdur", not "Pause"). It turns into
   Replay when a play-once clip ends. WCAG 2.2.2 asks for a pause on
-  anything that moves for more than 5 s, and Apple's product pages put one
+  anything that moves for more than 5 s, and the best product pages put one
   on every film.
 
 ## 6. Check

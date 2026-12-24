@@ -29,6 +29,7 @@ const contrast = args.includes('--contrast'), wait = +opt('wait', 3500);
 const b = await browser(w, h);
 try {
   await b.go(url, wait); // fonts, intro, first reveals (raise --wait for long preloaders)
+  if (!await b.run('Promise.race([document.fonts.ready.then(() => 1), new Promise((r) => setTimeout(r, 8000, 0))])')) console.error('web fonts still loading after 8 s: these shots may show fallback faces (raise --wait)');
   if (contrast) {
     const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
     const report = await b.run(`window.__PUI_PROBE = true; eval(${JSON.stringify(src)})`);

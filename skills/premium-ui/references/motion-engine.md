@@ -14,6 +14,7 @@ other like camera moves instead of hard cuts. This file is how.
 | Moving between pages or states (list → detail, tab → tab, filter) | **View Transitions API**, feature-detected |
 | Smooth "weighted" scrolling | **Lenis**, optional, only with GSAP or for long editorial pages |
 | React/Vue project that already ships `motion` / `framer-motion`, or UI motion (layout changes, shared elements, presence, gestures, springs) inside an app | **Motion** (motion.dev), §8 |
+| Anything the user drags, throws or can reverse halfway | the `spring()` helper in §10, or Motion springs (§8) |
 | A handful of one-shot reveals | the IntersectionObserver bootstrap in `motion-catalog.md`; no library |
 
 GSAP and Motion overlap; never ship both for the same job. Rule of thumb:
@@ -46,17 +47,34 @@ The direction sets the personality: calm (longer, no spring), mechanical
 (shorter, `steps()` or linear segments), playful (springs, overshoot).
 Write the personality in one word in the plan.
 
-**Sequence inside a scene:** eyebrow → headline (by line) → visual → body
-→ actions, each `--stagger` apart, overlapping, never waiting for the
-previous one to finish. Exits are faster than entrances (≈ 60 %).
+**Sequence inside a scene:** headline (by line) → visual → body → actions,
+each `--stagger` apart, overlapping, never waiting for the previous one to
+finish. 60–120 ms between scene parts; 30–50 ms per row when a list mounts,
+and stop adding delay after the 8th row, or the last one arrives late.
 
-**Direction carries meaning:** forward / deeper moves in from the right or
-below, back returns the way it came; a modal or popover grows from its
-trigger, not from the screen centre. A user gesture (click, scroll, Esc)
-always interrupts a running animation; nothing blocks input while it
-plays. Inactive states dimmed for storytelling stay at opacity ≥ .25 and
-get `aria-hidden` (an element at .1 reads as a rendering bug). Stagger
-60–120 ms for scene reveals; 30–50 ms per row when a list mounts.
+**Enter and exit are not mirrors.** Entering has to be noticed: ease-out,
+full distance. Leaving is already decided: ≈ 60 % of the time, half the
+distance or opacity only. Exception: what the user can push back (sheet,
+drawer) leaves along the path it came.
+
+**Direction carries meaning:** deeper moves in from the right or below, back
+returns the way it came; a menu grows from its trigger, a modal opened by a
+card from that card, never from the screen centre. Inactive states dimmed
+for storytelling stay at opacity ≥ .25 with `aria-hidden` (.1 reads as a
+rendering bug).
+
+**When not to animate.** Ask how often the same person sees it:
+
+| Frequency | Motion |
+| --- | --- |
+| Triggered from the keyboard (shortcut, command palette, arrow through a list), typing, live filtering | none: 0 ms. The hands are ahead of the eyes, so any transition reads as lag |
+| Dozens of times a day (menus, tabs, row hover, tooltips) | ≤ 150 ms, opacity or a few px. Tooltip: wait ~400 ms for the first, show its neighbours at once while one is open |
+| Now and then (dialog, sheet, toast) | `--dur-ui` or a spring |
+| Once (hero, onboarding, first success) | the signature moment |
+
+`click` fires for Enter/Space too, with `event.detail === 0`: use that to
+skip the animation. Never animate the focus ring's position, or a number the
+user is waiting to read.
 
 ## 3. GSAP + ScrollTrigger recipes
 
@@ -96,21 +114,40 @@ function pinnedScene() {
 
 - `scrub: 0.6` smooths the link to the scrollbar; `snap: 'labels'` settles
   on a meaningful state instead of between two.
+- With Lenis use `scrub: true`; easing the scroll and the scrub doubles the lag.
 - Pin with `pin: true` and let ScrollTrigger add the spacer; never pin an
   element whose ancestor has `overflow: hidden` or a transform.
 - Mobile: `mm.add('(max-width: 767px)', …)` with a shorter `end`, or no pin
   at all (stacked steps).
 
-**Image converge / scatter** (photos fly in from the edges and settle
-around a statement, as in a gallery wall):
+**A pinned scene needs a clock of its own.** If everything is scrubbed, the
+picture freezes whenever the reader stops to read, and people report "there is
+no animation". Give the scene's main object one slow, time-driven loop that
+is true to it (a boat rides, a queue ticks, a needle trembles). Scroll and
+time each own a separate element, because two writers on one `transform`
+overwrite each other: scrub the wrapper, idle the child.
 
-```js
-gsap.utils.toArray('.converge img').forEach((img, i) => {
-  gsap.from(img, { x: () => gsap.utils.random(-40, 40) + 'vw', y: () => gsap.utils.random(-30, 30) + 'vh',
-    rotate: gsap.utils.random(-12, 12), scale: .6, ease: 'none',
-    scrollTrigger: { trigger: '.converge', start: 'top bottom', end: 'center center', scrub: 1 } });
-});
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .scene.live .idle { animation: idle 7s ease-in-out infinite alternate; }
+  .scene.live .idle--b { animation-duration: 9.5s; animation-delay: -3s; }
+}
+@keyframes idle { from { transform: translate3d(0, -5px, 0) rotate(-.6deg); } to { transform: translate3d(0, 5px, 0) rotate(.6deg); } }
 ```
+```js
+const live = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)));
+document.querySelectorAll('.scene').forEach((el) => live.observe(el));
+```
+
+4–6 px and under 1°, 6–10 s, unequal periods so parts never sync up. `.live`
+stops it off-screen. Motion that runs over 5 s next to content needs a way
+to pause it (WCAG 2.2.2): offer a pause button, or stop after a few cycles.
+Stills must look right at any phase.
+
+**Image converge / scatter** (photos fly in from the edges and settle
+around a statement, as in a gallery wall): one
+`gsap.from` per image with a random offset (±40vw, ±30vh, ±12°, scale .6),
+`ease: 'none'`, all scrubbed from `top bottom` to `center center`.
 
 **Headline by lines/words:** GSAP SplitText (free) with `mask: 'lines'`,
 or split by hand into `<span>` lines; animate `yPercent: 110 → 0` with
@@ -118,10 +155,6 @@ or split by hand into `<span>` lines; animate `yPercent: 110 → 0` with
 with the phrase, and `aria-hidden="true"` on the split pieces (letters,
 or the duplicate copy a hover text-roll keeps). Otherwise screen readers
 spell "L e t ' s" or read the label twice; `verify.js` `splitText` finds it.
-
-**Velocity-aware motion:** fast flicks shouldn't trigger long
-choreography. Read `self.getVelocity()` in `onUpdate`; above ~2500 px/s,
-jump to the end state (`tl.progress(1)`) instead of playing the entrance.
 
 ## 4. Lenis (optional smooth scroll)
 
@@ -149,7 +182,7 @@ For progress bars, parallax and "reveal while crossing the viewport":
 ```css
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     .parallax { animation: drift linear both; animation-timeline: view(); }
     .read-progress { transform-origin: left; animation: grow linear both; animation-timeline: scroll(root); }
   }
@@ -159,11 +192,21 @@ For progress bars, parallax and "reveal while crossing the viewport":
 @keyframes grow { from { transform: scaleX(0); } }
 ```
 
-Browsers without support show the end state (no `@supports` match), which
-is the correct fallback. Named timelines (`scroll-timeline-name`,
-`view-timeline-name` + `timeline-scope`) let one element's scroll drive
-another's animation, enough for a simple pinned scene with `position:
-sticky`.
+Chrome 115, Safari 26, Firefox 159 (Oct 2026): still new, so keep the
+`@supports`; others show the end state. End reveals at `entry 100%`: with
+`cover 30%` a short block at the bottom of the page can never scroll far
+enough and stays half transparent. Named timelines (`view-timeline-name` +
+`timeline-scope`) let one element's scroll drive another's animation, enough
+for a simple scene pinned with `position: sticky`.
+
+**Other CSS that replaces JS** (support: MDN data, Dec 2026)
+
+| Feature | Use | Support |
+| --- | --- | --- |
+| `linear()` | a spring curve in a plain transition (§10) | all; Chrome 113, Firefox 112, Safari 17.2 |
+| `@starting-style` + `transition-behavior: allow-discrete` | enter/exit for `popover`, `<dialog>`, `display: none` (catalog, "Popover") | enter: Chrome 117, Safari 17.5, Firefox 129. Exit through `display`: Chrome 117, Safari 18, not Firefox (it just closes) |
+| `@container scroll-state(stuck: top)` | `container-type: scroll-state` on the sticky header, then a shadow (opacity of a `::after`) on its *child* once stuck | Chromium only: decoration, never layout or meaning |
+| `interpolate-size`, `calc-size()` | transitions to `height: auto` | Chromium only, and it runs layout every frame. Let the box open at once and fade the content in |
 
 ## 6. Page and state transitions (View Transitions)
 
@@ -182,23 +225,37 @@ function go(update) {
 
 Between pages of a multi-page site (Laravel, plain HTML): `@view-transition
 { navigation: auto; }` in both pages' CSS; shared elements get the same
-`view-transition-name`. Unsupported browsers just navigate. Livewire
+`view-transition-name`. Unsupported browsers just navigate (same-page: Chrome
+111, Safari 18, Firefox 144; cross-page: Chrome 126, Safari 18.2, Firefox 162).
+Livewire
 `wire:navigate`, Next.js and Nuxt have their own hooks; see the stack file.
 
 Give each transition a meaning: the clicked card's image *becomes* the
 detail hero; a tab's content slides in the direction of the tab. No
 cross-fade-everything.
 
+**It is a snapshot, so it can't be interrupted.** Clicks don't reach the page
+while it runs, and starting another one skips the first to its end. Keep it
+at `--dur-ui` or less, and never use it for something people flip back and
+forth quickly or drag.
+
 ## 7. Budget and checks
 
-- Animate only transform, opacity, filter, clip-path, and CSS variables
-  that feed them. `scrub` tweens of `width/height/top/left` are the most
-  common cause of jank on scroll.
+- **Compositor only.** `transform`, `opacity` and mostly `filter` can run
+  while the main thread is busy; `clip-path`, `stroke-dashoffset`, colours
+  and gradients repaint, so keep them to small areas and short runs.
+  Transforms on elements *inside* an SVG usually repaint too: move the
+  `<svg>` or a wrapper when it is large.
+- Blur cost grows with area × radius: animate ≤ 8 px, once, never on a
+  full-width surface. For a big soft shape, move a pre-blurred image.
 - Measure layout once (on resize), then animate with transforms (FLIP);
-  never read `getBoundingClientRect` inside a scroll/frame loop.
-- `will-change` only while animating; remove it after. Don't animate a CSS
-  custom property that many descendants inherit — each frame restyles the
-  whole subtree; animate the element's own transform instead.
+  never read `getBoundingClientRect` inside a scroll/frame loop. If a frame
+  must do both, do all reads first, then all writes.
+- `will-change` only while animating; every promoted layer costs memory
+  (width × height × 4 bytes × DPR²). Don't animate a custom property that
+  many descendants inherit: each frame restyles the whole subtree.
+- Every `requestAnimationFrame` loop has a stop condition: settled,
+  off-screen, or tab hidden (§10 stops when settled).
 - One animation system per component tree: GSAP and Motion both measure
   layout; mixing them on the same elements causes fights and jumps.
 - React: pointer and scroll values never go through `useState` (a
@@ -208,10 +265,26 @@ cross-fade-everything.
   (`toggleActions`, `ScrollTrigger.batch`).
 - After building, scroll the whole page at 4× CPU slowdown (DevTools) and
   run `verify.js` (its `performance` block). Long tasks over 50 ms during
-  scroll → simplify that scene.
+  scroll → find the cause below before cutting the scene.
 - Log the moves you used with `learn.py build` (`scroll-scrub`,
-  `pinned-steps`, `view-transition`, `smooth-scroll`, `split-lines`,
-  `image-converge`…).
+  `pinned-steps`, `view-transition`, `pointer-field`, `sheet`…).
+
+**Find the cause, don't guess.** Record in DevTools → Performance:
+
+| You see | It is | Fix |
+| --- | --- | --- |
+| Purple Layout bars every frame, "Forced reflow" | a layout property animates, or a read follows a write | transform instead; batch the reads |
+| Large "Recalculate style" | an inherited variable or a class toggled high in the tree | write to the element that moves |
+| Green Paint; Rendering → Paint flashing lights up | gradient, mask, shadow, clip-path or SVG repaint | pre-render it, animate its opacity |
+| Main thread idle, frames still dropped | GPU: blur, too many or too large layers | smaller area, fewer layers (Layers panel) |
+| Smooth alone, stutters while the page loads | JS-driven motion on a busy thread | CSS or WAAPI transform for that one |
+
+Name the script behind a slow frame (Chromium), then scroll:
+
+```js
+new PerformanceObserver((l) => l.getEntries().forEach((f) => console.log(Math.round(f.duration) + ' ms',
+  f.scripts.map((s) => `${s.sourceURL} ${s.sourceFunctionName}`)))).observe({ type: 'long-animation-frame', buffered: true });
+```
 
 ## 8. Motion (motion.dev, formerly Framer Motion)
 
@@ -220,9 +293,10 @@ from `motion/react`, vanilla JS from `motion`. If the Motion MCP server /
 `/motion` skill is installed (`npx motion-ai`), use it to look up current
 API details instead of guessing.
 
-**Springs, not durations, for UI.** Interactive things (toggles, sheets,
-drag release, tab indicators) feel physical with springs. Use the
-designer-friendly form so the personality token maps directly:
+**Springs, not durations, for UI** (why, and which one: §10). Retargeting a
+spring keeps its velocity; `drag` hands the finger's velocity over on
+release, and `onDragEnd(_, { offset, velocity })` decides where it lands.
+The personality token maps directly:
 
 ```tsx
 const spring = {
@@ -233,7 +307,7 @@ const spring = {
 // entrances that aren't interactive keep the CSS tokens: ease [.16, 1, .3, 1]
 ```
 
-Bounce above 0.3 reads as a toy; never on panels.
+`bounce` = 1 − damping of §10. Above 0.3 it reads as a toy; never on panels.
 
 **Reduced motion once, globally:**
 
@@ -257,7 +331,7 @@ this breaks the `armed` rule in SKILL.md §5. Do one of:
 **Recipes that earn the dependency:**
 
 ```tsx
-// Shared element: the tab/nav highlight slides between items
+// Shared element: the highlight slides between items
 {active && <motion.span layoutId="nav-pill" className="pill" transition={spring.mechanical} />}
 
 // Presence: list rows/toasts leave instead of vanishing (exit ≈ 60 % of enter)
@@ -270,10 +344,6 @@ const ref = useRef(null);
 const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
 const y = useTransform(scrollYProgress, [0, 1], ['-8%', '8%']);
 const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30 }); // for progress bars
-
-// Stagger children with variants (title → visual → details)
-const list = { show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } } };
-const item = { hidden: { y: 16, opacity: 0 }, show: { y: 0, opacity: 1 } };
 ```
 
 Vanilla (Laravel/Blade, plain HTML, Astro):
@@ -311,21 +381,90 @@ A 3D blob behind a headline is decoration, not a reason.
   used as textures still exist as `<img alt>` in the DOM (the texture
   source, or visually hidden); a portfolio whose work only lives in GL
   textures is invisible to search and screen readers.
-- **Canvas is decoration to assistive tech:** `aria-hidden="true"` on the
-  canvas, plus a text equivalent when the scene explains something
-  (`craft-baseline.md` §2).
-- **Pixel budget:** `renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))`
-  (2 at most); halve it while the user scrolls fast or on low-end
-  (`navigator.hardwareConcurrency <= 4`). Render on demand when nothing
-  moves; stop the loop when the tab is hidden or the canvas is off screen.
-- **Fallbacks:** no WebGL / context lost → a poster image of the scene's
-  best frame. Reduced motion → that same still frame, or the scene frozen
-  with pointer reactions only.
-- **Loading:** compress geometry (Draco/Meshopt) and textures (KTX2/Basis);
-  first screen interactive in ≤ 3 s on a mid laptop. A preloader is allowed
-  only with real progress (bytes, not a timer) and the DOM headline
-  visible underneath it (`high-end.md` §7).
+- Tiers, payload, fallbacks and canvas accessibility: `webgl.md` §3–4.
+  Lost context → the poster still. A preloader only with real progress
+  (bytes, not a timer) and the DOM headline visible underneath it.
 - **Pointer reactions** (objects that push away, follow, tilt) go behind
   `(hover: hover) and (pointer: fine)`; touch gets the idle animation.
 - Check: Performance panel at 4× CPU slowdown while scrolling, GPU < 16 ms
   per frame; `verify.js` `nativeScroll` must pass.
+
+## 10. Interruption, springs, velocity
+
+People change their mind mid-animation: they close a menu that is still
+opening, or catch a sheet as it falls. Test every toggle by reversing it
+halfway. It must turn around from where it is, without a jump or a wait.
+
+| Built with | Reversed halfway | So use it for |
+| --- | --- | --- |
+| CSS `@keyframes` | restarts from the first frame: jumps | loops and one-shot entrances |
+| CSS `transition` | continues from the current value, speed drops to 0 | hover, menus, anything ≤ 250 ms |
+| View Transition | skips to the end | navigation |
+| Spring in JS | keeps position **and** speed | drag, sheets, followers, longer toggles |
+
+**Choose the spring by what the thing is.** `response` ≈ seconds to get
+there; `damping` 1 = no overshoot, .75 = 3 %, .6 = 10 %.
+
+| Thing | response | damping |
+| --- | --- | --- |
+| Switch thumb, tab indicator, checkbox | .25 | 1 |
+| Menu, popover | .3 | 1 |
+| Sheet, drawer, large panel (heavy: it doesn't wobble) | .4–.5 | 1 |
+| Small object let go of (card, chip, pin) | .35 | .75 |
+| Something that follows the pointer | .25–.5 | .8 |
+| A celebration, in a playful direction only | .45 | .6 |
+
+Overshoot needs a cause: a throw may bounce, a click on "Save" may not.
+Opacity and colour never overshoot.
+
+```js
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+// One exact step of a damped spring: the same path at 60 and 120 Hz.
+function springStep(s, target, dt, response, damping) {
+  const w = 2 * Math.PI / response, d = s.x - target;
+  if (damping >= 1) {
+    const c = s.v + w * d, e = Math.exp(-w * dt);
+    s.x = target + (d + c * dt) * e; s.v = (s.v - w * c * dt) * e;
+  } else {
+    const wd = w * Math.sqrt(1 - damping * damping), e = Math.exp(-damping * w * dt);
+    const cos = Math.cos(wd * dt), sin = Math.sin(wd * dt), b = (s.v + damping * w * d) / wd;
+    s.x = target + e * (d * cos + b * sin);
+    s.v = e * (s.v * cos - (d * wd + damping * w * b) * sin);
+  }
+}
+function spring(x, write, { response = .3, damping = 1 } = {}) { // px
+  const s = { x, v: 0 }; let target = x, raf = 0, last = 0, rest = null;
+  const stop = (t) => { cancelAnimationFrame(raf); raf = 0; s.x = target = t; s.v = 0; write(t); };
+  const tick = (now) => {
+    springStep(s, target, Math.min(.064, (now - last) / 1000), response, damping); last = now;
+    if (Math.abs(s.x - target) < .1 && Math.abs(s.v) < 1) { stop(target); rest?.(); return; } // the loop sleeps
+    write(s.x); raf = requestAnimationFrame(tick);
+  };
+  return {
+    get x() { return s.x; },
+    // New target, same position and velocity. Pass v only when a finger lets go.
+    to(t, { v = s.v, onRest = null, response: r = response } = {}) {
+      target = t; rest = onRest; s.v = v; response = r;
+      if (still.matches) { stop(t); rest?.(); return; }
+      if (raf) return;
+      if (s.x === t && !v) { rest?.(); return; } // already there
+      last = performance.now(); raf = requestAnimationFrame(tick);
+    },
+    hold(t) { rest = null; stop(t); }, // the finger owns it
+  };
+}
+```
+
+The loop sleeps once settled. Hand-off rule: on release pass the finger's
+velocity in px/s (`to(target, { v })`); starting from 0 makes the object
+visibly stop in the hand first. `motion-catalog.md` uses this for the
+pointer field, the magnetic button and the sheet.
+
+**The same curve in CSS**, when nothing needs velocity: sample `springStep`
+at ~20 even steps from 0 to 1 into `linear(…)`. Duration belongs to the
+curve: `response × 1.2` for damping 1, `response × .85 / damping` below. For
+.35 / .75 (a small object lands):
+
+```css
+transition: transform 397ms linear(0, .058, .191, .353, .514, .657, .775, .867, .933, .978, 1.005, 1.021, 1.027, 1.028, 1.026, 1.021, 1.017, 1.012, 1.009, 1);
+```

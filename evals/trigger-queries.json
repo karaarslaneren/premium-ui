@@ -1,7 +1,7 @@
 [
-  {"query": "bu laravel projesinin tanıtım sayfası çok amatör duruyor, stripe.com gibi animasyonlu premium bir landing istiyorum ama birebir kopya olmasın", "should_trigger": true},
-  {"query": "Our Next.js SaaS (app/ router, shadcn) has a dashboard that's just three grey placeholder boxes. Can you redesign the whole admin panel so it feels like Linear — real stats, nicer shell, subtle motion?", "should_trigger": true},
-  {"query": "https://www.framer.com/ bu tarzda bir giriş sayfası yap bizim kargo takip ürünümüz için, fiyatlar config/plans.ts'te", "should_trigger": true},
+  {"query": "bu laravel projesinin tanıtım sayfası çok amatör duruyor, beğendiğim büyük siteler gibi animasyonlu premium bir landing istiyorum ama birebir kopya olmasın", "should_trigger": true},
+  {"query": "Our Next.js SaaS (app/ router, shadcn) has a dashboard that's just three grey placeholder boxes. Can you redesign the whole admin panel so it feels fast and crafted — real stats, nicer shell, subtle motion?", "should_trigger": true},
+  {"query": "https://example.com/ bu tarzda bir giriş sayfası yap bizim kargo takip ürünümüz için, fiyatlar config/plans.ts'te", "should_trigger": true},
   {"query": "panel çok sıkıcı, profesyonel ve şık görünsün istiyorum. sidebar, dashboard, liste sayfaları hepsi. flux kullanıyoruz", "should_trigger": true},
   {"query": "can you make our pricing + how-it-works sections on the marketing site animated? like scroll-pinned steps and a plan finder slider. vue 3 + nuxt", "should_trigger": true},
   {"query": "sitemizi baştan yeniden tasarla, modern olsun. önce bana birkaç farklı tasarım yönü göster sonra seçtiğimi yaparsın", "should_trigger": true},

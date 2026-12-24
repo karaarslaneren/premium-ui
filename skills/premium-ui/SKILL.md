@@ -1,6 +1,6 @@
 ---
 name: premium-ui
-description: Designs premium, product-specific interfaces with purposeful motion — landing pages AND app panels/dashboards/admin screens — inside an existing project. First studies the codebase (product, real prices/limits, stack) and proposes 2–3 design directions as live mini-designs plus concrete improvement suggestions, then builds the chosen one and audits it in a browser. Also handles one component family across the project ("sadece inputlar", "butonları premium yap", "tablo tasarımı") with variants and full state coverage. Use whenever the user wants a whole page, section set, panel or component family to look and move better — "premium", "profesyonel", "animasyonlu", "şık", "modern", "yeniden tasarla", a landing/tanıtım sayfası, a dashboard or panel redesign — or points at a reference site and says "bu tarzda" / "like this", even if they don't say "design". Do NOT use it for a one-value tweak (one colour, one spacing fix, a typo), pure backend work, generating images/logos/brand kits, slide decks, or charts on their own — handle those directly or with the matching skill.
+description: Designs premium, product-specific interfaces with purposeful motion — landing pages AND app panels/dashboards/admin screens — inside an existing project. First studies the codebase (product, real prices/limits, stack) and proposes 2–3 design directions as full-size live first screens plus concrete improvement suggestions, then builds the chosen one and audits it in a browser. Also handles one component family across the project ("sadece inputlar", "butonları premium yap", "tablo tasarımı") with variants and full state coverage. Use whenever the user wants a whole page, section set, panel or component family to look and move better — "premium", "profesyonel", "animasyonlu", "şık", "modern", "yeniden tasarla", a landing/tanıtım sayfası, a dashboard or panel redesign — or points at a reference site and says "bu tarzda" / "like this", even if they don't say "design". Do NOT use it for a one-value tweak (one colour, one spacing fix, a typo), pure backend work, generating images/logos/brand kits, slide decks, or charts on their own — handle those directly or with the matching skill.
 ---
 
 # Premium UI
@@ -15,14 +15,15 @@ Reference files (read the one the task needs, not all):
 - `references/type-library.md` — faces grouped by genre with character notes, all checked for Turkish glyphs, and how to wire them (weights, latin-ext, form controls, tokens) so nothing falls back. Pick faces from here, not from memory.
 - `references/high-end.md` — the bar: scenes instead of stacked sections, the brand shape as a system, real pictures, explorable real data, chrome, choreographed motion, and the level check. Read before planning or reviewing a landing page.
 - `references/redesign.md` — an existing page or panel: look first and decide the depth (rebuild, polish, or leave it), what a redesign may never change, the before/after keeps check, the order of passes, waivers for `verify.js` warnings. Read before touching a screen that already works.
-- `references/component-craft.md` — when the request is one component family (inputs, buttons, tables…): scope rules, state matrix, variants, recipes.
-- `references/proposal-board.md` — how to propose 2–3 directions with live mini-designs before building.
+- `references/component-craft.md` — when the request is one component family (inputs, buttons, tables…): scope rules, state matrix, variants, recipes, form flow, choosing the control, native overlays.
+- `references/proposal-board.md` — when a board is needed, how to propose two (at most three) directions as full-size first screens with the project's real assets, and what to do after a rejection.
 - `references/motion-catalog.md` — single animation techniques, with when to use them and drop-in code.
-- `references/motion-engine.md` — scroll-linked, choreographed motion: choosing GSAP/ScrollTrigger, Motion (motion.dev), CSS scroll timelines or View Transitions, choreography tokens, master timelines, page transitions, WebGL scenes (one canvas, DOM as content layer, fallbacks), motion budget.
+- `references/motion-engine.md` — scroll-linked, choreographed motion: choosing GSAP/ScrollTrigger, Motion (motion.dev), CSS scroll timelines or View Transitions, choreography tokens, master timelines, page transitions, WebGL scenes (one canvas, DOM as content layer, fallbacks), motion budget. Also interruption and springs by object (§10), when not to animate, modern CSS support, jank diagnosis.
 - `references/art-direction.md` — image inventory and one treatment for all photos, shot lists when there are none, visuals drawn from real data, type as image.
-- `references/copy.md` — headlines and scene text that carry the design; patterns, banned phrases.
+- `references/copy.md` — headlines and scene text that carry the design; buttons, errors, empty states; Turkish grammar in templates and phrases that sound translated.
+- `references/mobile.md` — designing the phone version: recomposing scenes, svh/dvh, Turkish words at phone width, thumb reach and bottom bars, keyboard, sheets, strips, tables, touch, phone motion; its own level check and test list. Read when planning any page or panel.
 - `references/webgl.md` — the optional 3D tier: when it earns its place, stack, device tiers, fallback.
-- `references/panel-patterns.md` — app shell, dashboard, tables, forms, empty states, theming a component library.
+- `references/panel-patterns.md` — app screens: the overview's shape from the operator's job, density, the panel's signature, charts, tables, finding, list → detail, settings, live data, roles, dark ladder, keyboard; its own level check. Read before any panel work.
 - `references/craft-baseline.md` — type/spacing scales, accessibility, performance budget, copy, loading/empty/error states.
 - `references/visual-critique.md` — how to look at the board and each built section (screenshots, six questions, fix and re-shoot) before the user sees it.
 - `references/learning.md` — the skill's memory across sessions: recall what earlier boards used and what went wrong, log choices and feedback, distil lessons. Read at the start of every session.
@@ -39,6 +40,7 @@ Bundled files:
 - `assets/proposal-board.html` — the proposal board template (step 0).
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
 - `scripts/verify.js` — the page audit run in step 6 (now with lab performance: LCP, CLS, weight, long frames).
+- `scripts/probe.mjs` — one command for all conditions (Node 22+): `verify.js` at 1440, 375 and 360×640, light, dark and reduced motion, a Tab walk, and which text is missing without JavaScript. Reports only problems, with a first-screen PNG each.
 - `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them). `--contrast` measures text over images, gradients and video on real pixels.
 - `scripts/story.mjs` — before → after video of a redesign (10 s, 1080², or 1920×1080): verify.js marks the before screen's problems with redlines, a wipe reveals the after screen, the issue count drops (`redesign.md` §6). Needs ffmpeg for the mp4; `story.html` plays without it. `scripts/cdp.mjs` is its shared Chrome/pixel code with scenes.mjs.
 - `scripts/inventory.js` — the keeps check for redesigns: records a page's links, forms, fields, bindings, handlers and test ids before, and lists what the new page lost after (`redesign.md` §3).
@@ -72,12 +74,15 @@ for. Mention extra ideas in one line at the end instead.
 
 Unless the user has already fixed a direction (or says "just build it"),
 start with proposals: study the project read-only, then show a **proposal
-board** — 2–3 distinct directions as live mini-designs (palette, type, a mini
-hero and a mini panel with the signature animation running) plus a list of
+board** — two distinct directions (a third only if it is a different kind of
+answer) as full-size first screens with the project's real logo, pictures and
+numbers, a panel piece and the signature animation running, plus a list of
 concrete, project-specific improvements ("Bu projede önerdiklerim"). Ask the
 user to pick a direction and which improvements to include, then continue.
 Find the directions with `references/direction-finding.md`, then follow
-`references/proposal-board.md`.
+`references/proposal-board.md`; its §0 says when to skip the board and §5 what
+to do when one is rejected. Vague words ("kurumsal", "premium", "sade") are
+decoded first, with `direction-finding.md` §1b.
 
 ### 1. Understand the product before designing anything
 
@@ -102,9 +107,11 @@ indirim" only if the config or the user says so. Read them from config/DB, or le
 When the user gives a reference site: measure it with `scripts/study.js`
 and screenshots (`high-end.md`, "Studying a reference"), then study its
 *quality* (scene rhythm, scale jump, motion timing, restraint), not its
-*costume*. Do not copy its palette,
-fonts, shapes or layout. Users reliably reject a re-skin of the reference
-("yine çok benzer oldu"). Write one sentence describing what you take from it
+*costume*. First find out which they mean: the same layout or the same
+level (`direction-finding.md` §1b). Layout: keep the structure
+recognisable, with their brand, content and more depth. Level, or no answer:
+do not copy its palette, fonts, shapes or layout; a re-skin of the
+reference gets rejected ("yine çok benzer oldu"). Write one sentence describing what you take from it
 and one describing how this product's look will differ, before coding.
 
 ### 3. Pick one direction and set tokens first
@@ -115,8 +122,8 @@ quickly, in your head — instead of reaching for a familiar look; say in one
 sentence which part of the product's world it comes from. Then define tokens
 before any component:
 
-- Colours: background, raised surface, ink, muted text, line, one brand accent,
-  one secondary "event" colour (e.g. orders = orange). Light and dark values.
+- Colours: background, raised surface, ink, muted text, a faint divider, a
+  control border (3:1), one brand accent, one secondary "event" colour (e.g. orders = orange). Light and dark values.
 - Type: one face for UI (from `type-library.md`), and one emphasis device chosen with the direction
   (weight contrast, colour, case/tracking, a second face, highlight…) used
   sparingly in headings. Tracking and line-height follow the face — tight
@@ -146,17 +153,23 @@ page — see `panel-patterns.md`.
 Landing page: there is no standard section order. Write the **scene
 plan** from `high-end.md` §1 first (5–8 scenes, the visitor's question each
 answers, composition, what moves, real data), with no two adjacent scenes
-alike and nothing from `recall`'s recently used moves without a reason.
+alike and nothing from `recall`'s recently used moves without a reason. When the user
+named the sections, those are the scenes: make them stronger, don't add more.
 Pricing, FAQ, logos, a carousel, a calculator or a big footer wordmark are
 options for a specific need, never defaults. The footer is navigation,
 contact and legal; see `high-end.md` "The footer is not a signature".
 Log the plan with `learn.py build` once it's agreed (`learning.md` §2).
 
-Panel: shell (sidebar on background, page as a raised sheet) → overview
-dashboard with real data → list/detail pages inherit from the theme.
+Panel: write the screen plan first (`panel-patterns.md` §1: who, which
+decision, next action, real data) → frame → the overview in the shape that
+decision needs → list and detail screens. A greeting, a row of equal stat
+tiles, a chart and a "recent" list is the generic answer, not a start.
+
+Phone: give every scene and screen its own phone form while planning
+(`mobile.md` §1), not after the desktop version is finished.
 
 For every component, design its loading, empty, error and limit states and
-write real microcopy for them (`craft-baseline.md` §4–5) — defaults are where
+write real microcopy for them (`craft-baseline.md` §4–5, `copy.md` §6–8) — defaults are where
 premium falls apart.
 
 Show the user each meaningful step; ask for feedback on a section rather than
@@ -187,12 +200,15 @@ dependency. Build the signature moment from its three-frame storyboard.
 - Pause/avoid work off-screen (IntersectionObserver), batch scroll work in
   `requestAnimationFrame`.
 - Stagger lists 60–120ms. Durations: micro 200–400ms, reveals 700–1100ms.
-- Every interactive control needs a ≥ 22px hit area (see pitfalls).
+- Every interactive control needs a ≥ 24px hit area, 44px for primary actions on touch.
 
 ### 6. Verify in a real browser — always
 
 After each section: load it in the browser at desktop (1440×900) and mobile
-(375×812). Check:
+(375×812). Before showing the result, run `node scripts/probe.mjs <url>` once:
+it covers the first bullet in every condition, the Tab walk and the no-JS
+check. It judges nothing visual; a chart with missing bars passes it, so look
+at the screenshots too. Check:
 
 - Run `scripts/verify.js` in the page (read the file and pass its contents
   to the browser tool's JavaScript runner; the result is a JSON report) after
@@ -203,7 +219,9 @@ After each section: load it in the browser at desktop (1440×900) and mobile
   countable AI tells (`ai*`: eyebrows, dash separators, wrapping CTAs, nav
   height, hero length, scroll cues/badges, first screen, words per screen,
   unverifiable proof, emoji as icons, gradient headline text; `visual-critique.md` §2b) and the page shape (cards in
-  cards, grid tracks that can't shrink, `overflow-x: hidden`).
+  cards, grid tracks that can't shrink, `overflow-x: hidden`), plus forms,
+  tables, equal stat tiles, chart names, Turkish capitals and copy, fixed
+  bars and phone basics.
   Fix every `fail`; fix every `warn`, or answer it with a waiver in
   `.premium-ui/waivers.json` (`redesign.md` §5) — never silently; `unverified` means a
   cross-origin stylesheet hid the rules from the script, so check that item by
@@ -226,6 +244,9 @@ After each section: load it in the browser at desktop (1440×900) and mobile
 - Interactive pieces with **real pointer drags/clicks**, not only by setting
   values in JS (a JS `.value =` can pass while a real drag fails).
 - Light and dark mode for panels.
+- Score the level check that fits: `high-end.md` for pages,
+  `panel-patterns.md` for panels, `mobile.md` for the phone version. Under
+  12/16, fix the lowest rows before showing it; report the score in one line.
 - Run the project's tests; add tests for any new logic (calculators, plan
   matching, dashboard queries scoped to the tenant/user).
 

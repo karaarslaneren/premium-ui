@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+// premium-ui probe: one command for everything a single screenshot can't show.
+// Loads the page in several conditions at once and reports only what is wrong.
+//
+//   node probe.mjs <url> [--out DIR] [--wait 2500] [--waivers .premium-ui/waivers.json]
+//
+// 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
+//    Dark runs are dropped (and said so) when the page looks the same in both themes.
+// 2. Tab walk at 1440 and 375: controls without a visible focus change, focus on
+//    something invisible or covered, focus that jumps back up, focus that gets stuck.
+// 3. No JavaScript: text that never appears without it.
+// Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
+// http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
+// Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { browser, sleep } from './cdp.mjs';
+
+const args = process.argv.slice(2);
+const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
+const url = args.find((a) => /^(https?|file):/.test(a));
+if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
+const out = opt('out', 'probe'), wait = +opt('wait', 2500);
+const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
+const waivers = opt('waivers') ? JSON.parse(readFileSync(opt('waivers'), 'utf8')) : [];
+mkdirSync(out, { recursive: true });
+
+const open = async (w, h, { dark, reduced, noJs } = {}) => {
+  const b = await browser(w, h);
+  await b.send('Emulation.setEmulatedMedia', { features: [
+    { name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' },
+    { name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
+  if (noJs) await b.send('Emulation.setScriptExecutionDisabled', { value: true });
+  await b.go(url, 100);
+  for (let i = 0; i < 80 && !(await b.run('location.href !== "about:blank" && document.readyState === "complete"')); i++) await sleep(150); // slow CDN fonts
+  await sleep(wait);
+  if (!noJs) await b.run('Promise.race([document.fonts.ready.then(() => 1), new Promise((r) => setTimeout(r, 6000))])');
+  return b;
+};
+// Visible text, one entry per text node: what a visitor can read. Scrolls through first so reveals run.
+const TEXT = `(() => { const seen = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const t = w.currentNode.textContent.trim().replace(/\\s+/g, ' '), e = w.currentNode.parentElement;
+    if (t.length < 3 || e.closest('script, style, noscript, template, [aria-hidden="true"]')) continue;
+    if (e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 1) seen.push(t.slice(0, 60)); }
+  return seen; })()`;
+const LOOK = `(() => { const c = (e) => { const s = getComputedStyle(e); return s.backgroundColor + s.color; }; return [document.documentElement, document.body, ...document.querySelectorAll('main, section, header, h1, p')].slice(0, 40).map(c).join('|'); })()`;
+
+const audit = async (name, w, h, media) => {
+  const b = await open(w, h, media);
+  try {
+    const look = await b.run(LOOK);
+    writeFileSync(join(out, `${name}.png`), await b.shot());
+    const r = await b.run(`window.__PUI_WAIVERS = ${JSON.stringify(waivers)}; eval(${JSON.stringify(verify)})`);
+    if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)' };
+    const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
+    return { name, look, fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
+  } finally { b.close(); }
+};
+
+const tab = async (w, h) => {
+  const b = await open(w, h);
+  try {
+    // The resting look of every control, to compare with its focused look.
+    await b.run(`(() => { window.__look = (e) => { const s = getComputedStyle(e); return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine, s.color].join('|'); };
+      window.__rest = new Map(); document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]').forEach((e) => { const at = []; for (let p = e, i = 0; p && i < 4; p = p.parentElement, i++) at.push([p, __look(p)]); __rest.set(e, at); }); })()`);
+    const steps = [], issues = new Set();
+    let stuck = 0;
+    for (let i = 0; i < 60; i++) {
+      for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+      await sleep(i < 3 ? 260 : 120); // skip links and rings may fade in
+      await b.run('new Promise((ok) => { let y = scrollY, still = 0, n = 0; const t = setInterval(() => { still = scrollY === y ? still + 1 : 0; y = scrollY; if (still > 1 || ++n > 40) { clearInterval(t); ok(1); } }, 40); })'); // smooth scrolling
+      const s = await b.run(`(() => { const e = document.activeElement; if (!e || e === document.body) return null;
+        const r = e.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1), top = document.elementFromPoint(x, y);
+        window.__n ??= new Map(); if (!__n.has(e)) __n.set(e, __n.size);
+        const label = (e.getAttribute('aria-label') || e.innerText || e.labels?.[0]?.innerText || e.name || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
+        return { n: __n.get(e), id: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' "' + label + '"',
+          changed: !__rest.has(e) || __rest.get(e).some(([p, was]) => __look(p) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
+          hidden: r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true }) || (+getComputedStyle(e).opacity < .1 && !/^(radio|checkbox|range|file)$/.test(e.type || '')),
+          off: r.bottom < 0 || r.top > innerHeight, covered: !!top && !e.contains(top) && !top.contains(e) && ![...(e.labels || [])].some((l) => l.contains(top)) && !e.parentElement?.contains(top),
+          y: r.top + scrollY, x: r.left, fixed: !!(function f(p) { return p && p !== document.body && (/fixed|sticky/.test(getComputedStyle(p).position) || f(p.parentElement)); })(e) }; })()`);
+      if (!s) break; // left the page: done
+      const last = steps.at(-1);
+      if (last && s.n === last.n) { if (++stuck > 1) { issues.add(`${s.id}: focus is stuck here`); break; } continue; }
+      stuck = 0;
+      if (steps.length && s.n === steps[0].n) break; // wrapped around
+      if (!s.changed && !s.native) issues.add(`${s.id}: no visible change on focus`);
+      if (s.hidden) issues.add(`${s.id}: focused while invisible (use inert or display: none)`);
+      else if (s.off) issues.add(`${s.id}: focused outside the screen`);
+      else if (s.covered) issues.add(`${s.id}: covered by another layer while focused`);
+      if (last && !s.fixed && !last.fixed && s.y < last.y - h * 0.6 && Math.abs(s.x - last.x) < w * 0.25) issues.add(`${s.id}: focus jumps back up ${Math.round(last.y - s.y)}px after ${last.id}`);
+      steps.push(s);
+    }
+    return { stops: steps.length, issues: [...issues] };
+  } finally { b.close(); }
+};
+
+const texts = async (noJs) => {
+  const b = await open(1440, 900, { noJs });
+  try {
+    const seen = new Set(await b.run(TEXT));
+    if (!noJs) { // collect along the way: reveals, story steps
+      const H = Math.min(await b.run('document.documentElement.scrollHeight'), 30000);
+      for (let y = 0; y < H; y += 700) { await b.scroll(y); await sleep(250); (await b.run(TEXT)).forEach((t) => seen.add(t)); }
+    } else writeFileSync(join(out, 'no-js.png'), await b.shot());
+    return seen;
+  } finally { b.close(); }
+};
+
+const jobs = {
+  desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
+  phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
+  tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
+};
+const res = {};
+res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
+const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop');
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } } }));
+
+const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
+const themed = res.dark.look !== res.desktop.look;
+if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, set it and run again';
+for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small']) {
+  if (!themed && /dark/i.test(k)) continue;
+  const { name, look, ...r } = res[k];
+  if (k !== 'desktop') delete r.warn?.performance;
+  // Repeat only what this condition adds to its light, full-motion twin.
+  const twin = { dark: 'desktop', reduced: 'desktop', phoneDark: 'phone', small: 'phone' }[k];
+  if (twin) for (const s of ['fail', 'warn', 'unverified']) for (const c of Object.keys(r[s] || {})) if (JSON.stringify(r[s][c]) === JSON.stringify(res[twin][s]?.[c])) delete r[s][c];
+  report.conditions[name || k] = Object.fromEntries(Object.entries(r).filter(([, v]) => typeof v === 'string' || Object.keys(v).length));
+}
+if (res.js.error || res.noJs.error) report.noJs = { error: res.js.error || res.noJs.error };
+else {
+  const digits = (t) => t.replace(/[\d.,:₺%]+/g, '#'); // counters and clocks differ between two loads
+  const plain = new Set([...res.noJs].map(digits));
+  const lost = [...res.js].filter((t) => !plain.has(digits(t)));
+  report.noJs = { textWithJs: res.js.size, missingWithoutJs: lost.length, examples: lost.slice(0, 12) };
+}
+console.log(JSON.stringify(report, null, 2));
+process.exitCode = Object.values(res).some((r) => r?.error || Object.keys(r?.fail || {}).length) || res.tab.issues?.length ? 1 : 0;

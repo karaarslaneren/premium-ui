@@ -31,7 +31,8 @@ them for the same facts; say the study was partial.
 
 ## 1. Scenes, not sections
 
-Plan the page as 5–8 **scenes**. A scene fills the viewport and says one
+Plan the page as 5–8 **scenes** (when the user named the sections, those are
+the scenes, and fewer is right). A scene fills the viewport and says one
 thing. Write the plan before any code, one line per scene:
 
 `scene | the visitor's question it answers | composition | what moves | real data used`
@@ -56,6 +57,10 @@ thing. Write the plan before any code, one line per scene:
 - Surfaces follow a planned rhythm: light → brand colour → light → dark → …
   Write the rhythm into the plan. Full-bleed colour changes are what make a
   page feel edited instead of stacked.
+- **Give the order a clock when the product has one.** Night → answer → job
+  done → morning tells more than problem → solution → benefits, tells each
+  scene which light and colour to use, and lets the last headline answer the
+  first ("while you sleep, it works" … "give it tonight's shift").
 - There is **no standard section list**. Pricing, FAQ, logos, CTA, footer
   appear only when this product needs them, in the form this product needs.
 
@@ -88,6 +93,13 @@ outline) and make it the system:
 - image mask in the hero, background pattern on cards, divider, loader,
   active-state indicator, bullet, cursor or scroll cue;
 - drawn with SVG so it scales and animates (stroke draw, morph, slide).
+
+**A mark with a face, or a mark that is an object, can play the lead:** give
+its own logo shapes depth (extruded SVG, or layered SVG without WebGL) and let
+it *do* the product's job, one different verb per scene (watches, answers,
+books, learns, rests). The line-up is a cast of one, so scenes can change
+colour and layout completely and still belong together. Without a verb it is a
+mascot parked beside the text: leave it out.
 
 One motif used ten times reads as a brand. Ten unrelated effects read as a
 template. If the logo gives nothing, take the shape from the product's
@@ -199,8 +211,8 @@ Interaction details that separate the levels:
   page's *heading system*: every section opens with one paragraph, made of
   a short claim in ink followed by its explanation in a muted tint of the
   brand colour at the same size. This replaces the eyebrow + h2 + lead
-  stack. Linear and Stripe both do this.
-- A **chapter ladder** for long product pages (Apple). Each chapter is
+  stack.
+- A **chapter ladder** for long product pages. Each chapter is
   one of these blocks, repeated:
   - a sentence-case label of ≈ 28 px (the `h2`);
   - a short, witty display line of ≈ 96 px (the `h3`);
@@ -264,168 +276,78 @@ one line ("Seviye kontrolü: 13/16, en zayıf: görseller, proje fotoğrafı
 yok").
 
 
-## Studied references
+## Lessons from measured pages
 
-Method notes from sites measured with `scripts/study.js`. Take the *how*,
-never the look.
+What a dozen strong live pages taught when measured with `scripts/study.js`
+and `scripts/probe.mjs`. Sources are left out on purpose: the method travels,
+the look must not. When you study a new page, add the lesson here, not the site.
 
-- **getlayers.ai** (template library, Nov 2026; Next.js, no GSAP/Lenis).
-  - The product is the content. The main scene is a grid of 113 live video
-    previews of the real templates, not a description of them.
-  - Media discipline makes that affordable: every video is
-    `muted playsinline preload="none"`; the `src` is attached only near the
-    viewport; only the 3–4 on screen play. The recipe is in
-    `art-direction.md` §5.
-  - A framed hero: an inset rounded card (≈ 16 px margin, 20 px radius) over
-    a soft WebGL smoke gradient. The gradient canvas is drawn at low
-    resolution (≈ 700×170) and scaled up, which is cheap and stays soft.
-  - The dark theme uses 6–8 near-black steps (#060606 … #1e1e1e) instead of
-    one black. Edges are inset hairlines, not drop shadows (see
-    `component-craft.md`, "lit dark surfaces").
-  - Proof shown as facts: real PageSpeed scores as chips (Mobile 98 /
-    Desktop 100), with a "check the numbers yourself" link.
-  - Not worth taking:
-    - em-dash copy;
-    - four floating layers on the first screen;
-    - a giant footer wordmark.
+**The product carries the picture**
+- A product that *is* visual (templates, courses, rooms) shows itself: a grid
+  of live previews beats a description. It stays affordable with `muted
+  playsinline preload="none"`, `src` attached near the viewport, and only the
+  3–4 clips on screen playing (`art-direction.md` §5).
+- Software shows its real interface as DOM, full width, cropped by the bottom
+  edge. The crop invites scrolling without a cue.
+- One real component cycled through its range (a checkout in three currencies
+  and languages) proves breadth better than a feature list.
+- Facts can be the decoration: real values float around the object, real
+  customer questions are the scenery. If they change state by the last scene
+  (loose → answered and in order), that change *is* the benefit.
+- Draw data one to one when the count allows: 111 people are 111 blocks,
+  coloured by outcome, with the source and date beside it. Put each count next
+  to its own colour; a paragraph the reader must match to colours isn't a key.
 
-- **linear.app** (SaaS, Nov 2026; Inter Variable + Berkeley Mono, no
-  GSAP, no video, no canvas).
-  - The hero visual is the real app rendered as DOM, full width, cropped at
-    the bottom edge so it runs off the screen. It reads as "this is the
-    product", and the crop invites scrolling without any scroll cue.
-  - The four chapters share one frame (the series exception in §1). Each
-    has a different live UI demo and a "FIG 0.x" mono caption.
-  - UI transitions are very fast (100–160 ms) and use one curve family.
-    Scene reveals are separate and slower.
-  - Weak point: 82 infinite loops (animated grid dots, border sweeps) keep
-    running off screen. Pause loops with an IntersectionObserver
-    (`craft-baseline.md` §3); a top site skipping this doesn't make it OK.
+**One value, or one lead, holds a long page together**
+- List the product's variants, make them states, and let one scroll value
+  change colour band, object, headline, card and nav tab together. The variant
+  buttons are both progress and navigation, and the shop keeps that colour
+  system, so buying continues the story.
+- Or let the mark itself play the lead through every scene (§2). Film, live
+  canvas, still fallbacks and flat SVG are built from the same parts.
+- Headlines share one syntax: a plain claim, then its turn in the accent. On
+  an accent-coloured scene the accent can't mark anything: underline instead.
+- A story told as the user's day (07:00 … 21:00 on a pinned horizontal track)
+  replaces a feature grid.
+- A list can be the growth of a stack: each fact adds a folder tab above the
+  last one while its number counts up.
 
-- **stripe.com** (fintech, Nov 2026; Söhne variable at weight 300,
-  Source Code Pro).
-  - Every section heading is a statement paragraph: claim in ink,
-    explanation in a muted brand tint (§6).
-  - Proof is live and precise: "Global GDP running on Stripe: 1.758282…%"
-    keeps ticking in the hero.
-  - Product truths are shown with real-looking UI: one checkout cycles
-    through USD/EUR/JPY and three languages, a POS terminal, a usage meter,
-    a code editor with a terminal line.
-  - The integration diagram carries a full text description for screen
-    readers.
-  - Stats row: light-weight big numbers with hairline dividers. Legal
-    qualifiers are superscript footnotes.
-  - Shapes: small radii (4–6 px), matching the precise financial direction.
-  - Shadows: dual, navy-tinted, with negative spread (`craft-baseline.md`
-    §1).
-  - Motion: WebGL is limited to the hero wave, a globe, a data-viz canvas
-    and thin animated dividers.
-  - Weak point: 9 infinite loops keep running off screen.
+**First screen**
+- Quiet name, loud claim: the `h1` may be 28–36 px when the display line or
+  scene two makes the 4× jump. Product pages need name, claim, one proof line
+  with a footnote, and price with its action: four text elements, no more.
+- A framed hero (inset card, page colour around it) is calmer than full bleed.
+  A gradient canvas drawn at ~700×170 and scaled up is cheap and stays soft.
+- Banner + ribbon + nav + sub-nav above the hero push the claim off the first
+  screen. One floating layer (§5) holds for everyone.
 
-- **lusion.co** (3D/interactive studio, Nov 2026; Aeonik 400/500, three.js,
-  57 viewports of page).
-  - Quiet first screen: a 36 px h1 next to the logo, and the 3D field in an
-    inset rounded panel with page-colour margin around it (framed, not full
-    bleed). The scale arrives in scene two: a 144 px statement ("Bold Ideas,
-    Brought to Life"), a 4× jump. The h1 states the offer; the display
-    type carries the voice.
-  - One fixed full-viewport canvas (DPR capped at 1.5) draws every scene:
-    hero objects, a curved reel ribbon, work thumbnails as textures. DOM
-    text sits on top. Pattern kept in `motion-engine.md` §9.
-  - The hero objects react to the cursor: the signature moment is touchable,
-    not just watchable. Hover effects sit behind `(hover: hover)`.
-  - Chrome: logo left; "Let's talk" + Menu right; a sound toggle. Nothing
-    else floats.
-  - Work grid: two columns of large rounded cards, a tag line ("WEB • DESIGN
-    • 3D") above a big title. The page ends on a full scene question + CTA
-    ("Is your big idea ready to go wild? Let's work together").
-  - Weak points, each now measured by `verify.js`:
-    - Virtual scroll: body `overflow: hidden`, the page moved by
-      `transform`. PgDn/Space do nothing, find-in-page breaks
-      (`nativeScroll`).
-    - Split letters without hidden text: work titles read as "O O O O r r r
-      r" (`splitText`).
-    - Closed menu is only `pointer-events: none`, so its links stay
-      tabbable (`craft-baseline.md` §2).
-    - No `prefers-reduced-motion` rule at all.
-    - Zero `<img>`: the work exists only as GL textures.
-    - ~12 s until load ends, hidden behind a counter preloader.
-    - A "SCROLL TO EXPLORE" cue: the hero fills the screen, so nothing of
-      scene two shows. Crop the next scene in instead (§1).
+**Motion**
+- Scroll-scrubbed: the reader controls it. Clock-driven: a scene plays when it
+  arrives (~1.6× film speed) and then idles, so nobody has to scroll at the
+  right speed and a stopped reader still sees life. Choose per scene.
+- A touchable signature is stronger than a watchable one: the object reacts to
+  the pointer, a tap does the same on phones, and left alone it finds something
+  to look at.
+- Product films play once and rest on the last frame, each with a pause button
+  whose label names the film. UI transitions take 100–160 ms on one curve;
+  scene reveals are separate and slower.
+- On phones refit a 3D scene to the area the text leaves; don't scale the
+  desktop frame.
 
-- **apple.com/airpods-pro** (product page, Nov 2026; SF Pro Display/Text,
-  32 viewports, 12 videos, no canvas).
-  - Hero:
-    - The product name is the `h1` at 28 px. The claim is a 64 px `h2`
-      ("The world's best in-ear Active Noise Cancellation.").
-    - One proof line with a number and a footnote ("Up to 2x more than
-      AirPods Pro 2.¹").
-    - Price and Buy sit right there. The name, the claim, the proof and
-      the action make four text elements, no more.
-  - Chapters: the ladder from §6, eight times over. The display lines are
-    puns ("For your ears only.", "They're workin' 9 to 5."), each over one
-    picture or film that proves the feature.
-  - Chrome: the global nav scrolls away. A 52 px sticky sub-nav keeps
-    Overview, Hearing Health, Tech Specs, Compare and Buy.
-  - Video: none use `autoplay` or `loop`, and all have `preload="none"`.
-    Each film plays once in view and rests on its last frame. Each has a
-    pause/play button whose label describes the film. The highlights
-    gallery auto-advances with progress dots and a pause button
-    (`art-direction.md` §5).
-  - Care:
-    - 27 `prefers-reduced-motion` rules.
-    - 71 superscript footnotes (`copy.md` §3b).
-    - Surfaces alternate #fff and #f5f5f7.
-    - Ink is #1d1d1f, not black; muted text is #6e6e73.
-    - Cards have a 28 px radius.
-  - Weak point: the locale banner, the promo ribbon, the global nav and
-    the sub-nav stack up above the hero. They push the claim to the bottom
-    of the first screen, so the "one floating layer" rule (§5) holds even
-    for Apple.
+**Finish**
+- Dark themes use 6–8 near-black steps and inset hairlines, not one black and
+  drop shadows (`component-craft.md`, "lit dark surfaces").
+- Proof is precise and checkable: a measured score with a "check it yourself"
+  link, a legal qualifier as a superscript footnote (`copy.md` §3b).
 
-- **hyro.uzem.tv** (electrolyte drink, Dec 2026; one family, Montserrat
-  900; GSAP + ScrollTrigger + Lenis + three.js; 22 viewports).
-  - Hero: a WebGL bottle rises from the bottom edge between the two lines
-    of a 261 px uppercase headline (16× the body size, line-height 0.8),
-    so the product sits in the type, not beside it. The product's facts
-    float around it as labelled spheres (K⁺, Mg²⁺, B6, B12, %10) and drift
-    a little with the pointer: the particles are product truths, not
-    decoration.
-  - The signature: one scroll value drives every layer. The variant scene
-    is a 6.6-viewport track with a sticky stage, and each flavour is a
-    state. A diagonal colour band wipes across, the bottle turns to show
-    its label, the headline swaps behind a mask, the floating garnish
-    becomes that fruit, the product card (price, pack size, add to cart)
-    updates, and the nav's centre logo tab takes the flavour's colour.
-    The flavour buttons along the bottom are both the progress indicator
-    and a way to jump. Take the method: list the product's variants, make
-    them states, and let one value change colour, object, type and
-    chrome together.
-  - Ingredients: a pinned card where each fact adds a folder tab, in the
-    next flavour's colour, above the previous one, and the large number
-    counts up (%10, 702,5 mg, 132,5 mg…). The growing stack is the list.
-    Bottles drift around it, with depth-of-field blur on the near ones.
-  - "Gün boyu": a pinned horizontal track of moments (07:00, 12:30,
-    18:00, 21:00) with a progress line along the bottom. Each moment is a
-    tilted card holding the flavour for that time of day: a use-case
-    section shown as a timeline of the user's day, not as a feature grid.
-  - The shop keeps the scene's colour system (one card per flavour, each
-    in its flavour colour), so buying continues the story instead of
-    switching to a catalogue look.
-  - The preloader (stripes in the four flavour colours plus the logo) has
-    a "Geç" button. If an intro is unavoidable, it must be skippable.
-  - Weak points (measured with `verify.js` and `scenes.mjs --contrast`):
-    - No `prefers-reduced-motion` rule, and only 2 focus rules.
-    - `body { overflow-x: hidden }` and `width: 100vw` slides
-      (`overflowClip`).
-    - 12 px accent text (#00aeef on #eef4f8) is about 2.3:1, and the
-      moment numbers over the cards are 2.2 to 2.9:1. Only the pixel probe
-      found these: the CSS contrast check skips text over images and
-      cards it can't read.
-    - 38 tracked uppercase labels, all in the one display family down to
-      12 px.
-    - A giant particle wordmark in the footer (see "The footer is not a
-      signature").
-    - The intro covers the page for several seconds. In headless Chrome it
-      did not finish within 9 s.
-    - 127 words on one screen of the ingredients scene.
+**What even strong pages got wrong** (all found by our scripts)
+- Loops running off screen (up to 82 at once); no `prefers-reduced-motion` rule.
+- Virtual scroll that kills PgDn, Space and find-in-page (`nativeScroll`);
+  letter-split titles read out letter by letter (`splitText`).
+- A closed menu whose links stay tabbable; work shown only as GL textures, with
+  no `<img>` or text behind it.
+- Intros of 9–12 s behind a counter. If one is unavoidable, it can be skipped.
+- Accent text at 2.3:1 over pictures, which only `scenes.mjs --contrast` sees.
+- On phones: the headline scrolled away before its data visual arrived, and a
+  floating chat button covering card buttons.
+- "Scroll to explore" cues, giant footer wordmarks, 100+ words on one screen.

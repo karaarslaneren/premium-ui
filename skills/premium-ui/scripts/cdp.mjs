@@ -1,7 +1,7 @@
-// Shared by scenes.mjs and story.mjs: headless Chrome over the DevTools protocol,
+// Shared by scenes.mjs, story.mjs and probe.mjs: headless Chrome over the DevTools protocol,
 // a minimal PNG decoder, and the pixel contrast measurement. No dependencies (Node 22+).
 import { spawn, execSync } from 'node:child_process';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
@@ -20,10 +20,10 @@ const chromePath = () => [process.env.CHROME,
 export const browser = async (width, height) => {
   const chrome = chromePath();
   if (!chrome) { console.error('No Chrome/Chromium/Edge found; set CHROME=/path/to/browser'); process.exit(2); }
-  const port = 9300 + Math.floor(Math.random() * 600);
-  const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'pui-'))}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+  const dir = mkdtempSync(join(tmpdir(), 'pui-'));
+  const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
   let target;
-  for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} }
+  for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { const port = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} }
   if (!target) { proc.kill(); throw new Error('Chrome did not open a debugging port'); }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
@@ -33,13 +33,14 @@ export const browser = async (width, height) => {
   const run = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
   await send('Page.enable');
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // :focus styles paint as in a front window
   return {
     send, run,
     go: async (url, wait) => { await send('Page.navigate', { url }); await sleep(wait); },
     shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.
     scroll: (y) => run(`(async()=>{const a=scrollY,b=${y};for(let i=1;i<=12;i++){scrollTo(0,a+(b-a)*i/12);await new Promise(r=>setTimeout(r,40));}})()`),
-    close: () => { try { ws.close(); } catch {} proc.kill(); },
+    close: () => { try { ws.close(); } catch {} proc.once('exit', () => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch {} }); proc.kill(); },
   };
 };
 

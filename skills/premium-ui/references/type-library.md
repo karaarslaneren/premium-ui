@@ -10,6 +10,9 @@ Every face below is on Google Fonts and was checked for Turkish
 take the first entry. A face outside this file is fine if it passes the
 same script.
 
+Passing a glyph list isn't enough: Golos Text ships ğ and Ğ without the breve
+("dağıtım" prints as "dagıtım"), so the script also compares the drawing.
+
 ## How to choose
 
 1. From the direction's metaphor, decide the genre for the **UI face**
@@ -58,7 +61,6 @@ one per board, and only with a product reason.
 | Familjen Grotesk | Quirky Swedish grotesk; studios, indie products |
 | Funnel Display / Funnel Sans | Contemporary with distinctive curves; creative tools, brands |
 | Geist | Precise, technical, Swiss; developer tools (has Geist Mono) |
-| Golos Text | Russian/Cyrillic grotesk heritage, sturdy; public services, transit |
 | Hanken Grotesk | Soft, warm neo-grotesk; HR, health, community |
 | Host Grotesk | Clean, slightly humanist; marketplaces, hospitality |
 | Libre Franklin | Franklin Gothic heritage, American print; news, civic, sports |
@@ -111,7 +113,7 @@ Rubik † and Nunito † also belong here.
 | Oswald | Alternate Gothic revival; tickets, menus, signage |
 | Pathway Extreme | Condensed to normal widths, techy; dashboards, timers |
 | Saira Condensed | Squarish, sporty; motorsport, fitness, gaming |
-| Sofia Sans Condensed / Extra Condensed | Modern, sharp, many weights; data labels, fashion |
+| Sofia Sans Condensed / Sofia Sans Extra Condensed | Modern, sharp, many weights; data labels, fashion |
 
 Barlow Condensed † also belongs here.
 

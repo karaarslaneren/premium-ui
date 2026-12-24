@@ -6,67 +6,55 @@ appears. Do exactly that, at the same level a full redesign would get.
 
 ## Rules of scope
 
-- Touch only the requested family and what it needs (its tokens, its
-  wrapper, its label/hint/error parts). No new sections, no hero, no footer,
-  no page reorganisation. Suggest those separately in one line at most.
+- Touch only the requested family and what it needs (its tokens, wrapper,
+  label/hint/error parts). No new sections or page reorganisation; suggest
+  those in one line at most.
 - Find every place the component appears (grep the component, the library
   import, raw `<input>`/`<button>` tags) and list them before changing
-  anything. Change it **centrally**: the component file, the library's
-  theme, or one shared class. Editing 30 pages one by one is the wrong
-  layer. Which central layer: the override ladder below.
-- Keep the project's existing direction: its colours, radius, fonts. If
-  there is no direction, take tokens from what exists and say so. Ask only
-  if the project has two conflicting styles.
-- Skip the full proposal board. Instead show a **component board**
-  (`assets/component-board.html`): 2–3 variants of this component side by
-  side, each with its complete state matrix, in the project's tokens. Ask
-  which variant, then apply it.
-- Then run the usual checks on the real pages that use it (`verify.js`,
-  visual critique, keyboard), at desktop and mobile, light and dark.
+  anything. Change it **centrally**, at the right rung of the ladder below.
+- Keep the project's existing colours, radius and fonts. Ask only if it has
+  two conflicting styles.
+- Instead of the proposal board show a **component board**
+  (`assets/component-board.html`): 2–3 variants side by side, each with its
+  complete state matrix, in the project's tokens. Ask which, then apply it.
+- Then check the real pages that use it (`verify.js`, visual critique,
+  keyboard), at desktop and mobile, light and dark.
 
 ## Where a change lives: the override ladder
 
-Every change to a library component has a right level. Too low, and
-the same fix is copied across 30 pages. Too high, and the project owns a
-fork that breaks on every upgrade. Start at the first rung that can
-express the change, and climb only when it can't:
+Too low, and the same fix is copied across 30 pages. Too high, and the
+project owns a fork that breaks on every upgrade. Start at the first rung
+that can express the change, and climb only when it can't:
 
-| Rung | Reach | Examples |
+| Rung | Reach | Examples (more in `stacks/*.md` §1) |
 | --- | --- | --- |
-| 1. Theme settings | every component | the library's own theme options: accent, radius, font, density, motion durations. shadcn `--primary` / `--radius`; Nuxt UI `app.config` `ui.colors`; PrimeVue `definePreset`; Vuetify `createVuetify({ theme })`; Flux `--color-accent` |
-| 2. Raw tokens | every component that reads that variable | the neutral scale, surface, border and ring variables, light and dark (`stacks/*.md` §1) |
-| 3. Component variant | one component, all its uses | a new or changed variant: shadcn `cva` variants in `button.tsx`; Nuxt UI `ui.button` slots/variants; PrimeVue preset `components.button`; Vuetify `defaults.VBtn`; Flux selectors on its stable `data-flux-*` attributes |
-| 4. One instance | one usage | a class or prop on a single element, for a real one-off |
-| 5. Project wrapper | where the wrapper is used | `AppButton` composes the library component with the project's defaults; the library stays untouched |
-| 6. Eject | the copied component | copy the source into the project (`php artisan flux:publish`, copying a Vue/Nuxt UI component, rewriting a shadcn file beyond its variants). Last resort: the project now maintains it through upgrades |
+| 1. Theme settings | every component | shadcn `--primary` / `--radius`; PrimeVue `definePreset`; Flux `--color-accent` |
+| 2. Raw tokens | whatever reads the variable | neutral scale, surface, border, ring, light and dark |
+| 3. Component variant | one component, all its uses | shadcn `cva` in `button.tsx`; Nuxt UI `ui.button`; Vuetify `defaults.VBtn`; Flux `data-flux-*` selectors |
+| 4. One instance | one usage | a class or prop, for a real one-off |
+| 5. Project wrapper | where it is used | `AppButton` composes the library component; the library stays untouched |
+| 6. Eject | the copied component | `php artisan flux:publish`, rewriting a shadcn file beyond its variants. Last resort: the project now maintains it |
 
 - Read the component's documented props, slots and variants before
   writing anything; a prop that already exists beats any override.
   Never invent a prop or data attribute the library doesn't document.
 - The same rung-4 override on three or more elements is a missing
   variant: move it up to rung 3.
-- A rung-6 ejection needs the user's yes and a one-line reason in the
-  report ("Flux select has no slot for the trailing icon").
+- A rung-6 ejection needs the user's yes and a one-line reason.
 - No `!important` and no selectors on generated class names: they break
   on the next library release. Target the stable attributes rung 3 names.
-- Report which rung each change used ("radius: rung 1; filled input
-  variant: rung 3; pricing toggle: rung 4, one place").
+- Report which rung each change used.
 
-Composition rules from the same source:
-
-- Dense data goes in rows (table, list), not a grid of cards. Cards are
-  for separate objects: widgets, a gallery, plans.
-- Status is a dot or a quiet text token, not a decorative badge.
+Dense data goes in rows (table, list), not a grid of cards; cards are for
+separate objects (widgets, plans). Status is a dot or a quiet text token.
 
 ## The state matrix (every variant shows all of them)
 
 default · hover · focus-visible · active/pressed · filled/selected ·
 disabled · read-only · invalid + message · valid/success (when the product
 confirms values) · loading/pending · with leading/trailing adornment ·
-small / default / large · dark mode.
-
-A component is premium when its *least* seen state is designed. Defaults
-are where it falls apart.
+small / default / large · dark mode · forced colors · longest real
+Turkish label.
 
 ## Variants differ in kind
 
@@ -79,65 +67,158 @@ Three colour swaps of one input are one variant. Vary on these axes:
   search (still `aria-label`).
 - **Focus:** ring with offset · border colour + soft glow · underline that
   draws from the left · surface lightens.
-- **Density:** comfortable (48 px) · default (44 px) · compact (36–40 px,
-  tables and toolbars only).
+- **Density:** 48 px comfortable · 44 default · 36–40 compact (tables and
+  toolbars only).
 
 ## Text input recipe
 
-- Height 44 px default (40 compact, 48 large); horizontal padding 12–16 px;
-  16 px font on mobile (smaller zooms iOS).
-- Label above, 13–14 px, medium weight; optional marker "(isteğe bağlı)"
-  instead of red asterisks everywhere.
-- Hint below in muted text, replaced by the error message on error; both
-  tied with `aria-describedby`; `aria-invalid="true"` on error.
-- Error: border + message + icon, never colour alone; message says how to
-  fix ("E-posta adresinde @ eksik"), appears on blur or submit, not on the
-  first keystroke.
-- Focus: visible at 3:1 against the surface, 2 px, with offset or inner
-  glow; transition 120–160 ms on border/box-shadow only.
-- Placeholder is an example, not a label ("ornek@firma.com"), at 4.5:1 if it
-  carries meaning, otherwise ≥ 3:1.
-- Adornments: leading icon or unit (₺, %, +90), trailing clear button,
-  password reveal, spinner while validating; each ≥ 24 px hit area with a
-  label.
-- Right `type`, `inputmode`, `autocomplete` (`email`, `tel`, `one-time-code`,
-  `postal-code`, `cc-number`…). Numbers right-aligned with tabular figures
-  in tables.
-- Turkish formats: phone `+90 5xx xxx xx xx`, IBAN `TR` + groups of four,
-  money with `,` decimals and `.` thousands, date `GG.AA.YYYY`. Mask while
-  typing without moving the caret.
-- Character count when there is a limit (`32/160`), turning warning at 90 %.
-- Textareas grow with content up to a max height.
+- Horizontal padding 12–16 px; 16 px font on mobile (smaller zooms iOS). Border in `--control` (3:1), not
+  the divider colour (`craft-baseline.md` §1).
+- **Label** always visible, above, 13–14 px medium, 6–8 px from the field and
+  ≥ 20 px from the previous one, so it clearly belongs. Mark the rarer kind:
+  "(isteğe bağlı)" when most fields are required.
+- **Width is a hint:** size the field to its answer (posta kodu
+  ≈ 8ch, CVC ≈ 6ch, il/ilçe half, e-mail full).
+- **Hint** below, muted. Keep it when an error appears if it states the
+  format; the error goes under it. `aria-describedby="x-hint x-err"`.
+- **Error:** border + icon + message, never colour alone.
+- Placeholder is an example ("ornek@firma.com"), never the label or a rule
+  the user must remember, at 4.5:1 (it is text).
+- **Adornments:** unit (₺, %, +90) or icon inside the field; clear, reveal
+  password ("Şifreyi göster"), spinner while checking; each ≥ 24 px with a label.
+  Focus style goes on the wrapper with `:focus-within`.
+- **Keyboard and autofill:** correct `type`, `inputmode`, `name` and
+  `autocomplete` (`email`, `tel`, `name`, `street-address`, `address-level1`
+  = il, `address-level2` = ilçe, `postal-code`, `one-time-code`,
+  `current-password`, `new-password`, `cc-number`, `cc-exp`, `cc-csc`).
+  Style `:autofill`, or the browser's tint breaks the palette.
+- `type="number"` only for small quantities. Card, TCKN, codes and money use
+  `type="text"` + `inputmode="numeric"` / `"decimal"`: number fields drop
+  leading zeros and mishandle "1.249,90".
+- **Accept, then tidy:** take any spacing, `0555…` or `+90 555…`; format on
+  blur (`+90 5xx xxx xx xx`, IBAN `TR` + groups of four, `GG.AA.YYYY`).
+  Never block paste. Live masks break the caret and autofill.
+- Show a count when there is a limit (`32/160`). Textareas grow: `field-sizing: content; min-height: 3lh; max-height: 12lh`
+  (all engines since June 2026).
 
-## Related controls
+## Form flow
 
-- **Select / combobox:** looks like the input; chevron rotates when open;
-  menu matches the input's radius and width; keyboard (arrows, Enter, Esc,
-  type-ahead); search inside when > 10 options; selected item marked with a
-  check, not only colour.
-- **Checkbox / radio / switch:** custom drawing, native input underneath;
-  ≥ 24 px target incl. the label; check draws with stroke animation
-  (≤ 200 ms); switch thumb slides with `transform`; indeterminate state.
-- **Search:** leading icon, `⌘K`/`Ctrl K` hint chip when a shortcut exists,
-  clear button, results count.
-- **OTP / code:** separate boxes, paste fills all, auto-advance, `inputmode=numeric`.
-- **Date / range:** typed input that accepts `GG.AA.YYYY` plus a calendar,
-  never calendar-only.
-- **Form layout:** one column; related short fields side by side (il/ilçe);
-  group headings; primary action bottom-left aligned with the fields;
-  inline save state ("Kaydedildi · 14:02").
+- Ask only for what someone uses. One column; pair only true pairs
+  (il/ilçe, tarih/CVC). Easy fields first.
+- **Validate late, forgive early:** first check when the user *leaves* a
+  filled field, then on every keystroke until it is fixed.
+- **Submit stays enabled.** A grey button can't say what is missing. On
+  submit check everything, show every error, move focus to the first invalid
+  field; if the form is longer than a screen, focus a summary on top
+  instead ("2 alan eksik", each a link to its field).
+
+```js
+form.noValidate = true;                        // our messages, same rules (required, pattern, type)
+const check = (el) => {
+  if (!el.willValidate) return true;
+  const ok = el.validity.valid, err = document.getElementById(`${el.id}-err`);
+  el.setAttribute('aria-invalid', String(!ok));
+  if (err) err.textContent = ok ? '' : messageFor(el);
+  return ok;
+};
+form.addEventListener('focusout', (e) => { if (e.target.value) check(e.target); });
+form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') check(e.target); });
+form.addEventListener('submit', (e) => {
+  const bad = [...form.querySelectorAll('input, select, textarea')].filter((el) => !check(el));
+  if (bad.length) { e.preventDefault(); bad[0].focus(); }
+});
+```
+
+- **While sending:** spinner + "Kaydediliyor…", second press ignored with
+  `aria-disabled` (native `disabled` can drop focus). On failure keep every value, passwords included, and put the
+  message by the button. Server errors go to their field.
+- **After:** say what happens next, not only "gönderildi"; settings show
+  "Kaydedildi · 14:02". Warn before leaving with unsaved changes.
+- **Steps** only for distinct topics or > 8 fields: named ("Adres · Kargo ·
+  Ödeme"), validated one by one, Back keeps answers, review before paying.
+- **Checkout:** guest purchase first; full total before payment; "Fatura
+  adresim aynı" ticked; "Kurumsal fatura" reveals VKN and vergi dairesi; the
+  pay button carries the amount ("₺1.249,90 öde"); consents never pre-ticked.
+
+## Choosing the control
+
+| Question | Control |
+| --- | --- |
+| On/off, applies at once | Switch |
+| On/off, applies on save; consent | Checkbox |
+| One of 2–5, worth comparing | Radio, or radio cards when each needs a sentence |
+| One of 2–5 short views or modes | Segmented control |
+| One of ~6–15 known values | Native `<select>` |
+| One of many, or searchable | Combobox (type to filter) |
+| Several of many | Checkbox list with search; chosen ones as removable chips |
+| Approximate value | Slider + a number field for the exact one |
+| A known date (birth) / a near date (booking) | Typed `GG.AA.YYYY` / calendar plus typed |
+
+- **Select / combobox:** a native `<select>` styled like the input is the safe
+  base (OS picker, keyboard for free). `appearance: base-select` styles its
+  menu in Chromium and Safari 27; Firefox keeps the native one. A custom combobox comes from the project's
+  library (arrows, Enter, Esc, type-ahead), never by hand. Fold Turkish when filtering,
+  so "ISTANBUL" and "sisli" find İstanbul and Şişli:
+  `s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i')`.
+- **Checkbox / radio / switch:** draw on the native input (`appearance:
+  none`), label and box one target ≥ 24 px, groups in `<fieldset><legend>`,
+  check draws in ≤ 200 ms. A switch has one fixed label for its "on" state.
+- **OTP:** one input with `autocomplete="one-time-code"` drawn as boxes beats
+  six inputs: paste, autofill and Backspace just work.
+
+## Overlays: native first
+
+| Need | Element |
+| --- | --- |
+| Name of an icon button | Tooltip: on hover *and* focus, text only, never the only source |
+| Actions on an object, a few controls | `popover` with plain buttons; `role="menu"` only with full arrow-key support |
+| Decision that blocks the page | `<dialog>` + `showModal()` |
+| Long task or detail beside a list | Side sheet (a `<dialog>`), or its own page if it needs a URL |
+| Result of an action | Toast |
+
+```html
+<button popovertarget="row-menu">İşlemler</button>
+<div id="row-menu" popover>…</div>
+<style>
+  @supports (position-area: block-end) {
+    #row-menu { position-anchor: auto; position-area: block-end span-inline-end;
+                position-try-fallbacks: flip-block, flip-inline; margin-block-start: 6px; }
+  }
+</style>
+```
+
+- The button is the anchor automatically. `popover` works in all engines
+  since Jan 2025; `position-area` needs Chrome 129, Safari 26, Firefox 147.
+  Without it the popover opens centred: usable, or use the project's
+  floating library.
+- `showModal()` gives the focus trap, inert page, Esc and top layer. You add:
+  a title tied with `aria-labelledby`, `autofocus` on the first useful control
+  (the safe button if destructive), a visible close button, scroll lock
+  (`html:has(dialog:modal) { overflow: hidden }`, `scrollbar-gutter: stable` on `html`),
+  `overscroll-behavior: contain`, `max-height: 85dvh` with only the body
+  scrolling, scrim 40–60 %. Check that focus returns to the trigger.
+- `closedby="any"` (outside click closes; all engines only since Dec 2026) is
+  for harmless dialogs; with typed input, ask before closing. No dialog
+  on top of a dialog.
+- **Toasts:** a `role="status"` container present from load; 5 s, ≥ 10 s with
+  an action, paused on hover/focus. Errors that need a fix stay inline instead. While a modal is open
+  the page behind it is inert, so show the message inside the dialog.
 
 ## Buttons, tables, cards (same method, short)
 
-- **Buttons:** primary / secondary / ghost / destructive / icon-only;
-  height matches inputs; pressed = `scale(.98)`; loading keeps width and
-  shows a spinner + verb ("Kaydediliyor"); ghost buttons use the surface's
-  ink colour (pitfalls).
+- **Buttons:** primary / secondary / ghost / destructive / icon-only, told
+  apart by weight (fill, ring, text) before colour; height matches inputs;
+  pressed = `scale(.98)`; ghost buttons use the surface's ink (pitfalls).
+  `<a>` goes somewhere, `<button>` does something. Loading without a width
+  jump: label and spinner share one grid cell, label at `opacity: 0`.
 - **Tables:** sticky header, row hover, zebra or dividers (not both),
-  numeric columns right-aligned tabular, row actions on hover *and* a menu
-  for touch, empty/loading/error rows, column with the key fact first.
-- **Cards:** one job per card, whole card clickable with one real link,
-  hover lifts 2–4 px with shadow change, focus ring on the card.
+  numeric columns right-aligned tabular with the header aligned the same way,
+  key fact first, row actions on hover *and* focus *and* a menu for touch,
+  empty/loading/error rows. More in `panel-patterns.md`.
+- **Cards:** one job per card. Whole card clickable: one real link whose
+  `::after { position: absolute; inset: 0 }` covers it (other buttons get
+  `position: relative; z-index: 1`), ring on the card via
+  `:has(a:focus-visible)`; hover lifts 2–4 px with the next elevation.
 
 ## Report
 
@@ -145,25 +226,12 @@ List what was changed and where (`components/ui/input.tsx` + the theme
 token), how many usages it covers, and anything left out (e.g. "3 eski
 form `<input>` doğrudan stilli, ortak bileşene taşınmadı").
 
+## Material option: nested enclosure
 
-## Material option: nested enclosure ("machined" depth)
-
-One possible material when the direction calls for depth (hardware,
-fintech, precision tools) — never a default. A card or media frame sits in
-a thin outer shell, like a part in a housing:
-
-```css
-.shell { padding: 6px; border-radius: 28px; background: color-mix(in oklab, var(--ink) 4%, transparent);
-         box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 6%, transparent); }
-.core  { border-radius: calc(28px - 6px); background: var(--surface);
-         box-shadow: inset 0 1px 1px rgb(255 255 255 / .15), 0 1px 2px hsl(var(--shadow-hue) 30% 20% / .06); }
-```
-
-The inner radius is always outer radius − padding. The matching button:
-the trailing arrow lives in its own small circle inside the button and
-nudges `translate(3px, -1px)` on hover, so the button has a moving part.
-Use it on one component family per page, not on everything.
-
+Only when the direction calls for machined depth (hardware, precision
+tools), on one component family per page: the card or media frame sits in an
+outer shell with 6 px padding, `--ink` at 4 % and `--ring-1`; radii are
+concentric (28 → 22), and the core gets a 1 px inner top highlight.
 
 ## Material option: lit dark surfaces
 
@@ -177,5 +245,5 @@ come from light instead:
 ```
 
 Build the page from several near-black steps (page < section < card <
-control, each ≈ 3–6 % lighter), not one black and one grey. Check muted
-text contrast on every step (`verify.js`).
+control: the dark ladder in `craft-baseline.md` §1), not one black and one
+grey. Check muted text on every step (`verify.js`).

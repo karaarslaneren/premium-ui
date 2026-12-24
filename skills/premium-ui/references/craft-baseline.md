@@ -1,13 +1,14 @@
 # Craft baseline: scales, accessibility, performance, copy, states
 
-The quiet half of "premium". Nobody praises these, but every one of them is
-noticed when missing. `scripts/verify.js` checks the measurable parts.
+The quiet half of "premium": noticed only when missing. `scripts/verify.js`
+checks the measurable parts.
 
 ## 1. Scales (pick once, use everywhere)
 
-**Type scale** (px, ~1.25 ratio; adjust the top end to the direction):
+**Type scale** (small steps where text is read, leaps where it is seen;
+set in `rem` so the user's text size applies):
 
-| Token | Size / line-height | Use |
+| Token | Size / line-height (px) | Use |
 | --- | --- | --- |
 | `xs` | 12 / 16 | labels, meta, table captions |
 | `sm` | 14 / 20 | secondary UI text, table cells |
@@ -15,95 +16,163 @@ noticed when missing. `scripts/verify.js` checks the measurable parts.
 | `lg` | 20 / 28 | card titles, lead paragraphs |
 | `xl` | 28 / 32 | page titles in panels |
 | `2xl` | 40 / 44 | section headings |
-| `3xl` | 64 / 64 | hero (use `clamp(40px, 7vw, 88px)`) |
+| `3xl` | 64 / 68 | hero: `clamp(2.5rem, 1.5rem + 4.5vw, 5.5rem)` (the `rem` part keeps browser zoom working) |
 
-- Display sizes: tracking −0.03em, line-height 1.0–1.1. Body: tracking 0, 1.5.
-- Max line length 60–75ch for prose. `text-wrap: balance` on headings,
-  `text-wrap: pretty` on paragraphs.
-- Numbers that change or align (prices, stats, tables):
-  `font-variant-numeric: tabular-nums`.
-- Two weights per face is usually enough (400 + 600).
+- Tracking follows the face: about −0.03em on large grotesks, 0 or looser
+  on condensed, mono and serif text; 0 in body; +0.04–0.08em on small caps labels.
+- Display line-height 1.0–1.1, but **≥ 1.2 for multi-line Turkish capitals**:
+  the İ and Ğ of one line hit the Ş and Ç above (measured 1.06–1.18 em in six
+  common faces, 1.3 in Futura).
+- Prose 60–75ch (`max-width: 65ch`). `text-wrap: balance` on headings,
+  `pretty` on paragraphs (no effect in Firefox, harmless).
+- Test the longest Turkish word at 375 px: at 40 px bold about 17 letters
+  fit in 335 px, so "Entegrasyonlarınızı" (364 px) overflows. Rewrite or step
+  the size down; `overflow-wrap: break-word` is only the safety net.
+- `font-variant-numeric: tabular-nums` on numbers that change or align.
+  Two weights per face is usually enough (400 + 600).
+- `<html lang="tr">` drives casing: `text-transform: uppercase` gives
+  "İPTAL" with it, "IPTAL" without. It also turns brand names wrong
+  ("PİNTEREST"): wrap those in `<span lang="en">`. In JS use
+  `toLocaleUpperCase('tr')`, and sort with `Intl.Collator('tr')`.
 
 **Spacing scale** (4px base): 4, 8, 12, 16, 24, 32, 48, 64, 96, 128.
-Inside a component use the small steps, between sections the large ones.
-Section padding on landing pages: 96–128 desktop, 64 mobile.
+Distance shows belonging: inside a group < between groups < between
+sections, each step at least 1.5× the last. A heading sits at least twice as
+close to its own text as to the block above. Section padding on landing
+pages: 96–128 desktop, 64 mobile.
 
-**Radius**: one family. If cards are 24px, inner elements are
-`card radius − padding` (nested radii look right only when they shrink).
+**Radius**: one family. Concentric corners share a centre: inner radius =
+outer radius − the gap between the edges (`max(2px, calc(var(--r) - var(--pad)))`).
+If the gap exceeds the outer radius, use the small radius token.
 
-**Elevation**: at most three levels (flat, raised, overlay). Shadows are
-long, soft and low-opacity, layered (a tight contact shadow + a wide
-diffusion one), **tinted with the background's hue instead of pure black**
-and lit from one direction across the whole page:
-`0 1px 2px hsl(var(--shadow-hue) 30% 20% / .06), 0 20px 40px -15px hsl(var(--shadow-hue) 30% 20% / .10)`.
-Negative spread keeps the shadow under the card instead of around it
-(`0 30px 45px -30px` + `0 18px 36px -18px`, tinted toward the brand's
-darkest hue).
-In dark mode use a lighter surface and a 1px top highlight
-(`inset 0 1px 0 rgb(255 255 255 / .06)`) instead of a shadow.
+**Palette in OKLCH.** The direction picks the hue and how coloured the ground
+is; lightness does the contrast work, and one `L` ladder holds for every hue
+(HSL's doesn't). A quiet start, with the worst contrast over all hues:
+
+```css
+:root {
+  color-scheme: light dark;          /* also themes scrollbars and native controls */
+  --h: 45;                           /* from the direction */
+  --sunk:    light-dark(oklch(.95 .01 var(--h)),   oklch(.14 .01 var(--h)));
+  --bg:      light-dark(oklch(.975 .006 var(--h)), oklch(.17 .012 var(--h)));
+  --surface: light-dark(oklch(.995 .002 var(--h)), oklch(.21 .014 var(--h)));
+  --overlay: light-dark(oklch(.995 .002 var(--h)), oklch(.25 .016 var(--h)));
+  --ink:     light-dark(oklch(.22 .02 var(--h)),   oklch(.94 .01 var(--h)));  /* ≥ 13:1 */
+  --muted:   light-dark(oklch(.50 .02 var(--h)),   oklch(.72 .02 var(--h)));  /* ≥ 5.1:1 */
+  --control: light-dark(oklch(.62 .02 var(--h)),   oklch(.58 .02 var(--h)));  /* ≥ 3.1:1, input borders */
+  --line:    light-dark(oklch(.90 .01 var(--h)),   oklch(.32 .02 var(--h)));  /* ~1.3:1, dividers only */
+}
+```
+
+- Two line colours, not one: a divider may be faint, the border that makes
+  an input recognisable may not.
+- Tint neutrals toward the ground's hue (pure grey beside colour looks
+  dirty). More chroma is fine; re-measure after.
+- White text needs a fill at `L` ≤ .54 (4.5:1 at chroma .12). Yellow and
+  lime can't get there and stay themselves: use ink text on them.
+- **Dark mode is its own ladder, not an inversion.** Higher = lighter
+  (.17 → .21 → .25). Raise the accent to `L` ≈ .72 with dark text on it, cut
+  its chroma, and re-check every pair.
+- A manual theme switch only sets `color-scheme: dark` on `<html>`;
+  `light-dark()` follows. Match `<meta name="theme-color">`.
+- State colours follow the same limits: yellow warning *text* fails on
+  white, so use ink text on an amber tint plus an icon.
+
+**Elevation**: three levels. Choose one way to draw each edge; an opaque
+grey border *plus* a shadow looks muddy.
+
+Flat (sections, rows) uses space, `--line` or a surface step. Raised (card)
+and overlay (menu, dialog) use the tokens below. In dark mode the lighter
+surface plus `--lit` does the lifting; shadows barely show.
+
+```css
+--ring-1: 0 0 0 1px oklch(.25 .03 var(--h) / .08);   /* blends with any ground, takes no space */
+--raised: var(--ring-1), 0 1px 2px oklch(.25 .03 var(--h) / .06);
+--over:   var(--ring-1), 0 2px 4px oklch(.25 .03 var(--h) / .06), 0 24px 40px -16px oklch(.25 .03 var(--h) / .18);
+--lit:    inset 0 1px 0 rgb(255 255 255 / .06);      /* dark mode edge */
+```
+
+One light direction, never pure black; negative spread keeps the wide layer
+under the card. Hover moves up one level.
 
 **Z-index**: a token scale, never ad-hoc numbers: base 0, raised 10,
-sticky 20, overlay/scrim 40, modal 50, toast 100.
+sticky 20, overlay/scrim 40, modal 50, toast 100. `showModal()` and
+`popover` use the browser's top layer, above every z-index.
 
 **Icons**: one family per project, one stroke width (1.5 or 2) everywhere,
 sizes as tokens (16 / 20 / 24), filled vs outline decided per hierarchy
-level (e.g. active nav filled, rest outline), optically aligned to the
-text's cap height (often 1–2px nudge; play triangles shift right). Avoid
-cliché metaphors (rocket = launch, shield = security, lightbulb = idea).
-Ship a favicon in the direction's motif.
+level (e.g. active nav filled, rest outline). No cliché metaphors
+(rocket = launch, shield = security). Favicon in the direction's motif.
 
-**Optical corrections**: bottom padding in buttons and cards often needs
-1–2px more than top; in card rows pin the CTA to the card bottom; pricing
-feature lists start on the same baseline in every column; italic display
-words with descenders (g j p y ş ç ğ) need line-height ≥ 1.1 or a little
-bottom padding so they aren't clipped.
+**Optical corrections** (the maths is centred, the eye isn't; check at 200 % zoom):
+
+- Labels sit off-centre because the font's line box is uneven:
+  `text-box: trim-both cap alphabetic` on buttons, badges and headings makes
+  padding equal (all engines since Aug 2026; keep a `min-height` for older ones).
+- A button with an icon: 2–4px less padding on the icon's side.
+- A play triangle shifts right by 1/6 of its width (its centre of mass).
+- Icon beside multi-line text aligns to the first line, not the block:
+  `align-items: start` and an icon box of `height: 1lh`.
+- Logos in a row match by visual area, not by height.
+- Big display type has side bearing: pull it left ~.04–.06em so its stem
+  lines up with the text below.
+- In card rows the CTA pins to the bottom and lists start level (`subgrid`).
+- Italic display words with descenders (g j p y ş ç ğ) need line-height
+  ≥ 1.1 or bottom padding where something clips them.
 
 ## 2. Accessibility (non-negotiable)
 
 - **Contrast** WCAG AA: 4.5:1 body text, 3:1 large text (≥ 24px, or ≥ 18.66px
-  bold) and UI boundaries/icons. Check muted text on both background *and*
-  raised surface, in light *and* dark.
-- **Focus**: every interactive element has a visible `:focus-visible` style
-  (2px outline in the accent, `outline-offset: 2px`). Never `outline: none`
-  without a replacement. Tab through the page once per section.
+  bold), icons, and any border or fill needed to recognise a control. Check
+  muted text on background *and* raised surface, in light *and* dark.
+- **Focus**: every interactive element has a visible `:focus-visible` style:
+  ≥ 2px, 3:1 against what is next to it. Give it the direction's character
+  (a heavy rule in a ledger, a tight square in a technical UI), one form for
+  all controls. Build it on `outline`, not `box-shadow` alone: forced-colors
+  mode removes shadows, and the ring with them.
+  ```css
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .on-media:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #000; }  /* two tones: one always shows */
+  :target, :focus { scroll-margin-block: calc(var(--header) + 16px); }          /* sticky bars must not cover it */
+  ```
+  A parent with `overflow: hidden` clips the ring: use a negative offset
+  there. Tab through the page once per section.
+- **Forced colors** (Windows contrast themes): backgrounds and shadows go.
+  Give anything drawn only by them (cards, menus, switches, selected tabs)
+  `border: 1px solid transparent`, which becomes visible there, and mark
+  selection with `Highlight` under `@media (forced-colors: active)`.
 - **Keyboard**: custom controls (segmented control, carousel, plan finder,
   menus) work with Tab / arrows / Enter / Escape. Use real `<button>` and
   `<a href>`; `aria-pressed` / `aria-selected` / `aria-expanded` reflect state.
 - **Motion content**: count-ups render the final value for screen readers
-  (`aria-label` with the final number, or animate a decorative copy with
-  `aria-hidden`). Status that updates live: `aria-live="polite"`. Decorative
+  (visually hidden final text beside an `aria-hidden` animated copy;
+  `aria-label` is ignored on a plain `span`/`div`). Status that updates live:
+  `role="status"`, in the page *before* its text changes. Decorative
   SVG flows: `aria-hidden="true"`.
-- **Visually hidden ≠ hidden**: states hidden with `opacity: 0` (inactive
-  status pills, non-active story screens, a pending SMS card) are still read
-  aloud. Give them `aria-hidden="true"` — or `inert` if they contain
-  controls — and remove it when they become the visible state.
+- **Visually hidden ≠ hidden**: states at `opacity: 0` (inactive story
+  screens, a pending SMS card) are still read aloud. Give them
+  `aria-hidden="true"`, or `inert` if they contain controls, until visible.
 - **Carousels**: arrows are buttons with labels ("Önceki", "Sonraki"); slides
   are reachable by keyboard; nothing auto-advances without a pause control.
-- **Diagrams and live demos**: an interactive diagram gets a one-sentence
-  text description of what it shows ("Siparişin pazaryerinden depoya üç
-  adımda geçtiğini gösteren diyagram"), via
-  `aria-describedby` or a visually hidden paragraph; looping mock UIs are
-  `aria-hidden` with that sentence in their place.
-- **Images**: meaningful ones have alt text describing the content;
-  decorative ones `alt=""`.
-- **Language**: `<html lang>` matches the content; one `<h1>` per page,
-  headings in order.
-- **Hit areas**: ≥ 22×22px (aim for 44 on mobile primary actions), with
-  ≥ 8px between neighbouring touch targets.
+- **Diagrams and live demos**: one visually hidden sentence says what it
+  shows ("Sipariş pazaryerinden depoya üç adımda geçer"); looping mock UIs
+  are `aria-hidden` with that sentence in their place.
+- **Images**: meaningful ones have alt text, decorative ones `alt=""`.
+  **Headings**: one `<h1>` per page, levels in order.
+- **Hit areas**: ≥ 24×24px (WCAG 2.5.8; `verify.js` fails only under 22),
+  44 on touch for primary actions, ≥ 8px between neighbours. Enlarge a small
+  icon with padding or an `::after { inset: -8px }`, not by drawing it bigger.
 - **Viewport hygiene**: never disable zoom; full-height scenes use
-  `min-height: 100dvh` (not `100vh`/`h-screen`, which jumps on mobile);
-  fixed bars respect `env(safe-area-inset-*)`; `touch-action: manipulation`
+  `min-height: 100svh` (`100vh` hides the CTA behind mobile browser bars;
+  `100dvh` resizes while they move, so keep it for app shells); fixed bars respect `env(safe-area-inset-*)`; `touch-action: manipulation`
   on custom controls. Scroll stays native: Space, PgDn and arrow keys must
   move the page (`motion-engine.md` §4, `verify.js` `nativeScroll`).
 - **Navigation**: a "İçeriğe geç" skip link; after a client-side route
   change, move focus to the new page's `<h1>`/main; Back restores scroll
-  position and filters. Modal scrims 40–60 % opacity; modals open from
-  their trigger and return focus to it. A closed menu or drawer is `inert`
-  (or `display: none`), not just `opacity: 0` / `pointer-events: none`:
+  position and filters. Overlays: `component-craft.md`. A closed menu or
+  drawer is `inert` (or `display: none`), not just `opacity: 0` / `pointer-events: none`:
   otherwise Tab walks through invisible links. The toggle carries
   `aria-expanded`.
-- **Focus ring on any surface**: `box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ring)`
-  stays visible on coloured and image backgrounds.
 
 ## 3. Performance budget
 
@@ -113,64 +182,82 @@ bottom padding so they aren't clipped.
 | CLS | < 0.1 | images without size, fonts swapping metrics, late banners |
 | INP | < 200ms | scroll/pointer handlers doing layout work |
 
-- **Fonts**: ≤ 2 families, ≤ 4 files. `font-display: swap`; preconnect to the
-  font host; prefer the framework's self-hosting (e.g. `next/font`). Subset to
-  the needed scripts (`latin-ext` covers Turkish).
+- **Fonts**: ≤ 2 families, ≤ 4 files, `font-display: swap`, self-hosted by the
+  framework if it can (e.g. `next/font`), with `latin-ext` for Turkish.
 - **Images**: width/height or `aspect-ratio` on every image; modern formats
   (AVIF/WebP); the hero (LCP) image is *not* `loading="lazy"` and may get
-  `fetchpriority="high"`; everything below the fold is lazy.
-- **Motion cost**: animate transform/opacity/filter only; `will-change` only on
-  elements that are animating right now; IntersectionObserver to start/stop
-  loops; no scroll listeners without rAF batching.
-- **Scroll-pinned sections on mobile**: shorten them (fewer vh per step) or
-  replace with a simple stacked layout under ~640px — long pinned sections
-  feel broken on touch.
-- **Blur is expensive**: large `backdrop-filter` / `filter: blur` areas on
-  scrolling content cost frames on mid-range phones; keep them small or static.
-  Glass belongs on fixed/sticky chrome (nav, sheet, toolbar) and should
+  `fetchpriority="high"`; the rest is lazy.
+- **Motion cost**: `motion-engine.md`; `will-change` only on elements that are
+  animating right now.
+- **Scroll-pinned sections on mobile**: fewer vh per step, or a simple
+  stacked layout under ~640px; long pins feel broken on touch.
+- **Blur is expensive** on scrolling content; keep it small or static. Glass belongs on fixed/sticky chrome (nav, sheet, toolbar) and should
   mean "the background is dismissed": `backdrop-filter: blur(20px)
   saturate(160%)`, a 1px inner hairline (`inset 0 1px 0 rgb(255 255 255 / .1)`),
-  and a solid fallback under `@media (prefers-reduced-transparency: reduce)`
-  and `@supports not (backdrop-filter: blur(1px))`.
+  and a fill opaque enough to pass contrast without the blur (`@media
+  (prefers-reduced-transparency: reduce)` exists only in Chromium, so it
+  can't be the only safeguard).
 - **Grain / noise**: only on one `position: fixed; inset: 0;
   pointer-events: none` layer (opacity .03–.06), never on scrolling
   containers or per card — repainting noise on scroll drops frames.
 - **Animated blur**: ≤ 8px, one-shot (an entrance), never continuous or on
   a full-screen surface.
-- **No new dependency** for something the motion catalog does in 20 lines.
 
 ## 4. Copy (microcopy is part of the design)
 
-- Headlines say what the product does for the buyer, in their words, not a
-  slogan. One emphasis word, not three.
-- CTAs are verbs with an object: "Mağazanı bağla", not "Başla" / "Gönder".
-  One primary CTA per view.
-- Numbers beat adjectives: "5 dakikada stok eşitlenir" > "hızlı senkronizasyon"
-  — and only if the 5 comes from config.
-- Error messages say what happened and what to do: "Bağlantı reddedildi.
-  API anahtarını kontrol edip tekrar dene."
-- Same term for the same thing everywhere (don't mix "mağaza", "store",
-  "hesap" for one concept).
-- Match the product's language fully; no leftover English in a Turkish UI.
+Buttons, errors, empty states and Turkish grammar: `copy.md` §6–8. In short:
+
+- Numbers beat adjectives ("5 dakikada stok eşitlenir" > "hızlı
+  senkronizasyon"), and only if the 5 comes from config.
+- One primary CTA per view, one term per concept (not "mağaza", "store" and
+  "hesap"), one register (sen *or* siz), no leftover English.
+- Format with `Intl`, never by hand, with the locale and time zone explicit:
+  ```js
+  new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(1249.9)  // ₺1.249,90
+  new Intl.NumberFormat('tr-TR', { style: 'percent' }).format(.2)                        // %20
+  new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' })  // 24 Ara 2026 14:02
+  ```
+  Compact `B` means bin (thousand) but reads as billion to many: write 1.234
+  in full where it fits.
+- Keep number and unit together with a no-break space (`3&nbsp;sipariş`).
 
 ## 5. States (design them, don't leave them to defaults)
 
-Every list, card and dashboard tile has five states — check each one:
+Every list, card and dashboard tile has five states:
 
 | State | Rule |
 | --- | --- |
-| Loading | Skeleton with the real layout's shape (no layout jump when data arrives); spinner only for actions < 1s area |
-| Empty | Says what will appear here and how to get it; one action ("İlk mağazanı bağla") |
+| Loading | By expected wait, below |
+| Empty | Three different cases: *first use* (what will appear + one action, "İlk mağazanı bağla"), *no result* (repeat the query, "Filtreleri temizle"), *all done* (say so) |
 | Partial | A few items should still look intentional (don't stretch 2 cards across a 4-column grid) |
-| Error | Human message + retry; keeps the rest of the page usable |
+| Error | In the tile that failed: human message + "Tekrar dene"; the rest of the page stays usable |
 | No permission / limit | Disabled with reason, or the upgrade path; never a silent hidden button |
 
-State priority when several apply: disabled > loading > active > focus >
-hover. Disabled is opacity .4–.5 plus `cursor: not-allowed` and a reason
-nearby. After a failed submit, focus the first invalid field (several
-errors → a summary with links to each). Destructive actions get an
-"Geri al" toast (3–5 s, `aria-live="polite"`, doesn't steal focus) rather
-than a confirm dialog when the action is reversible.
+**Loading by wait** (a flash of skeleton feels slower than nothing):
 
-Also: long names (truncate with tooltip), huge numbers (compact format
-`1,2 B`), zero values, and right-to-left only if the product supports it.
+| Wait | Show |
+| --- | --- |
+| < 300ms | nothing; the control's pressed state is the answer |
+| 300ms–1s | small spinner in the control that was pressed |
+| 1–10s | skeleton in the real layout's shape and size (no jump on arrival), or named progress |
+| > 10s | real progress or steps ("3/12 ürün aktarıldı"), and let the user leave |
+
+Start the indicator with a 300ms delay and, once shown, keep it ≥ 400ms.
+On refresh keep the old data visible (`aria-busy="true"`), no skeleton.
+
+**Priority** when several apply: disabled > loading > active > focus >
+hover. Disabled is a quieter token pair rather than `opacity` on the whole
+control (which lets the ground show through), label still readable. Native
+`disabled` can't be focused, so its reason is visible text nearby.
+
+**Destructive actions**, by how far they can be undone:
+
+| Action | Pattern |
+| --- | --- |
+| Reversible (archive, remove a row) | Do it at once + toast with "Geri al"; ≥ 10s, paused on hover and focus, and also reachable later (trash, history) |
+| Irreversible | Dialog that names the object and the loss; button repeats the verb ("3 siparişi sil"); focus starts on "Vazgeç"; for a workspace or account, type its name |
+
+The solid destructive colour belongs on that final button only, away from
+the most used action.
+
+Also design long names, huge numbers and zero values.

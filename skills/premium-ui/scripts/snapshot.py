@@ -5,13 +5,16 @@ For when no browser tool is available. Uses the Chrome / Chromium / Edge
 already installed on the machine; nothing is downloaded.
 
 Usage:
-    python3 snapshot.py <page.html> [--out DIR] [--wait MS]
+    python3 snapshot.py <page.html> [--out DIR] [--wait MS] [--dark] [--reduced]
 
 Writes to DIR (default: next to the page, in `snapshots/`):
     desktop.png       1440 wide, full page height (capped at 6000px)
     desktop-top.png   1440×900, what the first screen shows
-    mobile.png        390 wide, full page height
-And prints the verify.js report for desktop and mobile: summary plus every
+    mobile.png        375 wide, full page height
+--dark emulates a dark system theme, --reduced prefers-reduced-motion. For all of
+them at once, plus keyboard and no-JS checks, use probe.mjs (Node 22+).
+
+It prints the verify.js report for desktop and mobile: summary plus every
 fail/warn item. Exit code 1 if any check fails. Waivers in the project's
 `.premium-ui/waivers.json` (searched from the page's folder upward) are applied.
 
@@ -53,8 +56,11 @@ def find_chrome():
     sys.exit("No Chrome/Chromium/Edge found. Set CHROME=/path/to/browser.")
 
 
+EXTRA = []  # emulation flags from --dark / --reduced
+
+
 def run(chrome, profile, args, timeout=90):
-    cmd = [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+    cmd = [chrome, *EXTRA, "--headless=new", "--disable-gpu", "--hide-scrollbars",
            "--no-first-run", "--no-default-browser-check",
            f"--user-data-dir={profile}", *args]
     return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -109,7 +115,7 @@ def audit(chrome, profile, page, width, height, wait):
         f"}},{max(wait - 1500, 500)}))</script>"
     )
     path = Path(page).resolve()
-    copy = path.with_name(f".snapshot-{path.name}")
+    copy = path.with_name(f".snapshot-{os.getpid()}-{path.name}")
     copy.write_text(path.read_text() + hook)
     try:
         res = render(chrome, profile, copy, width, height, wait,
@@ -167,6 +173,10 @@ def main(argv):
     if page.startswith(("http://", "https://")):
         print("Local files only. For a running site, use a browser tool and scripts/verify.js.")
         return 2
+    if "--dark" in argv:
+        EXTRA.append("--blink-settings=preferredColorScheme=0")
+    if "--reduced" in argv:
+        EXTRA.append("--force-prefers-reduced-motion")
     wait = int(argv[argv.index("--wait") + 1]) if "--wait" in argv else 4000
     if "--out" in argv:
         out_dir = Path(argv[argv.index("--out") + 1])
@@ -178,8 +188,10 @@ def main(argv):
     profile = tempfile.mkdtemp(prefix="premium-ui-chrome-")
     result, failed = {}, False
     try:
-        for name, w, h in (("desktop", 1440, 900), ("mobile", 390, 844)):
+        for name, w, h in (("desktop", 1440, 900), ("mobile", 375, 812)):
             report, page_h = audit(chrome, profile, page, w, h, wait)
+            if "error" in report:  # a slow web font can outlast the budget: once more
+                report, page_h = audit(chrome, profile, page, w, h, wait * 2)
             full_h = min(max(page_h or h, h), 6000)
             files = []
             if shot(chrome, profile, page, out_dir / f"{name}.png", w, full_h, wait):

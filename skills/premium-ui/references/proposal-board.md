@@ -1,106 +1,142 @@
 # Proposal board: suggest directions before building
 
-When the skill starts in a project and the user has not already fixed a
-direction, do not build yet. Study the project, then show **2–3 distinct
-directions** as live mini-designs on one page, and let the user pick.
+When the user has not fixed a direction, do not build yet. Study the
+project, then show **two or three directions as full-size first screens**
+on one page, filled with the project's own logo, pictures and numbers, and
+let the user pick.
 
-## 1. What to gather first (10 minutes, read-only)
+Why full size: a thumbnail shows palette and type but not scale, crop or
+rhythm, which is what people judge. In this skill's log three narrow
+columns were turned down as "not professional", and the full-width page
+with the client's real images that followed was picked at once. (Other
+small boards were accepted, so this is a strong default, not a law.)
 
-- What the product does and for whom (README, overview docs, routes, models).
-- 3–5 product truths that motion could show (see SKILL.md step 1).
-- What exists: current CSS/tokens, component library, fonts, logo, dark mode,
-  the screens that exist (landing? dashboard? settings? lists?).
-- Real numbers available for the designs (prices, limits, intervals, counts).
+## 0. Is a board needed?
+
+Skip it and say so in one line when:
+
+- the user names a place to see it ("şu yerel adreste göreyim", "direkt
+  yap"): back up what exists, build header + first screen there, show it,
+  then go on. The first screen is the proposal;
+- the user hands you the choice ("sen seç", "öneri gösterme"): derive the
+  direction with `direction-finding.md` §1–2 and name it in one sentence;
+- the direction is already fixed by an approved page, a brand guide or a
+  brief, e.g. inner pages of a site whose home is approved;
+- the user hands over an example and says "do it like this": ask the
+  reference question in `direction-finding.md` §1b, then build.
+
+## 1. What to gather first (read-only)
+
+- What the product does and for whom; 3–5 product truths (SKILL.md step 1).
+- What exists: tokens, component library, fonts, dark mode, screens.
+- **Assets, as a list with paths:** the real logo, photos, product or
+  course images, documents, and counts from config or the DB. Look in
+  `public/`, `storage/`, the live site, files the client sent. This decides
+  what a direction can be: without usable pictures, plan one around data
+  or type and name the photos you would need.
+- **Who updates the first screen.** A shop, institution or agency with an
+  admin panel usually wants to change the campaign itself. Then the hero
+  must work as fields (image, title, link, dates) with any reasonable
+  photo, not only with your one composition.
 - Weak spots worth fixing (placeholder dashboard, untranslated strings,
-  starter-kit leftovers, inconsistent buttons, no empty states).
+  starter-kit leftovers, no empty states).
+- Vague words in the request ("kurumsal", "premium"…): decode them with
+  `direction-finding.md` §1b before choosing directions.
 
 ## 2. What each direction must contain
 
-Find the three directions with `direction-finding.md` first: they come from
-the product's world and differ on at least three axes. There is no standard
-spread (no fixed "one editorial, one dark, one bold") — a fixed spread is
-exactly what makes every board look the same.
+Find the directions with `direction-finding.md`. **Two by default**; add a
+third only when it is a different *kind* of answer (§3 there), not to fill
+a slot. Two finished screens beat three sketches.
 
-For each direction:
-
-| Field | Example |
+| Part | Rule |
 | --- | --- |
-| Name + one-line idea | Named after its metaphor in the product's world, plus why it fits *this* product (must fail the swap test in `direction-finding.md` §5) |
-| Palette | 5 swatches: background, surface, ink, accent, event colour |
-| Type | UI face + the emphasis device (weight, colour, case, second face…) |
-| Shape | the shape language and its radius / border values |
-| Signature animation | the one moving thing that shows a product truth |
-| Landing ideas | 3 bullets: hero, one interactive tool, one section |
-| Panel ideas | 3 bullets: shell, dashboard, one list/detail page |
-| Risk / fit | who it suits, what it costs (effort, readability) |
+| Name + one-line idea | why it fits *this* product (swap test, `direction-finding.md` §5) |
+| Hero, full width | real logo and nav, a benefit headline, one sentence, one or two actions, a real picture or real data. About one viewport tall |
+| Second scene | the next thing the visitor meets, with real records; it proves the look survives past the hero |
+| Panel piece | shell stub, one real number, two real rows, in the same tokens |
+| Signature animation | the one moving thing that shows a product truth; its still frame must be complete |
+| Spec strip | palette (5 swatches), type sample with Turkish letters, who edits the hero, fit and cost |
 
-For a landing page, add the **page plan** under the directions: the
-5–8 scenes from `high-end.md` §1, each as one card (the visitor's question,
-composition, what moves, real data). The plan is shared by the directions;
-it shows the user the page will be composed, not stacked. Check it against
-`recall`'s recent page moves; nothing listed there by default, and no
-footer wordmark unless the brand name is the idea.
+- **Headline says what the visitor gets**, not how the machine works.
+  Config values support it in small type; show the product finishing the
+  job, not its internal rules or hand-overs.
+- **Key numbers are on the board** when they exist (prices, limits,
+  intervals), exactly as in config. A board without them looks generic.
+- Copy, pictures and facts are the same across directions, so the user
+  compares designs and not content.
 
-Below the plan, the **signature moment** storyboard (`high-end.md` §1b):
-three small stills of the one moment the page is built around, each with a
-line of what it shows. Draw them (SVG/HTML), don't only describe them.
+For a landing page add, once for all directions, the **page plan** (the
+5–8 scenes from `high-end.md` §1: question, composition, what moves, real
+data; checked against `recall`'s recent moves) and the **signature moment**
+as three drawn stills (`high-end.md` §1b).
 
-Then a short, separate **"Bu projede önerdiklerim"** list: 4–8 concrete
-improvements independent of direction (e.g. "Dashboard yer tutucu kutulardan
-oluşuyor → gerçek verili genel bakış", "Ayarlar İngilizce → Türkçe",
-"Plan sınırı sadece hata mesajında görünüyor → listelerin yanında göster").
+End with **"Bu projede önerdiklerim"**: 4–8 concrete improvements that
+don't depend on the direction ("Dashboard yer tutucu kutulardan oluşuyor →
+gerçek verili genel bakış", "Ayarlar İngilizce → Türkçe"). Repeat the list
+in the reply.
 
 ## 3. Render the board
 
-Start from the template **`assets/proposal-board.html`**: copy it to the
-session scratchpad (not into the project, unless the user asks to keep it)
-and fill it. It is one self-contained file (Google Fonts only, CSS-only
-animations, reduced-motion handled) and passes `scripts/verify.js` at
-desktop and mobile widths as shipped. Keep it passing after you fill it.
+Copy **`assets/proposal-board.html`** to the session scratchpad (not into
+the project) and fill it. Keep everything in that one file: `learn.py
+board` reads directions, faces and tone from its `data-dir` blocks, and
+separate files per direction leave the memory empty.
 
-Each direction is a column (stacked on mobile) containing: the swatches, the
-type sample, a **mini hero** (headline using the direction's emphasis device,
-two buttons, the signature animation running in pure CSS/SVG), a **mini
-panel** (sidebar stub + one stat tile + one list row), the
-landing/panel/animation ideas and the fit line — all painted with that
-direction's tokens, so the user sees the landing and the panel feel together.
+The template is grey with system fonts: a skeleton, not a style.
 
-The template ships in deliberate grey with system fonts: it is a skeleton,
-not a style. Nothing in it is a suggestion. When filling it:
+- Write each `.dir[data-dir]` token block from scratch and **rebuild each
+  `.screen`** for its direction. If blurring the two gives the same
+  picture, it is one direction.
+- Embed pictures so the file travels: resize to ≤ 1600 px, WebP or JPEG
+  around 150–250 KB, then `data:image/webp;base64,…`. Look at every
+  picture first (other brands, people, baked-in text). Never crop or
+  overlay a poster that has its own lettering.
+- Faces from `type-library.md`, confirmed with `python3
+  scripts/check-fonts.py "Face A" "Face B"`.
+- Replace the packet-on-a-path with each direction's own signature
+  animation; they differ in kind, not only in colour.
+- Delete unused placeholders. No picture? A drawn data visual or another
+  composition, never a grey "photo here" box.
 
-- Replace every `[bracketed]` placeholder; delete the hint text.
-- Write each `.dir[data-dir]` token block from scratch for its direction —
-  colours, radius, border, fonts, emphasis style — and add a Google Fonts
-  `<link>` for the faces you actually use. Pick them from `type-library.md`
-  and confirm with `python3 scripts/check-fonts.py "Face A" "Face B"`
-  (Turkish ğ ş ı İ; some fonts have latin-ext but no İ).
-- Change structure where the direction needs it: a dense direction can show
-  a table row instead of a card, a print-like one can drop the rounded hero
-  frame. Three columns with identical layouts read as one direction.
-- Replace the generic packet-on-a-path with each direction's real signature
-  animation (it must show a product truth, see SKILL.md step 1). The three
-  signature animations should differ in kind, not only in colour.
-- Use real numbers from the project in the stat tile and list row.
-
-Then look at it before the user does: score the page plan with the level
-check in `high-end.md` (improve until 12/16), run `visual-critique.md` on the
-board (with a browser tool, or `python3 scripts/snapshot.py <board.html>`
-without one), fix what it finds, log the board (`python3 scripts/learn.py board
-<board.html> --project <name>`, and an `issue` for each problem the critique
-found), and only then show it:
-
-- If the Artifact tool is available, publish the file with it (private by
-  default) and give the user the link.
-- Otherwise give the file path and the desktop screenshot(s).
+Then look at it before the user does: level check in `high-end.md` for the
+page plan (12/16 or better), `visual-critique.md` on the board at desktop
+and phone width (browser tool, or `python3 scripts/snapshot.py
+<board.html>`), fix, log it (`learn.py board <board.html> --project
+<name>`, plus an `issue` per problem). Show it as a private Artifact if
+that tool exists, otherwise as a file path with desktop screenshots.
 
 ## 4. Ask, then build
 
-Ask the user to choose (a multiple-choice question if the tool exists:
-options = the direction names, first one marked as your recommendation, plus
-"karıştır" — mix parts). Also ask which of the project-specific improvements
-to include. Only after the answer, continue with SKILL.md step 3 onward using
-the chosen direction's tokens.
+Ask which direction (multiple choice if the tool exists: the names, your
+recommendation first, plus "karıştır") and which improvements to include.
+Expect a mix ("A olsun ama B'nin ayrımı"): ask which part they liked if it
+isn't clear. Only after the answer continue with SKILL.md step 3.
 
-If the user says "sen seç" / "you choose": pick, say why in one sentence,
-and proceed. Log the answer either way (`learn.py choice`, plus `feedback`
-with the user's words if they said more than a letter).
+"Sen seç": pick, say why in one sentence, proceed. Log the answer either
+way (`learn.py choice`, plus `feedback` with their words). "B, but more
+premium" is a pick with a condition: raise scale, imagery and finish on B
+before building the rest.
+
+## 5. When the board is rejected
+
+A second set of clever ideas usually misses the same way the first did.
+
+1. **After the first rejection**, find what *kind* failed before drawing:
+   too playful or conceptual, too bare, too small, too close to or too far
+   from a reference. If the words don't say, ask that one question. Then
+   change the kind: concept → the client's real content at full size; bare
+   → same structure, more real material. Swapping one metaphor for another
+   is not a change.
+2. **After the second, stop guessing.** Offer 3–4 concrete screen types in
+   plain words with a small ASCII sketch each, tied to what they have, e.g.
+   "full-width campaign slider you edit in the panel", "moving rows of
+   course images with the title on its own band", "search box plus
+   categories with counts", "one large photo and one sentence". Build only
+   the chosen one, at full size.
+3. **If that misses too,** the options were still yours. Ask the user to
+   describe the screen or send one they like, then build that description
+   literally before improving it. In the log, step 2 settled one case;
+   in another only the user's own description ended the loop.
+
+Keep what was praised, even from a rejected board.

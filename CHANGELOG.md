@@ -2,6 +2,86 @@
 
 ## Yayımlanmamış
 
+- **İncelenen sitelerin adları kaldırıldı.** Rehberlerde yalnızca öğrenilen
+  yöntemler kaldı; `high-end.md`'deki site site notlar konuya göre
+  düzenlendi, sektör dosyasındaki kişi ve kurum adları silindi.
+
+- **Referans incelemesi: küçük işletmeler için bir mesaj asistanı.**
+  - `high-end.md` §2: yüzü olan ya da nesne olan logo başrolü oynayabilir;
+    her sahnede ürünün başka bir işini yapar.
+  - §1: ürünün bir saati varsa sahneler ona göre sıralanır (gece → sabah) ve
+    son başlık ilkine cevap verir.
+  - "Lessons from measured pages": başlık kalıbı, gerçek müşteri sorularının dekor
+    olması, bire bir çizilen veri, kaydırmayla değil saatle oynayan sahneler,
+    telefonda sahnenin yazıdan kalan alana oturması ve zayıf noktalar.
+
+- **Panel tasarımı baştan yazıldı (`panel-patterns.md`).**
+  - Eski tarif (selamlama, ikonlu dört kutu, 28 px köşeli tabaka, koyu log)
+    her panele aynı görünümü veriyordu; artık kaçınılacak örnek.
+  - Yeni yöntem: ekranı kim kullanıyor, hangi kararı veriyor? Genel bakışın
+    biçimi buradan çıkar (iş kuyruğu, izleme, defter, takvim, harita, akış,
+    tek ölçü, kurulum yolu).
+  - Eklenen konular: yoğunluk ölçüleri, panelin imza öğesi, grafik seçimi,
+    tablolar, arama ve filtre, listeden detaya geçiş, ayarlar, canlı veri ve
+    geri alma, roller, koyu mod, klavye, seviye kontrolü.
+
+- **Telefon için ayrı rehber (`references/mobile.md`).**
+  - Sahneyi alt alta dizmek yerine telefona göre yeniden kurma, `svh`/`dvh`,
+    alt çubuklar, klavye, alt sayfalar, dokunma, telefonda hareket, seviye
+    kontrolü ve test listesi.
+  - Chrome'da Türkçe heceleme sözlüğü yok: uzun başlık kelimelerine `&shy;`.
+
+- **Hafızadaki gerçek dersler kurallara işlendi.**
+  - Öneri panosu artık üç dar sütun değil, gerçek boyutta iki ilk ekran.
+    Şablon (`assets/proposal-board.html`) yenilendi.
+  - Panonun gerekmediği durumlar ve ret sonrası izlenecek üç adım yazıldı.
+  - `direction-finding.md` §1b: "kurumsal", "premium", "sade" gibi sözlerin
+    ne anlama gelebileceği ve nasıl sorulacağı.
+  - `pitfalls.md` ve Laravel dosyasına yaşanmış hatalar eklendi.
+
+- **Hareket (`motion-engine.md`, `motion-catalog.md`).**
+  - Yarıda kesilebilen hareket, nesneye göre yay ayarı ve `spring()`
+    yardımcısı (§10).
+  - İşaretçiye tepki veren alan, fırlatılabilen alt sayfa, popover.
+  - Ne zaman animasyon yapılmayacağı; sabitlenen sahnede kaydırma durunca da
+    süren hafif hareket; takılmanın nedenini bulma tablosu.
+  - Düzeltildi: `cover 30%` ile sayfa sonundaki blok yarı saydam kalıyordu;
+    mıknatıslı buton kendi kaymış konumunu ölçüyordu.
+
+- **Detay işçiliği (`craft-baseline.md`, `component-craft.md`, `copy.md`).**
+  - OKLCH ile ölçülmüş açık/koyu renk merdiveni, ayırıcı ve alan kenarı için
+    iki ayrı çizgi rengi, optik düzeltmeler, yükleme eşikleri, yıkıcı
+    eylemler, form akışı, doğru kontrolü seçme, yerleşik dialog ve menüler.
+  - Türkçe: sayı ve değişken sonrası ekler, sen/siz tutarlılığı, çeviri
+    kokan kalıplar, büyük harf ve satır aralığı.
+  - Düzeltildi: `100dvh` yerine `100svh`; odak halkası yalnız gölgeyle
+    çizilmez; en küçük tıklama alanı 22 değil 24 px.
+
+- **Yeni `scripts/probe.mjs`.** Tek komutla masaüstü, telefon, küçük telefon,
+  koyu tema, azaltılmış hareket, Tab tuşuyla gezinme ve JavaScript kapalı
+  hâli denetler; yalnızca sorunları yazar.
+
+- **`verify.js`.**
+  - Yeni uyarılar: `formFields`, `inputZoom`, `fieldBorder`, `tableNumbers`,
+    `aiStatTiles`, `chartNames`, `tinyText`, `turkishCaps`, `turkishCopy`,
+    `fixedInTransform`, `phoneChrome`, `phoneBasics`, `colorScheme`.
+  - Azaltılmış harekette durmayan SMIL animasyonları da bulunur.
+  - Yanlış alarmlar giderildi: `::before` ile çizilen zemin, kenar menüsünün
+    üst menü sanılması, panellerde kelime sınırı.
+  - Muafiyetlere `page` alanı eklendi.
+
+- **`check-fonts.py` artık harfin çizimine de bakar.** Golos Text `ğ` harfini
+  içeriyor ama işaretsiz çiziyor ("dağıtım" → "dagıtım"). Bu yazı tipi
+  listeden çıkarıldı, kalanların hepsi yeniden tarandı. Denetim daha hızlı.
+
+- **Eski ve yeni skill aynı işte denendi** (kurgusal kargo takip ürünü, tek
+  deneme). Panel beş eşit kutu + kart + tablodan, geciken gönderileri süreye
+  göre sıralayan bir iş kuyruğuna döndü. Denemede çıkan eksikler giderildi:
+  grafiği veriyle karşılaştırma kuralı, `[hidden]` hatası, fontları gömme,
+  `scenes.mjs`'in font yüklenmeden görüntü alması. README görseli yenilendi.
+
+- **`snapshot.py`:** `--dark`, `--reduced`; telefon genişliği 375.
+
 - **Önce → sonra hikâye videosu (Unslop'tan damıtıldı).**
   - Yeni `scripts/story.mjs`, üç adım:
     1. `capture --name before`: ilk düzenlemeden önce çalıştırılır.
@@ -109,7 +189,7 @@
   - Öğeyi kapatan katmanı raporlar (preloader, modal). Yatay izdeki
     öğeleri "gözle bak" olarak ayırır. Uzun intro'lar için `--wait`
     seçeneği var.
-  - hyro.uzem.tv'de 45 metni ölçtü ve CSS kontrolünün atladığı 4 gerçek
+  - Bir elektrolit içeceği sitesinde 45 metni ölçtü ve CSS kontrolünün atladığı 4 gerçek
     kontrast hatasını buldu. Bunlardan biri tarayıcıda doğrulandı
     (#00aeef / #eef4f8 ≈ 2.3:1).
 
@@ -133,8 +213,8 @@
     - malzemeye uyan hareket;
     - kısa yapma listesi.
 
-- **Referans incelemesi: hyro.uzem.tv.**
-  - `high-end.md` "Studied references":
+- **Referans incelemesi: bir elektrolit içeceği sitesi.**
+  - `high-end.md` "Lessons from measured pages":
     - Tek kaydırma değerinin her katmanı sürmesi: renk bandı, 3D ürün,
       başlık, garnitür, ürün kartı ve nav logosunun rengi.
     - Hero'da parçacık olarak ürün gerçekleri.
@@ -166,7 +246,7 @@
     fontla tarayıcının gerçekte çizdiği fontu karşılaştırıyor. Eksik
     harfleri canvas ölçümüyle buluyor, font dosyası okumuyor.
     - Font hatalı test sayfasında beş sorunun beşini de buldu; doğru
-      sayfada, eski test sayfalarında ve apple.com'da uyarı vermedi.
+      sayfada, eski test sayfalarında ve büyük bir ürün sitesinde uyarı vermedi.
   - Stack notları güncellendi:
     - Next.js: `subsets: ['latin', 'latin-ext']` ve kullanılan her
       ağırlık.
@@ -175,7 +255,7 @@
     - Flux: tema notu.
   - `SKILL.md`: token tanımına fontların bağlanması eklendi.
 
-- **Referans incelemesi: apple.com/airpods-pro.**
+- **Referans incelemesi: bir donanım ürünü sayfası.**
   - `high-end.md`:
     - §6'ya "bölüm merdiveni" eklendi. Her bölüm 28 px'lik, cümle
       düzeninde yazılmış bir h2 etiketi, 96 px'lik espirili bir h3, 24 px
@@ -183,7 +263,7 @@
     - §5'e eyebrow'un sessiz biçimi eklendi: bölüm adı gerçek bir h2.
     - §5'e ürün sayfası için yapışkan alt menü eklendi (≤ 52 px, tek Buy
       eylemiyle).
-    - Apple girdisi eklendi: hero'da ad, iddia, dipnotlu kanıt ve fiyat;
+    - Yeni dersler: hero'da ad, iddia, dipnotlu kanıt ve fiyat;
       zayıf nokta olarak hero'nun üstüne yığılan dört katman.
   - `art-direction.md` §5:
     - Ürün filmleri bir kez oynayıp son karede duruyor; yalnızca ortam
@@ -198,7 +278,7 @@
       (üst sınır 40 px yerine 160 px ya da ekranın %20'si).
     - Test sayfalarının sonuçları değişmedi.
 
-- **Referans incelemesi: lusion.co (WebGL).**
+- **Referans incelemesi: bir WebGL stüdyosu.**
   - `motion-engine.md`:
     - Yeni §9 "WebGL scenes":
       - Tek sabit canvas, birden çok sahne.
@@ -216,7 +296,7 @@
     - Kapalı menü `inert` olur, `aria-expanded` taşır.
   - `high-end.md`:
     - Preloader ilerlemesi gerçek olmalı, başlık altında hazır durmalı.
-    - Lusion girdisi:
+    - Yeni dersler:
       - Sakin 36 px h1, 144 px statement ile 4× sıçrama.
       - Çerçeveli (inset) hero paneli.
       - Dokunulabilir imza anı.
@@ -232,7 +312,7 @@
     - Test sayfalarının sonuçları değişmedi (bad 8/7, good 0, board 0).
   - `SKILL.md`: motion-engine açıklamasına WebGL eklendi.
 
-- **Referans incelemesi: stripe.com.**
+- **Referans incelemesi: bir ödeme altyapısı sitesi.**
   - `high-end.md`:
     - "Statement" paragrafı başlık sistemi olarak kullanılıyor (eyebrow + h2
       + lead yerine).
@@ -248,7 +328,7 @@
   `verify.js`'te iki yanlış pozitif giderildi. Kart büyüklüğündeki
   tıklanabilir bento kartları artık CTA sayılmıyor. Yazısız logolar hero
   metni sayılmıyor.
-- **Referans incelemesi: linear.app.** `high-end.md`'ye eklenenler:
+- **Referans incelemesi: bir iş takip uygulaması sitesi.** `high-end.md`'ye eklenenler:
   - Seri istisnası: 3–5 bölümlük etiketli bir seri aynı kompozisyonu
     paylaşabilir.
   - Başlık satırları her kırılım için elle kırılıyor.
@@ -259,12 +339,12 @@
   - Ekran görüntüsü yerine canlı DOM ile ürün arayüzü.
 
   `verify.js`: büyük/küçük harf dönüşümü artık sayfanın diliyle yapılıyor.
-  Önceden `tr` sabit olduğu için İngilizce "I", "ı" oluyordu. Linear'da
+  Önceden `tr` sabit olduğu için İngilizce "I", "ı" oluyordu. Bu sitede
   `ai*` kontrolleri yalnız ürün demosundaki bir tireyi işaretledi; eşikler
   iyi bir sitede makul çıktı.
-- **Referans incelemesi: getlayers.ai.** `study.js` ve ekran görüntüleriyle
+- **Referans incelemesi: bir şablon kütüphanesi.** `study.js` ve ekran görüntüleriyle
   ölçüldü. Yalnız yöntemi alındı, görünümü değil:
-  - `high-end.md` "Studied references" bölümü;
+  - `high-end.md` "Lessons from measured pages" bölümü;
   - ürün görselleri gösteriyorsa sakin başlık istisnası;
   - ⌘K arama ve gruplanmış nav;
   - ilk ekranda en fazla bir yüzen katman;
@@ -374,7 +454,7 @@
     "yenilikçi çözümler"), sahne metni düzeni.
   - `scripts/study.js`: referans siteyi tarayıcıda ölçüyor (sahneler,
     sabitlenen bölümler, ölçek sıçraması, palet, GSAP/Lenis/CSS scroll
-    timeline, hover sayısı). Nehir Teknokent sitesinde denendi: 8 sahne,
+    timeline, hover sayısı). Bir teknokent sitesinde denendi: 8 sahne,
     3'ü sabitlenmiş, 72/14,5 px (5×), Lenis + ScrollTrigger, 155 hover
     kuralı.
   - `references/webgl.md`: isteğe bağlı 3D katmanı; yalnızca fiziksel ürün

@@ -32,19 +32,20 @@ only show *where* things go — write your direction's own values:
 ```
 
 Global shape overrides via Flux data attributes (unlayered, so they beat
-inline utility radii):
+inline utility radii). The radius tokens come from the direction's shape
+language; pill buttons and very round cards are one choice, not the default:
 
 ```css
-[data-flux-button]:not([data-flux-button-group] *) { border-radius: 9999px; }
-input[data-flux-control], textarea[data-flux-control], [data-flux-select-button] { border-radius: .75rem; }
-[data-flux-callout], [data-flux-card], [data-flux-modal] > dialog { border-radius: 1.25rem; }
+[data-flux-button]:not([data-flux-button-group] *) { border-radius: var(--r-control); }
+input[data-flux-control], textarea[data-flux-control], [data-flux-select-button] { border-radius: var(--r-control); }
+[data-flux-callout], [data-flux-card], [data-flux-modal] > dialog { border-radius: var(--r-surface); }
 [data-flux-heading] { letter-spacing: -.02em; }
 [data-flux-main] [data-flux-heading].text-2xl { font-size: 2.125rem; font-weight: 600; letter-spacing: -.03em; }
 ```
 
-Page enter: `[data-flux-main] > * { animation: page .45s var(--ease) both }`
-with `from { opacity: 0; transform: translateY(10px) }`. It replays on
-`wire:navigate`. Disable under reduced motion.
+Page enter, if any: `[data-flux-main] > * { animation: page 160ms var(--ease) both }`
+with `from { opacity: 0 }`. It replays on every `wire:navigate`, so on screens
+opened all day keep it this short or leave it out. Disable under reduced motion.
 
 Inspect a rendered element (`outerHTML`) first: Flux attribute names change
 between versions.
@@ -58,11 +59,25 @@ between versions.
 - **Scripts after `wire:navigate`**: page scripts do not re-run on SPA
   navigation. Hook reveals/animations to `document.addEventListener('livewire:navigated', init)`
   and make `init` idempotent (skip already-armed elements).
+- **Morphing removes classes JS added.** Inside a component, gate entrance
+  motion on a class on `<html>`, or put static scenes in `wire:ignore`;
+  otherwise the first update blanks the form. Put `wire:ignore` on a wrapper
+  and Alpine directives on its child: `x-intersect` may not fire on the
+  element that carries `wire:ignore`.
+- **Alpine without a component**: Livewire injects its assets only on pages
+  that render a component. A layout using Alpine for menus or dialogs needs
+  `@livewireStyles` / `@livewireScripts` explicitly.
 - **Method names**: never name a component method like a `Livewire\Component`
   method (`pull`, `reset`, `only`, `fill`, `validate`…): it fatals with a
   white screen. Use specific names (`pullCatalogue`).
 - **Tests**: Pest/PHPUnit with `Livewire::test(...)`; assert tenant scoping
-  (`actingAs($userA)` never sees `$userB`'s rows).
+  (`actingAs($userA)` never sees `$userB`'s rows). Before the first run in
+  an older app, point phpunit at a separate database: `RefreshDatabase`
+  wipes the default one.
+- **Looking at login-only screens without an account**: an env-gated feature
+  test that seeds fake data and writes the rendered HTML, served statically.
+  Test responses may lack Livewire's script and `wire:loading` CSS; add both
+  or every spinner shows. Dump again after each build (asset hashes change).
 
 ## 3. Language (non-English UI)
 
@@ -79,9 +94,15 @@ between versions.
 
 ## 4. Pitfalls seen in Laravel projects
 
+(Livewire method names and `wire:navigate`: §2. Language and time zone: §3.)
+
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| White screen after adding a Livewire action | Method name clashes with `Livewire\Component` | Rename to something specific |
-| Dates / English strings in a Turkish UI | `APP_LOCALE=en`, starter-kit strings, `#[Title]` not translated | §3 above |
-| Wrong greeting ("İyi geceler" at 09:00) | App timezone UTC | Convert to the user's timezone |
-| Animations dead after clicking a nav link | Scripts don't re-run on `wire:navigate` | Re-init on `livewire:navigated` |
+| 500 `Slot::getName` undefined (Livewire 4) | A `#[Computed]` property named `slots` | Rename it |
+| Component styles flash or `.dark` rules fail (Livewire 4 single-file) | `<style>` is extracted into a scoped file loaded later | Put the styles in the Vite CSS |
+| Cart count adds twice | The listening component is mounted twice (header + mobile tab bar) | Mount once; mirror the number in the second place |
+| New page shows the CMS page or 404 | An earlier `/{slug}` catch-all takes it | Register new paths before the catch-all. A repeated *same* URI is the reverse: the last one wins |
+| ParseError "unexpected end of file" in Blade | Inline `@php(...)` and a later `@php … @endphp` block in one file | Use one style per file |
+| New Tailwind classes do nothing on Herd/Valet | No Vite dev server; the old build is served | `npm run build` before judging. Check dependencies first: a failed build can leave `public/build` empty |
+| Gaps missing in a nav built from Livewire items | `space-x-*` can't act through `display: contents` wrappers | `gap` on the flex parent |
+| Menu links 404 for visitors | CMS menu points to draft pages | Filter unpublished slugs for guests, keep them for editors |

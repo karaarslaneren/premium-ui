@@ -2,8 +2,8 @@
 
 On top-tier sites the words are part of the composition: short, concrete,
 set big. Weak copy ("Geleceği birlikte kuralım", "Dijital dönüşümün
-öncüsü") makes a strong layout look like a template. `craft-baseline.md`
-§4 has the microcopy rules; this file is for headlines and scene text.
+öncüsü") makes a strong layout look like a template. §1–5 are headlines and
+scene text, §6–8 the interface: buttons, errors, empty states, Turkish.
 
 ## 1. Find the words in the product
 
@@ -11,6 +11,11 @@ Before writing, collect 10–15 phrases the product and its users already
 use: README, UI labels, config names, support texts, the founder's own
 description, competitor gaps. Headlines come from these, not from a
 slogan generator.
+
+Then write ten headlines for the first scene, one per phrase, in the
+patterns below. Strike those a competitor could use, that need the sub-text
+to make sense, or that you wouldn't say aloud to a customer. Set the last two
+in the real face at 375 and 1440 px: line breaks decide as much as words.
 
 ## 2. Headline patterns that work
 
@@ -46,8 +51,8 @@ quotes longer than three lines, cute-but-vague lines that name no object.
 
 ## 3b. Regulated or qualified claims
 
-When a claim needs a legal qualifier (banking, health, finance: "Stripe
-is not a bank", "sonuçlar kişiden kişiye değişir"), keep the headline
+When a claim needs a legal qualifier (banking, health, finance: "X bir
+banka değildir", "sonuçlar kişiden kişiye değişir"), keep the headline
 clean and put a superscript footnote number on the word. The note goes in
 small type above the footer. Don't hedge the headline itself
 ("…olabilir*").
@@ -64,3 +69,69 @@ a detail page or an expandable list, not the scene.
 Read the page's headlines alone, top to bottom, as a list. They should
 tell the product's story without the rest of the page, and none of them
 could sit on a competitor's site unchanged (the swap test).
+
+Then list the button labels alone: each must be clear without its surroundings.
+
+## 6. Interface text
+
+**Buttons** name the result: verb + object ("Faturayı indir", "Send
+invoice"). The dialog's title, its button and the toast after it use the same
+verb: "3 sipariş silinsin mi?" → "3 siparişi sil" → "3 sipariş silindi".
+Never "Evet/Hayır" or "Tamam" for a decision.
+
+**"İptal" trap:** in a dialog that cancels an order, "İptal" and "İptal et"
+look the same. Use "Siparişi iptal et" / "Vazgeç", and "Vazgeç" as the way out
+of every dialog.
+
+**Errors:** what happened + what to do now, no blame, no code first.
+
+| Instead of | Write |
+| --- | --- |
+| "Geçersiz giriş" / "Invalid input" | "IBAN 26 karakter olmalı, 24 girdin." / "IBAN needs 26 characters; you entered 24." |
+| "Bir hata oluştu" | "Bağlantı koptu, değişiklikler kaydedilmedi. Tekrar dene." |
+| "Error 403" | "Bu sayfayı yalnızca yöneticiler görebilir. Yöneticinden erişim iste." |
+
+Say what was kept or lost ("Yazdıkların duruyor"). A support code goes last, small.
+
+**Empty states:** what will be here + the one action that fills it: "Henüz
+sipariş yok. Mağazanı bağlayınca burada görünür."
+
+**English:** sentence case, contractions, no "please" or "successfully",
+"Delete 3 orders?" rather than "Are you sure?".
+
+## 7. Turkish grammar in templates
+
+- **Register:** choose sen or siz once and note it in the brief.
+  Healthcare, law, banking and public services usually expect siz. It shows in
+  every ending: "Mağazanı bağla, siparişlerin gelsin" / "Mağazanızı bağlayın,
+  siparişleriniz gelsin". Short button labels stay in the bare form in both
+  ("Kaydet", "Sil"); possessives in them still follow the register.
+- **After a number the noun is singular:** "3 sipariş", never "3
+  siparişler". Zero gets its own sentence ("Sipariş yok").
+- **Suffix after a variable:** the ending depends on the last *spoken*
+  sound (Ayşe'nin, Mehmet'in, Uğur'un; Charles defeats any rule). Don't
+  concatenate `{name}'nin`. Move the variable out of the inflected position:
+  "Ayşe · 12 sipariş", "Müşteri: Ayşe".
+- **Suffix after a number** follows how it is read: 3'te, 5'te, 6'da, 9'da,
+  10'da, 40'ta, 60'ta, 70'te, 100'de; "%20'si" (sign first, no space), "14:30'da". For computed values use a
+  form with no suffix ("Kalan: 3 gün", "Saat 14:30").
+- **Apostrophe** separates endings from proper names and numbers
+  ("Trendyol'a", "2026'da"), never from common nouns ("mağazaya"). One kind
+  of apostrophe everywhere.
+
+## 8. Phrases that sound translated
+
+| Translated | Natural |
+| --- | --- |
+| "Başarıyla kaydedildi" | "Kaydedildi" |
+| "Lütfen e-posta adresinizi giriniz" | label "E-posta", no sentence |
+| "Bir mağaza ekle" ("a" is not needed) | "Mağaza ekle" |
+| "Ödeme işlemini gerçekleştir" | "Öde" |
+| "Emin misiniz?" | "Fatura silinsin mi?" |
+| "Daha fazla öğren" | "Nasıl çalıştığını gör" |
+| "Siparişleriniz tarafımızca hazırlanmaktadır" | "Siparişini hazırlıyoruz" (or "Siparişinizi", by register) |
+| "Size geri döneceğiz" | "Yarın 18:00'e kadar yazarız" (only if true) |
+
+Search for "-maktadır / -mektedir", "gerçekleştir", "tarafından",
+"başarıyla" and rewrite with a plain verb and a named subject. The test: would
+you say it across a counter?

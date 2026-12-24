@@ -122,6 +122,8 @@ please the script. Write a waiver in the project's
 
 - `check` is the `verify.js` check name; `match` (optional) limits the
   waiver to items containing that text.
+- `page` (optional): part of the URL. Use it when the reason holds on one
+  page only; other pages then don't report the waiver as unused.
 - `reason` names what on *this* page needs it, at least 24 characters.
   "kasıtlı", "tasarım gereği", "by design", "estetik" are rejected, and so
   is the same reason used twice.

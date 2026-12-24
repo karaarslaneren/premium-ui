@@ -1,97 +1,340 @@
-# Panel patterns (dashboards, admin, settings)
+# Panel patterns: dashboards, admin, work screens
 
-Panels are used for hours, so motion is quieter than on a landing page:
-one page-enter transition, hover lifts, live status, count-ups on first view.
-The premium feel comes from the shell, type, and honest, useful content.
+A landing page is seen once, a panel two hundred times. A premium panel makes
+the next decision obvious and tells the truth about its data. The generic one
+is a greeting, four stat tiles with icon chips, a chart and a "recent" list in
+rounded cards: it fits any product, so it helps none. Start from the job.
 
-## 1. Theme the component library centrally
+Read §1–6, then the sections your screens need. Component detail (inputs,
+buttons, state matrix) is in `component-craft.md`.
 
-Most panels are built from a component library (Flux, shadcn/ui, Filament,
-MUI...). Do NOT restyle page by page. Instead:
+## 1. The job decides the shape
 
-1. **Override the tokens the library paints with**: its neutral scale or
-   CSS variables (surfaces, text, border, primary, radius), light and dark.
-2. **Global shape overrides** where tokens can't reach: target the
-   library's stable data attributes or a component variant, not page markup.
-3. **Page enter**: one short animation on the main content
-   (`from { opacity: 0; transform: translateY(10px) }`, .45s `--ease`) that
-   replays on SPA navigation. Disable under reduced motion.
+One line per screen before drawing:
 
-Inspect a rendered element first (`outerHTML`) to find the real data
-attributes and classes before writing overrides.
-Steps 1–2 are rungs 1–3 of the override ladder in `component-craft.md`;
-climb past them only for a real one-off or with the user's yes to eject.
+`screen | who, when, device | decision it supports | next action | real data | how fresh`
 
-Library-specific recipes (Flux, shadcn/ui, Nuxt UI, PrimeVue, Vuetify) are in
-`stacks/<your-stack>.md`.
+"Siparişler | depo sorumlusu, 08:30, tablet | hangisi önce paketlenecek |
+etiketi bas | siparişler + kargo kesim saati | 1 dk". A screen with no decision
+is a report: fold it into another one or cut it. Then pick the overview's shape:
 
-## 2. App shell
+| The operator asks | Shape | Wrong when |
+| --- | --- | --- |
+| What do I do next? | **Work queue**: by urgency, action on the row | nothing waits on a person |
+| Is everything all right? | **Monitor**: exceptions large, healthy things small | states change weekly |
+| Where did money or stock go? | **Ledger**: dated rows, running balance, totals that reconcile | nobody reconciles |
+| What happens when, who is free? | **Schedule**: time axis, resources as lanes, "now" line | duration has no meaning |
+| Where is it? | **Map + list**, selection synced | place doesn't change the decision |
+| How far along is each? | **Pipeline**: stages with counts and age in stage | no fixed stages |
+| Are we on track? | **One hero metric**: figure, target, its drivers | nobody can move the number |
+| What do I set up first? | **Setup path**: steps ticked from real state | setup is done; it then disappears |
 
-One proven structure (adapt it to the direction — a dense or print-like
-direction may prefer a bordered, edge-to-edge layout instead):
+One shape leads; a second may support it, smaller. Roles with different
+decisions get different first screens.
 
-- Body and sidebar share the background colour; the
-  sidebar has no border on desktop.
-- The page content is a raised sheet: `lg:m-2 lg:rounded-[28px] bg-white`
-  + a 1px ring + a long soft shadow. Dark mode: one step lighter than the body.
-- Sidebar nav grouped by job, not by data model, e.g. Genel Bakış /
-  Entegrasyon / Kontrol / Hesap. Remove starter-kit leftovers (Repository,
-  Documentation links, English "Platform" headings).
-- Logo: the same mark as the marketing site (e.g. ink circle).
-- Admin/staff area: same shell on a visibly different background so nobody
-  mistakes it for a customer account.
+## 2. Theme and shell
 
-## 3. Overview dashboard (replace placeholder boxes)
+**Theme the component library centrally**, never page by page: override the
+tokens it paints with (neutrals, surfaces, text, border, primary, radius; light
+and dark), then a component variant or its stable data attributes where tokens
+can't reach. Inspect a rendered element (`outerHTML`) first. These are rungs
+1–3 of the ladder in `component-craft.md`; recipes in `stacks/<your-stack>.md`.
 
-Build it from real queries, scoped to the current tenant/user:
+| Frame | When |
+| --- | --- |
+| Sidebar, 240–280px | 7+ destinations |
+| Icon rail, 56–64px, labelled | the work needs width: schedule, map, editor |
+| Top bar | ≤ 6 destinations, wide tables, occasional users |
+| No nav, only "back" | one-task devices: kiosk, scanner, kitchen |
 
-1. **Greeting**: local-time greeting + first name, the first name in the
-   expressive face. Date in the user's locale and timezone (not app UTC).
-2. **Status pill** only when true (e.g. "Sync running" only if something is
-   connected). A status light that lies destroys trust.
-3. **Setup checklist** (dark card) until onboarding is done: numbered steps,
-   done ones struck through, progress bar, each step links to its screen.
-4. **Stat tiles** (2×2 / 4 across): icon chip, big tabular number, label,
-   whole tile is a link; tile turns warning-coloured when the number is bad
-   (failures > 0).
-5. **Two activity panels**: recent business objects (orders, tickets…) with
-   coloured source dot, amount, state badge; and a dark "live log" panel with
-   status dots + relative time + link to the full log.
-6. Empty states that say what will appear and when ("Henüz sipariş gelmedi.
-   Pazaryerinden gelen siparişler burada görünecek.").
-7. A user with no tenant/org gets a single onboarding card instead of zeros.
-8. Poll / revalidate every ~30s only the parts whose data moves.
+- How frame meets content (hairline, tonal step, edge to edge, raised sheet)
+  follows the direction's material. The floating sheet with big radii costs
+  16–32px of table width and is the default look, so it needs a reason.
+- Group nav by job, not data model, ≤ 7 per group. A count badge means work is
+  waiting, never a total. Remove starter-kit leftovers.
+- Tables use the full width; forms and prose stop at 640–720px.
+- Page header: title, primary action, and a useful fact ("14 sipariş 16:00'dan
+  önce çıkmalı") instead of a sentence explaining the page.
+- Staff/admin area: same system, clearly different frame colour.
+- Auth: form ≤ 380px, carrying the signature (§6). Split layout is optional.
+- Motion is state feedback, 100–200ms. No count-ups or replayed entrances on
+  daily screens: the figure appears at its real value.
 
-Test: renders for no-tenant user, shows checklist for fresh tenant, shows own
-data and **never another tenant's**.
+## 3. Hierarchy and density
 
-## 4. Lists, forms, settings
+- **One primary region** takes at least half of the content area at 1440×900.
+  Blur the screenshot: one block should win.
+- At most one figure at display size (32–48px); others 16–24px, in a line or
+  definition list. ≤ 5 headline figures, each with unit, period and comparison
+  ("₺48.200 · bugün · geçen salı ₺41.900"). Drop those that change no action.
+- ≤ 3 framed boxes on the first screen; separate the rest with space and
+  hairlines.
+- Strong colour is for exceptions: on a normal day the screen is near neutral.
 
-- Page header: big title + one-line purpose subheading + primary action on the right.
-- Plan/usage context next to lists ("3 bağlantıdan 1'i kullanımda") instead
-  of only failing at the limit.
-- Disabled-with-reason beats hidden ("Kuyrukta · 2 dk").
-- Tables: keep the library's table, rely on theme; add badges for state.
-- Auth screens: split layout — one side carries the direction's character
-  (an ambient product animation, e.g. SMIL packets along paths, plus one
-  line of copy using the emphasis device); the other side is the form on the
-  plain background, centred, max 380px.
+| Density | Text | Row | Rows at 1440×900 | For |
+| --- | --- | --- | --- | --- |
+| Compact | 13/18 | 32–36px | ~20 | experts, all day, mouse and keyboard |
+| Standard | 14/20 | 40–44px | ~15 | mixed use |
+| Relaxed | 15–16/24 | 52–64px | ~12 | touch, standing, occasional use |
 
-## 5. Language
+Set it as a token per screen. Density comes from row height, not tiny type:
+nothing under 12px. With `(pointer: coarse)` interactive rows are ≥ 44px.
 
-If the UI language is not English, make sure the framework's own strings are
-translated too (starter-kit settings pages, validation messages, relative
-dates, page titles). Format numbers and dates with the user's locale and
-timezone. Update tests that assert English copy, and tell the user if the
-production environment needs a locale setting changed too. Where each
-framework keeps these strings: `stacks/<your-stack>.md`.
+## 4. Real data and honest status
 
+- Real queries, scoped on the server to the current tenant and user; never
+  trust a tenant id from the client.
+- Status is computed. "Senkron çalışıyor" needs a connected account *and* a
+  recent successful run.
+- Keep **zero**, **unknown** and **not applicable** apart: `0`, "Veri
+  alınamadı", `–` with a label. A failed query never prints 0.
+- Every figure opens the rows behind it, same filter, matching total. Define a
+  metric once: two values for "bugünkü ciro" end trust in both.
 
-## Choosing a chart
+**Tests:** a user with no tenant sees onboarding, not zeros; a fresh tenant
+sees the setup path; a tenant sees its own rows and **never another
+tenant's**, including in search, exports, counts and direct URLs.
 
-Pick the chart from the question the tile answers (trend → line, part of
-whole with ≤ 5 parts → bar or stacked bar, not pie; distribution →
-histogram; ranking → sorted horizontal bar). For an unusual data type the
-UI UX Pro Max dataset lists chart + accessible fallback per data type:
-`search.py "<data type>" --domain chart` (path in `type-library.md`). Every
-chart has a table or text fallback for screen readers.
+## 5. Language, numbers and time
+
+- Translate the framework's strings too: settings pages, validation, relative
+  dates, page titles, table-library text. Where they live:
+  `stacks/<your-stack>.md`. Update tests that assert English copy; tell the
+  user if production needs a locale change.
+- Use the user's locale and **timezone**. "Bugün" starts at the user's
+  midnight, in queries as well as labels.
+- Relative time for recent events, absolute after a day and in logs. Compact
+  numbers (`1,2 B`) only in headline figures.
+- Turkish: sort with a Turkish collation; test search with `I/ı` and `İ/i`; CSV
+  for Turkish Excel needs `;` separators and a UTF-8 BOM.
+
+## 6. The panel's signature
+
+**One** element that could only belong to this product, and it carries data.
+Look at how the trade already shows its state (`direction-finding.md` §1).
+
+| Product | Generic | Signature |
+| --- | --- | --- |
+| Marketplace sync | "Bağlı" badge | the order's route with stops; a stuck order sits at its stop |
+| Clinic | appointments tile | the day as a strip, rooms as lanes, gaps visibly free |
+| Cold storage | gauge | each room's allowed band, the reading inside or outside it |
+
+It replaces a generic component, is large in one place and returns small at
+most three times (status glyph, empty state). It moves only when data changes,
+reads in greyscale and at phone width, and has a text equivalent. Swap test: if
+a bank and a gym could both use it, keep looking.
+
+## 7. Charts answer a question
+
+Title the chart with the answer ("İadeler 3 haftadır artıyor"). If a sentence
+or sorted table answers it, skip the chart. One main chart per screen, 240–360px
+tall; a sparkline only in rows where comparing shapes helps.
+
+| Question | Form |
+| --- | --- |
+| How does it change? | line, or bars for sums per period; ≤ 4 lines, else highlight one and grey the rest |
+| Which is biggest? | sorted horizontal bars, top 8–10 + "Diğer" |
+| What is it made of? | one stacked bar, ≤ 5 parts; no pie |
+| Are we on target? | figure + bar with a target mark; no gauge |
+| Same pattern in many places? | small multiples, shared y scale |
+| How is it spread? | histogram or p50/p95; an average hides the late ones |
+| When does it happen? | weekday × hour heatmap, one hue |
+| Do two things relate? | scatter; never two y axes |
+
+- **Check the drawing against the data.** No script can: pick two marks, read
+  them off the axis in the screenshot, and compare with the rows. Axis labels
+  come from the same scale function as the marks, never typed by hand.
+- **Baseline:** bars start at 0. A line may start higher if the axis shows it.
+- **Axis:** 3–5 hairline gridlines at round values, unit once, text ≥ 12px and
+  never rotated (use horizontal bars).
+- **Comparison:** like with like: Tuesday against last Tuesday, month to date
+  against the same days. Every change names its base; small counts read
+  "2 → 4", not "%100".
+- **Colour:** a series keeps its colour on every screen; status colours only
+  for status; marks ≥ 3:1. Up isn't good: more returns is up *and* bad. Label
+  lines directly; a legend only when labels collide.
+- **Partial data:** dash or hatch the unfinished period and leave it out of the
+  change, or every morning looks like a collapse. Missing readings are gaps,
+  not zeros. Under ~4 points, show the numbers.
+- **Accessible:** a `<figure>` with the takeaway in text and a "Tablo olarak
+  göster" view. Hover adds detail, never the message; its target is the whole
+  column, and it works with arrow keys and tap.
+
+Unusual data: UI UX Pro Max `--domain chart` (path in `type-library.md`).
+
+## 8. Tables are the product
+
+**Columns.** Identity, the deciding fact, state, the rest, actions. Numbers
+right with `tabular-nums` and equal decimals; headers aligned like their cells.
+5–8 by default, others in a column picker; a column with one repeated value
+becomes a filter. Truncate names at the end, codes in the middle (`TR48…7731`).
+
+**Sticky.** Header beyond one screen, identity column when it scrolls sideways.
+An `overflow-x: auto` wrapper silently breaks a page-sticky header (it now
+sticks to the wrapper), so let the wrapper scroll both ways:
+
+```css
+.table-wrap { overflow: auto; max-height: calc(100dvh - var(--chrome)); scroll-padding: 44px 0 0 200px; }
+thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+tbody th { position: sticky; left: 0; z-index: 1; background: inherit; } /* tr needs an opaque background */
+thead th:first-child { left: 0; z-index: 3; }
+```
+
+`scroll-padding` keeps focused cells out from under the sticky parts. Give the
+wrapper `tabindex="0"`, `role="region"` and a label.
+
+**Rows.** The identity cell is a real link (new tab works). Show the most
+frequent action, the rest in "⋯"; hover-only actions also appear on focus and
+touch.
+
+**Selection.** The header checkbox takes this page, then offers "Filtreye uyan
+1.240 kaydın tümünü seç". Keep it by id across sorting and paging, always
+counted. The bulk bar overlays the toolbar so rows don't jump. Report mixed
+results: "38 etiket basıldı, 2'sinde adres hatası", linked to the two.
+
+**Inline edit** for one short field: Enter saves, Esc restores, errors stay in
+the cell. Dependent fields open the detail.
+
+**Sort and page.** The default sort serves the decision (cut-off time, not id).
+Sort with a `<button>` in `<th aria-sort>`; break ties by id. Pages (25/50/100)
+with a total are the default; infinite scroll with virtual rows only for logs
+and feeds, with a jump to date. Live lists page by cursor: with offset, a new row
+makes the last one appear again on the next page.
+
+**Narrow screens.** Columns compared: sideways scroll with sticky identity. Rows
+opened one by one: two-line rows. Never a label–value card per row.
+
+## 9. Finding things
+
+- **State in the URL:** filters, sort, page, tab, open record, so refresh, Back
+  and shared links work. Push history per filter, replace while typing. Keep
+  personal data (names, phones) out.
+- **Filters:** the 2–4 used daily visible, the rest behind "Filtre" with a
+  count; active ones as removable chips. Default filters are
+  chips too, never hidden.
+- **Saved views:** ship 2–4 from real jobs ("Bugün çıkacaklar", "Hatalı").
+- **Search** says what it covers ("Sipariş no, müşteri, barkod"), debounces
+  200–300ms and drops stale responses. An exact id opens the record.
+- **Command palette** (`⌘K` / `Ctrl K`) from ~10 destinations: recents, records,
+  pages, actions, limited to the role; never the only path.
+
+## 10. List → detail
+
+| Pattern | When | Size |
+| --- | --- | --- |
+| Drawer | glance and act, keep the list position | 480–640px; full screen on phones |
+| Split | working through many: inbox, review | list 320–400px; from 1100px |
+| Page | many sections, long edits | full |
+
+- Drawer and split details have their own URL and previous/next.
+- On return, restore scroll and mark the row just left. In a queue, finishing
+  an item opens the next and reports the last ("#4821 kargoya verildi. Geri al").
+- One overlay level: if a drawer needs a modal (beyond a short
+  confirm), it should be a page.
+
+## 11. Settings and long forms
+
+| Save model | For | Shows |
+| --- | --- | --- |
+| Immediate | easily reversed switches | "Kaydedildi" beside it; reverts with a reason |
+| Explicit | text, dependent fields, money | save bar |
+| Draft autosave | long content | "Taslak · 14:02", separate "Yayınla" |
+
+- One model per group. The save bar appears on the first change, counts ("3
+  değişiklik"), offers discard and clears when values return to the original.
+  Warn on leaving only while dirty; never lose input to an error or expired
+  session. Save stays clickable and leads to the first invalid field.
+- Over ~12 fields: named sections with an index, saved separately.
+- State the effect: "Stok 5'in altına düşünce e-posta gider."
+- **Danger zone:** last, apart. Real counts of what goes ("3 mağaza, 1.204
+  sipariş silinir") and what stays. Typed confirmation only for the
+  irreversible; the button repeats the verb ("Mağazayı sil").
+- Limits before they block: "3 bağlantıdan 1'i kullanımda", next to "Ekle".
+
+## 12. Live data, optimistic updates, undo
+
+- **Freshness follows the decision:** ~30s polling suits most operations, only
+  for parts that move. Pause in a hidden tab, refresh on return.
+- **Show age** ("14:02'de güncellendi"). After 2–3 missed updates say it is
+  stale and keep the last values.
+- **Never move a row under the pointer.** Cells update in place with one ≤ 1s
+  tint; new rows wait behind "12 yeni sipariş". Put `aria-live` on
+  that summary, not on cells.
+- **Optimistic** only when refusal is rare and reversal easy (tag, assign,
+  reorder). Payments, stock and customer messages wait, pending on the row. On
+  failure put the value back *and* say why.
+- **Undo beats a confirm** when reversible. Panel toasts stay ~8–10s, pause on
+  hover and focus, and cover the whole bulk action; keep a second way back
+  (Arşiv).
+- On an edit conflict show both values and who saved; never let the last save
+  win silently.
+- Work over ~10s runs in the background with real progress.
+
+## 13. Roles and tenant scope
+
+| Case | Show |
+| --- | --- |
+| Module this role never uses | nothing in nav; the direct URL explains |
+| Action not allowed on a visible record, or not now | disabled with the reason ("Kuyrukta · 2 dk") |
+| Plan limit reached | the count and the upgrade path |
+| Another tenant's record | 404, as if missing: a 403 confirms it exists |
+
+- The server enforces; the UI only explains. Use `aria-disabled` and block the
+  action when the reason must be reachable: `disabled` can't take focus.
+- With several tenants, name the current one in the frame, the URL (two tabs,
+  two tenants) and destructive confirmations. Switching clears cached rows and
+  selection.
+- View each screen once as the least privileged role: no gaps or empty menus.
+
+## 14. Dark mode has its own ladder
+
+Don't invert the light theme. Build steps from `direction-finding.md` §2b: page
+< region < row hover < selected < popover, each distinguishable.
+
+- Selected differs from hover by more than lightness (accent edge, check).
+- Sticky cells are opaque; popovers get a hairline, since shadows vanish
+  (`component-craft.md`, "lit dark surfaces").
+- Status and chart colours get their own dark values, checked on *each* step.
+- Set `color-scheme`; apply the theme before first paint.
+- Judge it on the densest table with hovered, selected and failed rows.
+
+## 15. States of the whole panel
+
+Basics are in `craft-baseline.md` §5. At panel level:
+
+- **Empty has four texts:** never had data (what will appear + one action),
+  filter found nothing ("Temizle"), queue finished ("Bugünlük tamam"), no
+  permission.
+- **First load:** skeleton after ~200ms. **Refetch:** keep the old rows, dimmed.
+- **Partial failure:** each region fails and retries alone; totals say what is
+  missing ("Trendyol hariç").
+- Design with 0, 1, 7 and 10.000 rows, a 60-character name, a nine-digit amount.
+
+## 16. Keyboard
+
+- Esc closes an overlay and returns focus to its trigger. After a row is
+  removed, focus goes to the next row, not the top.
+- Native `<table>` for reading; `role="grid"` only for real spreadsheet editing.
+- All-day tools: `J`/`K` move, Enter opens, `X` selects, `?` lists shortcuts.
+  Single-letter keys do nothing while typing and can be turned off (WCAG 2.1.4).
+- `/` is Shift+7 on a Turkish Q keyboard: match `event.key`, not the key
+  position, and offer `Ctrl K` too.
+- Check: finish the main job once without a mouse.
+
+## Level check (score before showing)
+
+Score 0–2 each on the real screen with realistic data:
+
+| # | Question | 0 | 2 |
+| --- | --- | --- | --- |
+| 1 | Job | greeting + tiles + chart | shape from the decision; next action on the first screen |
+| 2 | Hierarchy | equal cards | one region wins the blur test, ≤ 3 frames |
+| 3 | Signature | recoloured library | one data-carrying element, passes the swap test |
+| 4 | Truth | decorative status, 0 for errors | age and comparison shown; figures open their rows |
+| 5 | Tables | library default | columns, sort, selection, phone view chosen for the job |
+| 6 | Flow | position lost on Back | URL state, return to the row, undo |
+| 7 | Bad day | happy path only | partial, stale, conflict, limit, least role designed |
+| 8 | Endurance | mouse only, light only | keyboard path, dark ladder, right density |
+
+Under 12 of 16: improve the lowest rows first. A 0 on row 4 blocks shipping.
+Report one line ("Panel seviyesi: 13/16, en zayıf: çakışma durumu yok").

@@ -37,6 +37,23 @@ Write these down in a few words each:
   landing pages get seconds (more contrast and character). Accessibility
   (AA contrast) applies to every direction.
 
+## 1b. Decode vague words before designing
+
+These words name a feeling, and people mean opposite things by them. Turn
+each into a check, or ask one question with two concrete answers. The
+readings below come from one team's projects: signals to test, not laws.
+
+| They say | Often means | Easy misreading | Check or ask |
+| --- | --- | --- | --- |
+| kurumsal | recognisable as *that institution*: official logo lockup, utility bar, quick links, code/date/credit columns, numbered process, small radius, hairlines | first a playful concept, then a bare table layout ("çok basit") | Sober structure **and** filled: their photos, posters, document samples and counts on the first screen? |
+| profesyonel, etkileyici | finish and scale: real pictures, large type, complete states | going quieter and greyer | Shown full size with real assets? Ask which site they find professional |
+| premium | depth and care on the same idea | gold, glow, glass, more effects | Name the three places where picture, spacing or states get better |
+| modern | unclear on its own | a trend look | Ask what feels old on the current page |
+| sade | few devices, easy to scan | little content | Remove ornament, keep pictures and data |
+| çok basit, çok boş | content is missing | adding decoration | Add real records, images, requirements; not shapes |
+| yapay zekâ gibi | defaults from §4: tinted page, glow, gradient cards, pills, icon boxes, one coloured headline word, 01/02 ornaments | changing only the palette | Remove each tell by name |
+| referansa benzesin / bu tarzda | either its *structure* or its *level* | assuming one of them | Ask: "Aynı yerleşim mi, aynı kalite mi?" Structure → keep the layout recognisable, with their brand, content and more depth. Level → `high-end.md`, own look |
+
 ## 2. Turn material into candidates
 
 From the nouns, pick 5–6 metaphors that could carry a whole visual system
@@ -56,7 +73,17 @@ From the nouns, pick 5–6 metaphors that could carry a whole visual system
 | Motion personality | calm glide · snappy / mechanical · bouncy / playful · stamped / step-wise |
 
 The emphasis device is a real choice: an italic serif word is one option of
-six, not the default.
+six, not the default. Whatever it is, use the same one in every heading; a
+serif word in the hero and coloured semibold words below read as a font
+mistake.
+
+**A metaphor has to carry content.** The ones that worked held real
+data: a trade's measuring tool as a calculator, a shelf whose spine widths
+were real quotas, a floor plan with the real steps.
+The ones rejected were scenery around the content (a sign, a globe, a
+gate, a paper folder), even when taken from the client's logo. Test:
+remove the metaphor. If no information is lost, use it as a small detail
+(divider, progress line) and let the content be the hero.
 
 ## 2b. From a metaphor to tokens
 
@@ -89,7 +116,9 @@ page at most.
 daylight, paper, stationery; mid (L 35–85) only for one coloured sheet or a
 slate. Its chroma comes from the material: 0.005–0.012 for cool or neutral
 stock, 0.028–0.032 for cream, buff, manila, kraft; about 0.10 only when
-drenched. Its hue is the anchor every other neutral tints toward.
+drenched. Its hue is the anchor every other neutral tints toward. A tinted
+page needs a source you can point to (brand sheet, photo, material); a
+cream or pale blue-grey page without one gets read as machine-made.
 
 **Surface steps.** Three paper steps plus one raised sheet where needed.
 Light: a card is ~2 L lighter than the page, a well 2.5–4 L darker, a deep
@@ -160,22 +189,28 @@ drawn from its material ("never a second ink", "never a rounded corner",
 not an invented number"). They keep the build from drifting back to
 defaults.
 
-## 3. Choose three that are actually different
+## 3. Choose two or three that are actually different
 
-- Every pair of directions differs on **at least three axes**, and at least
-  one of those is *value* or *type character*. Three palettes on the same
-  layout and fonts are one direction in three colours.
-- At least one direction should come straight from the product's existing
-  assets (if there are any), and at least one should be a bolder reading of
-  the domain.
-- At least one direction comes from the **less obvious** half of the noun
-  list. The obvious metaphors are the ones any designer (and any run of
-  this skill) reaches for first, so a board made only of them is the same
-  board every time for this product. Keep an obvious one when it is the
-  right answer, but not three.
-- Name each direction after its metaphor in the product's world ("Teslim
-  Fişi", "Gece Vardiyası", "Rota Haritası"), not after a generic style
-  ("Minimal", "Modern", "Kontrol Kulesi").
+Different in *kind* first, then in look:
+
+- **One content-led direction:** the client's strongest real material
+  (catalogue images, photos, posters, records) at full size in a clean
+  frame. Skip it only when there is no material.
+- **One that takes the audience's familiar format seriously** when the
+  category has one: an editable campaign slider for a general shop, large
+  product shots and a loud wordmark for fashion, a catalogue with codes and
+  credits for a university unit. Users picked these over invented concepts
+  several times. Stand apart through content, type and finish. It may be
+  the content-led direction.
+- **One bolder reading of the domain,** from the less obvious half of the
+  noun list, if it passes "a metaphor has to carry content" (§2). The
+  obvious nouns give the same board every time.
+- Every pair differs on **at least three axes**, one of them *value* or
+  *type character*, and in composition. Palettes swapped on one layout are
+  one direction.
+- At least one grows straight from existing assets (logo, brand guide).
+- Name a direction after what makes it this product's ("Teslim Fişi",
+  "Rota Haritası"), not a generic style ("Minimal", "Modern").
 
 ## 4. Overused defaults — allowed only with a product reason
 
@@ -184,6 +219,8 @@ Use one only if you can name what in *this* product calls for it, and write
 that reason on the board:
 
 - warm off-white "paper" background + italic serif emphasis word
+- its usual replacements: pale blue-grey page, or white + faint square grid
+  + hairline cards (chosen once as "clean", later called too basic)
 - near-black background + teal/mint accent + mono numbers ("control room")
 - near-black or navy + condensed uppercase headings (Barlow Condensed and
   kin) + amber/yellow accent ("night shift", "ops", "kitchen rail")
@@ -212,14 +249,16 @@ project is the next one to add.
 
 **Asked again.** If a board was already shown in this conversation or the
 project (the user asks for "başka seçenekler"), the new board reuses none of
-its metaphors, faces or background values.
+its metaphors, faces or background values. If it was *rejected*, change the
+kind of direction too: `proposal-board.md` §5.
 
 ## 5. Two tests before the board
 
 - **Swap test.** Read each direction's one-line reason and imagine it on a
   different product (a bank, a recipe app). If it still fits, it is generic:
-  make it more specific or replace it.
-- **Squint test.** Picture the three mini heroes blurred. If two look alike
+  make it more specific or replace it. A content-led direction passes when
+  the first screen couldn't exist without this client's material.
+- **Squint test.** Picture the heroes blurred. If two look alike
   (same value, same layout block, same accent position), change one.
 
 ## 6. Recommending one

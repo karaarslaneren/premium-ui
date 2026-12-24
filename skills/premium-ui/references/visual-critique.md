@@ -10,11 +10,15 @@ each built section (SKILL.md step 6).
 
 ## 1. Capture
 
-- **Browser tool available:** screenshot at 1440×900 and at 375–390 wide
+With Node 22+, `node scripts/probe.mjs <url>` covers all sizes, dark, reduced
+motion, the Tab key and no-JS in one run and saves a first-screen PNG of each.
+It can't tell a good picture from an empty one: look at the PNGs.
+
+- **Browser tool available:** screenshot at 1440×900 and at 375 wide
   after animations settle, and run `scripts/verify.js` at both sizes.
 - **Scroll-driven pages** (pinned or scrubbed scenes), or a hidden browser
   pane: `node scripts/scenes.mjs <url> --out DIR` scrolls in real time and
-  captures one 1440×900 frame per screen (`--width 390 --height 844` for
+  captures one 1440×900 frame per screen (`--width 375 --height 812` for
   mobile). Serve local files over http first.
 - **No browser tool:** `python3 scripts/snapshot.py <page.html>`. It uses
   the Chrome / Chromium / Edge already on the machine (headless), writes
@@ -45,10 +49,11 @@ section:
    Does each hero have one focal point, not three competing ones?
 5. **Swap.** Is the product's metaphor visible in the picture itself, or
    does it only live in the description text?
-6. **Mobile.** Columns stack cleanly, buttons aren't cramped, the headline
-   fits, nothing scrolls sideways.
+6. **Mobile.** Is it a phone composition or the desktop one stacked? The
+   headline fits, the action is on the first screen, nothing scrolls
+   sideways (`mobile.md`, level check).
 7. **Level.** For a landing page or its plan: the level check in
-   `high-end.md` (8 rows, 0–2 each). Under 12 of 16 → fix the lowest rows
+   `high-end.md`; for a panel, the one in `panel-patterns.md` (8 rows, 0–2 each). Under 12 of 16 → fix the lowest rows
    first. For a component: is every state in the matrix designed, in light
    and dark (`component-craft.md`)?
 

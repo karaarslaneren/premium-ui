@@ -7,7 +7,7 @@ ekranları için çalışır. Mevcut bir projenin içinde devreye girer, projeyi
 okur, birkaç tasarım yönü önerir, seçtiğiniz yönü uygular ve tarayıcıda
 kontrol eder.
 
-![Öneri panosu örneği: kurgusal bir QR menü ürünü için üç tasarım yönü](docs/proposal-board.png)
+![Örnek sonuç: kurgusal bir kargo takip ürününün tanıtım sayfası ve satıcı paneli](docs/ornek-sonuc.png)
 
 *Örnek bir Next.js projesi (kurgusal QR menü ürünü "Masada") için üretilen
 öneri panosu. Yönler ürünün kendi dünyasından türetildi: logodaki domates ve
@@ -45,9 +45,11 @@ hedefler:
 3. **Projeyi inceler.** Stack'i tespit eder (Laravel/Livewire, React/Next,
    Vue/Nuxt…); ürünün ne yaptığını, mevcut ekranları, bileşen kütüphanesini
    ve gerçek rakamları çıkarır.
-4. **Öneri panosu hazırlar.** 2–3 farklı tasarım yönünü tek sayfada canlı
-   mini tasarımlar olarak gösterir: palet, yazı tipleri, mini giriş bölümü,
-   mini panel ve çalışan imza animasyonu. Landing için altına **sayfa
+4. **Öneri panosu hazırlar.** İki (gerekirse üç) tasarım yönünü gerçek boyutta
+   ilk ekranlar olarak gösterir: projenin kendi logosu, görselleri ve
+   rakamlarıyla giriş bölümü, panelden bir parça ve çalışan imza animasyonu.
+   Pano reddedilirse aynı türden yeni fikir üretmek yerine neyin tutmadığını
+   bulur, ikinci retten sonra somut seçeneklerle sorar. Landing için altına **sayfa
    kurgusunu** ekler: 5–8 sahne, her biri ziyaretçinin bir sorusuna cevap,
    yan yana iki sahne aynı düzende değil. Bileşen isteklerinde bunun yerine
    bileşenin 2–3 varyantını tüm durumlarıyla (odak, hata, devre dışı,
@@ -212,33 +214,35 @@ ulaşabilir:
 | [`SKILL.md`](skills/premium-ui/SKILL.md) | Çalışma yöntemi: hatırlama, öneri, ürün gerçekleri, token'lar, bölüm bölüm uygulama, doğrulama, öğrenme |
 | [`direction-finding.md`](skills/premium-ui/references/direction-finding.md) | Tasarım yönlerini ürünün dünyasından türetme; her projede aynı görünümün çıkmasını önleyen eksenler, kurallar ve testler |
 | [`type-library.md`](skills/premium-ui/references/type-library.md) | Türlere göre gruplanmış ~125 Google Fonts yazı tipi, karakter notlarıyla; hepsinde Türkçe karakterler doğrulandı |
-| [`proposal-board.md`](skills/premium-ui/references/proposal-board.md) | Tasarım yönlerini canlı mini tasarımlarla önerme |
+| [`proposal-board.md`](skills/premium-ui/references/proposal-board.md) | Ne zaman pano gerekir, yönleri gerçek boyutta ilk ekranlarla önerme, reddedilince ne yapılacağı |
 | [`motion-catalog.md`](skills/premium-ui/references/motion-catalog.md) | Animasyon teknikleri ve hazır kodları: scroll reveal, line mask, count-up, SVG akış, sabitlenen bölüm, magnetic buton, glow kart, plan önerici, carousel |
-| [`panel-patterns.md`](skills/premium-ui/references/panel-patterns.md) | Panel çerçevesi, bileşen kütüphanesini merkezden temalama, gerçek verili dashboard, giriş ekranları, dil ayarları |
+| [`panel-patterns.md`](skills/premium-ui/references/panel-patterns.md) | Panel tasarımı: ekranın biçimini işi yapan kişinin kararından çıkarma, yoğunluk, panelin imza öğesi, grafik, tablo, arama ve filtre, ayarlar, canlı veri, roller, koyu mod, klavye; seviye kontrolü |
+| [`mobile.md`](skills/premium-ui/references/mobile.md) | Telefon için tasarım: sahneleri yeniden kurma, ilk ekran, uzun Türkçe kelimeler, başparmak mesafesi, klavye, alt sayfalar, dokunma, telefonda hareket; seviye kontrolü ve test listesi |
 | [`craft-baseline.md`](skills/premium-ui/references/craft-baseline.md) | Tip ve boşluk ölçekleri, erişilebilirlik, performans bütçesi, metin, yükleniyor/boş/hata durumları |
 | [`high-end.md`](skills/premium-ui/references/high-end.md) | Üst düzey bir sitenin farkı: sahne kurgusu, marka motifi, gerçek görseller, gerçek veriden etkileşimli görselleştirme, detaylar, koreografi; seviye kontrolü |
-| [`motion-engine.md`](skills/premium-ui/references/motion-engine.md) | Kaydırmaya bağlı, koreografili hareket: GSAP + ScrollTrigger, CSS scroll timeline, View Transitions ile sayfa geçişleri, koreografi token'ları, hareket bütçesi |
+| [`motion-engine.md`](skills/premium-ui/references/motion-engine.md) | Kaydırmaya bağlı, koreografili hareket: GSAP + ScrollTrigger, CSS scroll timeline, View Transitions ile sayfa geçişleri, koreografi token'ları, yarıda kesilebilen yay hareketi, ne zaman animasyon yapılmayacağı, takılma teşhisi, hareket bütçesi |
 | [`art-direction.md`](skills/premium-ui/references/art-direction.md) | Görsel envanteri, tüm fotoğraflara tek işlem (grade, duotone, grain, marka maskesi), fotoğraf yoksa çekim listesi, gerçek veriden SVG görseller, görsel olarak tipografi |
-| [`copy.md`](skills/premium-ui/references/copy.md) | Tasarımı taşıyan başlıklar: kalıplar, yasak klişeler, sahne metni düzeni |
+| [`copy.md`](skills/premium-ui/references/copy.md) | Tasarımı taşıyan başlıklar: kalıplar, yasak klişeler, sahne metni düzeni; buton, hata ve boş durum metinleri, Türkçe ekler, çeviri kokan kalıplar |
 | [`webgl.md`](skills/premium-ui/references/webgl.md) | İsteğe bağlı 3D katmanı: ne zaman değer, three.js, cihaz kademeleri, yedek |
 | [`redesign.md`](skills/premium-ui/references/redesign.md) | Var olan bir ekranı yeniden tasarlamak: önce bakıp derinliğe karar verme (baştan / rötuş / dokunma), asla değişmeyecekler, önce/sonra envanter karşılaştırması, düzeltme sırası, `verify.js` uyarıları için gerekçeli muafiyet |
-| [`component-craft.md`](skills/premium-ui/references/component-craft.md) | Tek bileşen ailesi istendiğinde: kapsam kuralları, durum matrisi, varyantlar; input, select, checkbox, buton, tablo tarifleri |
+| [`component-craft.md`](skills/premium-ui/references/component-craft.md) | Tek bileşen ailesi istendiğinde: kapsam kuralları, durum matrisi, varyantlar; input, select, checkbox, buton, tablo tarifleri; form akışı, doğru kontrolü seçme, dialog ve menüler |
 | [`visual-critique.md`](skills/premium-ui/references/visual-critique.md) | Panoyu ve her bölümü kullanıcıdan önce görmek: ekran görüntüsü, altı soru, düzelt ve tekrar çek |
 | [`learning.md`](skills/premium-ui/references/learning.md) | Oturumlar arası hafıza: neyin hatırlanacağı, ne zaman kaydedileceği, kuralların nasıl çıkarılacağı |
 | [`pitfalls.md`](skills/premium-ui/references/pitfalls.md) | Gerçekte yaşanmış, stack'ten bağımsız hatalar ve çözümleri |
 | [`sectors/`](skills/premium-ui/references/sectors/) | Sektör kıyaslamaları (gerçek sitelerden): kategorinin klişe görünümleri, işe yarayan içerik kalıpları, dönüşüm kuralları, yasal sınırlar, alanın ham nesneleri — [kadın doğum / doktor siteleri](skills/premium-ui/references/sectors/womens-health.md) (53 site) |
 | [`stacks/`](skills/premium-ui/references/stacks/) | Stack'e özel tarifler ve hatalar: [Laravel/Livewire/Flux](skills/premium-ui/references/stacks/laravel-livewire.md), [React/Next/shadcn](skills/premium-ui/references/stacks/react-next.md), [Vue/Nuxt](skills/premium-ui/references/stacks/vue-nuxt.md) |
 | [`prompt-template.md`](skills/premium-ui/references/prompt-template.md) | Doldurulacak istek şablonu |
-| [`assets/proposal-board.html`](skills/premium-ui/assets/proposal-board.html) | Öneri panosu şablonu: 3 yön, mini giriş bölümü ve panel, CSS animasyonu, sayfa kurgusu |
+| [`assets/proposal-board.html`](skills/premium-ui/assets/proposal-board.html) | Öneri panosu şablonu: gerçek boyutta iki yön, panel parçası, CSS animasyonu, sayfa kurgusu |
 | [`assets/component-board.html`](skills/premium-ui/assets/component-board.html) | Bileşen panosu şablonu: varyantlar × durumlar, açık ve koyu |
-| [`scripts/verify.js`](skills/premium-ui/scripts/verify.js) | Tarayıcıda çalışan denetim: yatay taşma, tıklama alanı, kontrast, odak, reduced-motion, görsel ve font kontrolleri, ilk ekran, ekran başına kelime, doğrulanamayan sosyal kanıt, kart içinde kart, daralamayan grid sütunları; `.premium-ui/waivers.json` ile gerekçeli muafiyet (JSON rapor) |
+| [`scripts/verify.js`](skills/premium-ui/scripts/verify.js) | Tarayıcıda çalışan denetim: yatay taşma, tıklama alanı, kontrast, odak, reduced-motion, görsel ve font kontrolleri, ilk ekran, ekran başına kelime, doğrulanamayan sosyal kanıt, kart içinde kart, daralamayan grid sütunları, form alanları, tablo sayıları, eşit istatistik kutuları, Türkçe büyük harf ve metin, sabit çubuklar; `.premium-ui/waivers.json` ile gerekçeli muafiyet (JSON rapor) |
+| [`scripts/probe.mjs`](skills/premium-ui/scripts/probe.mjs) | Tek komutla tüm koşullar: masaüstü, telefon, küçük telefon, koyu tema, azaltılmış hareket, Tab tuşuyla gezinme ve JavaScript kapalıyken kaybolan metin; yalnızca sorunları raporlar (Node 22+) |
 | [`scripts/study.js`](skills/premium-ui/scripts/study.js) | Referans siteyi ölçer: sahneler, sabitlenen bölümler, tip ölçeği, palet, hareket kütüphaneleri, detaylar |
 | [`scripts/scenes.mjs`](skills/premium-ui/scripts/scenes.mjs) | Kaydırmaya bağlı sayfalar için: headless Chrome'da gerçek zamanlı kaydırıp her ekranın görüntüsünü alır; `--contrast` ile görsel, gradyan ve video üstündeki metnin kontrastını gerçek piksellerden ölçer (Node 22+) |
 | [`scripts/story.mjs`](skills/premium-ui/scripts/story.mjs) | Yeniden tasarımın önce → sonra videosu (10 sn): eski ekrandaki sorunları verify.js'ten alıp kırmızı çerçeveyle işaretler, perde açılır gibi yeni ekrana geçer, görünür sorun sayısı düşer. mp4 için ffmpeg gerekir; `story.html` onsuz da oynar (Node 22+) |
-| [`scripts/cdp.mjs`](skills/premium-ui/scripts/cdp.mjs) | scenes.mjs ve story.mjs'in ortak kodu: headless Chrome bağlantısı, PNG çözücü, piksel kontrast ölçümü |
+| [`scripts/cdp.mjs`](skills/premium-ui/scripts/cdp.mjs) | scenes.mjs, story.mjs ve probe.mjs'in ortak kodu: headless Chrome bağlantısı, PNG çözücü, piksel kontrast ölçümü |
 | [`scripts/inventory.js`](skills/premium-ui/scripts/inventory.js) | Yeniden tasarımda korunanlar: önce sayfanın linklerini, formlarını, alanlarını, bağlamalarını, handler'larını ve test id'lerini kaydeder, sonra yeni sayfada neyin kaybolduğunu listeler |
 | [`scripts/snapshot.py`](skills/premium-ui/scripts/snapshot.py) | Tarayıcı aracı yokken makinedeki Chrome ile masaüstü ve mobil ekran görüntüsü alır, `verify.js` raporunu verir |
-| [`scripts/check-fonts.py`](skills/premium-ui/scripts/check-fonts.py) | Seçilen Google Fonts yazı tiplerinde Türkçe karakterlerin (ğ ş ı İ…) gerçekten olup olmadığını kontrol eder |
+| [`scripts/check-fonts.py`](skills/premium-ui/scripts/check-fonts.py) | Seçilen Google Fonts yazı tiplerinde Türkçe karakterlerin (ğ ş ı İ…) gerçekten olup olmadığını ve işaretinin çizilip çizilmediğini kontrol eder |
 | [`scripts/learn.py`](skills/premium-ui/scripts/learn.py) | Hafıza: başta `recall`, oturum sırasında `board` / `choice` / `feedback` / `issue`, sonda `lesson`; `share` ile onaylı, anonim paylaşım |
 | [`tools/collect-lessons.py`](tools/collect-lessons.py) | Bakımcı için: kullanıcıların paylaştığı `[öğrenilenler]` issue'larını toplar, skill'e eklenecekleri önerir |
 

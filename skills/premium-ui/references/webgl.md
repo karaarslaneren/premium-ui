@@ -54,3 +54,29 @@ scroll-scrubbed images give 80 % of the effect at 5 % of the cost.
 
 `learn.py build … --moves webgl-scene` so later projects see it was used
 and don't reach for it by habit.
+
+## 6. One live canvas across many scroll scenes (worked on a shipped product tour, Dec 2026)
+
+- **Move the canvas into the active section** (`position: absolute` inside its
+  sticky inner box) instead of fixing it to the viewport. A fixed canvas
+  slides against the text while scrolling, so scenes overlap headings, worst
+  on phones. Re-parenting keeps the WebGL context.
+- **Hand over at the edge, without a fade.** Take the section entering in the
+  scroll direction as soon as ~24 px of it shows; copy the last frame to a 2D
+  canvas (`drawImage` right after `render`) and leave it in the section that
+  is leaving. A fade plus a "most visible section" rule reads as late.
+- Start the scene clock when the section top passes 80 % of the viewport and
+  play faster than in a film (~1.6x). Keep progress while it is on screen;
+  reset only once it has fully left.
+- Build scenes in idle time and call `renderer.compile` + `initTexture`, or
+  the first scroll into each scene drops frames.
+- Portrait: give each scene a bounding box and fit it to the space the text
+  leaves (measure the text element), not to the viewport.
+- Section height rules must hang on a class set before first paint; adding
+  them when WebGL is ready shifts the page and breaks anchors.
+- A character that looks at the pointer (offset from its projected screen
+  position, eased) and lights up when the pointer is near is a strong
+  signature for a brand with a face. Idle: follow the nearest moving object.
+- Fallback: transparent stills shot from the same scenes
+  (`Emulation.setDefaultBackgroundColorOverride` alpha 0), shown under
+  reduced motion, no WebGL2, saveData or context loss.

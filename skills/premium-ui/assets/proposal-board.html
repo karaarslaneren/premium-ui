@@ -1,208 +1,268 @@
 <!doctype html>
 <!--
-  premium-ui proposal board template.
-  Copy to the session scratchpad, then replace every [bracketed] placeholder
-  with the project's real content and each direction's tokens. Keep it one
-  self-contained file: Google Fonts only, no other external assets, CSS-only
-  animations. See references/direction-finding.md and proposal-board.md.
+  premium-ui proposal board template: full-size first screens, one under the other.
+  Copy to the session scratchpad, then replace every [bracketed] placeholder with
+  the project's real content and each direction's tokens. One self-contained file:
+  Google Fonts only, pictures embedded as data URIs, CSS-only animation, no JS needed.
+  See references/direction-finding.md and proposal-board.md.
 
-  The grey tokens and system fonts below are a skeleton, NOT a style: write
-  every token block from scratch for its direction, and change the column
-  structure where a direction needs it.
+  The greys, system fonts and both layouts below are a skeleton, NOT a style.
+  Write every token block from scratch and rebuild each .screen the way its
+  direction needs it; A and B must not end up with the same composition.
+  A third direction: copy one <section class="dir">, set data-dir="c", add its
+  token block and its link in the bar. Only when it is a different kind of answer.
 -->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Tasarım önerileri</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- [Add one Google Fonts <link> with the faces your three directions use, ending in &display=swap. Check Turkish glyphs: ğ ş ı İ.] -->
+<!-- [One Google Fonts <link> with the faces the directions use, ending in &display=swap. Check Turkish glyphs: ğ ş ı İ.] -->
 <style>
-  :root { --page: #ecebe7; --page-ink: #111; --page-muted: #55565a; }
+  /* ---- board chrome: neutral, follows the viewer's light/dark. Not part of any direction. ---- */
+  :root { --page: #ededed; --page-2: #fff; --page-ink: #161616; --page-muted: #565656; --page-line: #0000001f; }
+  @media (prefers-color-scheme: dark) { :root { --page: #171717; --page-2: #232323; --page-ink: #f0f0f0; --page-muted: #ababab; --page-line: #ffffff24; } }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--page); color: var(--page-ink); }
-  header, .improvements { max-width: 1320px; margin: 0 auto; padding: 32px 24px 0; }
-  header h1 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
-  header p { margin: 4px 0 0; color: var(--page-muted); }
-  .board { max-width: 1320px; margin: 0 auto; display: grid; gap: 20px; padding: 24px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  html { scroll-padding-top: 64px; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--page); color: var(--page-ink); }
+  h1, h2, h3, h4, p, dl, dd, ol, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  .wrap { width: 100%; max-width: 1320px; margin-inline: auto; padding-inline: 24px; }
 
-  /* ---- one direction = one column, painted only with its own tokens ---- */
-  .dir { background: var(--bg); color: var(--ink); border-radius: var(--r); padding: 24px; font-family: var(--ui), system-ui, sans-serif; overflow: hidden; display: flex; flex-direction: column; gap: 18px; border: var(--border, 0); }
-  /* REPLACE each block. Placeholder greys only; every value is meant to change.
-     --em-*: the direction's emphasis device (second face, weight, colour, case, highlight…). */
-  .dir { --bg:#f2f2f2; --surface:#fff; --ink:#1a1a1a; --muted:#595959; --accent:#404040; --event:#6b6b6b; --line:#00000024; --r:12px; --btn-r:8px; --ui: system-ui;
-         --em-font: inherit; --em-style: normal; --em-weight: 800; --em-color: var(--accent); --em-transform: none; --em-bg: none; }
+  .bar { position: sticky; top: 0; z-index: 20; background: var(--page); border-bottom: 1px solid var(--page-line); }
+  .bar ul { display: flex; gap: 24px; overflow-x: auto; }
+  .bar a { display: flex; align-items: center; min-height: 48px; white-space: nowrap; text-decoration: none; font-size: 14px; }
+  .bar a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .intro { padding-block: 32px 8px; }
+  .intro h1 { font-size: 28px; line-height: 1.2; }
+  .intro p, .label p, .block > p { color: var(--page-muted); max-width: 68ch; }
+
+  /* ---- one direction = label (chrome) + full-size screen (its tokens) + spec (chrome) ---- */
+  .label { padding-block: 40px 16px; }
+  .label h2 { font-size: 22px; line-height: 1.25; }
+
+  /* REPLACE each token block. Placeholder greys only.
+     --em-*: the direction's emphasis device (second face, weight, colour, case…), the same in every heading. */
+  .dir { --bg:#f4f4f4; --surface:#fff; --ink:#1a1a1a; --muted:#595959; --accent:#404040; --event:#6b6b6b; --line:#00000024;
+         --r:8px; --btn-r:8px; --ui:system-ui; --display:system-ui;
+         --em-font:inherit; --em-style:normal; --em-weight:800; --em-color:var(--accent); }
   .dir[data-dir="a"] { /* [direction A tokens] */ }
-  .dir[data-dir="b"] { /* [direction B tokens] */ --bg:#e6e6e6; }
-  .dir[data-dir="c"] { /* [direction C tokens] */ --bg:#dadada; }
+  .dir[data-dir="b"] { /* [direction B tokens] */ --bg:#2b2b2b; --surface:#383838; --ink:#f2f2f2; --muted:#c0c0c0; --accent:#dedede; --event:#a8a8a8; --line:#ffffff2e; }
 
-  .head strong { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .head h2 { margin: 2px 0 0; font-size: 22px; letter-spacing: -.02em; }
-  .head p { margin: 4px 0 0; color: var(--muted); }
-  .swatches { display: flex; gap: 6px; }
-  .swatches i { width: 28px; height: 28px; border-radius: 50%; outline: 1px solid var(--line); }
-  .type { display: flex; align-items: baseline; gap: 12px; color: var(--muted); font-size: 13px; }
-  .type b { font-size: 30px; line-height: 1; font-family: var(--em-font); font-style: var(--em-style); font-weight: var(--em-weight); color: var(--ink); }
-
-  .hero { background: var(--surface); border-radius: calc(var(--r) * .7); padding: 20px; border: var(--border, 1px solid var(--line)); }
-  .hero h3 { font-size: 32px; line-height: 1.02; letter-spacing: -.03em; margin: 0 0 14px; font-weight: 600; }
-  .hero em { font-family: var(--em-font); font-style: var(--em-style); font-weight: var(--em-weight); color: var(--em-color); text-transform: var(--em-transform); background: var(--em-bg); }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--btn-r); background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
+  .screen, .second { background: var(--bg); color: var(--ink); font-family: var(--ui), system-ui, sans-serif; }
+  .screen { min-height: min(900px, calc(100vh - 48px)); min-height: min(900px, calc(100svh - 48px)); display: flex; flex-direction: column; }
+  .site-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 72px; }
+  .site-nav .logo { font-weight: 700; } /* [swap the text for the real logo: inline SVG or data-URI <img>] */
+  .site-nav ul { display: flex; gap: 24px; color: var(--muted); font-size: 15px; }
+  .screen h3 { font: 600 clamp(38px, 5.4vw, 80px)/1.04 var(--display), system-ui, sans-serif; letter-spacing: -.03em; text-wrap: balance; }
+  .dir em { font-family: var(--em-font); font-style: var(--em-style); font-weight: var(--em-weight); color: var(--em-color); }
+  .lead { font-size: 18px; color: var(--muted); max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: var(--btn-r); background: var(--ink); color: var(--bg); font-weight: 600; text-decoration: none; }
   .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
-  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .flow { margin-top: 14px; color: var(--ink); }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 32px; color: var(--muted); font-size: 15px; }
+  .facts b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
-  .panel { display: grid; grid-template-columns: 64px 1fr; gap: 10px; }
-  .card { background: var(--surface); border-radius: calc(var(--r) * .6); padding: 14px; border: var(--border, 1px solid var(--line)); min-width: 0; }
-  .side { display: grid; gap: 8px; align-content: start; }
-  .side i { display: block; height: 8px; border-radius: 4px; background: var(--line); }
-  .side i:first-child { background: var(--accent); }
-  .stat small, .row small { color: var(--muted); }
-  .stat b { display: block; font-size: 28px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .row { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-  .row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--event); flex: none; }
-  .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Picture slot. REPLACE with <img src="data:image/webp;base64,…" alt="…" width height>. */
+  .shot { min-height: 260px; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 14px; color: var(--muted); background: var(--surface); border: 1px dashed var(--muted); border-radius: var(--r); }
 
-  .ideas { margin: 0; padding-left: 18px; color: var(--muted); }
-  .ideas b { color: var(--ink); }
-  .fit { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: auto; }
+  /* Skeleton layout A: text beside picture */
+  .split { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-block: 24px 48px; }
+  .split .text { display: grid; gap: 24px; justify-items: start; }
+  .split .shot { height: 100%; min-height: 440px; }
+  /* Skeleton layout B: picture band across the full width, text on its own field below (never on top of it) */
+  .band { flex: 1; min-height: 300px; border-inline: 0; border-radius: 0; }
+  .under { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 48px; align-items: end; padding-block: 32px 40px; }
+  .under > div { display: grid; gap: 24px; justify-items: start; }
 
-  /* ---- signature animation: replace per direction with the product truth it shows ---- */
+  /* Second scene: real records next to a crop of the panel, so landing and app are judged together */
+  .second { border-top: 1px solid var(--line); }
+  .second .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px 48px; padding-block: 48px; align-items: start; }
+  .second h4 { font-size: 22px; line-height: 1.25; margin-bottom: 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); display: grid; grid-template-columns: 132px minmax(0, 1fr); overflow: hidden; }
+  .panel nav { padding: 16px; border-right: 1px solid var(--line); font-size: 14px; color: var(--muted); display: grid; gap: 10px; align-content: start; }
+  .panel nav b { color: var(--ink); }
+  .panel > div { padding: 20px; min-width: 0; }
+  .stat small { display: block; font-size: 14px; color: var(--muted); }
+  .stat { margin-bottom: 12px; }
+  .stat b { font-size: 36px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .rows li { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; border-top: 1px solid var(--line); }
+  .rows small { font-size: 14px; color: var(--muted); white-space: nowrap; }
+
+  /* ---- signature animation: REPLACE per direction with the product truth it shows.
+     Frame 0 and the reduced-motion still must already be a finished picture. ---- */
+  .flow { display: block; width: 100%; max-width: 420px; }
+  .flow .packet { offset-path: path('M12 40 C 90 40, 110 12, 188 12'); offset-distance: 50%; animation: travel 3s cubic-bezier(.4,0,.2,1) infinite; }
   @keyframes travel { from { offset-distance: 0% } to { offset-distance: 100% } }
-  @keyframes draw { from { stroke-dashoffset: 300 } to { stroke-dashoffset: 0 } }
-  .flow .track { stroke-dasharray: 300; animation: draw 1.6s cubic-bezier(.16,1,.3,1) both; }
-  .flow .packet { offset-path: path('M12 40 C 90 40, 110 12, 188 12'); animation: travel 2.4s cubic-bezier(.16,1,.3,1) infinite; }
-  .flow .packet.late { animation-delay: 1.2s; fill: var(--accent); }
 
-  .improvements { padding-bottom: 40px; }
-  .improvements h2 { font-size: 22px; letter-spacing: -.02em; }
-  .improvements li { margin: 6px 0; }
-  .improvements li b { font-weight: 600; }
-  .plan p { margin: -8px 0 12px; color: var(--page-muted); }
-  .scenes { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-  .scenes li { margin: 0; background: #fff; border-radius: 10px; padding: 14px; display: grid; gap: 4px; font-size: 14px; }
-  .scenes li span { color: var(--page-muted); }
+  .spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 24px 32px; padding-block: 24px 40px; font-size: 15px; }
+  .spec dt { font-weight: 600; margin-bottom: 4px; }
+  .spec dd { color: var(--page-muted); }
+  .swatches { display: flex; gap: 6px; }
+  .swatches i { width: 36px; height: 36px; border-radius: 4px; outline: 1px solid var(--page-line); }
+  .spec .sample { font: 600 30px/1.2 var(--display), system-ui, sans-serif; color: var(--page-ink); }
+  .sample em { color: inherit; }
 
+  .block { padding-block: 40px 0; }
+  .block h2 { font-size: 22px; line-height: 1.25; margin-bottom: 8px; }
+  .block:last-of-type { padding-bottom: 64px; }
+  .scenes { display: grid; gap: 12px; margin-top: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .scenes li { background: var(--page-2); border-radius: 8px; padding: 16px; display: grid; gap: 4px; align-content: start; font-size: 15px; }
+  .scenes span { color: var(--page-muted); }
+  .todo { margin-top: 8px; max-width: 80ch; }
+  .todo li { padding-block: 12px; border-top: 1px solid var(--page-line); }
+
+  @media (max-width: 760px) {
+    .wrap { padding-inline: 20px; }
+    .site-nav ul { display: none; }
+    .split, .under, .second .wrap { grid-template-columns: minmax(0, 1fr); }
+    .screen { min-height: 0; }
+    .split { gap: 28px; }
+    .split .shot { min-height: 320px; }
+    .band { min-height: 300px; }
+    .panel { grid-template-columns: minmax(0, 1fr); }
+    .panel nav { display: flex; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--line); }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>[Proje adı] · tasarım önerileri</h1>
-  <p>[Ürün tek cümlede.] Üç yön, aynı içerikle: giriş bölümü ve panel kartı birlikte.</p>
+<nav class="bar" aria-label="Öneriler">
+  <ul class="wrap">
+    <li><a href="#a">A · [Ad]</a></li>
+    <li><a href="#b">B · [Ad]</a></li>
+    <li><a href="#plan">Sayfa kurgusu</a></li>
+    <li><a href="#oneriler">Önerdiklerim</a></li>
+  </ul>
+</nav>
+
+<header class="intro wrap">
+  <h1>[Proje adı]: tasarım önerileri</h1>
+  <p>[Ürün tek cümlede.] Her yön gerçek boyutta bir ilk ekran, altında ikinci bölüm ve panelden bir parça.</p>
 </header>
 
-<main class="board">
+<main>
   <!-- Direction A -->
-  <section class="dir" data-dir="a" aria-labelledby="a-title">
-    <div class="head"><strong>A</strong><h2 id="a-title">[Ürünün dünyasından bir ad]</h2><p>[Tek cümlelik fikir + neden bu ürün.]</p></div>
-    <div class="swatches" aria-label="Palet"><i style="background:var(--bg)"></i><i style="background:var(--surface)"></i><i style="background:var(--ink)"></i><i style="background:var(--accent)"></i><i style="background:var(--event)"></i></div>
-    <div class="type"><b>Aa</b><span>[UI fontu] + [vurgu aracı]</span></div>
-    <div class="hero">
-      <h3>[Başlık] <em>[vurgu]</em></h3>
-      <div class="actions"><a class="btn" href="#">[Ana CTA]</a><a class="btn ghost" href="#">[İkincil]</a></div>
-      <svg class="flow" viewBox="0 0 200 52" width="100%" aria-hidden="true"><path class="track" d="M12 40 C 90 40, 110 12, 188 12" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><circle class="packet" r="5" fill="var(--event)"/><circle class="packet late" r="4"/></svg>
+  <section class="dir" id="a" data-dir="a" aria-labelledby="a-title">
+    <div class="label wrap">
+      <h2 id="a-title">[A yönünün adı]</h2>
+      <p>[Tek cümlelik fikir ve neden bu ürün.]</p>
     </div>
-    <div class="panel">
-      <div class="card side" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="card">
-        <div class="stat"><small>[Gerçek bir metrik]</small><b>[sayı]</b></div>
-        <div class="row"><i class="dot"></i><span>[Son kayıt, ör. sipariş #1042]</span><small>[2 dk]</small></div>
+    <div class="screen">
+      <div class="site-nav wrap"><span class="logo">[Gerçek logo]</span><ul><li>[Menü]</li><li>[Menü]</li><li>[Menü]</li></ul></div>
+      <div class="split wrap">
+        <div class="text">
+          <h3>[Faydayı söyleyen başlık] <em>[vurgu]</em></h3>
+          <p class="lead">[Ziyaretçinin ne kazandığı, tek cümle.]</p>
+          <div class="actions"><a class="btn" href="#a">[Ana eylem]</a><a class="btn ghost" href="#a">[İkinci eylem]</a></div>
+          <p class="facts"><span><b>[sayı]</b> [gerçek ölçü]</span><span><b>[sayı]</b> [gerçek ölçü]</span></p>
+        </div>
+        <div class="shot">[Gerçek görsel: konu, oran, dosya yolu]</div>
       </div>
     </div>
-    <ul class="ideas">
-      <li><b>Landing:</b> [hero, bir etkileşimli araç, bir bölüm]</li>
-      <li><b>Panel:</b> [kabuk, dashboard, bir liste/detay]</li>
-      <li><b>İmza animasyonu:</b> [hangi ürün gerçeğini gösteriyor]</li>
-    </ul>
-    <p class="fit">[Kime uyar, maliyeti ne: efor, okunabilirlik.]</p>
+    <div class="second">
+      <div class="wrap">
+        <div>
+          <h4>[İkinci bölümün başlığı]</h4>
+          <svg class="flow" viewBox="0 0 200 52" aria-hidden="true"><path d="M12 40 C 90 40, 110 12, 188 12" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><circle cx="12" cy="40" r="4" fill="currentColor"/><circle cx="188" cy="12" r="4" fill="currentColor"/><circle class="packet" r="5" fill="var(--event)"/></svg>
+          <p class="lead">[İmza hareketi hangi ürün gerçeğini gösteriyor.]</p>
+        </div>
+        <div class="panel">
+          <nav aria-label="Panel menüsü örneği, A"><b>[Ekran]</b><span>[Ekran]</span><span>[Ekran]</span></nav>
+          <div>
+            <p class="stat"><small>[Gerçek bir ölçü]</small><b>[sayı]</b></p>
+            <ul class="rows"><li><span>[Gerçek kayıt]</span><small>[durum]</small></li><li><span>[Gerçek kayıt]</span><small>[durum]</small></li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <dl class="spec wrap">
+      <div><dt>Palet</dt><dd class="swatches"><i style="background:var(--bg)"></i><i style="background:var(--surface)"></i><i style="background:var(--ink)"></i><i style="background:var(--accent)"></i><i style="background:var(--event)"></i></dd></div>
+      <div><dt>Yazı</dt><dd class="sample">Ağır <em>İşçi</em> 0123</dd><dd>[Başlık fontu, metin fontu, vurgu aracı]</dd></div>
+      <div><dt>Yönetim</dt><dd>[Giriş görseli ve metni nereden, kim tarafından güncellenir]</dd></div>
+      <div><dt>Kime uyar, maliyeti ne</dt><dd>[Efor, okunabilirlik, eksik görsel]</dd></div>
+    </dl>
   </section>
 
-  <!-- Direction B -->
-  <section class="dir" data-dir="b" aria-labelledby="b-title">
-    <div class="head"><strong>B</strong><h2 id="b-title">[Ürünün dünyasından bir ad]</h2><p>[Tek cümlelik fikir + neden bu ürün.]</p></div>
-    <div class="swatches" aria-label="Palet"><i style="background:var(--bg)"></i><i style="background:var(--surface)"></i><i style="background:var(--ink)"></i><i style="background:var(--accent)"></i><i style="background:var(--event)"></i></div>
-    <div class="type"><b>Aa</b><span>[UI fontu] + [vurgu aracı]</span></div>
-    <div class="hero">
-      <h3>[Başlık] <em>[vurgu]</em></h3>
-      <div class="actions"><a class="btn" href="#">[Ana CTA]</a><a class="btn ghost" href="#">[İkincil]</a></div>
-      <svg class="flow" viewBox="0 0 200 52" width="100%" aria-hidden="true"><path class="track" d="M12 40 C 90 40, 110 12, 188 12" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><circle class="packet" r="5" fill="var(--event)"/><circle class="packet late" r="4"/></svg>
+  <!-- Direction B: a different composition, not A in other colours -->
+  <section class="dir" id="b" data-dir="b" aria-labelledby="b-title">
+    <div class="label wrap">
+      <h2 id="b-title">[B yönünün adı]</h2>
+      <p>[Tek cümlelik fikir ve neden bu ürün.]</p>
     </div>
-    <div class="panel">
-      <div class="card side" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="card">
-        <div class="stat"><small>[Gerçek bir metrik]</small><b>[sayı]</b></div>
-        <div class="row"><i class="dot"></i><span>[Son kayıt]</span><small>[2 dk]</small></div>
+    <div class="screen">
+      <div class="site-nav wrap"><span class="logo">[Gerçek logo]</span><ul><li>[Menü]</li><li>[Menü]</li><li>[Menü]</li></ul></div>
+      <div class="shot band">[Gerçek görsel ya da katalogdan görsel şeridi: konu, oran, dosya yolu]</div>
+      <div class="under wrap">
+        <div><h3>[Faydayı söyleyen başlık] <em>[vurgu]</em></h3></div>
+        <div>
+          <p class="lead">[Ziyaretçinin ne kazandığı, tek cümle.]</p>
+          <div class="actions"><a class="btn" href="#b">[Ana eylem]</a><a class="btn ghost" href="#b">[İkinci eylem]</a></div>
+        </div>
       </div>
     </div>
-    <ul class="ideas">
-      <li><b>Landing:</b> […]</li>
-      <li><b>Panel:</b> […]</li>
-      <li><b>İmza animasyonu:</b> […]</li>
-    </ul>
-    <p class="fit">[Kime uyar, maliyeti ne.]</p>
+    <div class="second">
+      <div class="wrap">
+        <div>
+          <h4>[İkinci bölümün başlığı]</h4>
+          <ul class="rows"><li><span>[Gerçek kategori ya da plan]</span><small>[gerçek sayı]</small></li><li><span>[Gerçek kategori ya da plan]</span><small>[gerçek sayı]</small></li><li><span>[Gerçek kategori ya da plan]</span><small>[gerçek sayı]</small></li></ul>
+        </div>
+        <div class="panel">
+          <nav aria-label="Panel menüsü örneği, B"><b>[Ekran]</b><span>[Ekran]</span><span>[Ekran]</span></nav>
+          <div>
+            <p class="stat"><small>[Gerçek bir ölçü]</small><b>[sayı]</b></p>
+            <ul class="rows"><li><span>[Gerçek kayıt]</span><small>[durum]</small></li><li><span>[Gerçek kayıt]</span><small>[durum]</small></li></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <dl class="spec wrap">
+      <div><dt>Palet</dt><dd class="swatches"><i style="background:var(--bg)"></i><i style="background:var(--surface)"></i><i style="background:var(--ink)"></i><i style="background:var(--accent)"></i><i style="background:var(--event)"></i></dd></div>
+      <div><dt>Yazı</dt><dd class="sample">Ağır <em>İşçi</em> 0123</dd><dd>[Başlık fontu, metin fontu, vurgu aracı]</dd></div>
+      <div><dt>Yönetim</dt><dd>[Giriş görseli ve metni nereden, kim tarafından güncellenir]</dd></div>
+      <div><dt>Kime uyar, maliyeti ne</dt><dd>[Efor, okunabilirlik, eksik görsel]</dd></div>
+    </dl>
   </section>
 
-  <!-- Direction C -->
-  <section class="dir" data-dir="c" aria-labelledby="c-title">
-    <div class="head"><strong>C</strong><h2 id="c-title">[Ürünün dünyasından bir ad]</h2><p>[Tek cümlelik fikir + neden bu ürün.]</p></div>
-    <div class="swatches" aria-label="Palet"><i style="background:var(--bg)"></i><i style="background:var(--surface)"></i><i style="background:var(--ink)"></i><i style="background:var(--accent)"></i><i style="background:var(--event)"></i></div>
-    <div class="type"><b>Aa</b><span>[UI fontu] + [vurgu aracı]</span></div>
-    <div class="hero">
-      <h3>[Başlık] <em>[vurgu]</em></h3>
-      <div class="actions"><a class="btn" href="#">[Ana CTA]</a><a class="btn ghost" href="#">[İkincil]</a></div>
-      <svg class="flow" viewBox="0 0 200 52" width="100%" aria-hidden="true"><path class="track" d="M12 40 C 90 40, 110 12, 188 12" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="2"/><circle class="packet" r="5" fill="var(--event)"/><circle class="packet late" r="4"/></svg>
-    </div>
-    <div class="panel">
-      <div class="card side" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="card">
-        <div class="stat"><small>[Gerçek bir metrik]</small><b>[sayı]</b></div>
-        <div class="row"><i class="dot"></i><span>[Son kayıt]</span><small>[2 dk]</small></div>
-      </div>
-    </div>
-    <ul class="ideas">
-      <li><b>Landing:</b> […]</li>
-      <li><b>Panel:</b> […]</li>
-      <li><b>İmza animasyonu:</b> […]</li>
-    </ul>
-    <p class="fit">[Kime uyar, maliyeti ne.]</p>
+  <!-- Landing pages only: the page plan, high-end.md §1. Delete this and its bar link for panel-only boards. -->
+  <section class="block wrap" id="plan" aria-labelledby="plan-title">
+    <h2 id="plan-title">Sayfa kurgusu</h2>
+    <p>[5–8 sahne. Yan yana iki sahne aynı düzende değil; her biri ziyaretçinin bir sorusuna cevap veriyor.]</p>
+    <ol class="scenes">
+      <li><b>[Sahne adı]</b><span>[Ziyaretçinin sorusu]</span><span>[Düzen]</span><span>[Ne hareket ediyor, hangi gerçek veri]</span></li>
+      <li><b>[Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket, veri]</span></li>
+      <li><b>[Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket, veri]</span></li>
+      <li><b>[Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket, veri]</span></li>
+      <li><b>[Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket, veri]</span></li>
+    </ol>
+  </section>
+
+  <!-- Landing pages only: the signature moment, high-end.md §1b. Three stills, each strong without motion. -->
+  <section class="block wrap" aria-labelledby="moment-title">
+    <h2 id="moment-title">İmza anı: [hangi sahne]</h2>
+    <p>[Ne tetikliyor: kaydırma, imleç ya da zaman. Telefonda nasıl.]</p>
+    <ol class="scenes">
+      <li><!-- [mini SVG/HTML still] --><b>Giriş</b><span>[Ekranda zaten ne var, asla boş değil]</span></li>
+      <li><!-- [still] --><b>Değişim</b><span>[Neyi açıklayan değişim]</span></li>
+      <li><!-- [still] --><b>Sonuç</b><span>[Akılda kalacak gerçek sayı ya da olgu]</span></li>
+    </ol>
+  </section>
+
+  <section class="block wrap" id="oneriler" aria-labelledby="imp-title">
+    <h2 id="imp-title">Bu projede önerdiklerim</h2>
+    <ol class="todo">
+      <li><b>[Sorun]</b> → [öneri], ör. Dashboard yer tutucu kutulardan oluşuyor → gerçek verili genel bakış.</li>
+      <li><b>[Sorun]</b> → [öneri]</li>
+      <li><b>[Sorun]</b> → [öneri]</li>
+      <li><b>[Sorun]</b> → [öneri]</li>
+    </ol>
   </section>
 </main>
-
-<!-- Landing pages only: the page plan from references/high-end.md §1. Delete for panel-only boards. -->
-<section class="improvements plan" aria-labelledby="plan-title">
-  <h2 id="plan-title">Sayfa kurgusu</h2>
-  <p>[5–8 sahne. Yan yana iki sahne aynı düzende değil; her biri ziyaretçinin bir sorusuna cevap veriyor.]</p>
-  <ol class="scenes">
-    <li><b>[01 · Sahne adı]</b><span>[Ziyaretçinin sorusu]</span><span>[Düzen: tam ekran görsel / harita / liste + önizleme…]</span><span>[Ne hareket ediyor · hangi gerçek veri]</span></li>
-    <li><b>[02 · Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket · veri]</span></li>
-    <li><b>[03 · Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket · veri]</span></li>
-    <li><b>[04 · Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket · veri]</span></li>
-    <li><b>[05 · Sahne adı]</b><span>[Soru]</span><span>[Düzen]</span><span>[Hareket · veri]</span></li>
-  </ol>
-</section>
-
-<!-- Landing pages only: the signature moment, high-end.md §1b. Three stills, each strong without motion. -->
-<section class="improvements plan" aria-labelledby="moment-title">
-  <h2 id="moment-title">İmza anı · [hangi sahne]</h2>
-  <p>[Ne tetikliyor: kaydırma / imleç / zaman. Telefonda nasıl.]</p>
-  <ol class="scenes frames">
-    <li><b>Kare 0 · giriş</b><span>[Ekranda zaten ne var (asla boş değil)]</span><!-- [mini SVG/HTML still] --></li>
-    <li><b>Kare 1 · değişim</b><span>[Neyi açıklayan değişim]</span><!-- [still] --></li>
-    <li><b>Kare 2 · sonuç</b><span>[Akılda kalacak gerçek sayı / olgu]</span><!-- [still] --></li>
-  </ol>
-</section>
-
-<section class="improvements" aria-labelledby="imp-title">
-  <h2 id="imp-title">Bu projede önerdiklerim</h2>
-  <ol>
-    <li><b>[Sorun]</b> → [öneri], ör. Dashboard yer tutucu kutulardan oluşuyor → gerçek verili genel bakış.</li>
-    <li><b>[Sorun]</b> → [öneri]</li>
-    <li><b>[Sorun]</b> → [öneri]</li>
-    <li><b>[Sorun]</b> → [öneri]</li>
-  </ol>
-</section>
 </body>
 </html>
