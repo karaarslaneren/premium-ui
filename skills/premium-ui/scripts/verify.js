@@ -323,7 +323,7 @@
     const loops = anims.filter((a) => a.effect?.getTiming().iterations === Infinity);
     // Composited or paint-only properties; anything else (width, height, top, margin, max-height…) causes layout.
     const ok = new Set(['offset', 'composite', 'easing', 'computedOffset', 'transform', 'opacity', 'filter', 'backdropFilter', 'translate', 'scale', 'rotate', 'offsetDistance', 'offsetRotate', 'strokeDashoffset', 'strokeDasharray', 'clipPath', 'fill', 'stroke', 'boxShadow', 'textShadow', 'visibility', 'backgroundPosition', 'backgroundImage', 'maskPosition', 'display', 'overlay', 'contentVisibility']);
-    const paintOnly = (k) => ok.has(k) || /Color$/.test(k) || k === 'color' || k === 'all';
+    const paintOnly = (k) => ok.has(k) || /^outline|Radius$|^(background|mask)Position/.test(k) || /Color$/.test(k) || k === 'color' || k === 'all';
     const layout = [];
     for (const a of anims) {
       const keys = new Set((a.effect?.getKeyframes?.() || []).flatMap(Object.keys));
@@ -562,9 +562,13 @@
       const r = el.getBoundingClientRect();
       return t && t.length <= 40 && /\p{L}{2}/u.test(t) && r.height <= 72 && r.width <= 480 && (el.tagName === 'BUTTON' || rgba(cs.backgroundColor).a > 0.5 || parseFloat(cs.borderTopWidth) >= 1 || cs.display.includes('flex') || cs.display === 'inline-block');
     });
-    // A name over a detail (calendar block, list row) is two lines by design, not a label that wrapped.
-    const stacked = (el) => [...el.children].some((c) => textOf(c) && /^(block|flex|grid)$/.test(getComputedStyle(c).display)) && !/flex|grid/.test(getComputedStyle(el).display);
-    const wrapped = desktop ? ctas.filter((el) => lines(el) > 1 && !stacked(el)) : [];
+    // A name over a detail (calendar block, thumbnail button) is two lines by design: only a
+    // block of text that itself runs over one line has wrapped.
+    const blocks = (el) => { const out = new Set(), tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      while (tw.nextNode()) { if (!tw.currentNode.textContent.trim()) continue; let p = tw.currentNode.parentElement; while (p !== el && /^(inline|contents)$/.test(getComputedStyle(p).display)) p = p.parentElement; out.add(p); }
+      return [...out]; };
+    const ownLines = (box) => (box.children.length ? new Set([...box.childNodes].flatMap((n) => { if (n.nodeType === 1 && !/^(inline|contents)$/.test(getComputedStyle(n).display)) return []; const r = document.createRange(); r.selectNodeContents(n); return n.textContent.trim() ? [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1).map((q) => Math.round((q.top + q.height / 2) / 8)) : []; })).size : lines(box));
+    const wrapped = desktop ? ctas.filter((el) => lines(el) > 1 && blocks(el).some((b) => ownLines(b) > 1)) : [];
     add('aiCtaWrap', wrapped.length ? 'warn' : 'pass', wrapped.map((e) => sel(e)), desktop ? 'button labels that wrap at desktop width' : 'checked only at ≥ 1024px wide');
     const labels = [...new Set(ctas.map((el) => textOf(el).toLocaleLowerCase(lang)))];
     add('aiCtaLabels', 'pass', labels, `${labels.length} distinct button labels outside nav/footer: read the list, one label per intent ("İletişime geç" + "Bize yaz" for one action = too many)`);

@@ -311,6 +311,18 @@ the look must not. When you study a new page, add the lesson here, not the site.
 - Accessories under a product are added in place ("+" beside the price, 48 px
   hit area), without leaving the page.
 
+**A small cast instead of stock illustration**
+- Four or five shapes cut from the logo, some with a face, play every part:
+  a crowd around the headline, one guard in the security scene, two at rest by
+  the footer. On a phone the crowd becomes a row of four above the headline,
+  not a shrunken crowd.
+- Each feature owns one hue, used only for its label, icons and ticks; page and
+  buttons stay neutral, so colour says which feature you are reading.
+- A row of device shots crops each one where its proof is (keypad, code, list):
+  three different crops, not three full phones.
+- "Details" scene: the title stays pinned while real interface states pass
+  beside it at true size (a status pill, a stacked notification).
+
 **One value, or one lead, holds a long page together**
 - List the product's variants, make them states, and let one scroll value
   change colour band, object, headline, card and nav tab together. The variant
@@ -355,6 +367,8 @@ the look must not. When you study a new page, add the lesson here, not the site.
 
 **What even strong pages got wrong** (all found by our scripts)
 - Loops running off screen (up to 82 at once); no `prefers-reduced-motion` rule.
+- A blank page without JavaScript (all 201 texts); 13 `h1`; FAQ rows as `div`s
+  the keyboard can't open; 15 MB on first load.
 - Virtual scroll that kills PgDn, Space and find-in-page (`nativeScroll`);
   letter-split titles read out letter by letter (`splitText`).
 - A closed menu whose links stay tabbable; work shown only as GL textures, with

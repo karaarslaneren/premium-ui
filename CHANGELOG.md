@@ -2,6 +2,12 @@
 
 ## Yayımlanmamış
 
+- **Tanıtım sayfası dersleri (`high-end.md`).** Logodan kesilen küçük bir
+  şekil kadrosu hazır çizimin yerini alır ve telefonda yeniden dizilir; her
+  özelliğin tek rengi olur; cihaz görüntüleri kanıtın olduğu yerden kesilir.
+- **`verify.js`:** `outline` ve köşe animasyonları yerleşim animasyonu sayılmıyor;
+  küçük resimli iki satırlı düğmeler "kaymış yazı" sayılmıyor.
+
 - **Ödeme formu (`component-craft.md`).** Kurgusal bir ödeme sayfasında
   denendi: telefonda sipariş özeti tek satıra katlanır, dörtten fazla hata
   bölüm bölüm özetlenir; ilk alan ilk ekranda kalır.
