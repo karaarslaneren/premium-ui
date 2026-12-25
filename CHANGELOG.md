@@ -2,6 +2,15 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs`: azaltılmış harekette süren her hareketi bulur.**
+  - Eskiden yalnızca CSS ve SVG animasyonları görülüyordu; canvas ve
+    JavaScript ile süren hareket denetimden geçiyordu. Artık ekran
+    görüntüleri karşılaştırılıyor (`movesReduced`, ilk 8 ekran).
+  - Saat gibi metni değişen canlı veriler ve bir kez oynayan girişler sorun
+    sayılmıyor.
+  - `SKILL.md` §5: CSS kuralı canvas'a ve videoya işlemez, kontrol script'te
+    yapılır.
+
 - **`verify.js`: gözden kaçan hatalar ve yanlış alarmlar giderildi.**
   - Alanların içindeki yazı ve `placeholder` kontrastı artık ölçülüyor.
   - Odak halkasını yalnızca silen kural (`:focus { outline: none }`) artık

@@ -6,6 +6,8 @@
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
 //    Dark runs are dropped (and said so) when the page looks the same in both themes.
+//    The reduced run also compares pixels down the page (first 8 screens): whatever still moves
+//    is `movesReduced`, however it is driven (canvas, requestAnimationFrame, GSAP, video, GIF).
 // 2. Tab walk at 1440 and 375: controls without a visible focus change, focus on
 //    something invisible or covered, focus that jumps back up, focus that gets stuck.
 // 3. No JavaScript: text that never appears without it.
@@ -15,7 +17,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser, sleep } from './cdp.mjs';
+import { browser, decodePng, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
@@ -46,6 +48,43 @@ const TEXT = `(() => { const seen = []; const w = document.createTreeWalker(docu
   return seen; })()`;
 const LOOK = `(() => { const c = (e) => { const s = getComputedStyle(e); return s.backgroundColor + s.color; }; return [document.documentElement, document.body, ...document.querySelectorAll('main, section, header, h1, p')].slice(0, 40).map(c).join('|'); })()`;
 
+// What still moves on this screen? Two shots 500 ms apart, compared in 24 px cells; a second pair
+// later drops one-shot entrances and late images. An element whose text changed (clock, live value) is data.
+const moving = async (b) => {
+  const at = (cells) => b.run(`(${JSON.stringify(cells)}).map(([x, y]) => { const e = document.elementFromPoint(x, y); if (!e) return null;
+    return [e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join('')), /^(BODY|HTML|MAIN|SECTION)$/.test(e.tagName) ? '' : (e.innerText || '').slice(0, 200)]; })`);
+  const pair = async () => {
+    const one = decodePng(await b.shot()), cells = [], S = 24;
+    const grid = []; for (let y = S / 2; y < one.height; y += S) for (let x = S / 2; x < one.width; x += S) grid.push([x, y]);
+    const before = await at(grid);
+    await sleep(500);
+    const two = decodePng(await b.shot()), after = await at(grid);
+    grid.forEach(([cx, cy], i) => {
+      let n = 0;
+      for (let y = cy - S / 2; y < Math.min(cy + S / 2, one.height); y++) for (let x = cx - S / 2; x < Math.min(cx + S / 2, one.width); x++) {
+        const o = (y * one.width + x) * one.bpp;
+        if (Math.abs(one.px[o] - two.px[o]) + Math.abs(one.px[o + 1] - two.px[o + 1]) + Math.abs(one.px[o + 2] - two.px[o + 2]) > 24) n++;
+      }
+      if (n > 8 && before[i]?.[1] === after[i]?.[1]) cells.push([cx, cy, after[i]?.[0] || 'unknown']);
+    });
+    return cells;
+  };
+  if (!(await pair()).length) return [];
+  await sleep(1200);
+  const by = new Map(); // element under the moving pixels → how many cells
+  for (const [, , id] of await pair()) by.set(id, (by.get(id) || 0) + 1);
+  const own = [...by].filter(([id]) => !/^(html|body|main|section)\b/.test(id)); // the wrapper is only what the moving thing uncovered
+  return own.length ? own : [...by];
+};
+const movesReduced = async (b, h) => {
+  const found = new Map(), H = await b.run('document.documentElement.scrollHeight');
+  for (let i = 0; i < 8 && i * h < H; i++) {
+    await b.scroll(i * h); await sleep(700);
+    for (const [id, n] of await moving(b)) if (!found.has(id)) found.set(id, `${id} keeps moving at scroll ${i * h}px (~${n * 576} px² per half second)`);
+  }
+  return [...found.values()].slice(0, 12);
+};
+
 const audit = async (name, w, h, media) => {
   const b = await open(w, h, media);
   try {
@@ -54,6 +93,7 @@ const audit = async (name, w, h, media) => {
     const r = await b.run(`window.__PUI_WAIVERS = ${JSON.stringify(waivers)}; eval(${JSON.stringify(verify)})`);
     if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)' };
     const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
+    if (media?.reduced) { const still = await movesReduced(b, h); if (still.length) r.checks.movesReduced = { status: 'fail', items: still }; }
     return { name, look, fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
   } finally { b.close(); }
 };
