@@ -194,7 +194,7 @@ form.addEventListener('submit', (e) => {
   Without it the popover opens centred: usable, or use the project's
   floating library.
 - `<button commandfor="id" command="show-modal">` opens a dialog without a
-  script, `request-close` closes it (Chrome 135, Firefox 144, Safari 26.2).
+  script, `request-close` closes it (Chrome 139, Firefox 144, Safari 26.2).
 - `showModal()` gives the focus trap, inert page, Esc and top layer. You add:
   a title tied with `aria-labelledby`, `autofocus` on the first useful control
   (the safe button if destructive), a visible close button, scroll lock
