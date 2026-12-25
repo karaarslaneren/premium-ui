@@ -193,6 +193,8 @@ form.addEventListener('submit', (e) => {
   since Jan 2025; `position-area` needs Chrome 129, Safari 26, Firefox 147.
   Without it the popover opens centred: usable, or use the project's
   floating library.
+- `<button commandfor="id" command="show-modal">` opens a dialog without a
+  script, `request-close` closes it (Chrome 135, Firefox 144, Safari 26.2).
 - `showModal()` gives the focus trap, inert page, Esc and top layer. You add:
   a title tied with `aria-labelledby`, `autofocus` on the first useful control
   (the safe button if destructive), a visible close button, scroll lock
@@ -205,6 +207,28 @@ form.addEventListener('submit', (e) => {
 - **Toasts:** a `role="status"` container present from load; 5 s, ≥ 10 s with
   an action, paused on hover/focus. Errors that need a fix stay inline instead. While a modal is open
   the page behind it is inert, so show the message inside the dialog.
+
+## Accordion (SSS, details)
+
+Use it for answers people pick from, never to hide what everyone needs (price,
+delivery, refund). Native: opens without JavaScript, state is announced, and a
+search-result link to a phrase opens the answer it is in.
+
+```html
+<details name="kargo"><summary>İade nasıl yapılır?</summary><div class="body">…</div></details>
+<style>
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  @media (prefers-reduced-motion: no-preference) { details[open] > .body { animation: answer 220ms var(--ease); } }
+  @keyframes answer { from { opacity: 0; transform: translateY(-6px); } }
+</style>
+```
+
+- A shared `name` keeps one open (Chrome 120, Safari 17.2, Firefox 130). Leave
+  it out when readers compare answers, or when closing a long one above moves
+  the question they just tapped.
+- The box opens at once and only the content moves; never animate the height.
+- Headings: `<summary><h3>…</h3></summary>`. The whole row is the target.
 
 ## Buttons, tables, cards (same method, short)
 

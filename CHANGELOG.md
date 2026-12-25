@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **Yeni web özellikleri (destekleri MDN verisiyle doğrulandı).**
+  - `component-craft.md`: JavaScript gerektirmeyen açılır kutu (`<details
+    name>`) tarifi, ne zaman kullanılmayacağı ve yüksekliği oynatmadan
+    hareketi.
+  - `commandfor` ile script'siz açılan dialog; `motion-engine.md`'de
+    `sibling-index()` ile sıralı giriş.
+
 - **Mağaza sayfaları için dersler (`high-end.md`, "Shops").** Tek zemin tonu,
   ürüne göre karo genişliği, fiyat satırının stok durumunu da göstermesi,
   telefonda fiyat ile düğmenin aynı satırda durması, aksesuarın sayfadan

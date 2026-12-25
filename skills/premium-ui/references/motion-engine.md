@@ -205,6 +205,7 @@ for a simple scene pinned with `position: sticky`.
 | --- | --- | --- |
 | `linear()` | a spring curve in a plain transition (§10) | all; Chrome 113, Firefox 112, Safari 17.2 |
 | `@starting-style` + `transition-behavior: allow-discrete` | enter/exit for `popover`, `<dialog>`, `display: none` (catalog, "Popover") | enter: Chrome 117, Safari 17.5, Firefox 129. Exit through `display`: Chrome 117, Safari 18, not Firefox (it just closes) |
+| `sibling-index()` | stagger without `--i` in the markup: `animation-delay: calc((sibling-index() - 1) * var(--stagger))`; cap long lists with `min()` | Chrome 138, Safari 26.2, Firefox 154; else no stagger |
 | `@container scroll-state(stuck: top)` | `container-type: scroll-state` on the sticky header, then a shadow (opacity of a `::after`) on its *child* once stuck | Chromium only: decoration, never layout or meaning |
 | `interpolate-size`, `calc-size()` | transitions to `height: auto` | Chromium only, and it runs layout every frame. Let the box open at once and fade the content in |
 
