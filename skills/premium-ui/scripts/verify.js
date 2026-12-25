@@ -539,7 +539,9 @@
       const r = el.getBoundingClientRect();
       return t && t.length <= 40 && /\p{L}{2}/u.test(t) && r.height <= 72 && r.width <= 480 && (el.tagName === 'BUTTON' || rgba(cs.backgroundColor).a > 0.5 || parseFloat(cs.borderTopWidth) >= 1 || cs.display.includes('flex') || cs.display === 'inline-block');
     });
-    const wrapped = desktop ? ctas.filter((el) => lines(el) > 1) : [];
+    // A name over a detail (calendar block, list row) is two lines by design, not a label that wrapped.
+    const stacked = (el) => [...el.children].some((c) => textOf(c) && /^(block|flex|grid)$/.test(getComputedStyle(c).display)) && !/flex|grid/.test(getComputedStyle(el).display);
+    const wrapped = desktop ? ctas.filter((el) => lines(el) > 1 && !stacked(el)) : [];
     add('aiCtaWrap', wrapped.length ? 'warn' : 'pass', wrapped.map((e) => sel(e)), desktop ? 'button labels that wrap at desktop width' : 'checked only at ≥ 1024px wide');
     const labels = [...new Set(ctas.map((el) => textOf(el).toLocaleLowerCase(lang)))];
     add('aiCtaLabels', 'pass', labels, `${labels.length} distinct button labels outside nav/footer: read the list, one label per intent ("İletişime geç" + "Bize yaz" for one action = too many)`);

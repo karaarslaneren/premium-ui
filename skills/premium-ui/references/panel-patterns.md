@@ -166,6 +166,8 @@ Unusual data: UI UX Pro Max `--domain chart` (path in `type-library.md`).
 
 **Columns.** Identity, the deciding fact, state, the rest, actions. Numbers
 right with `tabular-nums` and equal decimals; headers aligned like their cells.
+A left-aligned column after a right-aligned one needs ≥ 24px between them, or
+"38 kg Merkez" reads as one value.
 5–8 by default, others in a column picker; a column with one repeated value
 becomes a filter. Truncate names at the end, codes in the middle (`TR48…7731`).
 
@@ -203,6 +205,24 @@ makes the last one appear again on the next page.
 
 **Narrow screens.** Columns compared: sideways scroll with sticky identity. Rows
 opened one by one: two-line rows. Never a label–value card per row.
+
+## 8b. Schedules: lanes on a time axis
+
+- **Time is the first signal.** Past blocks go flat and muted, the running one
+  fills up to "now", later ones are outlined, the one that misses its deadline
+  gets the alert edge. Don't colour by type when the lane already names it.
+- **Lines pass under the blocks.** "Now" and deadlines (a van leaving, a shift
+  ending) cross the empty lane only; over a block they cut the name in half.
+- **Labels in the axis:** deadlines on their own row above the hours, "now" as a
+  filled chip. Drop an hour label within ~35 min of either, and align the first
+  and last ones inward or they are clipped.
+- Position and width come from one time → % function, blocks and lines alike.
+  Name first, detail second; a block too narrow for its name shows it on
+  hover *and* focus. Free lanes stay visibly empty.
+- State the conflict in words above the chart ("1 yük 16:00 seferine
+  yetişmiyor").
+- Phone: not the chart shrunk, but one row per lane: what it does now or next,
+  and until when ("Yıkama 1 · Koru Otel · 14:30 biter", "Boş").
 
 ## 9. Finding things
 

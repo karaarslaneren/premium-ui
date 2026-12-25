@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **Zaman çizelgesi tarifi (`panel-patterns.md` §8b).** Kurgusal bir panelde
+  denendi: saat çizgileri blokların altından geçer, geçmiş / süren / gelecek /
+  geciken iş ayrı görünür, etiketler çakışmaz, telefonda çizelge yerine makine
+  başına tek satır gösterilir. Tablolarda sağa dayalı sütundan sonra boşluk.
+- **`verify.js`:** adı ve ayrıntısı alt alta yazılan bloklar artık "satırı
+  kaymış düğme" sayılmıyor.
+
 - **Yeni web özellikleri (destekleri MDN verisiyle doğrulandı).**
   - `component-craft.md`: JavaScript gerektirmeyen açılır kutu (`<details
     name>`) tarifi, ne zaman kullanılmayacağı ve yüksekliği oynatmadan
