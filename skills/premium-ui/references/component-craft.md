@@ -74,6 +74,8 @@ Three colour swaps of one input are one variant. Vary on these axes:
 
 - Horizontal padding 12–16 px; 16 px font on mobile (smaller zooms iOS). Border in `--control` (3:1), not
   the divider colour (`craft-baseline.md` §1).
+- The placeholder is text: 4.5:1 on the field, in `--muted`, `opacity: 1`.
+  Paler reads as empty but hides the hint; the value differs by being darker.
 - **Label** always visible, above, 13–14 px medium, 6–8 px from the field and
   ≥ 20 px from the previous one, so it clearly belongs. Mark the rarer kind:
   "(isteğe bağlı)" when most fields are required.

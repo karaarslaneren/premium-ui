@@ -196,14 +196,14 @@
       }
       return rgba(getComputedStyle(el).webkitTextFillColor || 'black').a === 0;
     };
-    const measure = (el) => {
+    const measure = (el, ink) => {
       const bg = background(el);
       if (!bg) return null;
       const cs = getComputedStyle(el);
-      const fg = over(rgba(cs.color), bg);
+      const fg = over(ink || rgba(cs.color), bg);
       const size = parseFloat(cs.fontSize), bold = +cs.fontWeight >= 700;
       const need = size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
-      return { r: ratio(fg, bg), need, text: `${cs.color} on rgb(${Math.round(bg.r)} ${Math.round(bg.g)} ${Math.round(bg.b)})` };
+      return { r: ratio(fg, bg), need, text: `${ink ? `rgb(${ink.r} ${ink.g} ${ink.b}${ink.a < 1 ? ` / ${ink.a.toFixed(2)}` : ''})` : cs.color} on rgb(${Math.round(bg.r)} ${Math.round(bg.g)} ${Math.round(bg.b)})` };
     };
     const offScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; };
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
@@ -213,6 +213,7 @@
     const probe = [];
     for (const el of els) {
       if (!visible(el) || el.closest('[aria-hidden="true"], script, style, noscript, svg')) continue;
+      if (el.closest(':disabled, [aria-disabled="true"]')) continue; // inactive controls are exempt (WCAG 1.4.3)
       if (effectiveOpacity(el) < 0.99 || unmeasurable(el)) { skipped++; continue; } // mid-reveal, decorative, gradient/blended text
       let m = measure(el);
       // An off-screen failure may only look like one because whatever paints its
@@ -232,6 +233,20 @@
       checked++;
       if (m.r < m.need) items.push(`${sel(el)} ${m.r.toFixed(2)}:1 (need ${m.need}) ${m.text}`);
     }
+    // Typed values and placeholders are not text nodes, so the walk above never sees them.
+    for (const el of document.querySelectorAll('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=submit], [type=button], [type=reset]), textarea')) {
+      if (!visible(el) || el.matches(':disabled, [aria-disabled="true"]') || el.closest('[aria-hidden="true"]') || effectiveOpacity(el) < 0.99) continue;
+      const inks = [];
+      if (el.value) inks.push(['value', rgba(getComputedStyle(el).color)]);
+      if (el.placeholder.trim()) { const ps = getComputedStyle(el, '::placeholder'), c = rgba(ps.color); inks.push(['placeholder', { ...c, a: c.a * +ps.opacity }]); }
+      for (const [what, ink] of inks) {
+        let m = measure(el, ink);
+        if (m && m.r < m.need && offScreen(el)) { el.scrollIntoView({ block: 'center', behavior: 'instant' }); m = measure(el, ink); }
+        if (!m) { skipped++; continue; }
+        checked++;
+        if (m.r < m.need) items.push(`${sel(el)} ${what} ${m.r.toFixed(2)}:1 (need ${m.need}) ${m.text}`);
+      }
+    }
     scrollTo({ left: sx, top: sy, behavior: 'instant' });
     if (window.__PUI_PROBE) report.contrastProbe = probe;
     add('contrast', items.length ? 'fail' : 'pass', items, `${checked} text elements checked, ${skipped} skipped (image/gradient/media behind, gradient text, opacity < 1, or off-screen with an unknown background — scroll and re-run, and check those by eye)`);
@@ -246,7 +261,14 @@
     // A :focus-within rule on a wrapper (input inside a styled field) also counts for its descendants.
     const focusSelectors = [];
     const withinSelectors = [];
-    walkRules((r) => { if (r.selectorText?.includes(':focus')) r.selectorText.split(',').filter((s) => s.includes(':focus')).forEach((s) => {
+    // Commas inside :is() / :where() don't separate selectors; a nested rule needs its parents'.
+    const list = (str) => { const out = ['']; let depth = 0; for (const ch of str) { depth += ch === '(' ? 1 : ch === ')' ? -1 : 0; if (ch === ',' && !depth) out.push(''); else out[out.length - 1] += ch; } return out; };
+    const full = (r, s) => { let p = r.parentRule; while (p && !p.selectorText) p = p.parentRule; if (!p) return s; const up = `:is(${full(p, p.selectorText)})`; return s.includes('&') ? s.replaceAll('&', up) : `${up} ${s}`; };
+    // A rule that only removes the ring (outline: none) is not a focus style.
+    const shows = (st) => [...st].some((k) => /^(outline-(style|width)|box-shadow|border|background|text-decoration|color|fill|stroke|transform|filter|--)/.test(k) && !/^(none|0(px)?|initial|unset)$/.test(st.getPropertyValue(k).trim()))
+      && !(st.length && [...st].every((k) => /^outline/.test(k)) && (st.outlineStyle === 'none' || /^0(px)?$/.test(st.outlineWidth)));
+    walkRules((r) => { if (r.selectorText?.includes(':focus') && shows(r.style)) list(r.selectorText).filter((s) => s.includes(':focus')).forEach((one) => {
+      const s = full(r, one).replace(/:has\(\s*:focus(-visible)?\s*\)/g, ':focus-within');
       const bare = s.replace(/:focus(-visible|-within)?/g, '').trim() || '*';
       (/:focus-within\s*$/.test(s.trim()) ? withinSelectors : focusSelectors).push(bare);
     }); });
@@ -278,6 +300,18 @@
       if (a.transitionProperty) keys.add(a.transitionProperty.replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
       const bad = [...keys].filter((k) => !paintOnly(k));
       if (bad.length) layout.push(`${sel(a.effect?.target)} animates ${bad.join(', ')}`);
+    }
+    // Declared but idle: a hover, an accordion or a progress bar isn't running while we look.
+    const LAYOUT = /^((min-|max-)?(width|height|inline-size|block-size)|top|right|bottom|left|inset.*|margin.*|padding.*|grid-template.*|flex-basis|gap|row-gap|column-gap|font-size|line-height|letter-spacing)$/;
+    const frames = new Map(); // @keyframes name → layout properties it changes
+    walkRules((r) => { if (r instanceof CSSKeyframesRule) { const bad = [...new Set([...r.cssRules].flatMap((k) => [...k.style]).filter((k) => LAYOUT.test(k)))]; if (bad.length) frames.set(r.name, bad); } });
+    const told = new Set();
+    for (const el of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(el), times = cs.transitionDuration.split(', ').map(parseFloat);
+      const bad = cs.transitionProperty.split(', ').filter((k, i) => LAYOUT.test(k) && times[i % times.length] > 0);
+      for (const n of cs.animationName.split(', ')) if (frames.has(n)) bad.push(...frames.get(n));
+      const key = `${el.tagName}.${el.getAttribute('class') || ''}|${bad}`; // one line per kind, not per row
+      if (bad.length && !told.has(key) && !anims.some((a) => a.effect?.target === el)) { told.add(key); layout.push(`${sel(el)} declares ${[...new Set(bad)].join(', ')}`); }
     }
     const noRule = !reducedRule && (anims.length || document.querySelector('animate, animateMotion, animateTransform'));
     // SMIL loops don't show up in getAnimations() and ignore the media query.

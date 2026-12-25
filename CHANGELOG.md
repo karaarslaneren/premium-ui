@@ -2,6 +2,16 @@
 
 ## Yayımlanmamış
 
+- **`verify.js`: gözden kaçan hatalar ve yanlış alarmlar giderildi.**
+  - Alanların içindeki yazı ve `placeholder` kontrastı artık ölçülüyor.
+  - Odak halkasını yalnızca silen kural (`:focus { outline: none }`) artık
+    odak stili sayılmıyor.
+  - Genişlik, yükseklik gibi yerleşim animasyonları o an oynamasa da
+    bulunuyor.
+  - Pasif düğmelere kontrast hatası verilmiyor; `:where(a, button)` ve iç
+    içe yazılmış odak kuralları doğru okunuyor.
+  - `component-craft.md`: `placeholder` yazısı da 4,5:1 ister.
+
 - **İncelenen sitelerin adları kaldırıldı.** Rehberlerde yalnızca öğrenilen
   yöntemler kaldı; `high-end.md`'deki site site notlar konuya göre
   düzenlendi, sektör dosyasındaki kişi ve kurum adları silindi.
