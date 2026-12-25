@@ -68,7 +68,8 @@ is; lightness does the contrast work, and one `L` ladder holds for every hue
   an input recognisable may not.
 - Tint neutrals toward the ground's hue (pure grey beside colour looks
   dirty). More chroma is fine; re-measure after.
-- White text needs a fill at `L` ≤ .54 (4.5:1 at chroma .12). Yellow and
+- White text needs a fill at `L` ≤ .54 (4.5:1 at chroma .12); vivid fills
+  (chroma .15–.21) allow .57 for red, pink and violet, .49 for teal and cyan. Yellow and
   lime can't get there and stay themselves: use ink text on them.
 - **Dark mode is its own ladder, not an inversion.** Higher = lighter
   (.17 → .21 → .25). Raise the accent to `L` ≈ .72 with dark text on it, cut

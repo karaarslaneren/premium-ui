@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Vurgu renginde beyaz yazı sınırı düzeltildi.** İki dosya farklı değer
+  veriyordu; canlı turkuaz tonlarda önerilen açıklık 4,5:1'in altında
+  kalıyordu. Sınır 360 derece ölçülerek renk ailesine göre yazıldı. Renk
+  merdivenindeki diğer iddialar ölçümle doğrulandı.
+
 - **Satır maskesi Türkçe harfleri kesmiyor (`motion-catalog.md`).** Başlık
   açılış animasyonunun örnek kodu `Ğ`, `İ`, `ş`, `ç` uçlarını kalıcı olarak
   kesiyordu; yedi yazı tipinde ölçülerek düzeltildi. Aynı dosyadaki sayaç,

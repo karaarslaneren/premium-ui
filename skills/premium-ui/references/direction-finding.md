@@ -135,7 +135,8 @@ Hairlines at L 73–90 on light paper and L 27–36 on dark, or the ink at
 (2–5px) can be the firm line of the page.
 
 **Accent.** Its lightness mirrors the paper: L 45–54 with near-white text
-on light paper; L 73–80 with near-black text on dark paper; chroma
+on light paper (≤ 49 for teal and cyan, hues 150–230: at this chroma the text
+falls to about 4:1 at 54); L 73–80 with near-black text on dark paper; chroma
 0.15–0.21 for a signal; a "deep" variant 8–10 L darker at the same hue for
 hover and pressed. Two ways to find its hue: lift the paper's own hue
 (amber on a brown-black, terracotta on cream), or go 90–130° away from it
