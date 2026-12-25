@@ -206,15 +206,17 @@ form.addEventListener('submit', (e) => {
 <div id="row-menu" popover>…</div>
 <style>
   @supports (position-area: block-end) {
-    #row-menu { position-anchor: auto; position-area: block-end span-inline-end;
-                position-try-fallbacks: flip-block, flip-inline; margin-block-start: 6px; }
+    #row-menu { position-anchor: auto; position-area: block-end span-inline-end; width: max-content;
+                position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; margin-block: 6px; }
   }
 </style>
 ```
 
 - The button is the anchor automatically. `popover` works in all engines
   since Jan 2025; `position-area` needs Chrome 129, Safari 26, Firefox 147.
-  Without it the popover opens centred: usable, or use the project's
+  `width: max-content` matters at the screen edge, where row menus live: without
+  it the menu squeezes and wraps instead of flipping to the other side.
+  Without `position-area` the popover opens centred: usable, or use the project's
   floating library.
 - `<button commandfor="id" command="show-modal">` opens a dialog without a
   script, `request-close` closes it (Chrome 139, Firefox 144, Safari 26.2).

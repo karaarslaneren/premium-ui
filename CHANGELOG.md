@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Satır menüsü ekran kenarında sıkışmıyor (`component-craft.md`).** Örnek
+  kod sağ kenarda menüyü daraltıp yazıları kırıyordu; artık öbür yana
+  açılıyor, köşede düğmenin üstüne binmiyor. Telefon rehberindeki satın alma çubuğu, form kontrolü ve paneldeki
+  yapışkan tablo kodları da denendi, sorun çıkmadı.
+
 - **Vurgu renginde beyaz yazı sınırı düzeltildi.** İki dosya farklı değer
   veriyordu; canlı turkuaz tonlarda önerilen açıklık 4,5:1'in altında
   kalıyordu. Sınır 360 derece ölçülerek renk ailesine göre yazıldı. Renk
