@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **`verify.js`: metindeki yapay zekâ kalıpları da denetleniyor.**
+  - Yeni `aiCopyMoulds`: başlıktaki basmakalıp sözler, üç kelimelik diziler
+    ve sayfada birden fazla geçen "X değil, Y" cümlesi.
+  - `aiNumberedEyebrows`: CSS ile basılan ya da ayrı duran 01/02 süs
+    numaralarını da bulur; gerçek sıra (`<ol>`) sorun sayılmaz.
+  - `copy.md` §3: "X değil, Y" sayfada en fazla bir kez.
+
 - **Zaman çizelgesi tarifi (`panel-patterns.md` §8b).** Kurgusal bir panelde
   denendi: saat çizgileri blokların altından geçer, geçmiş / süren / gelecek /
   geciken iş ayrı görünür, etiketler çakışmaz, telefonda çizelge yerine makine

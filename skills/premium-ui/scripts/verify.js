@@ -514,7 +514,28 @@
     add('aiEyebrows', eyebrows.length > maxEyebrows ? 'warn' : 'pass', eyebrows.map((e) => sel(e)),
       `${eyebrows.length} eyebrow labels for ${scenes} scenes (max ${maxEyebrows})`);
     const numbered = eyebrows.filter((e) => /^\s*\(?\d{1,2}\)?\s*[—–·/|.:-]|[—–·/|]\s*\d{1,2}\s*$/.test(textOf(e)));
+    // A "01" set as its own element, or printed by CSS (content: "01", counter(…, decimal-leading-zero)).
+    // An <ol> says the order is real.
+    const zero = all.filter((el) => {
+      if (!shown(el) || el.closest('ol, table, time, form')) return false;
+      if (!el.children.length && /^\(?0[1-9]\)?[.)]?$/.test(textOf(el))) return true;
+      return ['::before', '::after'].some((w) => /^"\(?0[1-9]\)?[.)]?"$|decimal-leading-zero/.test(getComputedStyle(el, w).content));
+    });
+    if (zero.length > 1) numbered.push(...zero);
     add('aiNumberedEyebrows', numbered.length ? 'warn' : 'pass', numbered.map((e) => sel(e)), 'numbered eyebrows ("02 — Konum") only when the page is a real numbered sequence');
+
+    // Sentence moulds: one is a choice, a page full of them reads as generated.
+    const mould = [], contrast = [];
+    for (const el of all) {
+      if (!/^(H[1-6]|P|LI|BLOCKQUOTE|FIGCAPTION|DD)$/.test(el.tagName) || !shown(el) || el.closest('footer, article')) continue;
+      const t = textOf(el), head = /^H[1-3]$/.test(el.tagName); if (!t || t.length > 260) continue;
+      if (/\p{L}{2,} değil[,;:]\s+\p{L}/u.test(t) || /\bnot (just|only|merely) [^.]{2,40}[,.;—–]\s*(it|but|they)\b|\b(isn't|aren't|is not) [^.,]{2,40}[.,;—–]\s*(it's|it is|they're)\b/i.test(t)) contrast.push(el);
+      if (head && /^\p{L}+, \p{L}+(,| ve| and|, and) \p{L}+[.!]?$/u.test(t)) mould.push(`${sel(el)}: three words in a row`);
+      const stock = head && t.toLocaleLowerCase(lang).match(/geleceğ[ei]\S*|dijital dönüşüm\S*|yenilikçi çözüm\S*|yeni nesil|fark yarat\S*|bir adım önde|kusursuz deneyim\S*|sınırları zorla\S*|tek platformda her şey|seamless\S*|next-level|unlock\S*|elevate\S*/);
+      if (stock) mould.push(`${sel(el)}: "${stock[0]}"`);
+    }
+    if (contrast.length > 1) mould.push(...contrast.map((el) => `${sel(el)}: "X değil, Y"`));
+    add('aiCopyMoulds', mould.length ? 'warn' : 'pass', mould, 'headline stock phrases, three words in a row, or "X değil, Y" more than once (copy.md §3)');
 
     // Dash separators and dot chains in visible copy.
     const dashes = [], dots = [];

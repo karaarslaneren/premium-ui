@@ -45,6 +45,10 @@ Rules:
 "güçlü", "akıllı", "yeni nesil", "inovatif", "seamless", "next-level",
 "unlock", "elevate", emoji in headlines, three adjectives in a row.
 
+"X değil, Y" ("Bir yazılım değil, bir ekip arkadaşı") at most once per page: it
+spends half the sentence on what the product isn't. Say Y with its proof.
+`verify.js` `aiCopyMoulds` counts it, the words above and word triplets.
+
 Microcopy tells: "Oops"/"Hay aksi", exclamation marks in success messages
 ("Kaydedildi!"), Title Case In Turkish Headings (use sentence case),
 quotes longer than three lines, cute-but-vague lines that name no object.

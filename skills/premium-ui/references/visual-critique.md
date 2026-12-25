@@ -83,7 +83,8 @@ wrong); read those results, then check the rest by eye:
 
 - Eyebrows (small tracked caps above headings): at most one per three
   scenes. Numbered eyebrows ("02 — Konum", "06 · Nasıl çalışır") only
-  when the page really is a numbered sequence the visitor follows.
+  when the page really is a numbered sequence the visitor follows; then it is
+  an `<ol>`. Numbers printed by CSS counters count too.
 - Em/en dash (— –) as a separator in visible copy, or more than one middle
   dot (·) per line: rewrite with a period or a line break.
 - One label per intent: "İletişime geç" and "Bize yaz" for the same action
