@@ -150,8 +150,9 @@ around a statement, as in a gallery wall): one
 `ease: 'none'`, all scrubbed from `top bottom` to `center center`.
 
 **Headline by lines/words:** GSAP SplitText (free) with `mask: 'lines'`,
-or split by hand into `<span>` lines; animate `yPercent: 110 → 0` with
-`--stagger`. Keep the real text in the DOM once: a visually hidden span
+or split by hand into `<span>` lines; animate `yPercent: 150 → 0` with
+`--stagger`, and give the masks room for ğ, ş and İ (`motion-catalog.md`, "Line
+mask reveal"). Keep the real text in the DOM once: a visually hidden span
 with the phrase, and `aria-hidden="true"` on the split pieces (letters,
 or the duplicate copy a hover text-roll keeps). Otherwise screen readers
 spell "L e t ' s" or read the label twice; `verify.js` `splitText` finds it.

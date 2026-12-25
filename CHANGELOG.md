@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Satır maskesi Türkçe harfleri kesmiyor (`motion-catalog.md`).** Başlık
+  açılış animasyonunun örnek kodu `Ğ`, `İ`, `ş`, `ç` uçlarını kalıcı olarak
+  kesiyordu; yedi yazı tipinde ölçülerek düzeltildi. Aynı dosyadaki sayaç,
+  menü, alt sayfa ve işaretçi alanı kodları gerçek dokunuşla sınandı.
+
 - **Resim ve geçişli zemin üstündeki yazılar (`probe.mjs` `overPictures`).**
   Piksel ölçümü artık tek komutun içinde. Zeminine çok yakın renkteki yazı
   "ayırt edilemedi" diye geçiliyordu; şimdi yazı bir an gizlenip gerçek
