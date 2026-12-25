@@ -2,6 +2,16 @@
 
 ## Yayımlanmamış
 
+- **Keşif ekranları için dersler (`panel-patterns.md` §7).** Başlık
+  rakamları grafiğin düğmesi olur, sıralamalarda çubuk satırın arkasına
+  çizilir, tek bir uç değer grafiği ezmez, harita yerine sıralı liste.
+- **`probe.mjs` ve `scenes.mjs` artık verinin gelmesini bekler.** Ağır
+  panellerde yarı yüklü sayfa denetlenip "temiz" deniyordu; istekler bitene
+  ve içerik durulana kadar bekleniyor, yetişmezse raporda yazıyor
+  (`stillLoading`).
+  - Geç gelen veri `movesReduced` sayılmıyor.
+  - Chrome bağlantısı koparsa ya da yanıt gelmezse script donmuyor.
+
 - **`verify.js`: ekran okuyucu ve klavye için iki yeni denetim.**
   - `controlNames`: adı olmayan düğme, bağlantı ve onay kutuları (yalnızca
     ikon, "×", `alt`'ı boş görsel) hata sayılır.

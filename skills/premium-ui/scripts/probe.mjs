@@ -37,6 +37,7 @@ const open = async (w, h, { dark, reduced, noJs } = {}) => {
   await b.go(url, 100);
   for (let i = 0; i < 80 && !(await b.run('location.href !== "about:blank" && document.readyState === "complete"')); i++) await sleep(150); // slow CDN fonts
   await sleep(wait);
+  b.settled = noJs || await b.settle(); // an app shell is "complete" long before its data is there
   if (!noJs) await b.run('Promise.race([document.fonts.ready.then(() => 1), new Promise((r) => setTimeout(r, 6000))])');
   return b;
 };
@@ -70,9 +71,12 @@ const moving = async (b) => {
     return cells;
   };
   if (!(await pair()).length) return [];
-  await sleep(1200);
+  await sleep(1200); await b.settle(8000);
+  // Two more pairs, and only what moves in both: data arriving late moves once.
+  const twice = await pair(); await sleep(400);
+  const again = new Set((await pair()).map(([, , id]) => id));
   const by = new Map(); // element under the moving pixels → how many cells
-  for (const [, , id] of await pair()) by.set(id, (by.get(id) || 0) + 1);
+  for (const [, , id] of twice) if (again.has(id)) by.set(id, (by.get(id) || 0) + 1);
   const own = [...by].filter(([id]) => !/^(html|body|main|section)\b/.test(id)); // the wrapper is only what the moving thing uncovered
   return own.length ? own : [...by];
 };
@@ -94,7 +98,7 @@ const audit = async (name, w, h, media) => {
     if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)' };
     const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
     if (media?.reduced) { const still = await movesReduced(b, h); if (still.length) r.checks.movesReduced = { status: 'fail', items: still }; }
-    return { name, look, fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
+    return { name, look, ...(b.settled ? {} : { stillLoading: 'content was still arriving after 20 s: these results may describe a half-loaded page' }), fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
   } finally { b.close(); }
 };
 

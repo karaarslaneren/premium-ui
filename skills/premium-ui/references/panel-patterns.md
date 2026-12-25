@@ -160,6 +160,20 @@ tall; a sparkline only in rows where comparing shapes helps.
   göster" view. Hover adds detail, never the message; its target is the whole
   column, and it works with arrow keys and tap.
 
+**Explore screens** (one period, many cuts: traffic, sales, usage):
+- The headline figures *are* the chart's switch: one strip split by hairlines,
+  the chosen figure tinted, the chart below showing it. Real buttons
+  (`aria-pressed`), or keyboard users can't change the chart.
+- Rankings are rows with the bar behind the label (tint ~8 %, full bar ≤ 75 % of
+  the row) and the number right: chart and table in one. Sibling cuts share the
+  block as tabs. Clicking a row filters the whole screen, shown as a chip.
+- The bar with scope, period and filter stays sticky; on a phone only the
+  name shrinks to its mark.
+- One freak day flattens the other 27. Cap the axis just above the normal range,
+  break the mark and label it with its value ("24 Ara: 140 B").
+- A world map tinted by count needs half a screen to say what five sorted rows
+  say. Default to the list.
+
 Unusual data: UI UX Pro Max `--domain chart` (path in `type-library.md`).
 
 ## 8. Tables are the product

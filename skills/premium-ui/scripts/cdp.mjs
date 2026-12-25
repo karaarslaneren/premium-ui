@@ -28,19 +28,44 @@ export const browser = async (width, height) => {
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0; const pending = new Map();
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d.result); pending.delete(d.id); } };
-  const send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const open = new Map(); // requests still running → start time (streams never finish, so they don't count)
+  ws.onmessage = (m) => { const d = JSON.parse(m.data);
+    if (d.method === 'Network.requestWillBeSent' && !/EventSource|WebSocket|Ping|Media/.test(d.params.type || '')) open.set(d.params.requestId, Date.now());
+    else if (d.method === 'Network.loadingFinished' || d.method === 'Network.loadingFailed') open.delete(d.params.requestId);
+    if (d.id && pending.has(d.id)) { pending.get(d.id).ok(d.result); pending.delete(d.id); } };
+  const drop = (why) => { for (const p of pending.values()) p.no(new Error(why)); pending.clear(); };
+  ws.onclose = () => drop('Chrome closed the connection');
+  // Never wait forever: a sleeping laptop or a crashed tab leaves calls unanswered.
+  const send = (method, params = {}) => new Promise((res, rej) => {
+    const i = ++id, late = setTimeout(() => { pending.delete(i); rej(new Error(`${method}: no answer in 60 s`)); }, 60000);
+    pending.set(i, { ok: (v) => { clearTimeout(late); res(v); }, no: (e) => { clearTimeout(late); rej(e); } });
+    try { ws.send(JSON.stringify({ id: i, method, params })); } catch (e) { pending.get(i).no(e); pending.delete(i); }
+  });
   const run = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
   await send('Page.enable');
+  await send('Network.enable');
   await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // :focus styles paint as in a front window
+  // Wait until the page has really arrived: no request running and the same content for ~1 s.
+  // A request over 10 s old is a long poll. Returns false when `max` ms pass first.
+  const settle = async (max = 20000) => {
+    const end = Date.now() + max; let last = '', same = 0;
+    while (Date.now() < end) {
+      const now = await run(`document.readyState + document.documentElement.scrollHeight + '|' + document.getElementsByTagName('*').length`);
+      const busy = [...open.values()].some((t) => Date.now() - t < 10000);
+      same = !busy && now === last && /^complete/.test(now) ? same + 1 : 0; last = now;
+      if (same >= 4) return true;
+      await sleep(250);
+    }
+    return false;
+  };
   return {
-    send, run,
+    send, run, settle,
     go: async (url, wait) => { await send('Page.navigate', { url }); await sleep(wait); },
     shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.
     scroll: (y) => run(`(async()=>{const a=scrollY,b=${y};for(let i=1;i<=12;i++){scrollTo(0,a+(b-a)*i/12);await new Promise(r=>setTimeout(r,40));}})()`),
-    close: () => { try { ws.close(); } catch {} proc.once('exit', () => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch {} }); proc.kill(); },
+    close: () => { ws.onclose = null; try { ws.close(); } catch {} proc.once('exit', () => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch {} }); proc.kill(); },
   };
 };
 
