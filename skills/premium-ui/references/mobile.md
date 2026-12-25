@@ -224,6 +224,8 @@ at a time, inputs near its top.
 - `aspect-ratio` is a preference: a box with stacked children grows past it
   and pushes absolutely positioned overlays off the picture. The ratio box
   holds **only** media and overlays; captions go outside.
+- Text inside an `<svg>` shrinks with the drawing: a 17 px label in a 640-wide
+  viewBox is 9 px here. Set labels as HTML over it, or draw a phone version.
 - `display: none` still ships a desktop visual's code: mount canvas and maps
   after a `matchMedia` check.
 - Mid-range Android at 4× CPU slowdown is the bar. Usual culprits: backdrop

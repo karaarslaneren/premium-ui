@@ -17,7 +17,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser, decodePng, locate, measure, sleep } from './cdp.mjs';
+import { browser, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
@@ -33,23 +33,8 @@ try {
   if (!await b.run('Promise.race([document.fonts.ready.then(() => 1), new Promise((r) => setTimeout(r, 8000, 0))])')) console.error('web fonts still loading after 8 s: these shots may show fallback faces (raise --wait)');
   if (contrast) {
     const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
-    const report = await b.run(`window.__PUI_PROBE = true; eval(${JSON.stringify(src)})`);
-    const probe = report?.contrastProbe || [];
-    const fail = [], warn = [], unclear = []; let measured = 0, last = null, img = null;
-    for (const [i, p] of probe.entries()) {
-      const top = Math.max(0, Math.round(p.y + p.h / 2 - h / 2));
-      if (top !== last) {
-        await b.scroll(top);
-        await b.run(`(() => { const el = document.querySelector('[data-pui-probe="${i}"]'); const r = el?.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > innerHeight)) el.scrollIntoView({ block: 'center', behavior: 'instant' }); })()`);
-        await sleep(700); last = top;
-        img = decodePng(await b.shot());
-      }
-      const m = measure(img, await locate(b, i), p);
-      if (m.unclear) { unclear.push(`${p.sel}: ${m.unclear}`); continue; }
-      measured++;
-      if (m.status === 'fail') fail.push(m.line); else if (m.status === 'warn') warn.push(m.line);
-    }
-    console.log(JSON.stringify({ probed: probe.length, measured, fail, warn, unclear }, null, 2));
+    const { probed, measured, fail, warn, unclear } = await pixelContrast(b, src, h);
+    console.log(JSON.stringify({ probed, measured, fail, warn, unclear }, null, 2));
     process.exitCode = fail.length ? 1 : 0;
   } else {
     mkdirSync(out, { recursive: true });

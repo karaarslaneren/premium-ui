@@ -230,9 +230,9 @@ at the screenshots too. Check:
   hand. The tab must be in front (a hidden tab returns an `error`). If the
   browser can emulate `prefers-reduced-motion`, run it once more with it on —
   infinite loops must be 0.
-- Text over a photo, gradient or video is skipped by `contrast`: measure
-  it with `node scripts/scenes.mjs <url> --contrast` (pixels behind the
-  letters), or zoom into the screenshot and judge by eye, and say which.
+- Text over a photo, gradient or video is skipped by `contrast`; `probe.mjs`
+  reads the pixels behind it (`overPictures`; alone: `node scripts/scenes.mjs
+  <url> --contrast`). Without Node, zoom into the screenshot and judge by eye, and say which.
 - Redesign of an existing screen: run `inventory.js` against the before
   record (`redesign.md` §3); every `fail` is restored or reported. If the
   user wants to show the change, `story.mjs` makes the before → after video

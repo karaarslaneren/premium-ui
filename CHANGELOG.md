@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **Resim ve geçişli zemin üstündeki yazılar (`probe.mjs` `overPictures`).**
+  Piksel ölçümü artık tek komutun içinde. Zeminine çok yakın renkteki yazı
+  "ayırt edilemedi" diye geçiliyordu; şimdi yazı bir an gizlenip gerçek
+  zemin okunuyor ve hata olarak yazılıyor.
+- **`verify.js` `tinyText`:** çizim (SVG) içindeki yazılar ekrandaki gerçek
+  boyutuyla ölçülüyor. `mobile.md` §9: etiketler telefonda çizimle küçülmesin.
+
 - **`probe.mjs`: üzerine gelince okunmaz olan yazılar (`hoverContrast`).**
   Bütün düğme, bağlantı ve satırlar açık ve koyu temada üzerine gelinmiş
   hâliyle yeniden ölçülür.

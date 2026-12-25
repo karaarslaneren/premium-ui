@@ -14,14 +14,15 @@
 // 3. Wider text spacing (WCAG 1.4.12: a reader's own style, dyslexia tools) at 1440 and 375:
 //    text that gets cut or spills out of its box, and pages that start to scroll sideways.
 // 4. Hover at 1440, light and dark: text that only becomes unreadable under the pointer.
-// 5. No JavaScript: text that never appears without it.
+// 5. Text over pictures, gradients and video at 1440 and 375, measured on real pixels.
+// 6. No JavaScript: text that never appears without it.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser, decodePng, sleep } from './cdp.mjs';
+import { browser, decodePng, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
@@ -192,6 +193,11 @@ const hover = async (dark) => {
   } finally { b.close(); }
 };
 
+const pixels = async (w, h) => {
+  const b = await open(w, h);
+  try { const { probed, measured, fail, warn } = await pixelContrast(b, verify, h); return { probed, measured, ...(fail.length ? { fail } : {}), ...(warn.length ? { warn } : {}) }; } finally { b.close(); }
+};
+
 const texts = async (noJs) => {
   const b = await open(1440, 900, { noJs });
   try {
@@ -207,6 +213,7 @@ const texts = async (noJs) => {
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
+  pixels: () => pixels(1440, 900), pixelsPhone: () => pixels(375, 812),
   hover: () => hover(false), hoverDark: () => hover(true),
   space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
   tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
@@ -217,6 +224,7 @@ const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop');
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } } }));
 
 const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
+report.overPictures = { desktop: res.pixels, phone: res.pixelsPhone }; // a fail counts like contrast
 report.hoverContrast = { light: res.hover, dark: res.hoverDark };
 report.textSpacing = { desktop: res.space, phone: res.spacePhone };
 const themed = res.dark.look !== res.desktop.look;

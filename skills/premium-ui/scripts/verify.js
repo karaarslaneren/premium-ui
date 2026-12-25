@@ -47,7 +47,7 @@
     else {
       const cls = [...el.classList].filter((c) => !/[:[\]/]/.test(c)).slice(0, 3);
       if (cls.length) s += '.' + cls.join('.');
-      const text = (el.innerText || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      const text = (el.innerText || (el.closest('svg') && !el.children.length && el.textContent) || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40);
       if (text) s = `${s} "${text}"`;
     }
     if (window.__PUI_MARKS && el.nodeType === 1) named.set(s, el);
@@ -922,8 +922,10 @@
     const tiny = [];
     for (const el of document.body.querySelectorAll('*')) {
       if (tiny.length >= MAX) break;
-      if (el.closest('svg, sup, sub') || ![...el.childNodes].some((n) => n.nodeType === 3 && /\p{L}{2}/u.test(n.textContent)) || !shown(el)) continue;
-      const px = parseFloat(getComputedStyle(el).fontSize);
+      if (el.closest('sup, sub') || (el.closest('svg') && !/^(text|tspan)$/.test(el.tagName)) || ![...el.childNodes].some((n) => n.nodeType === 3 && /\p{L}{2}/u.test(n.textContent)) || !shown(el)) continue;
+      // SVG text shrinks with its drawing: 17px in a 640-wide viewBox is 9px on a phone.
+      const m = el.closest('svg') && el.getScreenCTM?.();
+      const px = Math.round(parseFloat(getComputedStyle(el).fontSize) * (m ? Math.hypot(m.a, m.b) : 1) * 10) / 10;
       if (px < 12) tiny.push(`${sel(el)} ${px}px`);
     }
     add('tinyText', tiny.length ? 'warn' : 'pass', tiny, 'nothing meant to be read under 12px');

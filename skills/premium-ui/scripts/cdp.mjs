@@ -110,7 +110,7 @@ export const locate = (b, i) => b.run(`(() => { const el = document.querySelecto
 // Contrast of probe p at rect `at` in decoded screenshot img. Background pixels are
 // those clearly unlike the text colour (glyphs and their anti-aliasing drop out).
 // Returns { med, q, status: 'fail'|'warn'|'pass', line } or { unclear }.
-export const measure = (img, at, p) => {
+export const measure = (img, at, p, bare = false) => { // bare: the letters are hidden, every pixel is background
   if (!at) return { unclear: 'gone from the page' };
   if (at.off) return { unclear: 'outside the viewport (horizontal track or hidden slide): check by eye' };
   if (at.cover) return { unclear: `covered by ${at.cover} (preloader or overlay? raise --wait)` };
@@ -120,10 +120,35 @@ export const measure = (img, at, p) => {
   const bg = [];
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const o = (y * img.width + x) * img.bpp, c = [img.px[o], img.px[o + 1], img.px[o + 2]];
-    if (Math.hypot(c[0] - p.fg[0], c[1] - p.fg[1], c[2] - p.fg[2]) > 80) bg.push(ratio(c, p.fg));
+    if (bare || Math.hypot(c[0] - p.fg[0], c[1] - p.fg[1], c[2] - p.fg[2]) > 80) bg.push(ratio(c, p.fg));
   }
-  if (bg.length < (x1 - x0) * (y1 - y0) * 0.2) return { unclear: 'background too close to the text colour to separate (check by eye)' };
+  if (bg.length < (x1 - x0) * (y1 - y0) * 0.2) return { unclear: 'background too close to the text colour to separate (check by eye)', close: true };
   bg.sort((a, b) => a - b);
   const med = bg[bg.length >> 1], q = bg[Math.floor(bg.length / 4)];
   return { med, q, status: med < p.need - 0.05 ? 'fail' : q < p.need ? 'warn' : 'pass', line: `${p.sel}: median ${med.toFixed(2)}:1, worst quarter ${q.toFixed(2)}:1 (need ${p.need})` };
+};
+
+// Contrast of the text verify.js could not judge (image, gradient or video behind it), read from
+// screenshots. One shot serves every text already on screen; the page scrolls only for the rest.
+export const pixelContrast = async (b, verifySrc, h) => {
+  const probe = (await b.run(`window.__PUI_PROBE = true; eval(${JSON.stringify(verifySrc)})`))?.contrastProbe || [];
+  const fail = [], warn = [], unclear = []; let measured = 0, img = null;
+  for (const [i, p] of probe.entries()) {
+    let at = img && await locate(b, i);
+    if (!at || at.off || at.cover || at.y < 0 || at.y + at.h > h) {
+      await b.scroll(Math.max(0, Math.round(p.y + p.h / 2 - h / 2)));
+      await b.run(`(() => { const el = document.querySelector('[data-pui-probe="${i}"]'); const r = el?.getBoundingClientRect(); if (r && (r.top < 0 || r.bottom > innerHeight)) el.scrollIntoView({ block: 'center', behavior: 'instant' }); })()`);
+      await sleep(700);
+      img = decodePng(await b.shot()); at = await locate(b, i);
+    }
+    let m = measure(img, at, p);
+    if (m.close) { // white on near-white is the failure itself: hide the letters and read what is behind them
+      const ink = (v) => b.run(`(() => { const e = document.querySelector('[data-pui-probe="${i}"]'); e.style.setProperty('transition', 'none', 'important'); ${v ? "e.style.setProperty('-webkit-text-fill-color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important')" : "['transition', '-webkit-text-fill-color', 'text-shadow'].forEach((k) => e.style.removeProperty(k))"}; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1)))); })()`);
+      await ink(true); m = measure(decodePng(await b.shot()), at, p, true); await ink(false);
+    }
+    if (m.unclear) { unclear.push(`${p.sel}: ${m.unclear}`); continue; }
+    measured++;
+    if (m.status === 'fail') fail.push(m.line); else if (m.status === 'warn') warn.push(m.line);
+  }
+  return { probed: probe.length, measured, fail, warn, unclear };
 };
