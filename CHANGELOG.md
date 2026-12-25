@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Sonraki sayfayı önceden yükleme (`craft-baseline.md` §3).** Bağlantının
+  üzerine gelince sayfa hazırlanır; 400 ms'lik sunucuda tıklama sonrası
+  bekleme 5 ms ölçüldü. Çıkış, sepete ekle gibi iş yapan bağlantılar hariç
+  tutulur, çünkü üzerine gelmek bile sunucuya istek gönderir.
+
 - **Keşif ekranları için dersler (`panel-patterns.md` §7).** Başlık
   rakamları grafiğin düğmesi olur, sıralamalarda çubuk satırın arkasına
   çizilir, tek bir uç değer grafiği ezmez, harita yerine sıralı liste.
