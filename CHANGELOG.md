@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Açılır liste (`<select>`) tarifi (`component-craft.md`).** Açık listesi de
+  tasarıma uyan yerleşik öğe; klavye ve harfle arama aynen çalışır,
+  desteklemeyen tarayıcı kendi listesini gösterir. Uzun seçenek telefonda
+  listeyi ekrandan taşırmaz.
+
 - **`probe.mjs`: kendi düğmesi olan koyu temaları da denetler.** Sistem
   ayarını dinlemeyen sayfalarda (`.dark` sınıfı, `data-theme` gibi) koyu
   tema denetimi atlanıyordu; artık CSS'teki anahtarı bulup kendisi açıyor ve

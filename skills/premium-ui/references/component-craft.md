@@ -161,8 +161,27 @@ form.addEventListener('submit', (e) => {
 | A known date (birth) / a near date (booking) | Typed `GG.AA.YYYY` / calendar plus typed |
 
 - **Select / combobox:** a native `<select>` styled like the input is the safe
-  base (OS picker, keyboard for free). `appearance: base-select` styles its
-  menu in Chromium and Safari 27; Firefox keeps the native one. A custom combobox comes from the project's
+  base (OS picker, keyboard for free). The second block also styles its open menu
+  (Chrome 135, Safari 27; Firefox keeps the system one). Arrow keys, typing "ü"
+  for Üsküdar and Enter keep working:
+
+  ```css
+  select { appearance: none; width: 100%; padding: 0 40px 0 14px; font: inherit; color: inherit; border: 1px solid var(--control);
+    background: var(--surface) no-repeat right 14px center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23808a8f' stroke-width='1.75'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); }
+  @supports (appearance: base-select) and selector(::picker(select)) {
+    select, ::picker(select) { appearance: base-select; }
+    select { align-items: center; }
+    select::picker-icon { display: none; }              /* the arrow above stays */
+    ::picker(select) { box-sizing: border-box; width: anchor-size(width); max-height: min(360px, 60dvh); margin-block: 6px;
+      padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--overlay); color: var(--ink); }
+    option { min-height: 40px; padding: 6px 10px; white-space: normal; align-items: center; }
+    option:hover, option:focus-visible { background: var(--sunk); outline: none; }
+    option::checkmark { order: 1; margin-inline-start: auto; }
+  }
+  ```
+
+  Without `anchor-size(width)` and `white-space: normal` one long option pushes
+  the menu and its ticks off a phone screen. A custom combobox comes from the project's
   library (arrows, Enter, Esc, type-ahead), never by hand. Fold Turkish when filtering,
   so "ISTANBUL" and "sisli" find İstanbul and Şişli:
   `s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i')`.
