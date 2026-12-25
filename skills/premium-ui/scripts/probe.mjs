@@ -13,7 +13,8 @@
 //    something invisible or covered, focus that jumps back up, focus that gets stuck.
 // 3. Wider text spacing (WCAG 1.4.12: a reader's own style, dyslexia tools) at 1440 and 375:
 //    text that gets cut or spills out of its box, and pages that start to scroll sideways.
-// 4. No JavaScript: text that never appears without it.
+// 4. Hover at 1440, light and dark: text that only becomes unreadable under the pointer.
+// 5. No JavaScript: text that never appears without it.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -175,6 +176,22 @@ const spacing = async (w, h) => {
   } finally { b.close(); }
 };
 
+// Contrast again with every control, row and card held in :hover (and the page's own dark switch).
+const hover = async (dark) => {
+  const b = await open(1440, 900, { dark });
+  try {
+    if (dark && await b.run(LOOK) === res.desktop?.look) { await b.run(SWITCH); await sleep(500); if (await b.run(LOOK) === res.desktop?.look) return []; }
+    const contrast = async () => (await b.run(`window.__PUI_ALL = true; eval(${JSON.stringify(verify)})?.checks?.contrast?.all || []`));
+    const rest = new Set((await contrast()).map((i) => i.split(/ \d/)[0]));
+    await b.send('DOM.enable'); await b.send('CSS.enable');
+    const { root } = await b.send('DOM.getDocument', { depth: 0 });
+    const { nodeIds = [] } = await b.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: 'a[href], button, summary, [role=button], [role=tab], label, tbody tr, li, article' }) || {};
+    await Promise.all(nodeIds.slice(0, 600).map((nodeId) => b.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] })));
+    await sleep(900); // hover transitions
+    return (await contrast()).filter((i) => !rest.has(i.split(/ \d/)[0])).slice(0, 12);
+  } finally { b.close(); }
+};
+
 const texts = async (noJs) => {
   const b = await open(1440, 900, { noJs });
   try {
@@ -190,6 +207,7 @@ const texts = async (noJs) => {
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
+  hover: () => hover(false), hoverDark: () => hover(true),
   space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
   tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
@@ -199,6 +217,7 @@ const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop');
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } } }));
 
 const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
+report.hoverContrast = { light: res.hover, dark: res.hoverDark };
 report.textSpacing = { desktop: res.space, phone: res.spacePhone };
 const themed = res.dark.look !== res.desktop.look;
 if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, probe.mjs could not find it: set it and run again';
@@ -219,4 +238,4 @@ else {
   report.noJs = { textWithJs: res.js.size, missingWithoutJs: lost.length, examples: lost.slice(0, 12) };
 }
 console.log(JSON.stringify(report, null, 2));
-process.exitCode = Object.values(res).some((r) => r?.error || Object.keys(r?.fail || {}).length) || res.tab.issues?.length ? 1 : 0;
+process.exitCode = Object.values(res).some((r) => r?.error || Object.keys(r?.fail || {}).length) || res.hover?.length || res.hoverDark?.length || res.tab.issues?.length ? 1 : 0;

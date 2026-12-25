@@ -2,6 +2,12 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs`: üzerine gelince okunmaz olan yazılar (`hoverContrast`).**
+  Bütün düğme, bağlantı ve satırlar açık ve koyu temada üzerine gelinmiş
+  hâliyle yeniden ölçülür.
+- **`verify.js`:** tablo satırına (`tr`) verilen zemin rengi artık görülüyor;
+  zebra ve seçili satırlarda kontrast doğru ölçülüyor.
+
 - **Açılır liste (`<select>`) tarifi (`component-craft.md`).** Açık listesi de
   tasarıma uyan yerleşik öğe; klavye ve harfle arama aynen çalışır,
   desteklemeyen tarayıcı kendi listesini gösterir. Uzun seçenek telefonda

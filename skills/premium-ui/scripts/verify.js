@@ -195,6 +195,8 @@
         stack = i >= 0 ? all.slice(i) : [];
       }
       if (!stack.length) for (let p = el; p && p.nodeType === 1; p = p.parentElement) stack.push(p);
+      // Hit testing returns the cell but never its row: a zebra, selected or hovered <tr> would go unseen.
+      stack = stack.flatMap((p) => { if (!/^T[DH]$/.test(p.tagName)) return [p]; const up = [p]; for (let q = p.parentElement; q && q.tagName !== 'TABLE'; q = q.parentElement) if (!stack.includes(q)) up.push(q); return up; });
       const layers = []; let opaque = false;
       for (const p of stack) {
         if (p !== el && MEDIA.has(p.tagName)) return null;
@@ -280,6 +282,7 @@
     scrollTo({ left: sx, top: sy, behavior: 'instant' });
     if (window.__PUI_PROBE) report.contrastProbe = probe;
     add('contrast', items.length ? 'fail' : 'pass', items, `${checked} text elements checked, ${skipped} skipped (image/gradient/media behind, gradient text, opacity < 1, or off-screen with an unknown background — scroll and re-run, and check those by eye)`);
+    if (window.__PUI_ALL) report.checks.contrast.all = items;
   }
 
   // 4. Focus styles (heuristic: programmatic focus may not trigger :focus-visible everywhere)
