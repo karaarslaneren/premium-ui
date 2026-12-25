@@ -144,6 +144,14 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
 - **Keyboard**: custom controls (segmented control, carousel, plan finder,
   menus) work with Tab / arrows / Enter / Escape. Use real `<button>` and
   `<a href>`; `aria-pressed` / `aria-selected` / `aria-expanded` reflect state.
+  A `div` with `cursor: pointer` and a click handler is a mouse-only button
+  (`verify.js` `keyboardReach`).
+- **Names**: every button and link says its action without the picture
+  (`controlNames`): visually hidden text or `aria-label` ("Sepeti aç", not
+  "ikon"). An `aria-label` over visible text must contain that text, or voice
+  control can't press it. In a fully clickable card, put `aria-hidden` on the
+  illustration only: on the wrapper that also holds the title it leaves the
+  whole link nameless.
 - **Motion content**: count-ups render the final value for screen readers
   (visually hidden final text beside an `aria-hidden` animated copy;
   `aria-label` is ignored on a plain `span`/`div`). Status that updates live:

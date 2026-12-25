@@ -15,7 +15,8 @@
 // Page shape (§10, warn only): first screen (`aiFold`), words per screen
 // (`aiWordBudget`), cards inside cards, grid tracks that can't shrink,
 // `overflow-x: hidden` / 100vw, and unverifiable proof (`aiProof`).
-// Forms, panels, phones (§11, warn only): field labels, types and borders,
+// Forms, panels, phones (§11, warn only except `controlNames`): field labels,
+// types and borders, controls with no name or out of the keyboard's reach,
 // numbers in tables, equal stat tiles (`aiStatTiles`), unnamed charts, text
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
 // transformed parent, fixed bars eating a phone screen, color-scheme.
@@ -34,6 +35,7 @@
   if (!innerWidth || !innerHeight || document.visibilityState === 'hidden') {
     return { error: `page is not visible (viewport ${innerWidth}×${innerHeight}, ${document.visibilityState}): bring the tab to the front and run again` };
   }
+  if (!document.body) return { error: 'the page is still loading (no <body> yet): wait for it and run again' };
   const vw = document.documentElement.clientWidth;
   const report = { url: location.href, viewport: `${innerWidth}×${innerHeight}`, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, checks: {} };
 
@@ -785,7 +787,7 @@
     add('overflowClip', clipItems.length ? 'warn' : 'pass', [...new Set(clipItems)].slice(0, MAX), 'overflow-x: clip on html and body, never hidden; never width: 100vw');
   }
 
-  // 11. Forms, panels and phones (warn only).
+  // 11. Forms, panels and phones (warn only, except controls with no name).
   {
     const shown = (el) => visible(el) && !el.closest('[aria-hidden="true"], [inert]');
     const uniq = (a) => [...new Set(a)].slice(0, MAX);
@@ -824,6 +826,47 @@
     add('fieldBorder', faint.length ? 'warn' : 'pass', uniq(faint), 'the edge that shows where a field is needs 3:1; a divider colour is too faint for it'); // first: its marks need the names registered above
     add('formFields', form.length ? 'warn' : 'pass', uniq(form), 'every field: a label, the right type, autocomplete (component-craft.md)');
     add('inputZoom', zoom.length ? 'warn' : 'pass', uniq(zoom), vw <= 480 ? 'iOS zooms the page when a focused field is under 16px' : 'checked only at ≤ 480px wide');
+
+    // Controls: a name a screen reader can say, and a way in for the keyboard.
+    const CONTROL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=switch], [role=checkbox], [role=tab], [role=menuitem]';
+    const rendered = (el) => (el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : visible(el)) && !el.closest('[inert]');
+    const glyph = (t) => t.replace(/[\s\p{Co}\p{P}\p{S}]/gu, ''); // icon-font characters, ×, › are not words
+    const spoken = (el) => { // simplified accessible name from content
+      if (el.nodeType === 3) return el.data;
+      if (el.nodeType !== 1 || /^(script|style)$/i.test(el.tagName) || el.getAttribute('aria-hidden') === 'true') return '';
+      const own = nameOf(el) || (el.tagName === 'IMG' ? el.alt : ''); if (own) return own;
+      if (el.tagName.toLowerCase() === 'svg') return el.querySelector('title')?.textContent || '';
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return '';
+      const drawn = ['::before', '::after'].map((w) => (/^"(.*)"$/.exec(getComputedStyle(el, w).content) || [])[1] || '').join(' ');
+      return [...(el.shadowRoot || el).childNodes, ...(el.shadowRoot ? el.childNodes : [])].map(spoken).join('') + ` ${drawn} ` + (el.title || '');
+    };
+    const names = [], mismatch = [];
+    for (const el of document.querySelectorAll(CONTROL)) {
+      if (!rendered(el) || el.closest('[aria-hidden="true"]') || fields.includes(el) || /^(submit|reset)$/.test(el.type) && el.tagName === 'INPUT') continue;
+      const label = [...(el.labels || [])].map(spoken).join(' '), aria = nameOf(el);
+      const name = aria || label || (el.tagName === 'INPUT' ? el.alt || (el.type === 'button' ? el.value : '') || el.title : spoken(el));
+      if (!name.trim() || (!aria && !label && !/\d/.test(name) && !glyph(name))) names.push(`${sel(el)}${el.name ? ` [${el.name}]` : ''}${el.tagName === 'A' ? ` → ${(el.getAttribute('href') || '').slice(0, 40)}` : ''}`);
+      // Voice control: "click <what I see>" works only when the name contains the visible words.
+      const word = (t) => t.toLocaleLowerCase(document.documentElement.lang || undefined).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const seen = el.children.length ? '' : word(el.textContent || '');
+      if (aria && seen && !word(aria).includes(seen)) mismatch.push([el, aria]);
+    }
+    add('controlNames', names.length ? 'fail' : 'pass', uniq(names), 'buttons, links and switches with no name: visually hidden text or aria-label that says the action ("Sepeti aç"), not the icon');
+    const reach = mismatch.map(([el, aria]) => `${sel(el)}: aria-label "${aria.slice(0, 40)}" drops the visible words`);
+    for (const el of document.querySelectorAll('body *')) {
+      const tab = el.getAttribute('tabindex');
+      if (tab > 0) reach.push(`${sel(el)}: tabindex="${tab}" jumps the queue; use 0 and fix the DOM order`);
+      for (const a of ['aria-labelledby', 'aria-describedby']) for (const id of (el.getAttribute(a) || '').split(/\s+/)) if (id && !el.getRootNode().getElementById?.(id)) reach.push(`${sel(el)}: ${a} points at missing #${id}`);
+      if (el.matches(CONTROL) && tab !== '-1' && !el.disabled && el.closest('[aria-hidden="true"]') && rendered(el)) reach.push(`${sel(el)}: Tab reaches it inside aria-hidden; make the wrapper inert`);
+      // A pointer cursor that starts here, with no control around or inside it.
+      if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+      const clicky = el.hasAttribute('onclick') || (getComputedStyle(el).cursor === 'pointer' && getComputedStyle(el.parentElement).cursor !== 'pointer');
+      const fake = el.matches('[role=button], [role=link], [role=switch], [role=checkbox]') && !el.matches('a[href], button, input');
+      if ((!clicky && !fake) || tab !== null || !shown(el) || el.matches('body, label, option, [role=option], [role=row]')) continue;
+      if (!fake && (el.closest(`${CONTROL}, label, [tabindex]`) || el.querySelector(`${CONTROL}, label, [tabindex]`))) continue;
+      reach.push(`${sel(el)}: ${fake ? `role="${el.getAttribute('role')}" without tabindex` : 'looks clickable'}, the keyboard can't reach it; use <button> or <a href>`);
+    }
+    add('keyboardReach', reach.length ? 'warn' : 'pass', uniq(reach), 'everything a mouse can press, Tab reaches; names match what is written (craft-baseline.md §2)');
 
     // Tables: figures line up only when right-aligned with tabular numerals.
     const nums = [];

@@ -222,7 +222,7 @@ at the screenshots too. Check:
   height, hero length, scroll cues/badges, first screen, words per screen,
   unverifiable proof, emoji as icons, gradient headline text; `visual-critique.md` §2b) and the page shape (cards in
   cards, grid tracks that can't shrink, `overflow-x: hidden`), plus forms,
-  tables, equal stat tiles, chart names, Turkish capitals and copy, fixed
+  controls without a name or out of the keyboard's reach, tables, equal stat tiles, chart names, Turkish capitals and copy, fixed
   bars and phone basics.
   Fix every `fail`; fix every `warn`, or answer it with a waiver in
   `.premium-ui/waivers.json` (`redesign.md` §5) — never silently; `unverified` means a

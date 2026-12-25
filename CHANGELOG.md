@@ -2,6 +2,16 @@
 
 ## Yayımlanmamış
 
+- **`verify.js`: ekran okuyucu ve klavye için iki yeni denetim.**
+  - `controlNames`: adı olmayan düğme, bağlantı ve onay kutuları (yalnızca
+    ikon, "×", `alt`'ı boş görsel) hata sayılır.
+  - `keyboardReach`: yalnızca fareyle basılabilen `div`'ler, `aria-hidden`
+    içinde kalıp Tab ile ulaşılan öğeler, sıfırdan büyük `tabindex`, olmayan
+    öğeyi gösteren `aria-*` bağları ve görünen yazıyı içermeyen `aria-label`.
+  - Sayfa daha yüklenmemişse script çökmek yerine bunu söylüyor.
+  - `craft-baseline.md` §2: tümü tıklanan kartta `aria-hidden` başlığı da
+    kapsarsa bağlantı adsız kalır.
+
 - **`verify.js`: metindeki yapay zekâ kalıpları da denetleniyor.**
   - Yeni `aiCopyMoulds`: başlıktaki basmakalıp sözler, üç kelimelik diziler
     ve sayfada birden fazla geçen "X değil, Y" cümlesi.
