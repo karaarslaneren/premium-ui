@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs`: kendi düğmesi olan koyu temaları da denetler.** Sistem
+  ayarını dinlemeyen sayfalarda (`.dark` sınıfı, `data-theme` gibi) koyu
+  tema denetimi atlanıyordu; artık CSS'teki anahtarı bulup kendisi açıyor ve
+  raporda yazıyor (`switchedWith`).
+
 - **Tanıtım sayfası dersleri (`high-end.md`).** Logodan kesilen küçük bir
   şekil kadrosu hazır çizimin yerini alır ve telefonda yeniden dizilir; her
   özelliğin tek rengi olur; cihaz görüntüleri kanıtın olduğu yerden kesilir.

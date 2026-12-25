@@ -5,7 +5,8 @@
 //   node probe.mjs <url> [--out DIR] [--wait 2500] [--waivers .premium-ui/waivers.json]
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
-//    Dark runs are dropped (and said so) when the page looks the same in both themes.
+//    A page with its own switch (.dark, [data-theme=dark], [data-mode], [data-bs-theme]) is switched
+//    with it; dark runs are dropped (and said so) only when neither way changes the page.
 //    The reduced run also compares pixels down the page (first 8 screens): whatever still moves
 //    is `movesReduced`, however it is driven (canvas, requestAnimationFrame, GSAP, video, GIF).
 // 2. Tab walk at 1440 and 375: controls without a visible focus change, focus on
@@ -91,16 +92,27 @@ const movesReduced = async (b, h) => {
   return [...found.values()].slice(0, 12);
 };
 
+// The page ignores the system theme: find the switch its CSS listens to and throw it.
+const SWITCH = `(() => { const found = new Set();
+  const walk = (rules) => { for (const r of rules) { const t = r.selectorText || '';
+    if (/\\.dark(?![\\w-])/.test(t)) found.add('class');
+    for (const m of t.matchAll(/\\[(data-[\\w-]+|theme)=["']?dark["']?\\]/g)) found.add(m[1]);
+    if (r.cssRules) walk(r.cssRules); } };
+  for (const s of document.styleSheets) { try { walk(s.cssRules); } catch {} }
+  for (const k of found) for (const e of [document.documentElement, document.body]) { if (k === 'class') { e.classList.remove('light'); e.classList.add('dark'); } else e.setAttribute(k, 'dark'); }
+  return [...found].map((k) => (k === 'class' ? '.dark' : '[' + k + '=dark]')).join(' '); })()`;
+
 const audit = async (name, w, h, media) => {
   const b = await open(w, h, media);
   try {
-    const look = await b.run(LOOK);
+    let look = await b.run(LOOK), by = '';
+    if (media?.dark && look === res.desktop?.look && (by = await b.run(SWITCH))) { await sleep(700); look = await b.run(LOOK); }
     writeFileSync(join(out, `${name}.png`), await b.shot());
     const r = await b.run(`window.__PUI_WAIVERS = ${JSON.stringify(waivers)}; eval(${JSON.stringify(verify)})`);
     if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)' };
     const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
     if (media?.reduced) { const still = await movesReduced(b, h); if (still.length) r.checks.movesReduced = { status: 'fail', items: still }; }
-    return { name, look, ...(b.settled ? {} : { stillLoading: 'content was still arriving after 20 s: these results may describe a half-loaded page' }), fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
+    return { name, look, ...(by ? { switchedWith: by } : {}), ...(b.settled ? {} : { stillLoading: 'content was still arriving after 20 s: these results may describe a half-loaded page' }), fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
   } finally { b.close(); }
 };
 
@@ -189,7 +201,7 @@ await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) {
 const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
 report.textSpacing = { desktop: res.space, phone: res.spacePhone };
 const themed = res.dark.look !== res.desktop.look;
-if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, set it and run again';
+if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, probe.mjs could not find it: set it and run again';
 for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small']) {
   if (!themed && /dark/i.test(k)) continue;
   const { name, look, ...r } = res[k];
