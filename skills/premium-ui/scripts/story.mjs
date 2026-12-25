@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { browser, decodePng, locate, measure, sleep, which } from './cdp.mjs';
+import { browser, decodePng, locate, measureText, sleep, which } from './cdp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -35,8 +35,8 @@ if (!['capture', 'render'].includes(cmd)) usage();
 
 // Checks a viewer can see in a screenshot, with their redline labels.
 const LABELS = {
-  tr: { contrast: 'düşük kontrast', hitAreas: 'küçük tıklama alanı', horizontalOverflow: 'yana taşıyor', aiEyebrows: 'eyebrow etiketi', aiNumberedEyebrows: 'numaralı eyebrow', aiDashSeparators: 'tire ayırıcı', aiDotChains: 'nokta zinciri', aiCtaWrap: 'kırılan buton', aiPhrases: 'rozet / kaydır işareti', aiProof: 'doğrulanamayan iddia', aiFold: 'ilk ekranın dışında', cardInCard: 'kart içinde kart', aiEmoji: 'emoji ikon', aiGradientText: 'gradyan başlık', splitText: 'harf harf bölünmüş', layoutAnimations: 'düzeni oynatan animasyon', aiStatTiles: 'eşit sayı kutuları', fieldBorder: 'silik alan kenarı', tinyText: 'okunmayan küçük yazı', turkishCaps: 'büyük harf hatası', before: 'Önce', after: 'Sonra', issues: 'görünür sorun' },
-  en: { contrast: 'low contrast', hitAreas: 'tiny target', horizontalOverflow: 'overflows', aiEyebrows: 'eyebrow label', aiNumberedEyebrows: 'numbered eyebrow', aiDashSeparators: 'dash separator', aiDotChains: 'dot chain', aiCtaWrap: 'wrapping button', aiPhrases: 'badge / scroll cue', aiProof: 'unverifiable claim', aiFold: 'below the fold', cardInCard: 'card in card', aiEmoji: 'emoji icon', aiGradientText: 'gradient headline', splitText: 'split letters', layoutAnimations: 'layout animation', aiStatTiles: 'equal stat tiles', fieldBorder: 'faint field edge', tinyText: 'text too small', turkishCaps: 'broken capitals', before: 'Before', after: 'After', issues: 'visible issues' },
+  tr: { contrast: 'düşük kontrast', hitAreas: 'küçük tıklama alanı', horizontalOverflow: 'yana taşıyor', aiEyebrows: 'eyebrow etiketi', aiNumberedEyebrows: 'numaralı eyebrow', aiDashSeparators: 'tire ayırıcı', aiDotChains: 'nokta zinciri', aiCtaWrap: 'kırılan buton', aiPhrases: 'rozet / kaydır işareti', aiProof: 'doğrulanamayan iddia', aiFold: 'ilk ekranın dışında', cardInCard: 'kart içinde kart', aiEmoji: 'emoji ikon', aiGradientText: 'gradyan başlık', splitText: 'harf harf bölünmüş', layoutAnimations: 'düzeni oynatan animasyon', aiStatTiles: 'eşit sayı kutuları', fieldBorder: 'silik alan kenarı', tinyText: 'okunmayan küçük yazı', turkishCaps: 'büyük harf hatası', aiCopyMoulds: 'kalıp söz', before: 'Önce', after: 'Sonra', issues: 'görünür sorun' },
+  en: { contrast: 'low contrast', hitAreas: 'tiny target', horizontalOverflow: 'overflows', aiEyebrows: 'eyebrow label', aiNumberedEyebrows: 'numbered eyebrow', aiDashSeparators: 'dash separator', aiDotChains: 'dot chain', aiCtaWrap: 'wrapping button', aiPhrases: 'badge / scroll cue', aiProof: 'unverifiable claim', aiFold: 'below the fold', cardInCard: 'card in card', aiEmoji: 'emoji icon', aiGradientText: 'gradient headline', splitText: 'split letters', layoutAnimations: 'layout animation', aiStatTiles: 'equal stat tiles', fieldBorder: 'faint field edge', tinyText: 'text too small', turkishCaps: 'broken capitals', aiCopyMoulds: 'stock phrase', before: 'Before', after: 'After', issues: 'visible issues' },
 };
 const VISIBLE = Object.keys(LABELS.en).filter((k) => !['before', 'after', 'issues'].includes(k));
 
@@ -48,7 +48,7 @@ if (cmd === 'capture') {
   mkdirSync(dir, { recursive: true });
   const b = await browser(w, h);
   try {
-    await b.go(url, wait);
+    await b.go(url, wait); await b.settle();
     await b.scroll(y);
     await sleep(1200);
     const src = readFileSync(join(HERE, 'verify.js'), 'utf8');
@@ -59,7 +59,7 @@ if (cmd === 'capture') {
     const png = await b.shot(), img = decodePng(png);
     let pixelFails = 0;
     for (const [i, p] of (report.contrastProbe || []).entries()) {
-      const m = measure(img, await locate(b, i), p);
+      const m = await measureText(b, i, img, await locate(b, i), p);
       if (m.status === 'fail') { pixelFails++; await b.run(`(() => { const el = document.querySelector('[data-pui-probe="${i}"]'); const had = (el.getAttribute('data-pui-mark') || '').split(' ').filter(Boolean); if (!had.includes('contrast')) el.setAttribute('data-pui-mark', [...had, 'contrast'].join(' ')); })()`); }
     }
     // Boxes hug the text, not the full width of its block; frames (cards) keep their box.

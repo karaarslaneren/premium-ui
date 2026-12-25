@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **`story.mjs`: önce/sonra videosu yeni bulguları da işaretliyor.** Zeminine
+  karışan yazılar ve kalıp sözler kırmızı çizgiyle gösterilir; yakalamadan
+  önce sayfanın yüklenmesi beklenir.
+
 - **Satır menüsü ekran kenarında sıkışmıyor (`component-craft.md`).** Örnek
   kod sağ kenarda menüyü daraltıp yazıları kırıyordu; artık öbür yana
   açılıyor, köşede düğmenin üstüne binmiyor. Telefon rehberindeki satın alma çubuğu, form kontrolü ve paneldeki

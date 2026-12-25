@@ -128,6 +128,18 @@ export const measure = (img, at, p, bare = false) => { // bare: the letters are 
   return { med, q, status: med < p.need - 0.05 ? 'fail' : q < p.need ? 'warn' : 'pass', line: `${p.sel}: median ${med.toFixed(2)}:1, worst quarter ${q.toFixed(2)}:1 (need ${p.need})` };
 };
 
+// measure(), and when the text melts into its background (white on near-white is the failure
+// itself) the letters are hidden for one more shot to read what is really behind them.
+export const measureText = async (b, i, img, at, p) => {
+  const m = measure(img, at, p);
+  if (!m.close) return m;
+  const ink = (v) => b.run(`(() => { const e = document.querySelector('[data-pui-probe="${i}"]'); e.style.setProperty('transition', 'none', 'important'); ${v ? "e.style.setProperty('-webkit-text-fill-color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important')" : "['transition', '-webkit-text-fill-color', 'text-shadow'].forEach((k) => e.style.removeProperty(k))"}; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1)))); })()`);
+  await ink(true);
+  const bare = measure(decodePng(await b.shot()), at, p, true);
+  await ink(false);
+  return bare;
+};
+
 // Contrast of the text verify.js could not judge (image, gradient or video behind it), read from
 // screenshots. One shot serves every text already on screen; the page scrolls only for the rest.
 export const pixelContrast = async (b, verifySrc, h) => {
@@ -141,11 +153,7 @@ export const pixelContrast = async (b, verifySrc, h) => {
       await sleep(700);
       img = decodePng(await b.shot()); at = await locate(b, i);
     }
-    let m = measure(img, at, p);
-    if (m.close) { // white on near-white is the failure itself: hide the letters and read what is behind them
-      const ink = (v) => b.run(`(() => { const e = document.querySelector('[data-pui-probe="${i}"]'); e.style.setProperty('transition', 'none', 'important'); ${v ? "e.style.setProperty('-webkit-text-fill-color', 'transparent', 'important'); e.style.setProperty('text-shadow', 'none', 'important')" : "['transition', '-webkit-text-fill-color', 'text-shadow'].forEach((k) => e.style.removeProperty(k))"}; return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1)))); })()`);
-      await ink(true); m = measure(decodePng(await b.shot()), at, p, true); await ink(false);
-    }
+    const m = await measureText(b, i, img, at, p);
     if (m.unclear) { unclear.push(`${p.sel}: ${m.unclear}`); continue; }
     measured++;
     if (m.status === 'fail') fail.push(m.line); else if (m.status === 'warn') warn.push(m.line);
