@@ -2,6 +2,12 @@
 
 ## Yayımlanmamış
 
+- **Ödeme formu (`component-craft.md`).** Kurgusal bir ödeme sayfasında
+  denendi: telefonda sipariş özeti tek satıra katlanır, dörtten fazla hata
+  bölüm bölüm özetlenir; ilk alan ilk ekranda kalır.
+- **`verify.js`:** form sayfaları (ödeme, üyelik) artık tanıtım sayfası
+  ölçütleriyle değerlendirilmiyor (`aiHero`, `aiFold`).
+
 - **`probe.mjs`: geniş yazı aralığı denetimi (`textSpacing`).** Okuma
   güçlüğü için satır ve harf aralığını açan ziyaretçide kesilen ya da
   kutusundan taşan yazıları bulur (WCAG 1.4.12). `craft-baseline.md` §2:

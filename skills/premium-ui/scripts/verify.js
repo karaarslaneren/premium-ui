@@ -604,7 +604,10 @@
       const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p'));
       if (texts.length > 4) heroItems.push(`${texts.length} text elements in the first screen's hero (≤ 4)`);
     }
-    add('aiHero', heroItems.length ? 'warn' : 'pass', heroItems, h1 ? 'headline ≤ 2 lines, sub-text ≤ 20 words, ≤ 4 text elements' : 'no h1 found');
+    // A checkout, sign-up or settings form has a task on its first screen, not a hero.
+    const task = scenes <= 3 && [...document.forms].some((f) => { const r = f.getBoundingClientRect(); return r.top + scrollY < innerHeight && [...f.elements].filter((x) => /^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && visible(x) && x.type !== 'submit').length >= 4; });
+    if (task) heroItems.length = 0;
+    add('aiHero', heroItems.length ? 'warn' : 'pass', heroItems, task ? 'form page: not measured' : h1 ? 'headline ≤ 2 lines, sub-text ≤ 20 words, ≤ 4 text elements' : 'no h1 found');
 
     // First screen: headline, one sentence and the primary action are all
     // visible before any scroll. Positions are page positions, so this holds
@@ -620,6 +623,7 @@
       if (!cta) foldItems.push('no primary action found near the headline');
       else if (bottom(cta) > innerHeight) foldItems.push(`primary action ends at ${Math.round(bottom(cta))}px (${sel(cta)})`);
     }
+    if (task) foldItems.length = 0;
     add('aiFold', foldItems.length ? 'warn' : 'pass', foldItems, desktop ? `landing pages: headline, one sentence and the primary action above the fold at ${innerWidth}×${innerHeight}; run once more at 1280×800` : 'checked only at ≥ 1024px wide');
 
     // Proof nobody can check: counts of customers, "trusted by", star rows, scores.

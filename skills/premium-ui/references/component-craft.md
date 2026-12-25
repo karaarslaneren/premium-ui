@@ -112,7 +112,8 @@ Three colour swaps of one input are one variant. Vary on these axes:
 - **Submit stays enabled.** A grey button can't say what is missing. On
   submit check everything, show every error, move focus to the first invalid
   field; if the form is longer than a screen, focus a summary on top
-  instead ("2 alan eksik", each a link to its field).
+  instead ("2 alan eksik", each a link to its field). Over four, list the
+  sections ("Teslimat adresi: 4"), or on a phone the list is all they see.
 
 ```js
 form.noValidate = true;                        // our messages, same rules (required, pattern, type)
@@ -141,6 +142,9 @@ form.addEventListener('submit', (e) => {
 - **Checkout:** guest purchase first; full total before payment; "Fatura
   adresim aynı" ticked; "Kurumsal fatura" reveals VKN and vergi dairesi; the
   pay button carries the amount ("₺1.249,90 öde"); consents never pre-ticked.
+  The order summary sits beside the form; on a phone it folds into one row
+  above it (`<details>`: "Sipariş özeti, 2 ürün" and the total), so the first
+  field stays on the first screen.
 
 ## Choosing the control
 
