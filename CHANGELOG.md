@@ -2,6 +2,16 @@
 
 ## Yayımlanmamış
 
+- **Mağaza sayfaları için dersler (`high-end.md`, "Shops").** Tek zemin tonu,
+  ürüne göre karo genişliği, fiyat satırının stok durumunu da göstermesi,
+  telefonda fiyat ile düğmenin aynı satırda durması, aksesuarın sayfadan
+  çıkmadan eklenmesi.
+- **`verify.js`: canlı sitede çıkan iki yanlış alarm giderildi.**
+  - `::before` / `::after` ile büyütülen tıklama alanı artık hesaba katılıyor.
+  - Yalnızca ekran okuyucu için yazılan gizli metin kontrast ve boyut
+    denetimine girmiyor.
+  - Aynı bulgu tekrar ederse tek satırda "×12" diye yazılıyor.
+
 - **`probe.mjs`: azaltılmış harekette süren her hareketi bulur.**
   - Eskiden yalnızca CSS ve SVG animasyonları görülüyordu; canvas ve
     JavaScript ile süren hareket denetimden geçiyordu. Artık ekran

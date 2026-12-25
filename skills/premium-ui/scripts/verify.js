@@ -57,8 +57,33 @@
     const cs = getComputedStyle(el);
     return cs.visibility !== 'hidden' && cs.display !== 'none';
   };
+  // Text for screen readers only (sr-only, a skip link at rest): there is nothing to see or tap.
+  const srOnly = (el) => {
+    for (let p = el, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) {
+      const cs = getComputedStyle(p); if (!/absolute|fixed/.test(cs.position)) continue;
+      const r = p.getBoundingClientRect();
+      if ((r.width <= 1 || r.height <= 1) && cs.overflow !== 'visible') return true;
+      if (/^inset\((50|100)%/.test(cs.clipPath) || /^rect\((0px|1px)(, ?(0px|1px)){3}\)$/.test(cs.clip)) return true;
+    }
+    return false;
+  };
+  // What a finger can hit: the box plus an absolute ::before / ::after that enlarges it.
+  const hitBox = (el) => {
+    const r = el.getBoundingClientRect(), box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, own = getComputedStyle(el);
+    if (own.position !== 'static' && own.pointerEvents !== 'none' && !/hidden|clip/.test(own.overflow)) for (const w of ['::before', '::after']) {
+      const s = getComputedStyle(el, w);
+      if (s.content === 'none' || s.position !== 'absolute' || s.display === 'none' || s.pointerEvents === 'none') continue;
+      const m = new DOMMatrix(s.transform === 'none' ? '' : s.transform), x = r.left + el.clientLeft + parseFloat(s.left) + m.e, y = r.top + el.clientTop + parseFloat(s.top) + m.f;
+      const wide = parseFloat(s.width), high = parseFloat(s.height);
+      if ([x, y, wide, high].some(Number.isNaN)) continue;
+      box.left = Math.min(box.left, x); box.top = Math.min(box.top, y); box.right = Math.max(box.right, x + wide); box.bottom = Math.max(box.bottom, y + high);
+    }
+    return { ...box, width: box.right - box.left, height: box.bottom - box.top };
+  };
+  // Twelve identical lines hide the other findings: one line, "×12".
+  const fold = (items) => { const n = new Map(); items.forEach((i) => n.set(i, (n.get(i) || 0) + 1)); return [...n].map(([i, c]) => (c > 1 ? `${i} ×${c}` : i)); };
   const add = (name, status, items = [], note) => {
-    report.checks[name] = { status, count: items.length, items: items.slice(0, MAX), ...(note ? { note } : {}) };
+    report.checks[name] = { status, count: items.length, items: fold(items).slice(0, MAX), ...(note ? { note } : {}) };
     if (window.__PUI_MARKS && (status === 'warn' || status === 'fail')) {
       for (const item of items) for (const [s, el] of named) {
         const at = String(item).indexOf(s), before = String(item)[at - 1], after = String(item)[at + s.length];
@@ -131,6 +156,8 @@
     };
     for (const [el, r] of rects) {
       if (Math.min(r.width, r.height) >= 24) continue;
+      const hit = hitBox(el); if (Math.min(hit.width, hit.height) >= 24) continue;
+      if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && srOnly(el)) continue;
       if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && (el.parentElement?.innerText || '').length > (el.innerText || '').length + 10) continue;
       if (el.type === 'checkbox' || el.type === 'radio') { const label = el.closest('label') || (el.id && document.querySelector(`label[for="${el.id}"]`)); if (label && Math.min(label.getBoundingClientRect().height, 99) >= 24) continue; }
       (spaced(el, r) || Math.min(r.width, r.height) >= 22 ? roomy : items).push(`${sel(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
@@ -213,6 +240,7 @@
     const probe = [];
     for (const el of els) {
       if (!visible(el) || el.closest('[aria-hidden="true"], script, style, noscript, svg')) continue;
+      if (srOnly(el)) continue;
       if (el.closest(':disabled, [aria-disabled="true"]')) continue; // inactive controls are exempt (WCAG 1.4.3)
       if (effectiveOpacity(el) < 0.99 || unmeasurable(el)) { skipped++; continue; } // mid-reveal, decorative, gradient/blended text
       let m = measure(el);

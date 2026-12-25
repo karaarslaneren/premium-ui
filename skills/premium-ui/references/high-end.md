@@ -298,6 +298,19 @@ the look must not. When you study a new page, add the lesson here, not the site.
   coloured by outcome, with the source and date beside it. Put each count next
   to its own colour; a paragraph the reader must match to colours isn't a key.
 
+**Shops: list and product page**
+- Every product stands on the same backdrop tone, lit and angled alike, with no
+  frame, shadow or star row; the products are the only colour. Tile width
+  follows the product: the main piece two columns, a cable one.
+- The price line is also the state line. "Tükendi" or "yakında" takes the
+  price's place and the add button goes with it, so nothing is stamped over
+  the picture. Sold-out items sort last.
+- The buy block reads name, price, stock, button, then description, and fits
+  the first screen. On a phone the name moves to the top bar, and price and
+  button share one row under the picture.
+- Accessories under a product are added in place ("+" beside the price, 48 px
+  hit area), without leaving the page.
+
 **One value, or one lead, holds a long page together**
 - List the product's variants, make them states, and let one scroll value
   change colour band, object, headline, card and nav tab together. The variant
