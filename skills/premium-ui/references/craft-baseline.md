@@ -167,6 +167,10 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   are `aria-hidden` with that sentence in their place.
 - **Images**: meaningful ones have alt text, decorative ones `alt=""`.
   **Headings**: one `<h1>` per page, levels in order.
+- **Room for text**: readers may widen line, letter and word spacing (WCAG
+  1.4.12), and Turkish or real data runs longer than the mock. Boxes that hold
+  text get `min-height` and padding, never `height`; `nowrap` only without a
+  fixed width. `probe.mjs` `textSpacing` lists what gets cut or spills out.
 - **Hit areas**: ≥ 24×24px (WCAG 2.5.8; `verify.js` fails only under 22),
   44 on touch for primary actions, ≥ 8px between neighbours. Enlarge a small
   icon with padding or an `::after { inset: -8px }`, not by drawing it bigger.

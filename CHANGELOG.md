@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs`: geniş yazı aralığı denetimi (`textSpacing`).** Okuma
+  güçlüğü için satır ve harf aralığını açan ziyaretçide kesilen ya da
+  kutusundan taşan yazıları bulur (WCAG 1.4.12). `craft-baseline.md` §2:
+  yazı taşıyan kutuya `height` değil `min-height`.
+
 - **Sonraki sayfayı önceden yükleme (`craft-baseline.md` §3).** Bağlantının
   üzerine gelince sayfa hazırlanır; 400 ms'lik sunucuda tıklama sonrası
   bekleme 5 ms ölçüldü. Çıkış, sepete ekle gibi iş yapan bağlantılar hariç

@@ -10,7 +10,9 @@
 //    is `movesReduced`, however it is driven (canvas, requestAnimationFrame, GSAP, video, GIF).
 // 2. Tab walk at 1440 and 375: controls without a visible focus change, focus on
 //    something invisible or covered, focus that jumps back up, focus that gets stuck.
-// 3. No JavaScript: text that never appears without it.
+// 3. Wider text spacing (WCAG 1.4.12: a reader's own style, dyslexia tools) at 1440 and 375:
+//    text that gets cut or spills out of its box, and pages that start to scroll sideways.
+// 4. No JavaScript: text that never appears without it.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -139,6 +141,28 @@ const tab = async (w, h) => {
   } finally { b.close(); }
 };
 
+// Text cut by a clipping box, or taller / wider than the box it is written in.
+const CUT = `(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.textContent.trim() || e.closest('script, style, noscript, svg, [aria-hidden="true"]') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    range.selectNodeContents(n); const t = range.getBoundingClientRect(); if (t.width < 2 || t.height < 2) continue;
+    for (let p = e, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) { const s = getComputedStyle(p); if (s.display === 'inline' || s.display === 'contents') continue;
+      if (s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none' || /auto|scroll/.test(s.overflowX + s.overflowY)) break; // shortened on purpose, or scrollable
+      const r = p.getBoundingClientRect(); if (r.width <= 1 || r.height <= 1) break; // screen-reader text
+      const clip = /hidden|clip/.test(s.overflowX + s.overflowY), box = clip || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0;
+      if (box && (t.bottom > r.bottom + 3 || t.top < r.top - 3 || t.right > r.right + 3 || t.left < r.left - 3)) { out.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : [...p.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + n.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"' + (clip ? ' is cut' : ' spills out')); break; }
+      if (clip) break; } }
+  return { cut: [...new Set(out)], wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`;
+const spacing = async (w, h) => {
+  const b = await open(w, h);
+  try {
+    const was = await b.run(CUT);
+    await b.run(`(() => { const s = document.createElement('style'); s.textContent = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }'; document.head.append(s); })()`);
+    await sleep(500);
+    const now = await b.run(CUT);
+    return [...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px`] : [])];
+  } finally { b.close(); }
+};
+
 const texts = async (noJs) => {
   const b = await open(1440, 900, { noJs });
   try {
@@ -154,6 +178,7 @@ const texts = async (noJs) => {
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
+  space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
   tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
@@ -162,6 +187,7 @@ const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop');
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } } }));
 
 const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
+report.textSpacing = { desktop: res.space, phone: res.spacePhone };
 const themed = res.dark.look !== res.desktop.look;
 if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, set it and run again';
 for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small']) {

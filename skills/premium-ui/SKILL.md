@@ -40,7 +40,7 @@ Bundled files:
 - `assets/proposal-board.html` — the proposal board template (step 0).
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
 - `scripts/verify.js` — the page audit run in step 6 (now with lab performance: LCP, CLS, weight, long frames).
-- `scripts/probe.mjs` — one command for all conditions (Node 22+): `verify.js` at 1440, 375 and 360×640, light, dark and reduced motion (anything still moving, canvas and JS loops included), a Tab walk, and which text is missing without JavaScript. Reports only problems, with a first-screen PNG each.
+- `scripts/probe.mjs` — one command for all conditions (Node 22+): `verify.js` at 1440, 375 and 360×640, light, dark and reduced motion (anything still moving, canvas and JS loops included), a Tab walk, text cut under wider spacing, and which text is missing without JavaScript. Reports only problems, with a first-screen PNG each.
 - `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them). `--contrast` measures text over images, gradients and video on real pixels.
 - `scripts/story.mjs` — before → after video of a redesign (10 s, 1080², or 1920×1080): verify.js marks the before screen's problems with redlines, a wipe reveals the after screen, the issue count drops (`redesign.md` §6). Needs ffmpeg for the mp4; `story.html` plays without it. `scripts/cdp.mjs` is its shared Chrome/pixel code with scenes.mjs.
 - `scripts/inventory.js` — the keeps check for redesigns: records a page's links, forms, fields, bindings, handlers and test ids before, and lists what the new page lost after (`redesign.md` §3).
