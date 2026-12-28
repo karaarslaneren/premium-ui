@@ -6,7 +6,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 `--ring`, `--ease`).
 
 Read only the section you need, the file is long:
-`awk '/^## Sign in/{p=1;print;next} /^## /{p=0} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in

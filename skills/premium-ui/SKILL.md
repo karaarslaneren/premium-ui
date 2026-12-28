@@ -17,6 +17,13 @@ screens use, `panel-shapes.md`, `direction-finding.md` §1–2a, `mobile.md` §1
 §4–6, `copy.md` §6–8. An existing screen needs `redesign.md` first, then only what its
 depth asks for. Open the rest when a step names it.
 
+`§8b` is a section, not a reason to read the file. Print the list, then one section (27 KB → 2):
+
+```bash
+grep '^## ' references/panel-patterns.md
+awk -v s='8b.' '/^## /{p=index($0,"## " s)==1} p' references/panel-patterns.md
+```
+
 **Direction and design**
 - `references/direction-finding.md` — directions from the product's world. Before any proposal or "you choose".
 - `references/proposal-board.md` — when a board is needed, how to build it, what to do after a rejection.

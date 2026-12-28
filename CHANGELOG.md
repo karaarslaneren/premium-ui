@@ -27,7 +27,8 @@
 
 - **`probe.mjs --quick`:** yapım sırasında denetimi iki boyda ve koyu temada
   saniyeler içinde çalıştırır. Skill artık her bölümde 100 KB'lik `verify.js`
-  dosyasını okuyup sayfaya yapıştırmıyor.
+  dosyasını okuyup sayfaya yapıştırmıyor. Rehberlerin tek bölümünü getiren
+  komut da ana dosyada: 27 KB yerine 2 KB okunur.
 - **Yeni denetim: `verify.js` `outOfReach`.** Ortalanmış bir sekme şeridi telefona
   sığmayınca ilk sekmeler, kısa ekranda da pencerenin üst kısmı kaydırarak bile
   ulaşılamayan yerde kalıyordu ve denetim "geçti" diyordu. Artık hata olarak
