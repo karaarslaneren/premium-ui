@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Tekrarlar tek yerde (`visual-critique.md` §2b):** ilk ekran, yazı ve düğme
+  sınırları tek tabloda; hangi denetimin ölçtüğü yanında yazıyor.
 - **`learn.py recall --for`:** yapılan işe uymayan dersleri (başka altyapı, başka
   sayfa türü) dışarıda bırakır, konuyla ilgili olanları başa alır.
 - **Skill panelle de sınandı:** yalnızca bu dosyaları okuyan yeni bir ajan bir

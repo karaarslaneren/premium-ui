@@ -165,10 +165,8 @@ in the nav is chrome that shows care; nav links grouped into a few pills
 (search · sections · the product · integrations) read calmer than one long
 row.
 
-The first screen has **one** floating layer at most besides the nav. A
-promo bar + cookie banner + onboarding popup + chat launcher on load is
-four things shouting over the hero; delay the popup until scroll or a
-second visit, and keep the chat launcher small.
+One floating layer on the first screen (`visual-critique.md` §2b): delay a popup
+until scroll or a second visit, and keep the chat launcher small.
 
 Interaction details that separate the levels:
 
@@ -395,4 +393,3 @@ the look must not. When you study a new page, add the lesson here, not the site.
   screen: make it a slim bar, and shoot the first screen with it open.
 - On phones: the headline scrolled away before its data visual arrived, and a
   floating chat button covering card buttons.
-- "Scroll to explore" cues, giant footer wordmarks, 100+ words on one screen.

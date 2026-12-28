@@ -79,44 +79,22 @@ Name each tell you find and remove it. Then do the **last pass** in
 `human-look.md`: the measured tells (`aiWhole`) and eight steps that put the
 owner back into the page.
 
-Then the **countable tells**. `verify.js` measures most of them (its
-`ai*` checks, warn only: a listed item means look at it, not that it is
-wrong); read those results, then check the rest by eye:
+Then the **countable tells**: this list is the only place they are written out. Plan with
+it; `verify.js` then measures the ones marked with a check name (warn only: a listed item
+means look at it, not that it is wrong).
 
-- Eyebrows (small tracked caps above headings): at most one per three
-  scenes. Numbered eyebrows ("02 — Konum", "06 · Nasıl çalışır") only
-  when the page really is a numbered sequence the visitor follows; then it is
-  an `<ol>`. Numbers printed by CSS counters count too.
-- Em/en dash (— –) as a separator in visible copy, or more than one middle
-  dot (·) per line: rewrite with a period or a line break.
-- One label per intent: "İletişime geç" and "Bize yaz" for the same action
-  is two buttons too many. CTA labels never wrap at desktop width.
-- Hero: ≤ 4 text elements, headline ≤ 2 lines (3 for long Turkish words),
-  sub-text ≤ 20 words. Nav fits on one line, ≤ 80px tall.
-- No decorative status dots ("● Canlı") unless something is really live;
-  no version / BETA / locale strips; a logo wall is logos only.
-- Not more than two image+text zigzag rows in a row; no "split header"
-  (big headline left, a small paragraph floating at the right edge).
-- First screen: at most one floating layer besides the nav (promo bar,
-  cookie banner, popup, chat launcher all at once = clutter).
-- No decorative scroll cue ("Kaydır ↓", bouncing mouse) — it is a tell; a
-  first screen that crops the next scene's top edge invites scroll better.
-- Mini product UI on boards is a real, small component with real data, not
-  grey `div` bars pretending to be an app.
-- First screen at 1280×800 and 1440×900: headline, one sentence and the
-  primary action are all visible before any scroll (`aiFold`).
-- Landing copy stays near 80 words per screen outside nav and footer
-  (`aiWordBudget`); a scene that needs more is a table or a list, not prose.
-- No customer counts, "trusted by", star rows or scores unless the number
-  comes from config, the database or the user (`aiProof`).
-- No emoji as icons in headings, buttons, nav or labels (`aiEmoji`), and
-  no gradient fill on headline text (`aiGradientText`): one line-icon set,
-  solid ink.
-- No framed card inside a framed card (`cardInCard`): group with spacing
-  first, then a surface step; a hairline only inside a table.
-- Dashboards: no sparkline on every stat card (number, label, change);
-  one main chart clearly the largest; every change says what it compares
-  to; dense data in rows, not a grid of cards.
+| Where | Limit |
+| --- | --- |
+| First screen | headline, one sentence and the primary action visible at 1280×800 and 1440×900 (`aiFold`); ≤ 4 text elements, headline ≤ 2 lines (3 for long Turkish words), sub-text ≤ 20 words (`aiHero`); nav one line, ≤ 80px (`aiNav`) |
+| Floating layers | one at most besides the nav: promo bar, cookie banner, popup or chat launcher |
+| Copy | ~80 words a screen (`aiWordBudget`), more is a table or a list; no em/en dash as separator, ≤ 1 middle dot a line (`aiDashSeparators`, `aiDotChains`) |
+| Eyebrows | at most one per three scenes (`aiEyebrows`); numbered only for a real sequence, then it is an `<ol>` (`aiNumberedEyebrows`) |
+| Buttons | one label per intent ("İletişime geç" and "Bize yaz" for one action is one too many), never wrapping at desktop width (`aiCtaLabels`, `aiCtaWrap`) |
+| Proof | no customer counts, "trusted by", stars or scores without a source in config, the database or the user (`aiProof`); a logo wall is logos only |
+| Decoration | no emoji icons, no gradient headline, no status dot unless something is live, no version, BETA or scroll-cue strips (`aiEmoji`, `aiGradientText`, `aiPhrases`) |
+| Layout, by eye | ≤ 2 image + text zigzag rows in a row; no "split header" (big headline left, small paragraph floating right); mini product UI is a real component with real data, not grey bars |
+| Boxes | no framed card in a framed card (`cardInCard`): space first, then a surface step, a hairline only inside a table |
+| Panels | `panel-patterns.md` §1 and §3 instead: no equal stat tiles, one main region, every change says what it compares to |
 
 For a build in a real browser, also scroll once at 4× CPU slowdown and
 read `verify.js` → `performance`.
