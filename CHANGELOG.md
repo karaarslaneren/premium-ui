@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni sektör rehberi: lokanta, kafe ve fırın (`sectors/restaurants.md`).**
+  14 lokantanın ana sayfası ölçüldü: hiçbirinin ilk ekranında çalışma saati ya
+  da bir yemeğin adı, ana sayfasında da fiyat yok.
 - **Yeni sektör rehberi: butik otel ve pansiyon (`sectors/boutique-hotels.md`).**
   13 otelin ana sayfası ölçüldü: 12'si tam ekran manzarayla açılıyor, hiçbirinde
   fiyat yok. Ziyaretçinin soruları ve kalabalıktan ayrılma yolları.
