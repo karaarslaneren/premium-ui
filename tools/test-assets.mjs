@@ -3,7 +3,7 @@
 //   node tools/test-assets.mjs chart      only the ones whose name contains "chart"
 // Run it after changing an asset, verify.js or cdp.mjs. Exit code 1 when something fails.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpus, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
@@ -121,8 +121,10 @@ const tests = {
 
 let bad = 0; const verify = readFileSync(join(root, 'scripts', 'verify.js'), 'utf8'), list = Object.entries(tests).filter(([n]) => n.includes(only));
 for (const n of ['a.png', 'b.png', 'c.HEIC', 'not.txt']) writeFileSync(join(dir, n), n);
-await Promise.all([0, 1, 2].map(async (lane) => {
-  for (const [name, t] of list.filter((_, i) => i % 3 === lane)) {
+const lanes = Math.max(2, Math.min(5, Math.floor(cpus().length / 2))), queue = [...list]; // each lane takes the next one, so none waits for the slowest
+await Promise.all(Array.from({ length: lanes }, async () => {
+  while (queue.length) {
+    const [name, t] = queue.shift();
     if (t.needs && !(await fetch(t.needs, { method: 'HEAD', signal: AbortSignal.timeout(6000) }).then((r) => r.ok, () => false))) { console.log(`${name}\n  skipped: ${new URL(t.needs).host} not reachable`); continue; }
     const b = await browser(375, 640), out = [], is = (what, got, want) => { const ok = got === want; if (!ok) bad++; out.push(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`); };
     try {
