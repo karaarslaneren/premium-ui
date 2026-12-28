@@ -36,7 +36,11 @@ The default home page serves the last row.
 ## 3. Ways to stand apart
 
 - **Let them enter their number on the first screen.** Two or three inputs, and what is left is the
-  answer: "38 modelden 4'ü 3 m, 6 mm sacı büküyor" (`assets/filter.js`, `interaction.md` §2).
+  answer: "3 metre, 6 mm sacı 147 tonla bükersiniz. 9 modelden 5 tanesi büküyor" (`interaction.md`
+  §2). Tried as a first screen: headline, section drawing and table all follow the two inputs.
+  Models that don't fit stay in the table with the reason ("boyu kısa", "gücü az"): the next question
+  is always "how close is it?". Print what the sum assumes (material, method, safety margin), and
+  let an engineer of the company sign the formula before it goes live.
 - **The drawing is the picture:** a section or dimensioned view that changes with the model
   (`drawing.md`, `hatch` and `dim`). No competitor's stock photo of blue sparks can do that.
 - **The table is the catalogue:** real rows with units, sortable, comparable, with a link per row
