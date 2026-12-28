@@ -129,7 +129,7 @@ tenant's**, including in search, exports, counts and direct URLs.
 - Relative time for recent events, absolute after a day and in logs. Compact
   numbers (`1,2 B`) only in headline figures.
 - Turkish: sort with a Turkish collation; test search with `I/ı` and `İ/i`; CSV
-  for Turkish Excel needs `;` separators and a UTF-8 BOM.
+  for Turkish Excel needs `;` separators and a UTF-8 BOM. Reading one: `recipes.md` "Bring a list in from Excel".
 
 ## 6. The panel's signature
 

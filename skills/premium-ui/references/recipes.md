@@ -6,7 +6,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 `--ring`, `--ease`).
 
 Read only the section you need, the file is long:
-`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -220,6 +220,48 @@ The behaviour is `assets/upload.js`: pick, drop, paste, preview, remove, limits.
 - Upload while they fill the rest, with per-file progress and "Tekrar dene" on that file only.
 - Phone photos carry the place they were taken: strip EXIF on the server, and accept HEIC there.
 - Check: add two, then two more, remove one: the posted form holds exactly the three shown.
+
+## Bring a list in from Excel
+
+A small firm's panel starts with a spreadsheet. Copying cells in Excel and pasting them gives
+tab-separated text, so one large textarea ("Excel'den kopyalayıp buraya yapıştırın") is the
+shortest way in; a CSV file goes through the same function. An `.xlsx` file needs the server.
+
+```js
+function rows(text) { // → [{ row: 1, cells: ['Ad', 'Fiyat'] }, …]; row is the number the person sees in Excel
+  text = text.replace(/^\uFEFF/, ''); const first = text.split('\n', 1)[0];
+  const sep = ['\t', ';', ','].reduce((a, b) => (first.split(b).length > first.split(a).length ? b : a));
+  const out = [[]]; let cell = '', quoted = false; const put = () => { out.at(-1).push(cell.trim()); cell = ''; };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else quoted = false; }
+    else if (c === '"' && !cell) quoted = true; // a line break inside a cell arrives in quotes
+    else if (c === sep) put(); else if (c === '\n') { put(); out.push([]); } else if (c !== '\r') cell += c;
+  }
+  put(); return out.map((cells, i) => ({ row: i + 1, cells })).filter((r) => r.cells.some(Boolean));
+}
+function amount(s) { // '1.250,50' '₺1.250' '1250.5' → number, '' → null, anything unsure → NaN
+  let t = s.replace(/₺|TL|\s/gi, ''); if (!t) return null; const dot = t.lastIndexOf('.'), comma = t.lastIndexOf(',');
+  if (dot >= 0 && comma >= 0) t = comma > dot ? t.replaceAll('.', '').replace(',', '.') : t.replaceAll(',', '');
+  else if (comma >= 0) t = t.replace(',', '.'); else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replaceAll('.', '');
+  return /^-?\d+(\.\d+)?$/.test(t) ? +t : NaN;
+}
+function day(s) { // '3.1.2026' → '2026-01-03', '' → null, 31.02 and two-digit years → NaN
+  if (!s) return null; const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(s); if (!m) return NaN;
+  const d = new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); return d.getUTCDate() === +m[1] && d.getUTCMonth() === m[2] - 1 ? d.toISOString().slice(0, 10) : NaN;
+}
+```
+
+- **Show before saving:** "214 satır okundu: 180 yeni, 31 güncellenecek, 3 sorunlu", then the rows
+  as they will be stored, the problem rows first, each with its Excel row number and the reason
+  ("Satır 48: fiyat okunamadı, “1,250,00”"), editable in place.
+- Guess the columns from the headings, show the guess beside each heading, let it be changed.
+  Say what makes a row "the same record" (stock code, phone); names repeat.
+- Three problem rows must not hold back 211: "Sorunsuz 211 satırı aktar", and the rest as a file
+  with a reason column. An empty cell means "leave as it is", never "delete", unless they say so.
+- Excel damages data before you see it: phone numbers lose the first 0, long numbers become
+  `5,32E+09`. Restore the first, refuse the second: "Sütunu Metin yapıp yeniden kopyalayın".
+- One import is one undo: "Bu aktarmayı geri al" from its line in the history.
 
 ## Toast with undo
 

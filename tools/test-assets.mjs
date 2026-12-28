@@ -175,6 +175,16 @@ const tests = {
       await b.run('document.forms[0].addEventListener("submit", (e) => { e.preventDefault(); window.sent = pw.type; }); mail.value = "a@b.co"; pw.value = "x"; see.click()'); is('show', await b.run('pw.type + " " + see.textContent'), 'text Şifreyi gizle');
       await b.run('document.forms[0].requestSubmit()'); is('sent as a password', await b.run('sent'), 'password');
     } },
+  'recipe: from Excel': { page: () => doc('', `${recipe('Bring a list in from Excel').js}\nObject.assign(window, { rows, amount, day });`),
+    run: async ({ b, is }) => {
+      const read = (t) => b.run(`JSON.stringify(rows(${JSON.stringify(t)}).map((r) => [r.row, ...r.cells]))`), all = (f, list) => b.run(`${JSON.stringify(list)}.map((x) => String(${f}(x))).join(' ')`);
+      is('pasted cells, empty row keeps the count', await read('Ad\tFiyat\r\nMasa, meşe\t1.250,50\r\n\r\nSandalye\t400\r\n'), '[[1,"Ad","Fiyat"],[2,"Masa, meşe","1.250,50"],[4,"Sandalye","400"]]');
+      is('Turkish CSV with BOM, quotes, a line break', await read('\uFEFFAd;Not\n"Boru 5"" ";"üst kat\nsol; kapı"\nVida;'), '[[1,"Ad","Not"],[2,"Boru 5\\"","üst kat\\nsol; kapı"],[3,"Vida",""]]');
+      is('comma CSV', await read('ad,adet\nvida,3'), '[[1,"ad","adet"],[2,"vida","3"]]');
+      is('amounts', await all('amount', ['1.250,50', '₺1.250', '1250.5', '1,250.50', '0.125', '12,5 TL', '-40', '1.250.000', '']), '1250.5 1250 1250.5 1250.5 0.125 12.5 -40 1250000 null');
+      is('amounts it will not guess', await all('amount', ['1,250,00', '5,32E+09', 'sorunuz', '12-15']), 'NaN NaN NaN NaN');
+      is('dates', await all('day', ['3.1.2026', '29/02/2028', '31.02.2026', '03.01.26', '46025', '']), '2026-01-03 2028-02-29 NaN NaN NaN null');
+    } },
   'recipe: failed save': { page: () => { const x = recipe("When a save doesn't go through"); return doc(x.html, x.js, x.css); },
     run: async ({ b, is }) => {
       const go = async (answer, online = true) => { await b.run(`Object.defineProperty(navigator, 'onLine', { value: ${online}, configurable: true }); window.sent = 0; window.fetch = async (u, o) => { sent++; window.opt = o; ${answer} }; document.getElementById('not').value = 'Kapıcıya bırakın'; kayit.requestSubmit(); kayit.requestSubmit()`); await sleep(60); return b.run('olmadi.textContent + "|" + sent + "|" + document.getElementById("not").value + "|" + kayit.querySelector("button").textContent'); };

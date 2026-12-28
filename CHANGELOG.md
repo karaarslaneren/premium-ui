@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: Excel'den liste aktarma (`recipes.md`).** Yapıştırılan hücreleri,
+  Türkçe tutarı ("1.250,50") ve tarihi okur; emin olamadığını tahmin etmez, sorar.
 - **Yeni tarif: kayıt gitmediğinde (`recipes.md`).** Bağlantı koptu, yanıt gelmedi,
   oturum kapandı, kaydı başkası değiştirdi, sunucu hatası: her birinin ayrı
   cümlesi ve ayrı yolu var, yazılan hiçbirinde kaybolmuyor.
