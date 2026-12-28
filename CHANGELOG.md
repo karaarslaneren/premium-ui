@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni `scripts/neighbours.mjs`.** Rakip sitelerin ilk ekranlarını tek görüntüde
+  toplar; fiyat, saat, telefon, sayaç, açılır pencere gibi şeylerin kaçında
+  olduğunu sayar. Sektör rehberi olmayan işlerde kalabalıktan ayrılmak için.
 - **Yeni sektör rehberi: inşaat ve konut projesi (`sectors/housing-projects.md`).**
   12 firmanın ana sayfası ölçüldü: ilk ekranında daire tipi ya da kat planı
   gösteren yok, beşi birkaç saniye sonra hâlâ boş ya da gri.

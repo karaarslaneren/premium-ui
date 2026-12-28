@@ -246,6 +246,7 @@ ulaşabilir:
 | [`scripts/study.js`](skills/premium-ui/scripts/study.js) | Referans siteyi ölçer: sahneler, sabitlenen bölümler, tip ölçeği, palet, hareket kütüphaneleri, detaylar |
 | [`scripts/scenes.mjs`](skills/premium-ui/scripts/scenes.mjs) | Kaydırmaya bağlı sayfalar için: headless Chrome'da gerçek zamanlı kaydırıp her ekranın görüntüsünü alır; `--contrast` ile görsel, gradyan ve video üstündeki metnin kontrastını gerçek piksellerden ölçer (Node 22+) |
 | [`scripts/compare.mjs`](skills/premium-ui/scripts/compare.mjs) | İki tasarım yönünün ilk ekranı gerçekten farklı bir kompozisyon mu, yoksa aynı yerleşimin başka rengi mi, ölçer |
+| [`scripts/neighbours.mjs`](skills/premium-ui/scripts/neighbours.mjs) | Rakiplerin ilk ekranlarını tek sayfada toplar, neyi gösterip neyi hiç söylemediklerini sayar |
 | [`scripts/story.mjs`](skills/premium-ui/scripts/story.mjs) | Yeniden tasarımın önce → sonra videosu (10 sn): eski ekrandaki sorunları verify.js'ten alıp kırmızı çerçeveyle işaretler, perde açılır gibi yeni ekrana geçer, görünür sorun sayısı düşer. mp4 için ffmpeg gerekir; `story.html` onsuz da oynar (Node 22+) |
 | [`scripts/cdp.mjs`](skills/premium-ui/scripts/cdp.mjs) | scenes.mjs, story.mjs ve probe.mjs'in ortak kodu: headless Chrome bağlantısı, PNG çözücü, piksel kontrast ölçümü |
 | [`scripts/inventory.js`](skills/premium-ui/scripts/inventory.js) | Yeniden tasarımda korunanlar: önce sayfanın linklerini, formlarını, alanlarını, bağlamalarını, handler'larını ve test id'lerini kaydeder, sonra yeni sayfada neyin kaybolduğunu listeler |
