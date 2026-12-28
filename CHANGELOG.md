@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: QR menü ve fiyat listesi (`recipes.md`, `assets/section-nav.js`).**
+  Restoran, kuaför, atölye için PDF'siz liste; üstteki bölüm şeridi sayfa
+  kaydıkça yerini gösterir, biten ürün listede "Bugün bitti" diye kalır.
 - **Yeni hazır parça: `assets/save-bar.js`.** Ayar formlarında ilk değişiklikte
   çıkan kaydet çubuğu: neyin değiştiğini adıyla söyler, eski değere dönülünce
   kaybolur, "Vazgeç" geri alınabilir. Kaydedilmemiş değişiklik varken sayfadan

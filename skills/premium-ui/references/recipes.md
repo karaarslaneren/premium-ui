@@ -6,7 +6,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 `--ring`, `--ease`).
 
 Read only the section you need, the file is long:
-`awk '/^## Sign in/{p=1;print;next} /^## /{p=0} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`awk '/^## Sign in/{p=1;print;next} /^## /{p=0} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -136,6 +136,37 @@ page became 963 in a test):
   .plans thead { position: sticky; top: 0; z-index: 1; background: var(--bg); } /* names and prices stay */
 }
 ```
+
+## Menu and price list (QR menu, salon, workshop)
+
+Opened standing or at a table, on a stranger's phone, on bad reception. The list is the page: no
+welcome screen, no PDF, no app, no photo of every dish.
+
+```html
+<nav class="cat" data-sections aria-label="Bölümler"><a href="#corba">Çorbalar</a><a href="#izgara">Izgaralar</a><a href="#tatli">Tatlılar</a></nav>
+<section id="corba"><h2>Çorbalar</h2>
+  <ul class="list">
+    <li><h3>Mercimek</h3><b>₺95</b><p>Tereyağlı, limonla</p></li>
+    <li class="out"><h3>Kelle paça</h3><b>Bugün bitti</b></li>
+  </ul></section> …
+<style>
+  .cat { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; overflow-x: auto; background: var(--bg); padding: 4px 0; }
+  .cat a { flex: none; display: grid; place-items: center; min-height: 48px; padding: 0 14px; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
+  .cat a[aria-current] { font-weight: 700; border-color: var(--accent); }
+  section[id] { scroll-margin-top: 64px; }
+  .list { list-style: none; margin: 0; padding: 0; } .list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .list h3 { margin: 0; font-size: 17px; } .list b { font-variant-numeric: tabular-nums; } .list p { grid-column: 1; margin: 0; color: var(--muted); } .out { color: var(--muted); }
+</style>
+```
+
+- `assets/section-nav.js` marks the section being read and keeps its name in view in the strip.
+- Price on the right edge of the same line, digits aligned, one currency sign style. No leader dots.
+- "Bugün bitti" stays in its place: a dish that vanishes gets asked about. The owner changes it from
+  a phone in two taps, or the list lies by noon.
+- Two or three photos at most, of what people don't know by name. Allergens and "acı" as words.
+- The languages of the people who really come, at the top. Under 100 KB without photos.
+- Say when prices were last changed, and whether service is included; check the local price-list rules.
+- The code on the table opens this address and nothing else, with the table number if orders use it.
 
 ## Filtered list (shop, catalogue, listings)
 

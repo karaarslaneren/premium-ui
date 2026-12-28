@@ -1,0 +1,13 @@
+// Marks where the reader is in a strip of section links that sticks to the top: menus, price lists, long guides.
+//   <nav class="cat" data-sections> <a href="#corba">Çorbalar</a> … </nav>   each link points at a section on this page
+// Any script tag will do, deferred or at the end of the page. Give the sections scroll-margin-top as tall as the strip.
+document.querySelectorAll('[data-sections]').forEach((cat) => {
+  const links = [...cat.querySelectorAll('a')], parts = links.map((a) => document.querySelector(a.hash));
+  const mark = () => { // the last section whose top has passed under the bar; at the very end, the last one
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2, i = end ? parts.length - 1 : Math.max(0, parts.findLastIndex((p) => p.getBoundingClientRect().top < cat.offsetHeight + 24)), a = links[i];
+    if (a.hasAttribute('aria-current')) return;
+    links.forEach((x) => x.toggleAttribute('aria-current', x === a)); a.setAttribute('aria-current', 'true');
+    cat.scrollTo({ left: a.offsetLeft - (cat.clientWidth - a.offsetWidth) / 2, behavior: 'instant' }); // never scrollIntoView: it would move the page too
+  };
+  addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+});

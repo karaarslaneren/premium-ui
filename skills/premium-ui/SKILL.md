@@ -39,7 +39,7 @@ depth asks for. Open the rest when a step names it.
 **Panels, components, phone**
 - `references/panel-patterns.md` — before any panel work. `references/panel-shapes.md` — drawing a ledger, pipeline or monitor.
 - `references/component-craft.md` — one component family; also form flow, choosing the control, overlays.
-- `references/recipes.md` — tested page pieces: pricing, booking, accordion, tabs, sign-in, filtered list, photo upload, toast,
+- `references/recipes.md` — tested page pieces: pricing, QR menu and price list, booking, accordion, tabs, sign-in, filtered list, photo upload, toast,
   consent bar, chat, e-mails the site sends, article, contact, languages, before/after, error pages, gallery. Before writing one by hand; open one section.
 - `references/mobile.md` — the phone version of any page or panel.
 - `references/craft-baseline.md` — scales, accessibility, performance, states. `references/pitfalls.md` — before shipping.
@@ -57,7 +57,7 @@ Ready-made pieces, tested in a browser; the header of each file says how to use 
 - `assets/combobox.js` (type-to-find on a `<select>`), `assets/tr-fields.js` (phone, IBAN, T.C. kimlik, vergi no, date, money),
   `assets/date-range.js` (nights, rental days), `assets/upload.js`, `assets/filter.js`, `assets/table.js` (sorting, bulk selection), `assets/reorder.js`, `assets/chart.js` (line, bar),
   `assets/save-bar.js` (unsaved changes in settings),
-  `assets/back-closes.js` (the phone's Back closes a menu or sheet first).
+  `assets/section-nav.js` (where am I in a long page), `assets/back-closes.js` (the phone's Back closes a menu or sheet first).
 - `assets/before-after.html`, `assets/email.html`, `assets/ink.mjs` (engraving, halftone, woven grids, technical drawing).
 - `assets/stage.js`, `assets/stage-boot.js` — three.js harness for one still-life scene (`webgl.md` §2).
 
