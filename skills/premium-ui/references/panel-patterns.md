@@ -68,8 +68,8 @@ can't reach. Inspect a rendered element (`outerHTML`) first. These are rungs
 - At most one figure at display size (32–48px); others 16–24px, in a line or
   definition list. ≤ 5 headline figures, each with unit, period and comparison
   ("₺48.200 · bugün · geçen salı ₺41.900"). Drop those that change no action.
-- ≤ 3 framed boxes on the first screen; separate the rest with space and
-  hairlines.
+- ≤ 3 framed boxes on the first screen; separate the rest with space
+  first, hairlines only inside tables and lists.
 - Strong colour is for exceptions, spent in one place: under ~0,5 % of pixels on a
   normal day, ~2 % on a bad one (`panel-shapes.md` §1).
 

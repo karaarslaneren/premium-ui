@@ -759,6 +759,55 @@
       || [...document.querySelectorAll('table')].some((t) => t.rows.length > 5 && shown(t));
     add('aiWordBudget', heavy.length && !app ? 'warn' : 'pass', app ? [] : heavy, app ? 'app screen (side rail or data table): not counted' : `landing pages: ≤ ${perScreen} words per ${innerHeight}px screen outside nav/footer; panels, docs and legal pages are exempt`);
 
+    // Machine-made as a whole. Each tell alone is taste; three together caught 62 of 83
+    // generated pages; the same rule hit 0 of 38 established sites. 1440 × 900, landing pages only (human-look.md).
+    if (innerWidth >= 1024 && !app && !document.documentElement.hasAttribute('data-board')) {
+      const textOf = (el) => (el.innerText || '').trim().replace(/\s+/g, ' ');
+      const tells = [], screens = document.documentElement.scrollHeight / innerHeight;
+      const wordsOf = (t) => t.match(/[\p{L}\p{N}][\p{L}\p{N}'’.-]*/gu) || [];
+      const spread = (n) => { const m = n.reduce((x, y) => x + y, 0) / n.length; return Math.sqrt(n.reduce((x, y) => x + (y - m) ** 2, 0) / n.length) / (m || 1); };
+      const outside = (e) => !e.closest('nav, footer, dialog, [role=dialog]');
+      const low = (t) => t.toLocaleLowerCase(document.documentElement.lang || undefined);
+      // Links: a page that knows no other page.
+      const links = [...document.querySelectorAll('a')].filter(shown), href = links.map((l) => l.getAttribute('href') || '');
+      const real = new Set(href.filter((h) => h && h !== '#' && !/^javascript:/i.test(h))), dead = href.filter((h) => !h || h === '#' || /^javascript:/i.test(h)).length;
+      if (screens >= 2.5 && real.size < 12) tells.push(`${real.size} link destinations on ${screens.toFixed(1)} screens: link the map, price list, product, register entry, person`);
+      if (dead >= 2 && dead / links.length > 0.1) tells.push(`${dead} links go nowhere`);
+      // Headings read as a list.
+      const heads = [...document.querySelectorAll('h1, h2')].filter((e) => shown(e) && outside(e) && parseFloat(getComputedStyle(e).fontSize) >= 24).map(textOf).filter(Boolean);
+      if (heads.length >= 3 && heads.filter((h) => /[^.]\.$/.test(h)).length / heads.length >= 0.75) tells.push('nearly every heading is a sentence with a full stop: mix in labels, names, questions');
+      const sizes = heads.map((h) => wordsOf(h).length);
+      if (heads.length >= 4 && spread(sizes) < 0.25) tells.push(`all headings are the same length (${sizes.join(', ')} words)`);
+      const counted = heads.find((h) => /^(two|three|four|five|six|seven|iki|üç|dört|beş|altı|yedi)\s+\p{L}/u.test(low(h)));
+      if (counted) tells.push(`"${counted.slice(0, 40)}" counts the cards below it: name what they are`);
+      const pair = heads.find((h) => { const x = h.split(/(?<=[.!?])\s+/); return x.length === 2 && x.every((y) => wordsOf(y).length <= 5); });
+      if (pair) tells.push(`"${pair.slice(0, 50)}": two clipped halves`);
+      const last = heads.length >= 3 ? heads.at(-1) : '';
+      if (/^(start|begin|give|plant|open your|make room|bring|build your|go on)\b|\b(first|one) (note|line|card|step|day|notebook|order|visit)\b/i.test(last) || /^(hemen |bugün )?(başla|ilk )|ilk (adım|randevu|sipariş|gün)|başlayalım|tanışalım|sizi bekliyor|bir (adım|tık|mesaj) uzağ/.test(low(last))) tells.push(`ends on a slogan ("${last.slice(0, 40)}"): end on a fact still needed (address, delivery day, who answers)`);
+      // Ground colour and face.
+      const under = {};
+      for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { let e = document.elementFromPoint(vw * (x + 0.5) / 9, innerHeight * (y + 0.5) / 9); while (e && rgba(getComputedStyle(e).backgroundColor).a < 0.5) e = e.parentElement; const c = e ? getComputedStyle(e).backgroundColor : 'rgb(255, 255, 255)'; under[c] = (under[c] || 0) + 1; }
+      const ground = Object.entries(under).sort((x, y) => y[1] - x[1])[0][0], g = rgba(ground);
+      const [r, gr, b] = [g.r, g.g, g.b].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      const l3 = Math.cbrt(0.4122 * r + 0.5363 * gr + 0.0514 * b), m3 = Math.cbrt(0.2119 * r + 0.6807 * gr + 0.1074 * b), s3 = Math.cbrt(0.0883 * r + 0.2817 * gr + 0.63 * b);
+      const L = 0.2105 * l3 + 0.7936 * m3 - 0.0041 * s3, A = 1.978 * l3 - 2.4286 * m3 + 0.4506 * s3, B = 0.0259 * l3 + 0.7828 * m3 - 0.8087 * s3, C = Math.hypot(A, B), hue = (Math.atan2(B, A) * 180 / Math.PI + 360) % 360;
+      if (L > 0.88 && C >= 0.004 && C <= 0.045) {
+        tells.push(`whisper-tinted page ${ground}: white, or a colour strong enough to be a choice, unless a brand sheet gives it`);
+        const face = document.querySelector('h1') ? getComputedStyle(document.querySelector('h1')).fontFamily : '';
+        if (hue >= 50 && hue <= 115 && (/(^|[^-])\bserif\b/.test(face.replace(/sans-serif/g, '')) || /newsreader|fraunces|instrument serif|playfair|cormorant|lora|garamond|source serif|dm serif/i.test(face.split(',')[0]))) tells.push('serif headline on warm paper');
+      }
+      // Pictures. A labelled data drawing across half the page counts as one; decoration does not.
+      const area = [...document.querySelectorAll('img, video, canvas')].filter(shown).map((e) => e.getBoundingClientRect()).map((q) => q.width * q.height).filter((q) => q > 8000).reduce((x, y) => x + y, 0) / (vw * document.documentElement.scrollHeight);
+      const drawn = [...document.querySelectorAll('svg[role=img], figure svg')].some((e) => visible(e) && e.getBoundingClientRect().width > vw * 0.5 && e.querySelectorAll('text').length >= 6);
+      if (screens >= 2 && area < 0.03 && !drawn) tells.push(`${(area * 100).toFixed(1)} % of the page is picture: ask for photos, or let one data drawing carry a scene`);
+      // Copy.
+      const sent = [...document.querySelectorAll('p, li, dd, blockquote, figcaption')].filter((e) => shown(e) && outside(e) && !e.querySelector('p, li')).map(textOf).filter((t) => wordsOf(t).length >= 5).flatMap((t) => t.split(/(?<=[.!?…])\s+/)).map((t) => wordsOf(t).length).filter(Boolean);
+      if (sent.length >= 12 && spread(sent) < 0.45 && Math.max(...sent) < 20) tells.push(`${sent.length} sentences, all short and alike: let one explain a cause`);
+      const quit = (document.body.innerText || '').match(/[“"'‘]?I (finally )?stopped \w+ing[^.!?\n]{0,60}|[“"][^”"\n]{0,80}(artık [^.”\n]{0,40}m[ıiuü]yor(um|uz)|yıllardır aradığım)[^”"\n]{0,60}/i);
+      if (quit) tells.push(`moulded testimonial (${quit[0].slice(0, 50)}): only words a named person really gave`);
+      add('aiWhole', tells.length > 2 ? 'warn' : 'pass', tells, tells.length > 2 ? `${tells.length} tells together: the page reads as machine-made. Do the last pass in human-look.md` : 'fewer than 3 tells together: fine');
+    }
+
     // Cards inside cards: a framed box (border or shadow, rounded) holding another.
     // App shells (a raised sheet ≥ 90% wide and ≥ 60% of the screen tall) may hold cards.
     const framed = (el) => {

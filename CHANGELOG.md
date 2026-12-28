@@ -2,6 +2,15 @@
 
 ## Yayımlanmamış
 
+- **Yeni rehber: `human-look.md`.** Sayfa yapay zekâ yapımı gibi durmasın diye
+  her bitmiş sayfaya uygulanan sekiz adımlık son geçiş. 81 üretilmiş ve 38
+  köklü sayfanın ölçümüne dayanıyor; yaygın ama yanlış "izleri" de söylüyor.
+- **Yeni denetim: `verify.js` `aiWhole`.** Tek iz uyarı vermez, üçü bir arada
+  verir. Üretilmiş 83 sayfanın 62'sinde uyardı.
+- **Skill'in kendi aynılık kuralları değişti:** başlangıç zemini artık hafif
+  renkli değil beyaz; başlık örneklerine etiket, soru ve beklenmedik gerçek
+  eklendi; küçük büyük harfli üst başlık önerisi kalktı; ince çizgi yerine
+  önce boşluk.
 - **Yeni tarif: filtrelenen liste (`recipes.md`, `assets/filter.js`).** Dükkân
   ve katalog için: her seçeneğin yanında kaç ürün kalacağı, bağlantıda saklanan
   seçimler, boş sonuçta hangi seçimin kaldırılacağını söyleyen düğme.

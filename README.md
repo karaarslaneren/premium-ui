@@ -232,6 +232,7 @@ ulaşabilir:
 | [`component-craft.md`](skills/premium-ui/references/component-craft.md) | Tek bileşen ailesi istendiğinde: kapsam kuralları, durum matrisi, varyantlar; input, select, checkbox, buton, tablo tarifleri; form akışı, doğru kontrolü seçme, dialog ve menüler |
 | [`recipes.md`](skills/premium-ui/references/recipes.md) | Denenmiş, kütüphanesiz sayfa parçaları: fiyat tablosu, gün ve saat seçimi, giriş ekranı, ürün filtreleme ([`filter.js`](skills/premium-ui/assets/filter.js)), açılır kutu (SSS); diğer hazır kodların nerede olduğu |
 | [`visual-critique.md`](skills/premium-ui/references/visual-critique.md) | Panoyu ve her bölümü kullanıcıdan önce görmek: ekran görüntüsü, altı soru, düzelt ve tekrar çek |
+| [`human-look.md`](skills/premium-ui/references/human-look.md) | Yapay zekâ yapımı gibi durmaması için son geçiş: işletmenin kendi gerçeklerini sayfaya koyan sekiz adım, 119 sayfada ölçülmüş izler |
 | [`learning.md`](skills/premium-ui/references/learning.md) | Oturumlar arası hafıza: neyin hatırlanacağı, ne zaman kaydedileceği, kuralların nasıl çıkarılacağı |
 | [`pitfalls.md`](skills/premium-ui/references/pitfalls.md) | Gerçekte yaşanmış, stack'ten bağımsız hatalar ve çözümleri |
 | [`sectors/`](skills/premium-ui/references/sectors/) | Sektör kıyaslamaları (gerçek sitelerden): kategorinin klişe görünümleri, işe yarayan içerik kalıpları, dönüşüm kuralları, yasal sınırlar, alanın ham nesneleri — [kadın doğum / doktor siteleri](skills/premium-ui/references/sectors/womens-health.md) (53 site) |

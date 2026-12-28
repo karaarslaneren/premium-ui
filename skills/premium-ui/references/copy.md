@@ -26,10 +26,15 @@ in the real face at 375 and 1440 px: line breaks decide as much as words.
 | Before → after | "Üç panel yerine tek liste." |
 | The object of the product | "Her paket, bir satır." |
 | A plain claim + one twist word | "Stok eşit. **Her** pazaryerinde." |
+| A plain label | "Elimizde kalanlar" |
+| The question customers phone with | "Dolapta donar mı?" |
+| The odd fact | "1.180 litre çıktı bu yıl" |
 
 Rules:
 
-- 2–7 words for display headlines, one idea, no comma chains.
+- 2–7 words for display headlines, one idea, no comma chains. Mix the rows above:
+  a page where every heading is a short sentence with a full stop reads as
+  machine-made (`human-look.md`).
 - One emphasis device per headline (the direction's `--em-*`), on the
   word that carries the meaning, not on a filler word.
 - Turkish word order is a tool: the important word goes last for
@@ -65,7 +70,7 @@ small type above the footer. Don't hedge the headline itself
 
 Each scene has at most: eyebrow (2–3 words; on at most a third of scenes,
 numbered only for a real sequence — `visual-critique.md` §2b),
-headline, one sentence of body (≤ 25 words), one action. More text goes to
+headline, one sentence of body (≤ 25 words, one longer explanation per page), one action. More text goes to
 a detail page or an expandable list, not the scene.
 
 ## 5. Check

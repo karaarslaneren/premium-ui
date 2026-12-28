@@ -74,8 +74,10 @@ time as one person, and write their single harshest note:
 Then the **AI tell test**: would a designer looking at this guess within
 five seconds that a model made it? Common tells: centred hero + three
 cards, purple/blue gradient, glassmorphism on everything, emoji icons,
-generic "Geleceği…" headlines, identical section rhythm, a giant footer
-wordmark, stock-like illustrations. Name each tell you find and remove it.
+generic "Geleceği…" headlines, a giant footer wordmark, stock-like illustrations.
+Name each tell you find and remove it. Then do the **last pass** in
+`human-look.md`: the measured tells (`aiWhole`) and eight steps that put the
+owner back into the page.
 
 Then the **countable tells**. `verify.js` measures most of them (its
 `ai*` checks, warn only: a listed item means look at it, not that it is
@@ -110,8 +112,8 @@ wrong); read those results, then check the rest by eye:
 - No emoji as icons in headings, buttons, nav or labels (`aiEmoji`), and
   no gradient fill on headline text (`aiGradientText`): one line-icon set,
   solid ink.
-- No framed card inside a framed card (`cardInCard`): group with spacing,
-  a hairline or a surface step.
+- No framed card inside a framed card (`cardInCard`): group with spacing
+  first, then a surface step; a hairline only inside a table.
 - Dashboards: no sparkline on every stat card (number, label, change);
   one main chart clearly the largest; every change says what it compares
   to; dense data in rows, not a grid of cards.

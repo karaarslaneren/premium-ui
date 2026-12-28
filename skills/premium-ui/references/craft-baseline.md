@@ -47,16 +47,18 @@ If the gap exceeds the outer radius, use the small radius token.
 
 **Palette in OKLCH.** The direction picks the hue and how coloured the ground
 is; lightness does the contrast work, and one `L` ladder holds for every hue
-(HSL's doesn't). A quiet start, with the worst contrast over all hues:
+(HSL's doesn't). A panel or a quiet start, with the worst contrast over all hues. The
+ground is plain white: a faintly tinted page is the most common machine default, so
+tint `--bg` only from a source (brand sheet, photo, material), or enough to be a choice:
 
 ```css
 :root {
   color-scheme: light dark;          /* also themes scrollbars and native controls */
   --h: 45;                           /* from the direction */
   --sunk:    light-dark(oklch(.95 .01 var(--h)),   oklch(.14 .01 var(--h)));
-  --bg:      light-dark(oklch(.975 .006 var(--h)), oklch(.17 .012 var(--h)));
-  --surface: light-dark(oklch(.995 .002 var(--h)), oklch(.21 .014 var(--h)));
-  --overlay: light-dark(oklch(.995 .002 var(--h)), oklch(.25 .016 var(--h)));
+  --bg:      light-dark(oklch(1 0 0), oklch(.17 .012 var(--h)));
+  --surface: light-dark(oklch(1 0 0), oklch(.21 .014 var(--h)));
+  --overlay: light-dark(oklch(1 0 0), oklch(.25 .016 var(--h)));
   --ink:     light-dark(oklch(.22 .02 var(--h)),   oklch(.94 .01 var(--h)));  /* ≥ 13:1 */
   --muted:   light-dark(oklch(.50 .02 var(--h)),   oklch(.72 .02 var(--h)));  /* ≥ 5.1:1 */
   --control: light-dark(oklch(.62 .02 var(--h)),   oklch(.58 .02 var(--h)));  /* ≥ 3.1:1, input borders */
@@ -66,8 +68,8 @@ is; lightness does the contrast work, and one `L` ladder holds for every hue
 
 - Two line colours, not one: a divider may be faint, the border that makes
   an input recognisable may not.
-- Tint neutrals toward the ground's hue (pure grey beside colour looks
-  dirty). More chroma is fine; re-measure after.
+- On a coloured ground, tint the neutrals toward its hue (pure grey beside
+  colour looks dirty). More chroma is fine; re-measure after.
 - White text needs a fill at `L` ≤ .54 (4.5:1 at chroma .12); vivid fills
   (chroma .15–.21) allow .57 for red, pink and violet, .49 for teal and cyan. Yellow and
   lime can't get there and stay themselves: use ink text on them.

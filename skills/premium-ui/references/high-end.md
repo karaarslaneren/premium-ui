@@ -148,8 +148,7 @@ Small persistent details carry the "expensive" feel:
 
 - a nav that changes state on scroll (compact, glass, active section marked);
 - a section index or progress (01/07, rail of icons, thin bar);
-- eyebrow labels above headings (short, tracked caps, sometimes a number),
-  or the quieter form: the chapter name as a real `h2` in sentence case at
+- the chapter name as a real `h2` in sentence case at
   ≈ 28 px, with the big line under it as the `h3`;
 - on a product page, a sticky sub-nav (≤ 52 px) with the product name,
   its sections and one Buy/Contact action that never leaves; the site nav
@@ -225,7 +224,7 @@ Interaction details that separate the levels:
   still reads as one system.
 - A monospace face as the product's *technical voice* (figure captions,
   code tokens, logo-wall caption, version and IDs) gives a second register
-  without a second display face. Small, muted, uppercase.
+  without a second display face. Small and only for measured values, not for labels.
 
 ## 7. Choreographed motion
 

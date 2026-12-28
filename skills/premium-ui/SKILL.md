@@ -30,6 +30,7 @@ Reference files (read the one the task needs, not all):
 - `references/panel-patterns.md` — app screens: the overview's shape from the operator's job, density, the panel's signature, charts, tables, finding, list → detail, settings, live data, roles, dark ladder, keyboard; its own level check. Read before any panel work.
 - `references/panel-shapes.md` — how to draw a ledger that reconciles, a pipeline with age in stage and a monitor where only the exception is loud; how a panel gets a face from the trade's own record, colour budget, silent test. Read after `panel-patterns.md` §1.
 - `references/craft-baseline.md` — type/spacing scales, accessibility, performance budget, copy, loading/empty/error states.
+- `references/human-look.md` — the last pass on every finished page so it doesn't look AI-made: eight steps that put the owner's own facts into it, measured tells (81 generated against 38 established pages), and popular "tells" that aren't. Read before showing any page.
 - `references/visual-critique.md` — how to look at the board and each built section (screenshots, six questions, fix and re-shoot) before the user sees it.
 - `references/learning.md` — the skill's memory across sessions: recall what earlier boards used and what went wrong, log choices and feedback, distil lessons. Read at the start of every session.
 - `references/pitfalls.md` — stack-agnostic mistakes that already happened once; check before shipping.
@@ -256,6 +257,8 @@ at the screenshots too. Check:
 - Interactive pieces with **real pointer drags/clicks**, not only by setting
   values in JS (a JS `.value =` can pass while a real drag fails).
 - Light and dark mode for panels.
+- **The last pass** (`human-look.md`), on the finished page: the owner's odd facts in,
+  everything a competitor could keep out. `aiWhole` must not warn.
 - Score the level check that fits: `high-end.md` for pages,
   `panel-patterns.md` for panels, `mobile.md` for the phone version. Under
   12/16, fix the lowest rows before showing it; report the score in one line.
