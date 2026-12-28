@@ -13,7 +13,7 @@
   mutabakat defteri, iş hattı, izleme, verilen sözler, telefonda cevap.
 - **Hazır parçalar (`assets/`).** Yazarak aranan liste, Türkçe form alanları,
   tarih aralığı, filtre, fotoğraf yükleme, tablo, sıralama, grafik, önce/sonra,
-  e-posta, geri tuşu ve 3D sahne. Kütüphane istemez (3D hariç), koyu temaya uyar.
+  kaydet çubuğu, e-posta, geri tuşu ve 3D sahne. Kütüphane istemez (3D hariç), koyu temaya uyar.
 - **Tarifler (`recipes.md`).** Fiyat, randevu, giriş, sohbet, iletişim, çok
   dilli site, hata sayfaları, galeri ve diğerleri.
 - **Denetim çok daha fazlasını görür.** Resim üstündeki yazı, üzerine gelince
@@ -25,6 +25,11 @@
 
 ### Ayrıntılar
 
+- **Yeni hazır parça: `assets/save-bar.js`.** Ayar formlarında ilk değişiklikte
+  çıkan kaydet çubuğu: neyin değiştiğini adıyla söyler, eski değere dönülünce
+  kaybolur, "Vazgeç" geri alınabilir. Kaydedilmemiş değişiklik varken sayfadan
+  çıkarken sorar; kayıt sürerken yazılan da kaybolmaz.
+- **`tools/test-assets.mjs`:** sıralama testi ara sıra boş yere hata veriyordu; düzeldi.
 - **Yeni hazır parça: `assets/back-closes.js`.** Telefonda geri tuşu önce açık
   menüyü ya da alt sayfayı kapatır; geçmişte fazladan kayıt bırakmaz.
 - **`probe.mjs` `forcedColors`:** Windows yüksek karşıtlık modunda zemine karışan

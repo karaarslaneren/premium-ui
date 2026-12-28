@@ -56,6 +56,7 @@ Ready-made pieces, tested in a browser; the header of each file says how to use 
 - `assets/proposal-board.html`, `assets/component-board.html` — board templates (step 0; component scope).
 - `assets/combobox.js` (type-to-find on a `<select>`), `assets/tr-fields.js` (phone, IBAN, T.C. kimlik, vergi no, date, money),
   `assets/date-range.js` (nights, rental days), `assets/upload.js`, `assets/filter.js`, `assets/table.js` (sorting, bulk selection), `assets/reorder.js`, `assets/chart.js` (line, bar),
+  `assets/save-bar.js` (unsaved changes in settings),
   `assets/back-closes.js` (the phone's Back closes a menu or sheet first).
 - `assets/before-after.html`, `assets/email.html`, `assets/ink.mjs` (engraving, halftone, woven grids, technical drawing).
 - `assets/stage.js`, `assets/stage-boot.js` — three.js harness for one still-life scene (`webgl.md` §2).

@@ -302,10 +302,14 @@ customer waits.
 | Explicit | text, dependent fields, money | save bar |
 | Draft autosave | long content | "Taslak · 14:02", separate "Yayınla" |
 
-- One model per group. The save bar appears on the first change, counts ("3
-  değişiklik"), offers discard and clears when values return to the original.
-  Warn on leaving only while dirty; never lose input to an error or expired
-  session. Save stays clickable and leads to the first invalid field.
+- One model per group. The save bar appears on the first change, names what
+  changed ("3 değişiklik: Adres, KDV ve 1 alan daha": on a long form it is off
+  screen) and clears when values return to the original. Discard can itself be
+  undone. What is typed while a save is on its way stays unsaved.
+  `assets/save-bar.js` does this for a plain form, and asks before leaving; a
+  router that swaps pages without a load (`wire:navigate`, React) never fires
+  that question, so ask in its own navigation event.
+  Never lose input to an error or expired session. Save stays clickable and leads to the first invalid field.
 - Over ~12 fields: named sections with an index, saved separately.
 - State the effect: "Stok 5'in altına düşünce e-posta gider."
 - **Danger zone:** last, apart. Real counts of what goes ("3 mağaza, 1.204

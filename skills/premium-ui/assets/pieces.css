@@ -1,4 +1,4 @@
-/* Starting styles for the ready-made pieces in this folder: combobox, date-range, table, reorder, upload, filter.
+/* Starting styles for the ready-made pieces in this folder: combobox, date-range, table, reorder, upload, filter, save-bar.
    Every value is a token from craft-baseline.md §1, so the pieces take the project's look; copy the blocks you use and restyle.
    What must stay: the states (chosen, active row, taken, dragging), 44 px on touch, and the last block: Windows contrast
    themes drop backgrounds, so there a state needs an outline or a border. */
@@ -52,7 +52,15 @@ tr[data-chosen] { background: color-mix(in oklab, var(--accent) 10%, var(--surfa
 #list { list-style: none; margin: 0; padding: 0; } #sum button { min-height: 44px; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 #flt .none { color: var(--muted); } #flt label span { color: var(--muted); font-variant-numeric: tabular-nums; }
 
-:is(.cb input, .takvim button, .sirala, .tut, #kare button, #sum button, #flt input, #up input):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+/* save-bar.js: stays in the page for screen readers while there is nothing to save */
+[data-bar] { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: var(--overlay); border-top: 1px solid var(--line); }
+[data-bar] p { flex: 1 1 260px; margin: 0; } [data-bar][data-state=clean] { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+[data-bar][data-state=saved] { position: static; }
+[data-bar] button { min-height: 44px; padding: 0 18px; font: inherit; font-weight: 600; color: inherit; background: none; border: 1px solid var(--control); border-radius: var(--r, 6px); cursor: pointer; }
+[data-bar] button:not([type]) { color: var(--on-accent, #fff); background: var(--accent); border-color: transparent; }
+html:has([data-bar][data-state=dirty]) { scroll-padding-bottom: 128px; } /* a field reached with Tab is not left under the bar */
+
+:is([data-bar] button, [data-bar] p, .cb input, .takvim button, .sirala, .tut, #kare button, #sum button, #flt input, #up input):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 .gun:focus-visible { outline-offset: -3px; }
 
 /* chart.js */

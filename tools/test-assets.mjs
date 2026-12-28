@@ -10,7 +10,7 @@ import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui'), asset = (n) => readFileSync(join(root, 'assets', n), 'utf8');
 const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
-const only = process.argv[2] || '', KEYS = { ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, Tab: 9, Home: 36 };
+const only = process.argv[2] || '', KEYS = { ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, Tab: 9, Home: 36, End: 35 };
 const doc = (body, js = '', css = '') => `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title><style>:root{--ink:#17202a;--muted:#5b6672;--line:#dde2e7;--accent:#0b6e63;--ring:#0a58ca}[hidden]{display:none!important}body{margin:16px;font:16px system-ui}${css}</style>${body}<script type="module">${js}</script>`;
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
@@ -28,7 +28,7 @@ const tests = {
     run: async ({ b, key, mouse, is }) => {
       const order = () => b.run('[...document.querySelectorAll("li")].map((l) => l.dataset.id).join("")');
       const drag = async (dy) => { await mouse('mousePressed', 38, 40); for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', 38, 40 + dy * i / 6); await sleep(25); } };
-      await drag(125); is('order changes while the row is held', await order(), '1203'); await key('Escape'); is('Escape restores', await order(), '0123'); await mouse('mouseReleased', 38, 165);
+      await drag(125); is('order changes while the row is held', await order(), '1203'); await key('Escape'); is('Escape restores', await order(), '0123'); await mouse('mouseReleased', 38, 165); await sleep(250); // the row glides home first; a press now would miss it
       await drag(125); await mouse('mouseReleased', 38, 165); is('drop keeps', await order(), '1203');
       await b.run(`(() => { const h = document.querySelector('.tut'), at = (type, y) => h.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: 38, clientY: y, button: 0 })); h.setPointerCapture = () => {}; at('pointerdown', 40); at('pointermove', 165); at('pointerup', 165); })()`); is('a flick faster than one frame still counts', await order(), '2013');
       await b.run('(() => { const l = document.querySelector("ol"); l.prepend(l.querySelector("[data-id=\\"1\\"]")); })()'); await sleep(250);
@@ -65,6 +65,19 @@ const tests = {
       await head(0); is('names in Turkish order (Cem, Çağla, Ilgın, İpek, Şule)', await order(), '52341'); await head(1); is('biggest first, ties keep their order, empty last', await order(), '24513'); await head(1); is('reversed, empty still last', await order(), '51423'); is('aria-sort', await b.run('document.querySelector("[aria-sort]").getAttribute("aria-sort")'), 'ascending');
       await tick('5'); await tick('4', true); is('Shift takes the range as shown', await bar(), '3 kayıt seçili'); is('header box is half', await b.run('document.querySelector("thead input").indeterminate'), true); await head(0); is('selection survives sorting', await b.run('[...document.querySelectorAll("tr[data-chosen]")].map((r) => r.dataset.id).sort().join("")'), '145');
       await b.run('document.querySelector("thead input").click()'); is('offers all matching rows', await b.run('document.querySelector("[data-more]").textContent'), 'Süzgece uyan 1.240 kaydın tümünü seç'); await b.run('document.querySelector("[data-more]").click()'); is('takes them', await bar(), '1.240 kayıt seçili'); await tick('5'); is('unticking one leaves this page only', await bar(), '4 kayıt seçili');
+    } },
+  'save-bar.js': { page: () => doc(`<form data-save action="about:blank"><label for="ad">Mağaza adı</label><input id="ad" name="ad" value="Kuzey"><label for="kdv">KDV</label><select id="kdv" name="kdv"><option disabled>Seç<option>10<option>20</select><fieldset><legend>Kargo</legend><label><input type="radio" name="k" value="a" checked>Alıcı</label><label><input type="radio" name="k" value="b">Biz</label></fieldset><label for="eski">Vergi no</label><input id="eski" value="12" data-stored="1234567890"><div data-bar><p role="status"></p><button type="reset">Vazgeç</button><button>Kaydet</button></div></form>`, `${asset('save-bar.js')}\nwindow.bar = saveBar(document.forms[0]); document.forms[0].addEventListener('submit', (e) => { if (!window.post) e.preventDefault(); });`, asset('pieces.css')),
+    run: async ({ b, key, type, is }) => {
+      const bar = () => b.run('[document.querySelector("[data-bar]").dataset.state, document.querySelector("[data-bar] p").textContent].join("|")'), press = (t) => b.run(`[...document.querySelectorAll('[data-bar] button')].find((x) => x.textContent === '${t}').click()`);
+      const asks = () => b.run('!dispatchEvent(new Event("beforeunload", { cancelable: true }))');
+      is('a value the server refused is still unsaved', await bar(), 'dirty|1 değişiklik: Vergi no'); await press('Vazgeç'); await sleep(60); is('discard brings the stored value back', await b.run('eski.value'), '1234567890'); is('and can be undone', await bar(), 'dropped|1 değişiklikten vazgeçildi'); is('nothing to lose, no question on leaving', await asks(), false);
+      await b.run('ad.focus()'); await key('End'); await type('x'); is('first change', await bar(), 'dirty|1 değişiklik: Mağaza adı'); is('asks before leaving', await asks(), true);
+      await b.run('ad.value = "Kuzey"; ad.dispatchEvent(new Event("input", { bubbles: true }))'); is('typed back to the original: clean', await bar(), 'clean|');
+      await b.run('ad.value = "Güney"; kdv.value = "20"; document.querySelector("[value=b]").click()'); is('a radio group is one change', await bar(), 'dirty|3 değişiklik: Mağaza adı, KDV ve 1 alan daha');
+      await b.run('document.querySelector("[type=reset]").focus()'); await press('Vazgeç'); await sleep(60); is('focus stays in the bar', await b.run('document.activeElement === document.querySelector("[data-bar] p")'), true); await press('Geri getir'); is('three values return', await b.run('[ad.value, kdv.value, document.forms[0].k.value].join()'), 'Güney,20,b');
+      await press('Kaydet'); await b.run('ad.value += "!"; bar.saved()'); is('typed while saving stays unsaved', await bar(), 'dirty|1 değişiklik: Mağaza adı'); await press('Vazgeç'); await sleep(60); is('discard goes back to what was saved, not to the first page', await b.run('[ad.value, kdv.value, document.forms[0].k.value].join()'), 'Güney,20,b');
+      await b.run('ad.value = "Batı"; bar.check()'); await press('Kaydet'); await b.run('bar.saved(new Date(2026, 0, 5, 14, 2))'); is('says when', await bar(), 'saved|Kaydedildi · 14:02'); is('saved: no question', await asks(), false);
+      await b.run('ad.value = "Doğu"; bar.check(); window.post = true; addEventListener("submit", (e) => { window.q = !dispatchEvent(new Event("beforeunload", { cancelable: true })); e.preventDefault(); })'); await press('Kaydet'); is('a normal post is not asked about', await b.run('q'), false);
     } },
   'tr-fields.js': { page: () => doc('<form><label for="t">Telefon</label><input id="t" data-tr="phone"><label for="i">IBAN</label><input id="i" data-tr="iban"></form>', `${asset('tr-fields.js')}\nwindow.parse = parse;`),
     run: async ({ b, key, type, is }) => {

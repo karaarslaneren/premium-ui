@@ -268,6 +268,7 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 | [`filter.js`](skills/premium-ui/assets/filter.js) | Ürün filtreleme: her seçenekte kaç ürün kalacağı, boş sonuçta çıkış yolu |
 | [`upload.js`](skills/premium-ui/assets/upload.js) | Fotoğraf yükleme: seçme, bırakma, yapıştırma, önizleme |
 | [`table.js`](skills/premium-ui/assets/table.js) | Panel tablosu: Türkçe sıralama, toplu seçim |
+| [`save-bar.js`](skills/premium-ui/assets/save-bar.js) | Ayar formu: neyin değiştiğini söyleyen kaydet çubuğu, çıkarken uyarı |
 | [`reorder.js`](skills/premium-ui/assets/reorder.js) | Sürükleyerek, ok tuşuyla ya da numara seçerek sıralama |
 | [`chart.js`](skills/premium-ui/assets/chart.js) | Çizgi ve çubuk grafik: eksik gün boşluk, bitmeyen gün ayrı |
 | [`back-closes.js`](skills/premium-ui/assets/back-closes.js) | Telefonda geri tuşu önce açık menüyü kapatır, sayfadan çıkarmaz |
