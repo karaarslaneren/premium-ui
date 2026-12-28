@@ -2,6 +2,7 @@
 // premium-ui probe: one command for everything a single screenshot can't show.
 // Loads the page in several conditions at once and reports only what is wrong.
 //
+//   node probe.mjs <url> --quick      while building: verify.js at 1440 and 375 (and dark), under 15 s
 //   node probe.mjs <url> [more urls] [--panel] [--out DIR] [--wait 2500] [--waivers .premium-ui/waivers.json]
 //   Give one URL per screen or state (hash and query count); --panel: an app screen, landing-page rules off.
 //
@@ -39,7 +40,7 @@ import { browser, decodePng, pixelContrast, sleep } from './cdp.mjs';
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel');
-if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
+if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
 const out = opt('out', 'probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
 const waivers = opt('waivers') ? JSON.parse(readFileSync(opt('waivers'), 'utf8')) : [];
@@ -423,6 +424,12 @@ const jobs = {
   forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
+if (args.includes('--quick')) { // while building: the audit at two sizes (and dark, if the page has it), seconds instead of minutes
+  const [d, p, k] = await Promise.all(['desktop', 'phone', 'dark'].map((n) => jobs[n]().catch((e) => ({ name: n, error: String(e.message || e) }))));
+  const brief = ({ name, look, whole, ...r }) => { for (const s of ['warn', 'unverified']) delete r[s]?.performance; for (const s of ['fail', 'warn', 'unverified']) if (r[s] && !Object.keys(r[s]).length) delete r[s]; return Object.keys(r).length ? r : 'nothing to fix'; };
+  writeFileSync(1, JSON.stringify({ ...(d.whole?.tells.length ? { aiWhole: d.whole } : {}), desktop: brief(d), phone: brief(p), ...(k.look !== d.look ? { dark: brief(k) } : {}), screenshots: out, next: 'before showing the result, run once without --quick' }, null, 2) + '\n');
+  process.exit([d, p, k].some((r) => r.error || Object.keys(r.fail || {}).length) ? 1 : 0);
+}
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
 // Longest first, so none of them runs alone at the end. More at once only on an idle machine: a busy one gives late frames and false results.
 const slow = ['empties', 'emptiesBelow', 'reduced', 'tab', 'tabPhone', 'forced', 'js', 'blankPhone', 'blank'], rank = (k) => (slow.indexOf(k) + 1) || 99;

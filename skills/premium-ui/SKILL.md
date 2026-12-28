@@ -250,9 +250,10 @@ it covers the first bullet in every condition, the Tab walk and the no-JS
 check. It judges nothing visual; a chart with missing bars passes it, so look
 at the screenshots too. Check:
 
-- Run `scripts/verify.js` in the page (read the file and pass its contents
-  to the browser tool's JavaScript runner; the result is a JSON report) after
-  animations settle, at both sizes, and in light and dark. It checks
+- After each section: `node scripts/probe.mjs <url> --quick` (under 15 s) runs
+  `scripts/verify.js` at both sizes and in dark. Without Node, paste the file into the
+  browser tool's JavaScript runner after animations settle; it is ~100 KB, so don't
+  read it for any other reason. It checks
   horizontal overflow, hit areas, text contrast, focus styles, infinite
   animations / missing reduced-motion support, animated layout properties,
   image alt/size, lazy hero images, font-display, document basics and the
