@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Sohbet penceresi tarifi (`recipes.md`).** Cevap yazılırken sonu izler;
+  okuyan yukarı çıkınca yerinde kalır ve "Yeni mesaj" düğmesi çıkar. Klavye
+  açılması, büyüyen yazı alanı ve Enter / Shift+Enter denendi.
+
 - **Bileşen panosu şablonu: hatalı ve salt okunur alanda odak görünüyor.**
   Hata çizgisi klavye odağını örtüyordu. `component-craft.md`: durumlar üst
   üste gelebilir, hata kenarda, odak dışarıda durur.

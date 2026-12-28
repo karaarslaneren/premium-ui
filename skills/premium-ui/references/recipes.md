@@ -164,3 +164,36 @@ never a wall in front of the page.
   data-cerez="sor">Çerez tercihi</button>`; on a withdrawal delete their cookies too.
 - This is design, not legal advice: check KVKK's "Çerez Uygulamaları Hakkında
   Rehber" for the text and purposes.
+
+## Chat window
+
+```html
+<section class="chat" aria-label="Sohbet">
+  <div class="log" role="log" tabindex="0" aria-label="Mesajlar"></div>
+  <button class="down" type="button" hidden>Yeni mesaj</button>
+  <form><textarea rows="1" aria-label="Mesajın"></textarea><button>Gönder</button></form>
+</section>
+<style>
+  .chat { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; }
+  .log { overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; }
+  .log > :first-child { margin-top: auto; } /* two messages sit by the field, not at the top */
+  .chat textarea { field-sizing: content; max-height: 6lh; resize: none; }
+</style>
+<script>
+  const [log, down, form] = ['.log', '.down', '.chat form'].map((s) => document.querySelector(s)), box = form.querySelector('textarea');
+  let follow = true; // scrolling up stops it, coming back to the end starts it
+  const toEnd = () => { follow = true; log.scrollTop = log.scrollHeight; down.hidden = true; };
+  log.addEventListener('scroll', () => { follow = log.scrollHeight - log.scrollTop - log.clientHeight < 40; if (follow) down.hidden = true; }, { passive: true });
+  new ResizeObserver(() => { if (follow) toEnd(); }).observe(log); // field grows, keyboard opens
+  new MutationObserver(() => { if (follow) toEnd(); else down.hidden = false; }).observe(log, { childList: true, subtree: true, characterData: true });
+  down.addEventListener('click', toEnd); form.addEventListener('submit', toEnd);
+  box.addEventListener('keydown', (e) => { // touch keyboards keep Enter as a new line
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); form.requestSubmit(); }
+  });
+</script>
+```
+
+- A reply that streams in: `aria-busy="true"` on its element until it is done, or
+  a screen reader reads every fragment. Offer "Durdur".
+- Say who answers ("Asistan", a name) and how to reach a person. An unsent message
+  stays in place with "Tekrar dene".
