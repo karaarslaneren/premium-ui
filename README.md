@@ -216,21 +216,21 @@ ulaşabilir:
 | [`type-library.md`](skills/premium-ui/references/type-library.md) | Türlere göre gruplanmış ~125 Google Fonts yazı tipi, karakter notlarıyla; hepsinde Türkçe karakterler doğrulandı |
 | [`proposal-board.md`](skills/premium-ui/references/proposal-board.md) | Ne zaman pano gerekir, yönleri gerçek boyutta ilk ekranlarla önerme, reddedilince ne yapılacağı |
 | [`motion-catalog.md`](skills/premium-ui/references/motion-catalog.md) | Animasyon teknikleri ve hazır kodları: scroll reveal, line mask, count-up, SVG akış, sabitlenen bölüm, magnetic buton, glow kart, plan önerici, carousel |
-| [`panel-patterns.md`](skills/premium-ui/references/panel-patterns.md) | Panel tasarımı: ekranın biçimini işi yapan kişinin kararından çıkarma, yoğunluk, panelin imza öğesi, grafik, tablo, arama ve filtre, ayarlar, canlı veri, roller, koyu mod, klavye; seviye kontrolü; hazır grafik ([`chart.js`](skills/premium-ui/assets/chart.js)) ve tablo ([`table.js`](skills/premium-ui/assets/table.js)) |
+| [`panel-patterns.md`](skills/premium-ui/references/panel-patterns.md) | Panel tasarımı: ekranın biçimini işi yapan kişinin kararından çıkarma, yoğunluk, panelin imza öğesi, grafik, tablo, arama ve filtre, ayarlar, canlı veri, roller, koyu mod, klavye; seviye kontrolü |
 | [`panel-shapes.md`](skills/premium-ui/references/panel-shapes.md) | Panelin ana bölgesi nasıl çizilir: mutabakat defteri, aşamada bekleme süresi, yalnız sorunun ses çıkardığı izleme ekranı; renk bütçesi ve kimlik |
 | [`mobile.md`](skills/premium-ui/references/mobile.md) | Telefon için tasarım: sahneleri yeniden kurma, ilk ekran, uzun Türkçe kelimeler, başparmak mesafesi, klavye, alt sayfalar, dokunma, telefonda hareket; seviye kontrolü ve test listesi |
 | [`craft-baseline.md`](skills/premium-ui/references/craft-baseline.md) | Tip ve boşluk ölçekleri, erişilebilirlik, performans bütçesi, metin, yükleniyor/boş/hata durumları |
 | [`high-end.md`](skills/premium-ui/references/high-end.md) | Üst düzey bir sitenin farkı: sahne kurgusu, marka motifi, gerçek görseller, gerçek veriden etkileşimli görselleştirme, detaylar, koreografi; seviye kontrolü |
 | [`motion-engine.md`](skills/premium-ui/references/motion-engine.md) | Kaydırmaya bağlı, koreografili hareket: GSAP + ScrollTrigger, CSS scroll timeline, View Transitions ile sayfa geçişleri, koreografi token'ları, yarıda kesilebilen yay hareketi, ne zaman animasyon yapılmayacağı, takılma teşhisi, hareket bütçesi |
 | [`depth.md`](skills/premium-ui/references/depth.md) | Kaydırmayla derinlik ve parallax: ne zaman anlam taşır, beş denenmiş teknik ve ölçüleri |
-| [`interaction.md`](skills/premium-ui/references/interaction.md) | Ürünü anlatan etkileşim: numara mı anlatım mı sınaması, sayfanın araç olması, sürüklerken sonuç, sıralama ([`reorder.js`](skills/premium-ui/assets/reorder.js)), listeden detaya dönüşme |
+| [`interaction.md`](skills/premium-ui/references/interaction.md) | Ürünü anlatan etkileşim: numara mı anlatım mı sınaması, sayfanın araç olması, sürüklerken sonuç, listeden detaya dönüşme |
 | [`art-direction.md`](skills/premium-ui/references/art-direction.md) | Görsel envanteri, tüm fotoğraflara tek işlem (grade, duotone, grain, marka maskesi), fotoğraf yoksa çekim listesi, gerçek veriden SVG görseller, görsel olarak tipografi |
-| [`drawing.md`](skills/premium-ui/references/drawing.md) | Fotoğraf yokken güçlü görsel: ürünün yapılışından çıkan çizim teknikleri (gravür, yarım ton, teknik çizim, kelimenin resim olması); hazır fonksiyonlar `assets/ink.mjs` |
+| [`drawing.md`](skills/premium-ui/references/drawing.md) | Fotoğraf yokken güçlü görsel: ürünün yapılışından çıkan çizim teknikleri (gravür, yarım ton, teknik çizim, kelimenin resim olması) |
 | [`copy.md`](skills/premium-ui/references/copy.md) | Tasarımı taşıyan başlıklar: kalıplar, yasak klişeler, sahne metni düzeni; buton, hata ve boş durum metinleri, Türkçe ekler, çeviri kokan kalıplar |
-| [`webgl.md`](skills/premium-ui/references/webgl.md) | İsteğe bağlı 3D katmanı: ürünün gerçeğinden sahne çıkarma, fotoğraf gibi ışık, hazır three.js altyapısı ([`stage.js`](skills/premium-ui/assets/stage.js), [`stage-boot.js`](skills/premium-ui/assets/stage-boot.js)), bütçe, yedek |
+| [`webgl.md`](skills/premium-ui/references/webgl.md) | İsteğe bağlı 3D katmanı: ürünün gerçeğinden sahne çıkarma, fotoğraf gibi ışık, bütçe, yedek |
 | [`redesign.md`](skills/premium-ui/references/redesign.md) | Var olan bir ekranı yeniden tasarlamak: önce bakıp derinliğe karar verme (baştan / rötuş / dokunma), asla değişmeyecekler, önce/sonra envanter karşılaştırması, düzeltme sırası, `verify.js` uyarıları için gerekçeli muafiyet |
-| [`component-craft.md`](skills/premium-ui/references/component-craft.md) | Tek bileşen ailesi istendiğinde: kapsam kuralları, durum matrisi, varyantlar; input, select, checkbox, buton, tablo tarifleri; form akışı, doğru kontrolü seçme, dialog ve menüler; yazarak aranan hazır liste ([`combobox.js`](skills/premium-ui/assets/combobox.js)); telefon, IBAN, T.C. kimlik, vergi no, tarih ve tutar alanları ([`tr-fields.js`](skills/premium-ui/assets/tr-fields.js)) |
-| [`recipes.md`](skills/premium-ui/references/recipes.md) | Denenmiş, kütüphanesiz sayfa parçaları: fiyat tablosu, gün ve saat seçimi, otel ve kiralama için tarih aralığı ([`date-range.js`](skills/premium-ui/assets/date-range.js)), giriş ekranı, ürün filtreleme ([`filter.js`](skills/premium-ui/assets/filter.js)), fotoğraf yükleme ([`upload.js`](skills/premium-ui/assets/upload.js)), sitenin gönderdiği e-postalar ([`email.html`](skills/premium-ui/assets/email.html)), önce/sonra görselleri ([`before-after.html`](skills/premium-ui/assets/before-after.html)), açılır kutu (SSS); diğer hazır kodların nerede olduğu |
+| [`component-craft.md`](skills/premium-ui/references/component-craft.md) | Tek bileşen ailesi istendiğinde: kapsam kuralları, durum matrisi, varyantlar; input, select, checkbox, buton, tablo tarifleri; form akışı, doğru kontrolü seçme, dialog ve menüler |
+| [`recipes.md`](skills/premium-ui/references/recipes.md) | Denenmiş, kütüphanesiz sayfa parçaları: fiyat tablosu, randevu, giriş ekranı, filtreleme, fotoğraf yükleme, sohbet, iletişim, çok dilli site, hata sayfaları, galeri ve diğerleri |
 | [`visual-critique.md`](skills/premium-ui/references/visual-critique.md) | Panoyu ve her bölümü kullanıcıdan önce görmek: ekran görüntüsü, altı soru, düzelt ve tekrar çek |
 | [`human-look.md`](skills/premium-ui/references/human-look.md) | Yapay zekâ yapımı gibi durmaması için son geçiş: işletmenin kendi gerçeklerini sayfaya koyan sekiz adım, 119 sayfada ölçülmüş izler |
 | [`learning.md`](skills/premium-ui/references/learning.md) | Oturumlar arası hafıza: neyin hatırlanacağı, ne zaman kaydedileceği, kuralların nasıl çıkarılacağı |
@@ -253,6 +253,27 @@ ulaşabilir:
 | [`scripts/check-fonts.py`](skills/premium-ui/scripts/check-fonts.py) | Seçilen Google Fonts yazı tiplerinde Türkçe karakterlerin (ğ ş ı İ…) gerçekten olup olmadığını ve işaretinin çizilip çizilmediğini kontrol eder; `--save` dosyaları projeye indirir |
 | [`scripts/learn.py`](skills/premium-ui/scripts/learn.py) | Hafıza: başta `recall`, oturum sırasında `board` / `choice` / `feedback` / `issue`, sonda `lesson`; `share` ile onaylı, anonim paylaşım |
 | [`tools/collect-lessons.py`](tools/collect-lessons.py) | Bakımcı için: kullanıcıların paylaştığı `[öğrenilenler]` issue'larını toplar, skill'e eklenecekleri önerir |
+
+### Hazır parçalar
+
+Projeye kopyalanıp kullanılan, kütüphane istemeyen dosyalar. Hepsi gerçek
+tarayıcıda klavye ve fareyle sınanır; JavaScript yoksa sayfa yine çalışır.
+
+| Dosya | Ne yapar |
+| --- | --- |
+| [`combobox.js`](skills/premium-ui/assets/combobox.js) | Uzun listede yazarak arama: "sir" yazınca Şırnak'ı bulur |
+| [`tr-fields.js`](skills/premium-ui/assets/tr-fields.js) | Telefon, IBAN, T.C. kimlik, vergi no, tarih, tutar: her yazılışı kabul eder, hatayı tam söyler |
+| [`date-range.js`](skills/premium-ui/assets/date-range.js) | Otel geceleri ve kiralama günleri: dolu günler, en az gece |
+| [`filter.js`](skills/premium-ui/assets/filter.js) | Ürün filtreleme: her seçenekte kaç ürün kalacağı, boş sonuçta çıkış yolu |
+| [`upload.js`](skills/premium-ui/assets/upload.js) | Fotoğraf yükleme: seçme, bırakma, yapıştırma, önizleme |
+| [`table.js`](skills/premium-ui/assets/table.js) | Panel tablosu: Türkçe sıralama, toplu seçim |
+| [`reorder.js`](skills/premium-ui/assets/reorder.js) | Sürükleyerek, ok tuşuyla ya da numara seçerek sıralama |
+| [`chart.js`](skills/premium-ui/assets/chart.js) | Çizgi ve çubuk grafik: eksik gün boşluk, bitmeyen gün ayrı |
+| [`before-after.html`](skills/premium-ui/assets/before-after.html) | Önce/sonra fotoğraf karşılaştırma |
+| [`email.html`](skills/premium-ui/assets/email.html) | Sipariş, randevu, şifre e-postası iskeleti |
+| [`ink.mjs`](skills/premium-ui/assets/ink.mjs) | Fotoğraf yokken çizim: gravür, yarım ton, halı düğümü, örgü, çini, teknik çizim |
+| [`stage.js`](skills/premium-ui/assets/stage.js), [`stage-boot.js`](skills/premium-ui/assets/stage-boot.js) | Tek 3D sahne için three.js altyapısı (three.js ister) |
+| [`pieces.css`](skills/premium-ui/assets/pieces.css) | Parçaların başlangıç görünümü: projenin renkleriyle, koyu tema dahil |
 
 ## İlkeler
 
