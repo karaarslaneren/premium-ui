@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Düzeltildi (`verify.js`, `probe.mjs`):** tıklamayı geçiren
+  (`pointer-events: none`) sahne, fotoğraf ve renk katmanları görülmüyor,
+  üstlerindeki yazı sayfa rengine göre yargılanıyordu. Okunan yazı hata,
+  okunmayan yazı geçer sayılabiliyordu.
 - **3D rehberi yeniden yazıldı (`webgl.md`).** Sahne artık ürünün ölçülebilir
   bir gerçeğinden çıkıyor (kuyudan gelen kayanın kırıkları, kapıyı tutan
   parçalar, odaya giren güneş); parçacık bulutu ve parlak damla gerekçe

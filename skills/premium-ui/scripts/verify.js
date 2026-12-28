@@ -182,6 +182,10 @@
   // 3. Text contrast (WCAG AA: 4.5, large text 3)
   {
     const items = []; let checked = 0, skipped = 0;
+    // Hit testing skips pointer-events: none, which is how a canvas, photo or tint behind text is
+    // usually set: without this the text is judged against the page colour instead.
+    const hit = new CSSStyleSheet(); hit.replaceSync('*, ::before, ::after { pointer-events: auto !important }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, hit];
     const effectiveOpacity = (el) => { let o = 1; for (let p = el; p && p.nodeType === 1; p = parentOf(p)) o *= +getComputedStyle(p).opacity; return o; };
     const MEDIA = new Set(['CANVAS', 'VIDEO', 'IMG', 'IFRAME', 'svg', 'PICTURE']);
     // Layers painted behind the text: what is really under its centre when it is
@@ -193,7 +197,7 @@
       const onScreen = cx >= 0 && cy >= 0 && cx < innerWidth && cy < innerHeight;
       let stack = [];
       if (onScreen) {
-        const all = el.getRootNode().elementsFromPoint(cx, cy); const i = all.indexOf(el);
+        const all = el.getRootNode().elementsFromPoint(cx, cy).filter((p) => p === el || effectiveOpacity(p) > 0.02); const i = all.indexOf(el);
         // Covered by another layer with its own text or an opaque fill (e.g. a duplicate
         // heading used for an effect): what the reader sees isn't this element.
         const hasText = (p) => [...p.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
@@ -289,6 +293,7 @@
       }
     }
     scrollTo({ left: sx, top: sy, behavior: 'instant' });
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((x) => x !== hit);
     if (window.__PUI_PROBE) report.contrastProbe = probe;
     add('contrast', items.length ? 'fail' : 'pass', items, `${checked} text elements checked, ${skipped} skipped (image/gradient/media behind, gradient text, opacity < 1, or off-screen with an unknown background — scroll and re-run, and check those by eye)`);
     if (window.__PUI_ALL) report.checks.contrast.all = items;
