@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni hazır parça: Türkçe form alanları (`assets/tr-fields.js`).** Telefon,
+  IBAN, T.C. kimlik no, vergi no, tarih ve tutar her yazılışıyla kabul edilir,
+  alandan çıkınca düzeltilir, hata tam olarak söylenir ("Şubat 2026 28 gün.").
 - **Yeni hazır parça: tablo (`assets/table.js`).** Türkçe sıralama, boş hücreler
   her zaman sonda, Shift ile aralık seçme, "süzgece uyan 1.240 kaydın tümünü
   seç" ve toplu işlem çubuğu.

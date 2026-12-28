@@ -104,7 +104,9 @@ Three colour swaps of one input are one variant. Vary on these axes:
   leading zeros and mishandle "1.249,90".
 - **Accept, then tidy:** take any spacing, `0555…` or `+90 555…`; format on
   blur (`+90 5xx xxx xx xx`, IBAN `TR` + groups of four, `GG.AA.YYYY`).
-  Never block paste. Live masks break the caret and autofill.
+  Never block paste. Live masks break the caret and autofill. For Turkish forms
+  `assets/tr-fields.js` does it: phone, IBAN, T.C. kimlik, vergi no, date and money, with
+  checksums and messages that name the mistake.
 - Show a count when there is a limit (`32/160`). Textareas grow: `field-sizing: content; min-height: 3lh; max-height: 12lh`
   (all engines since June 2026).
 

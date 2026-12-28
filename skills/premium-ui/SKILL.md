@@ -53,6 +53,7 @@ Bundled files:
 - `assets/stage.js`, `assets/stage-boot.js` — tested three.js harness for one still-life scene: soft shadows, sleeps when settled, sheds load, shoots its own fallback image. For `webgl.md` §2.
 - `assets/combobox.js` — tested type-to-find list on top of a native `<select>` (`component-craft.md`, "Choosing the control").
 - `assets/chart.js` — a line or bar chart without a library: round axis, gaps, unfinished period, direct labels, table view, arrow keys (`panel-patterns.md` §7).
+- `assets/tr-fields.js` — Turkish form fields: tidies and checks phone, IBAN, T.C. kimlik no, vergi no, date and money, in the page or on the server (`component-craft.md`, "Text input recipe").
 - `assets/table.js` — sorting (Turkish order, empty cells last) and bulk selection (Shift range, all matching rows) for a real `<table>` (`panel-patterns.md` §8).
 - `assets/reorder.js` — tested reordering of a list by drag, arrow keys or a "Sıra" select, for `interaction.md` §3.
 - `assets/filter.js`, `assets/upload.js` — tested behaviour for the filtered list and the photo upload in `recipes.md`.
