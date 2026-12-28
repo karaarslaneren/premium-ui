@@ -58,6 +58,17 @@ then by size, and lines sit as close as their marks allow, so only a Ş over a �
 make a word about 1,5 em tall: size it from its ink. On a phone turn a short word 90° rather
 than shrink it. It is a gimmick if removing the drawing changes nothing in what the word says.
 
+**Woven, knitted, tiled** (`weave(ctx, { cols, rows, cell, color, shape })`): `color(i, j)` returns
+the thread of one cell, so a motif is a rule or a small array, and `null` leaves a gap: a hole, a
+row not made yet. `shape` is `knot`, `knit` or `tile`. The cell count is real: knots per cm², tiles
+per m². Cells ≥ 8 CSS px, or it turns into pixel art; draw at the device's pixel ratio. For a page,
+render it once to WebP; keep it live only where the visitor changes the count.
+
+```js
+const motif = ['..a..', '.aba.', 'ab.ba', '.aba.', '..a..'], ink = { '.': '#f1e7d2', a: '#8c2f27', b: '#23456b' };
+weave(ctx, { cols: 60, rows: 24, cell: 14 * devicePixelRatio, shape: 'knit', color: (i, j) => ink[motif[j % 5][i % 5]] });
+```
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

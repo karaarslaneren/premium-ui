@@ -112,3 +112,33 @@ export function fitBlock(box, { min = 62, max = 125, gap = 0.05 } = {}) {
   }
   box.style.height = y + 'px'; return rows.map((r) => [r.el.textContent, r.st, Math.round(r.fs)]);
 }
+
+// 7. WOVEN GRID on Canvas 2D: one cell = one knot, stitch or tile. color(i, j) → '#rrggbb', or null for a gap (missing knot).
+// shape: 'knot' (back of a rug, two lobes) · 'knit' (V stitch) · 'tile' (glazed, with grout). Give cell in device pixels.
+// Two things keep it from looking like pixel art: `batch`, rows from slightly different dye lots, and `uneven`, each cell a shade off.
+export function weave(ctx, { x = 0, y = 0, cols, rows, cell, color, shape = 'knot', batch = 1, uneven = 1, seed = 1 }) {
+  const w = Math.ceil(cell), sprites = new Map(), hash = (i, j) => { let h = Math.imul(i + 911, 374761393) ^ Math.imul(j + 577, 668265263) ^ Math.imul(seed, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const mix = (hex, k) => `rgb(${[1, 3, 5].map((p) => { const v = parseInt(hex.slice(p, p + 2), 16); return Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); }).join()})`;
+  const sprite = (hex, lv) => {
+    const key = hex + lv; if (sprites.has(key)) return sprites.get(key);
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: w }), g = c.getContext('2d'), d = (lv - 3) * 0.03;
+    const fill = (top, mid, low) => { const gr = g.createLinearGradient(0, 0, 0, w); gr.addColorStop(0, mix(hex, top + d)); gr.addColorStop(0.45, mix(hex, mid + d)); gr.addColorStop(1, mix(hex, low + d)); return gr; };
+    g.fillStyle = shape === 'tile' ? '#d9d4c7' : mix(hex, -0.42); g.fillRect(0, 0, w, w); // the shade between threads, or grout
+    if (shape === 'tile') { g.fillStyle = fill(0.1, 0, -0.08); g.beginPath(); g.roundRect(w * 0.04, w * 0.04, w * 0.92, w * 0.92, w * 0.06); g.fill(); g.fillStyle = 'rgb(255 255 255 / .22)'; g.fillRect(w * 0.12, w * 0.1, w * 0.5, Math.max(1, w * 0.05)); }
+    else for (const s of [0, 1]) {
+      g.save(); g.fillStyle = fill(0.16, 0, -0.24);
+      if (shape === 'knit') { g.translate(w * (s ? 0.73 : 0.27), w / 2); g.rotate(s ? 0.42 : -0.42); g.beginPath(); g.ellipse(0, 0, w * 0.2, w * 0.56, 0, 0, 7); g.fill(); }
+      else { g.beginPath(); g.roundRect(w * (0.04 + s * 0.48), w * 0.05, w * 0.44, w * 0.86, w * 0.2); g.fill(); }
+      g.restore();
+    }
+    sprites.set(key, c); return c;
+  };
+  for (let j = 0; j < rows; j++) {
+    const lot = batch * (1.3 * Math.sin(j * 0.53 + seed) + 1.1 * Math.sin(j * 0.19 + 2));
+    for (let i = 0; i < cols; i++) {
+      const hex = color(i, j); if (!hex) continue;
+      const lv = Math.max(0, Math.min(6, Math.round(3 + lot + (hash(i, j) - 0.5) * 2.4 * uneven)));
+      ctx.drawImage(sprite(hex, lv), x + i * cell, y + j * cell, cell + 0.5, cell + 0.5); // the half pixel closes seams
+    }
+  }
+}

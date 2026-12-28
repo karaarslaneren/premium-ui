@@ -51,7 +51,7 @@ Bundled files:
 - `assets/stage.js`, `assets/stage-boot.js` — tested three.js harness for one still-life scene: soft shadows, sleeps when settled, sheds load, shoots its own fallback image. For `webgl.md` §2.
 - `assets/filter.js`, `assets/upload.js` — tested behaviour for the filtered list and the photo upload in `recipes.md`.
 - `assets/email.html` — transactional e-mail skeleton for `recipes.md`.
-- `assets/ink.mjs` — tested drawing functions (engraved solids, halftone plates, hatch, dimension lines, Turkish capitals fitted like wood type) for `drawing.md`.
+- `assets/ink.mjs` — tested drawing functions (engraved solids, halftone plates, woven, knitted and tiled grids, hatch, dimension lines, Turkish capitals fitted like wood type) for `drawing.md`.
 - `scripts/verify.js` — the page audit run in step 6 (now with lab performance: LCP, CLS, weight, long frames).
 - `scripts/probe.mjs` — one command for all conditions (Node 22+): `verify.js` at 1440, 375 and 360×640, light, dark (system theme, or the site's own `.dark` / `data-theme` switch) and reduced motion (anything still moving, canvas and JS loops included), a Tab walk, text cut under wider spacing or unreadable on hover, blocks still blank after scrolling past them, what print and Windows contrast themes lose, and which text is missing without JavaScript. Reports only problems, with a first-screen PNG each.
 - `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them). `--contrast` measures text over images, gradients and video on real pixels.

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`ink.mjs` `weave`:** halı düğümü, örgü ilmeği ve çini çizen fonksiyon;
+  boş bırakılan hücre delik ya da henüz yapılmamış sıradır.
 - **Skill baştan sona sınandı:** yalnızca bu dosyaları okuyan yeni bir ajan bir
   site yaptı, takıldığı yerler düzeltildi. Tanıtım sayfası için hangi
   rehberlerin okunacağı yazıldı; "yazılı vazgeçiş" ile seviye kontrolü, ilk
