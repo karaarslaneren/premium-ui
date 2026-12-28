@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni hazır parça: tarih aralığı (`assets/date-range.js`).** Otel geceleri ve
+  kiralama günleri için tek takvim; dolu günler, en az gece sayısı, dolu
+  gecenin sabahı çıkış, ok tuşları. JavaScript yoksa iki tarih alanı kalır.
 - **`SKILL.md` dörtte bir kısaldı:** dosya listesi konuya göre gruplandı, her satır
   yalnızca o dosyanın ne zaman açılacağını söylüyor. Kapsam tablosuna "yapay
   zekâ yapmış gibi" ve tek sayfa parçası istekleri eklendi.

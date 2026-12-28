@@ -45,6 +45,11 @@ submit and "Saat, 14:30, radio" for screen readers come free.
   meanwhile, keep the form and show the nearest free times.
 - Far dates: a "Başka gün" field (`type="date"` with `min` / `max`) after the strip.
 
+**Hotel nights and rental days** (first day → last day): `assets/date-range.js` on two native date
+fields. One calendar, two clicks; a taken night can still be the morning of leaving; the reason is
+said when a range isn't possible ("14 Oca dolu, aralık onu geçemez."). Show the total beside it from
+the `range` event ("2 gece, ₺6.400"), and nearby free dates when the wanted ones are taken.
+
 ## Accordion (SSS, details)
 
 Use it for answers people pick from, never to hide what everyone needs (price,
