@@ -29,6 +29,8 @@ const tests = {
       const drag = async (dy) => { await mouse('mousePressed', 38, 40); for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', 38, 40 + dy * i / 6); await sleep(25); } };
       await drag(125); is('order changes while the row is held', await order(), '1203'); await key('Escape'); is('Escape restores', await order(), '0123'); await mouse('mouseReleased', 38, 165);
       await drag(125); await mouse('mouseReleased', 38, 165); is('drop keeps', await order(), '1203');
+      await b.run(`(() => { const h = document.querySelector('.tut'), at = (type, y) => h.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: 38, clientY: y, button: 0 })); h.setPointerCapture = () => {}; at('pointerdown', 40); at('pointermove', 165); at('pointerup', 165); })()`); is('a flick faster than one frame still counts', await order(), '2013');
+      await b.run('(() => { const l = document.querySelector("ol"); l.prepend(l.querySelector("[data-id=\\"1\\"]")); })()'); await sleep(250);
       await b.run('document.querySelector(".tut").focus()'); await key('ArrowDown'); is('arrow key moves', await order(), '2103'); is('focus stays on the row', await b.run('document.activeElement.closest("li")?.dataset.id'), '1');
       await b.run('document.querySelector("ol").append(document.querySelector("li"))'); await sleep(50); is('numbers follow a change from outside', await b.run('[...document.querySelectorAll("li select")].map((s) => s.value).join("")'), '1234');
     } },

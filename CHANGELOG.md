@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Düzeltildi (`reorder.js`):** çok hızlı sürüklenip bırakılan satır yerinde
+  kalıyordu; artık bırakılan yere gider.
 - **Yeni hazır parça: Türkçe form alanları (`assets/tr-fields.js`).** Telefon,
   IBAN, T.C. kimlik no, vergi no, tarih ve tutar her yazılışıyla kabul edilir,
   alandan çıkınca düzeltilir, hata tam olarak söylenir ("Şubat 2026 28 gün.").

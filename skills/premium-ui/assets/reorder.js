@@ -23,13 +23,15 @@ export function reorder(list) {
   const follow = () => { // the hand owns the row 1:1
     if (!g) return; g.row.style.transform = ''; const r = g.row.getBoundingClientRect(); g.row.style.transform = `translateY(${g.y - g.grip - r.top}px)`;
   };
-  const step = () => {
-    if (!g) return;
-    const edge = 70, v = g.y < edge ? g.y - edge : g.y > innerHeight - edge ? g.y - innerHeight + edge : 0; if (v) scrollBy(0, v / 5); // near the screen's edge the page comes along
+  const settle = () => { // put the row where the hand is
     const mid = g.y - g.grip + g.row.offsetHeight / 2, others = rows().filter((r) => r !== g.row);
     const i = others.filter((r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2 < mid; }).length;
     if (i !== rows().indexOf(g.row)) { place(g.row, i, g.row); number(); tell('reorder:move', g.row.dataset.id, g.from); }
-    follow(); g.raf = requestAnimationFrame(step);
+  };
+  const step = () => {
+    if (!g) return;
+    const edge = 70, v = g.y < edge ? g.y - edge : g.y > innerHeight - edge ? g.y - innerHeight + edge : 0; if (v) scrollBy(0, v / 5); // near the screen's edge the page comes along
+    settle(); follow(); g.raf = requestAnimationFrame(step);
   };
   const drop = (keep) => {
     if (!g) return; const { row, from, raf } = g; cancelAnimationFrame(raf); g = null; row.style.transform = ''; row.classList.remove('tasinan');
@@ -41,7 +43,7 @@ export function reorder(list) {
     row.classList.add('tasinan'); g.raf = requestAnimationFrame(step);
   });
   list.addEventListener('pointermove', (e) => { if (g?.id === e.pointerId) g.y = e.clientY; });
-  list.addEventListener('pointerup', (e) => { if (g?.id === e.pointerId) { g.y = e.clientY; drop(true); } });
+  list.addEventListener('pointerup', (e) => { if (g?.id === e.pointerId) { g.y = e.clientY; settle(); drop(true); } }); // a quick flick ends before the next frame
   list.addEventListener('pointercancel', (e) => { if (g?.id === e.pointerId) drop(false); });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && g) { e.preventDefault(); return drop(false); }
