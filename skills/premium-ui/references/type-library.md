@@ -290,10 +290,9 @@ and the missing weight or letters.
 - **Drawn wrong: PT Sans and PT Serif print ₽ (rouble), Schibsted Grotesk prints ₤.** On a page with
   prices take the sign from another face, or write "7.158.000 TL":
 
-  ```css
-  @font-face { font-family: "Lira"; src: url("fonts/lira.woff2") format("woff2"); unicode-range: U+20BA; } /* any face whose ₺ is right, same weight */
-  .price { font-family: "Lira", "Schibsted Grotesk", sans-serif; }
-  ```
+  `check-fonts.py --lira fonts "Familjen Grotesk:wght@400;700"` saves that one sign (under 1 KB a
+  weight) and prints the rule; then `font-family: "Lira", "Schibsted Grotesk", sans-serif`. Choose a
+  lender of the same build and weight.
 - **Missing in 60 of 126** ("no ₺"; Jost, Outfit, Geist, Figtree, Urbanist, Bebas Neue, Space Mono
   among them). The system lends one, usually close enough. Look at the largest price at 200 %; if weight
   or height jumps, do the same as above.

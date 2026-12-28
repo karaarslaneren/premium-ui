@@ -5,6 +5,7 @@ Usage:
     python3 check-fonts.py "Family One" "Family Two" [--chars "ğĞşŞıİçÇöÖüÜ"]
     python3 check-fonts.py --fallback "Family One:wght@400;700" [--serif]
     python3 check-fonts.py --save public/fonts "Family One:wght@400;700"
+    python3 check-fonts.py --lira public/fonts "Archivo:wght@700"
 
 --fallback prints an @font-face that makes Arial (Times New Roman with --serif)
 take the same room as the web font, so the text doesn't jump when it arrives.
@@ -13,6 +14,9 @@ a missing bold fallback shows up thin. Needs fonttools and brotli.
 
 --save downloads the woff2 files (latin and latin-ext) into a folder and prints the
 @font-face rules for them, for pages without a build step. No CDN, no late faces.
+
+--lira saves only the lira sign of a face that draws it right (~1 KB) and prints the
+rule that lends it to a face that doesn't (type-library.md, "The lira sign").
 
 Downloads the family's CSS from fonts.googleapis.com, reads every font file's
 character map (needs `fonttools` and `brotli`), and prints one line per family:
@@ -48,6 +52,8 @@ def get(url):
                 raise
 
 
+# ₺ drawn as another currency, seen by eye
+LIRA_WRONG = {"PT Sans": "₽", "PT Serif": "₽", "Schibsted Grotesk": "₤"}
 # Letter → its bare form
 BARE = {"ğ": "g", "Ğ": "G", "ş": "s", "Ş": "S", "İ": "I", "ç": "c", "Ç": "C", "ö": "o", "Ö": "O", "ü": "u", "Ü": "U"}
 
@@ -107,7 +113,7 @@ def check(family, chars, TTFont):
     if "₺" not in chars and ord("₺") not in cps:
         note = " (no ₺)"
     elif strokes.get("₺"):  # the same outline as another currency, or known by eye (type-library.md)
-        twin = next((c for c in "₽₤£" if strokes.get(c) == strokes["₺"]), {"PT Sans": "₽", "Schibsted Grotesk": "₤"}.get(family))
+        twin = next((c for c in "₽₤£" if strokes.get(c) == strokes["₺"]), LIRA_WRONG.get(family))
         note = f" (₺ drawn as {twin})" if twin else ""
     return f"{family}: {', '.join(problems) or 'OK'}{note}", not problems
 
@@ -144,6 +150,26 @@ def save(spec, folder):
             total += len(data)
         out.append(block.replace(m[1], f"{folder.name}/{seen[m[1]]}"))
     return "\n".join(out) + f"\n/* {family}: {len(seen)} files, {total / 1024:.0f} KB in {folder}. Paths are relative to a page beside that folder. */"
+
+
+def lira(spec, folder, TTFont):
+    """One glyph, ₺, from a face that has it, as a face of its own."""
+    family, wanted = weights(spec)
+    out = []
+    folder.mkdir(parents=True, exist_ok=True)
+    for w in wanted:
+        try:
+            css = get(f"https://fonts.googleapis.com/css2?family={urllib.parse.quote_plus(family)}:wght@{w}&text=%E2%82%BA").decode()
+            data = get(re.search(r"url\((https://[^)]+)\)", css)[1])
+        except urllib.error.HTTPError:  # Google refuses a file for a glyph the face doesn't have
+            return f"{family} {w}: no ₺ in it (or no such family or weight), take another face"
+        if ord("₺") not in TTFont(io.BytesIO(data)).getBestCmap() or family in LIRA_WRONG:
+            return f"{family}: no usable ₺, take another face"
+        kind = "woff2" if data[:4] == b"wOF2" else "ttf"
+        name = f"lira-{w}.{kind}"
+        (folder / name).write_bytes(data)
+        out.append(f'@font-face {{ font-family: "Lira"; font-weight: {w}; font-display: swap; src: url({folder.name}/{name}) format("{"woff2" if kind == "woff2" else "truetype"}"); unicode-range: U+20BA; }}')
+    return "\n".join(out) + '\n/* put it first where prices are: font-family: "Lira", "Your Face", sans-serif; */'
 
 
 def fallback(family, weight, TTFont):
@@ -199,6 +225,14 @@ def main(argv):
             except urllib.error.HTTPError:
                 print(f"{spec}: NOT FOUND (family name, or a weight it doesn't have)")
                 return 1
+        return 0
+
+    if "--lira" in argv:
+        if TTFont is None:
+            return 2
+        i = argv.index("--lira")
+        for spec in argv[:i] + argv[i + 2:]:
+            print(lira(spec, Path(argv[i + 1]), TTFont))
         return 0
 
     if "--fallback" in argv:

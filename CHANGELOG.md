@@ -27,7 +27,8 @@
 
 - **₺ işareti denetleniyor.** PT Sans ve PT Serif ₺ yerine ruble (₽), Schibsted
   Grotesk ₤ basıyor; `check-fonts.py` ve `verify.js` artık söylüyor. Listedeki
-  126 yazı tipinin 60'ında işaret hiç yok; çözümü `type-library.md`'de.
+  126 yazı tipinin 60'ında işaret hiç yok. `check-fonts.py --lira` yalnızca doğru
+  çizilmiş ₺'yi başka bir yazı tipinden alır (1 KB'den küçük).
 - **Yeni `scripts/neighbours.mjs`.** Rakip sitelerin ilk ekranlarını tek görüntüde
   toplar; fiyat, saat, telefon, sayaç, açılır pencere gibi şeylerin kaçında
   olduğunu sayar. Sektör rehberi olmayan işlerde kalabalıktan ayrılmak için.

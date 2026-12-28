@@ -71,7 +71,7 @@ Scripts (Node 22+ and Chrome for the `.mjs` ones):
 - `scripts/scenes.mjs` — screenshots while scrolling, for pinned pages; `--contrast` measures text over pictures.
 - `scripts/compare.mjs` — are two directions really different? Before showing a board.
 - `scripts/check-fonts.py` — do the faces have Turkish letters? Before a face goes on a board. `--fallback` stops the text jump,
-  `--save` downloads the files.
+  `--save` downloads the files, `--lira` lends a right ₺.
 - `scripts/neighbours.mjs` — a trade's first screens on one sheet, and what none of them says (`direction-finding.md` §1).
 - `scripts/study.js` — measures a reference site (step 2). `scripts/stretch.js` — will the layout survive longer words and right to left?
 - `scripts/inventory.js` — what did the redesign lose (`redesign.md` §3)? `scripts/story.mjs` — before → after video (§6).
