@@ -235,8 +235,9 @@ Give each transition a meaning: the clicked card's image *becomes* the
 detail hero; a tab's content slides in the direction of the tab. No
 cross-fade-everything.
 
-**It is a snapshot, so it can't be interrupted.** Clicks don't reach the page
-while it runs, and starting another one skips the first to its end. Keep it
+**It is a snapshot, so it can't be reversed halfway.** By default clicks don't reach
+the page while it runs (`interaction.md` §4 has the two lines that let them through),
+and starting another one skips the first to its end. Keep it
 at `--dur-ui` or less, and never use it for something people flip back and
 forth quickly or drag.
 

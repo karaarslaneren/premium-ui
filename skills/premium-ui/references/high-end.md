@@ -139,7 +139,8 @@ explore, instead of a stat card:
   `setInterval` guess is an invented claim.
 
 One or two of these per page. Each must use real data from the project and
-work with keyboard and touch.
+work with keyboard and touch. How to build one, and the test that tells an
+explanation from a trick: `interaction.md`.
 
 ## 5. Interface chrome that shows care
 

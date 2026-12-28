@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **Yeni rehber: `interaction.md`.** Dokununca ürünün kuralını anlatan
+  etkileşim ile yalnızca numara olanı ayıran sınama; sayfanın kendisinin küçük
+  bir araç olması, sonucun sürüklerken görünmesi, üç yolla sıralama,
+  tıklanan satırın sonraki sayfaya dönüşmesi.
+- **Düzeltildi (`motion-engine.md` §6):** sayfa geçişi sürerken yapılan hızlı
+  ikinci tıklama kayboluyordu; iki satırlık çözümü eklendi ve sınandı.
+
 - **Yeni rehber: `panel-shapes.md`.** Panel kimliğini kabuğundan değil, o işin
   kendi kaydından alır: karşılıklı iki defter, her işin üstünde diş şeması,
   kafeslerin denizdeki planı. Üç çalışan panelden çıkan ölçülü tarifler:
