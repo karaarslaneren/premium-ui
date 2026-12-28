@@ -46,7 +46,8 @@ Dragging a delivery stop recalculates every arrival and names the late ones *whi
 - Reserve space for the longest result sentence, or the list shifts under the finger.
 - Check: read the result before `pointerup`. It must already differ.
 
-**Reordering needs three routes:** drag on a handle, arrow keys on that handle, a "Sıra" select in
+**Reordering needs three routes** (tested code: `assets/reorder.js`; its `reorder:move` event is where
+the consequence is recalculated): drag on a handle, arrow keys on that handle, a "Sıra" select in
 each row (also the route without JavaScript: when two rows claim "1", the changed one wins). `Esc`
 and `pointercancel` restore the order. `touch-action: none` on the handle only.
 

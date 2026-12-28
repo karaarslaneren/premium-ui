@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni hazır parça: sıralama (`assets/reorder.js`).** Satırlar sürükleyerek,
+  ok tuşlarıyla ya da sıra numarası seçerek taşınır; sonuç daha bırakmadan
+  hesaplanabilir, `Esc` eski sırayı geri getirir.
 - **Yeni hazır parça: yazarak aranan liste (`assets/combobox.js`).** Sıradan
   `<select>`'in üstüne kurulur; "sir" yazınca Şırnak'ı bulur, ok tuşları,
   Enter ve Esc çalışır, JavaScript yoksa normal liste kalır.
