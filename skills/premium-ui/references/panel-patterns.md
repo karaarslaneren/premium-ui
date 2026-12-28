@@ -309,6 +309,29 @@ opened one by one: two-line rows. Never a label–value card per row.
   win silently.
 - Work over ~10s runs in the background with real progress.
 
+## 12b. Notifications
+
+Sort every event by what it asks, before drawing a bell:
+
+| The event | Where it shows |
+| --- | --- |
+| Someone must act now, and waiting costs money or safety | a bar on every screen until handled, plus phone or SMS for whoever is on duty |
+| Someone must act today | the overview and the queue it belongs to, with a count in the nav |
+| Good to know | the list behind the bell |
+| The user's own action worked | a toast, never the list |
+| Routine and expected ("Yedek alındı") | the log only; its *absence* is the event |
+
+- **The count is work, not news:** it falls when the job is done, not when the list is opened. An
+  item another colleague handled leaves everyone's list, or says who took it.
+- One line says who, what and which record, and the click opens that record at the right place:
+  "Ece, 4821'in adresini değiştirdi". Never "Yeni bir güncelleme var".
+- **Merge repeats:** "Stok 38 üründe eşitlenemedi, 14:02'den beri", not 38 lines; it closes itself
+  when the cause is gone ("14:20'de düzeldi").
+- Settings per event and channel, in the words above, with sane defaults by role. The first row
+  can't be switched off, only handed to someone.
+- Ask for browser permission after the user turns something on, never on load.
+- Check: replay one real busy day. Over ~10 interruptions for one person means the sorting is wrong.
+
 ## 13. Roles and tenant scope
 
 | Case | Show |

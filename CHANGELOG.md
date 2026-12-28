@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Panelde bildirimler (`panel-patterns.md` §12b).** Hangi olay kullanıcıyı
+  böler, hangisi listede bekler, hangisi yalnızca kayda geçer; sayaç haberi
+  değil yapılacak işi sayar, tekrar eden olaylar tek satırda birleşir.
 - **Yeni tarif: sitenin gönderdiği e-postalar (`recipes.md`,
   `assets/email.html`).** Sipariş, randevu, şifre e-postaları için sade iskelet,
   açık ve koyu; konu satırı, resimsiz okunma ve yanıtlanabilir adres kuralları.
