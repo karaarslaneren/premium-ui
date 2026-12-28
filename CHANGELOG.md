@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Telefonda tam ekran menü tarifi (`mobile.md` §6).** Yerleşik `<dialog>`
+  ile; klavye, `Esc`, sayfa içi bağlantı ve ekran genişleyince kapanma
+  denendi, eski tarayıcı yedeği var.
+
 - **Fiyat sayfası kuralları (`component-craft.md`, "Pricing").** Kart +
   tablo tekrarı yerine tek karşılaştırma tablosu; telefonda üç paket yan yana
   okunur (denemede sayfa 1.890 pikselden 963'e indi). KDV, dönem ve sınır

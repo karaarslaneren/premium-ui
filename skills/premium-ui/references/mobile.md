@@ -154,6 +154,35 @@ vv.addEventListener('resize', place); vv.addEventListener('scroll', place);
 A tab bar holds places, never actions. Back closes an open menu or sheet
 before it leaves the page.
 
+**Full-screen menu.** A native dialog: focus trap, `Esc` and focus back on the
+button come free. Hide `.open` where the wide nav shows. The word "Menü" beats
+three lines.
+
+```html
+<button class="open" commandfor="menu" command="show-modal">Menü</button> <!-- in the header, next to the wide nav -->
+<dialog id="menu" aria-label="Menü">
+  <button class="close" commandfor="menu" command="close">Kapat</button>
+  <nav aria-label="Ana menü"><a href="#dersler" aria-current="page">Dersler</a> …</nav>
+</dialog>
+<style>
+  #menu { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 16px 20px max(20px, env(safe-area-inset-bottom)); }
+  #menu nav { display: grid; align-content: end; height: calc(100% - 48px); } /* links by the thumb */
+  html:has(#menu[open]) { overflow: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    #menu { opacity: 0; transition: opacity 160ms ease-in, display 160ms allow-discrete, overlay 160ms allow-discrete; }
+    #menu[open] { opacity: 1; transition: opacity 240ms var(--ease); @starting-style { opacity: 0; } }
+  }
+</style>
+<script>
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) menu.close(); }); // "#dersler" would scroll behind the menu
+  matchMedia('(min-width: 761px)').addEventListener('change', (e) => { if (e.matches) menu.close(); });
+  if (!('commandForElement' in HTMLButtonElement.prototype)) { // before Chrome 135, Firefox 144, Safari 26.2
+    document.querySelector('.open').onclick = () => menu.showModal();
+    menu.querySelector('.close').onclick = () => menu.close();
+  }
+</script>
+```
+
 **Bottom sheet** (code: `motion-catalog.md`): a `<dialog>` + `showModal()`
 gives focus handling, `Esc`, an inert page behind and the top layer, so no
 transformed parent can trap it. Max height `85dvh`, bottom padding
