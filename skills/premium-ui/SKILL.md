@@ -39,12 +39,12 @@ screens use, `panel-shapes.md`, `direction-finding.md` §1–2a, `mobile.md` §1
 - `references/panel-patterns.md` — before any panel work. `references/panel-shapes.md` — drawing a ledger, pipeline or monitor.
 - `references/component-craft.md` — one component family; also form flow, choosing the control, overlays.
 - `references/recipes.md` — tested page pieces: pricing, booking, accordion, tabs, sign-in, filtered list, photo upload, toast,
-  consent bar, chat, e-mail, article, contact, languages, before/after, error pages, gallery. Before writing one by hand; open one section.
+  consent bar, chat, e-mails the site sends, article, contact, languages, before/after, error pages, gallery. Before writing one by hand; open one section.
 - `references/mobile.md` — the phone version of any page or panel.
 - `references/craft-baseline.md` — scales, accessibility, performance, states. `references/pitfalls.md` — before shipping.
 
 **Working method**
-- `references/stacks/<stack>.md` — **only** the project's own: `laravel-livewire.md`, `react-next.md` (Next.js, shadcn/ui),
+- `references/stacks/<stack>.md` — **only** the project's own: `laravel-livewire.md` (also plain Blade), `react-next.md` (Next.js, shadcn/ui),
   `vue-nuxt.md` (also Inertia + Vue). Anything else: the generic rules.
 - `references/learning.md` — the skill's memory. At the start of every session.
 - `references/prompt-template.md` — the brief to ask for when the user gives too little.
@@ -65,7 +65,7 @@ Scripts (Node 22+ and Chrome for the `.mjs` ones):
 - `scripts/compare.mjs` — are two directions really different? Before showing a board.
 - `scripts/check-fonts.py` — do the faces have Turkish letters? Before a face goes on a board. `--fallback` stops the text jump,
   `--save` downloads the files.
-- `scripts/study.js` — measures a reference site (step 2). `scripts/stretch.js` — will the layout survive another language?
+- `scripts/study.js` — measures a reference site (step 2). `scripts/stretch.js` — will the layout survive longer words and right to left?
 - `scripts/inventory.js` — what did the redesign lose (`redesign.md` §3)? `scripts/story.mjs` — before → after video (§6).
 - `scripts/snapshot.py` — screenshots and audit when there is no browser tool. `scripts/cdp.mjs` — shared Chrome code.
 - `scripts/learn.py` — `recall`, `board`, `choice`, `feedback`, `issue`, `lesson`, `share` (opt-in). Stored in `~/.claude/premium-ui/`.
@@ -87,6 +87,8 @@ Decide what was asked, and do only that:
 | an existing page or panel: "yeniden tasarla", "toparla", "polish", "daha profesyonel" | depth decided by looking | `redesign.md` §1 first (rebuild / polish / sound), record the keeps (§3), then steps 0–7 or only the fixes |
 | "panel", "dashboard" | app screens | steps 0–7, `panel-patterns.md` |
 | "şu bölüm", "hero'yu" | one section | skip the board unless no direction exists; build that section only |
+| "yapay zekâ yapmış gibi", "her yerde gördüğüm gibi" | a finished page | `human-look.md` and `visual-critique.md` §2b first; if it needs another composition, `redesign.md` |
+| one page piece: randevu, giriş, checkout, filtre, e-posta, dil seçimi, grafik | that piece, every state | no board: the section in `recipes.md` (checkout and forms: `component-craft.md` "Form flow"; chart, table: `panel-patterns.md` §7–8) plus the ready-made file, in the project's existing look |
 | "inputlar", "butonlar", "form alanları", "tablolar" | one component family | `component-craft.md` + component board; no sections, no footer, no layout changes |
 
 Never add sections, a footer treatment or page chrome the scope didn't ask

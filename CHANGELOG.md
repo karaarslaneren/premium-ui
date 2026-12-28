@@ -3,7 +3,8 @@
 ## Yayımlanmamış
 
 - **`SKILL.md` dörtte bir kısaldı:** dosya listesi konuya göre gruplandı, her satır
-  yalnızca o dosyanın ne zaman açılacağını söylüyor.
+  yalnızca o dosyanın ne zaman açılacağını söylüyor. Kapsam tablosuna "yapay
+  zekâ yapmış gibi" ve tek sayfa parçası istekleri eklendi.
 - **Düzeltildi (`reorder.js`):** çok hızlı sürüklenip bırakılan satır yerinde
   kalıyordu; artık bırakılan yere gider.
 - **Yeni hazır parça: Türkçe form alanları (`assets/tr-fields.js`).** Telefon,
