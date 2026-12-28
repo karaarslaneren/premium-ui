@@ -256,8 +256,9 @@ ulaşabilir:
 
 ### Hazır parçalar
 
-Projeye kopyalanıp kullanılan, kütüphane istemeyen dosyalar. Hepsi gerçek
-tarayıcıda klavye ve fareyle sınanır; JavaScript yoksa sayfa yine çalışır.
+Projeye kopyalanıp kullanılan dosyalar. Davranışları `tools/test-assets.mjs` ile
+gerçek tarayıcıda (Chrome) sınanır; 3D altyapısı elle denendi. Form parçaları
+JavaScript yokken sıradan form alanı olarak çalışır.
 
 | Dosya | Ne yapar |
 | --- | --- |
