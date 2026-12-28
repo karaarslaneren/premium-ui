@@ -18,5 +18,10 @@
   {"query": "explain how framer motion's layoutId works, I want to understand shared layout animations conceptually", "should_trigger": false},
   {"query": "convert this figma export (design.png) into a single html component exactly as drawn, pixel perfect", "should_trigger": false},
   {"query": "React Native uygulamamızın onboarding ekranlarına lottie animasyonu ekle", "should_trigger": false},
-  {"query": "write the copy for our landing page hero and features in Turkish — I'll do the design myself", "should_trigger": false}
+  {"query": "write the copy for our landing page hero and features in Turkish — I'll do the design myself", "should_trigger": false},
+  {"query": "sitemiz yapay zeka yapmış gibi duruyor, her yerde gördüğüm sayfalara benziyor. bizim atölyeye özel olsun, fotoğrafımız da yok", "should_trigger": true},
+  {"query": "giriş ekranımız ve müşteriye giden sipariş e-postası çok çirkin, ikisini de markaya uygun yap. blade kullanıyoruz", "should_trigger": true},
+  {"query": "randevu formunda gün ve saat seçimi telefonda çok kullanışsız, düzgün bir seçim ekranı tasarla", "should_trigger": true},
+  {"query": "sipariş onay e-postası müşterilere gitmiyor, queue'da takılıyor, düzelt", "should_trigger": false},
+  {"query": "login olurken 419 hatası alıyorum, csrf ile ilgili sanırım", "should_trigger": false}
 ]

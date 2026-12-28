@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Skill açıklaması 1.024 karakterin altına indi** ve yeni konuları anıyor: giriş
+  ekranı, randevu, filtre, e-posta, 3D, "yapay zekâ yapmış gibi duruyor".
 - **`tools/test-assets.mjs`:** bütün hazır parçaları gerçek tarayıcıda sınar.
 - **Yeni hazır parça: grafik (`assets/chart.js`).** Kütüphanesiz çizgi ve çubuk
   grafik: yuvarlak eksen, eksik günde boşluk, bitmeyen gün ayrı, geçen dönemle
