@@ -281,7 +281,8 @@ ulaşabilir:
 
 - Hazır parçaları (`assets/`), `verify.js`'i ya da `cdp.mjs`'i değiştirince
   `node tools/test-assets.mjs` çalıştırın: hepsini gerçek tarayıcıda, tuş ve
-  fareyle birkaç saniyede sınar.
+  fareyle birkaç saniyede sınar. Rehberleri değiştirince `python3 tools/test-guides.py`:
+  kod parçaları, dosya ve bölüm yönlendirmeleri sağlam mı bakar.
 - Test senaryoları `skills/premium-ui/evals/` altında (`claude plugin eval`
   formatında); tetiklenme sorguları
   [`evals/trigger-queries.json`](evals/trigger-queries.json) içinde.

@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Checks the guides themselves: every js and css block parses, every file and section they point to exists.
+
+    python3 tools/test-guides.py        needs Node for the js blocks; exit code 1 when something is broken
+"""
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKILL = ROOT / "skills" / "premium-ui"
+GUIDES = sorted(SKILL.rglob("*.md")) + [ROOT / "README.md"]
+MADE_LATER = {"story.html", "lessons.md", "waivers.json"}  # written by the scripts, not shipped
+TEXT = {p: p.read_text(encoding="utf-8") for p in GUIDES}
+HEADS = {p.name: set(re.findall(r"^#{2,3} (\d+[a-z]?)\.?\s", t, re.M)) for p, t in TEXT.items()}
+FILES = {p.name for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts}
+
+
+def line(text, pos):
+    return text.count("\n", 0, pos) + 1
+
+
+def js(job):
+    where, code = job
+    r = subprocess.run(["node", "--check", "--input-type=module"], input=code, capture_output=True, text=True)
+    return f"{where}: js: {next((l for l in r.stderr.splitlines() if 'Error' in l), 'does not parse')}" if r.returncode else None
+
+
+def main():
+    broken, scripts = [], []
+    for path, text in TEXT.items():
+        for m in re.finditer(r"^( *)```(js|css)\n(.*?)^\1```", text, re.S | re.M):
+            code, where = re.sub(f"^{m[1]}", "", m[3], flags=re.M), f"{path.name}:{line(text, m.start())}"
+            if m[2] == "js":
+                scripts.append((where, code))
+            else:
+                bare = re.sub(r'/\*.*?\*/|"[^"\n]*"', "", code, flags=re.S)
+                broken += [f"{where}: css: {a} and {b} don't pair up" for a, b in ("{}", "()") if bare.count(a) != bare.count(b)]
+        for m in re.finditer(r"`(?:[\w./-]*/)?([\w-]+\.md)`\)?,?\s*§\s*(\d+[a-z]?)(?:\s*[–-]\s*(\d+[a-z]?))?", text):
+            broken += [f"{path.name}:{line(text, m.start())}: {m[1]} has no §{n}" for n in (m[2], m[3]) if n and n not in HEADS.get(m[1], ())]
+        for m in re.finditer(r"`(?:references|assets|scripts|stacks|tools)/([\w./-]*?)([\w-]+\.(?:md|mjs|js|py|html))`|`([\w-]+\.md)`", text):
+            name = m[2] or m[3]
+            if name not in FILES and name not in MADE_LATER:
+                broken.append(f"{path.name}:{line(text, m.start())}: no file {name}")
+    index = TEXT[SKILL / "SKILL.md"]
+    broken += [f"SKILL.md doesn't mention {p.name}" for d in ("references", "assets", "scripts") for p in sorted((SKILL / d).iterdir()) if p.is_file() and p.name not in index]
+    with ThreadPoolExecutor(8) as pool:
+        broken += [b for b in pool.map(js, scripts) if b]
+    print("\n".join(broken) or f"all good: {len(GUIDES)} guides, {len(scripts)} js blocks")
+    return 1 if broken else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
