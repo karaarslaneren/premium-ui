@@ -2,11 +2,12 @@
 //   node neighbours.mjs <url> <url> … [--file urls.txt] [--out .premium-ui/neighbours] [--look "kahvaltı|check.?in"]
 // Opens each home page at 1440×900, writes DIR/sheet.png (all first screens on one sheet) and prints counts plus one line per site.
 // --look adds words of this trade to the count. 8 to 20 sites that compete for the same customer; one page each, no logins.
+// A first screen that is one flat colour gets five more seconds; if it is still blank it is listed apart, not counted.
 // Read the sheet yourself: the counts are pattern matches (a "price" may be a loan amount). The addresses stay out of the project's
 // files and out of this skill (don't commit DIR): what travels is the pattern, never the site. Node 22+, Chrome.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { browser } from './cdp.mjs';
+import { browser, decodePng, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const vals = new Set(args.flatMap((a, i) => (a.startsWith('--') ? [args[i + 1]] : []))), file = opt('file');
@@ -26,12 +27,16 @@ const READ = `(() => { const vh = innerHeight, vw = innerWidth, body = document.
   return { headline: (head?.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 80), face: head ? getComputedStyle(head).fontFamily.split(',')[0].replace(/"/g, '') : '', words: (body.match(/\\p{L}+/gu) || []).length, picture: +share.toFixed(2),
     has: { 'picture over most of the first screen': share > .6, 'box over the first screen (cookies, offer)': over, 'price, anywhere': price.test(body), 'price, first screen': price.test(top), 'opening hours, anywhere': hours.test(body), 'opening hours, first screen': hours.test(top), 'counters (years, clients…)': count.test(body),
       'phone to tap': !!document.querySelector('a[href^="tel:"]'), WhatsApp: !!document.querySelector('a[href*="wa.me"], a[href*="whatsapp"]'), 'map link': !!document.querySelector('a[href*="maps"], a[href*="goo.gl"], iframe[src*="maps"]'), 'form on the first screen': [...document.querySelectorAll('input:not([type=hidden]), select')].filter(first).length > 1${look ? `, ${JSON.stringify(look + ', anywhere')}: new RegExp(${JSON.stringify(look)}, 'i').test(body), ${JSON.stringify(look + ', first screen')}: new RegExp(${JSON.stringify(look)}, 'i').test(top)` : ''} } }; })()`;
+// How much of the screen below the header is one flat colour? Intro films and loaders leave it blank for a while.
+const flat = (png) => { const { px, bpp, width, height } = decodePng(png), by = new Map(); let n = 0;
+  for (let y = Math.round(height * 0.14); y < height; y += 9) for (let x = 4; x < width; x += 9) { const i = (y * width + x) * bpp, k = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | px[i + 2] >> 3; by.set(k, (by.get(k) || 0) + 1); n++; }
+  return Math.max(...by.values()) / n; };
 const rows = [], queue = urls.map((u, i) => [i + 1, u]);
 await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) {
   const [n, url] = queue.shift(), b = await browser(1440, 900);
   try {
-    await Promise.race([(async () => { await b.go(url, 2500); await b.settle(4000); const r = await b.run(READ), shot = await b.shot(); // Chrome's own error page and bot walls are not neighbours
-      if (!r || r.words < 25 || /^(chrome-error|about):/.test(await b.run('location.href'))) throw new Error('empty or blocked'); writeFileSync(join(out, `${n}.png`), shot); rows.push({ n, ...r }); })(), new Promise((_, no) => setTimeout(() => no(new Error('took too long')), 15000))]);
+    await Promise.race([(async () => { await b.go(url, 2500); await b.settle(4000); let shot = await b.shot(); for (let i = 0; i < 2 && flat(shot) > 0.97; i++) { await sleep(2500); shot = await b.shot(); } const r = await b.run(READ), blank = flat(shot) > 0.97; // Chrome's own error page and bot walls are not neighbours
+      if (!r || r.words < 8 || /^(chrome-error|about):/.test(await b.run('location.href'))) throw new Error('empty or blocked'); writeFileSync(join(out, `${n}.png`), shot); rows.push({ n, ...r, blank }); })(), new Promise((_, no) => setTimeout(() => no(new Error('took too long')), 19000))]);
   } catch (e) { rows.push({ n, error: e.message }); } finally { b.close(); }
   console.error(`${rows.length}/${urls.length}`);
 } }));
@@ -41,5 +46,5 @@ if (ok.length) { // one sheet, numbered, so the sameness is visible at a glance
   writeFileSync(join(out, 'sheet.html'), `<!doctype html><meta charset="utf-8"><style>body{margin:10px;display:grid;grid-template-columns:repeat(${cols},470px);gap:10px;font:700 14px system-ui;background:#fff}figure{margin:0;position:relative}img{width:470px;height:294px;display:block}b{position:absolute;left:6px;top:6px;background:#000;color:#fff;padding:2px 7px}</style>${ok.map((r) => `<figure><img src="${r.n}.png"><b>${r.n}</b></figure>`).join('')}`);
   await b.go(`file://${join(out, 'sheet.html')}`, 600); writeFileSync(join(out, 'sheet.png'), await b.shot()); b.close();
 }
-const counts = {}; for (const r of ok) for (const [k, v] of Object.entries(r.has)) counts[k] = (counts[k] || 0) + v;
-console.log(JSON.stringify({ measured: ok.length, failed: rows.filter((r) => r.error).map((r) => `${r.n}: ${r.error}`), counts, sites: ok.map(({ n, headline, face, words, picture }) => ({ n, headline, face, words, picture })), sheet: join(out, 'sheet.png'), next: 'open the sheet; then write: the shared look, the question nobody answers, what this business can say instead' }, null, 2));
+const drawn = ok.filter((r) => !r.blank), counts = {}; for (const r of drawn) for (const [k, v] of Object.entries(r.has)) counts[k] = (counts[k] || 0) + v;
+console.log(JSON.stringify({ measured: drawn.length, 'blank for 7 s or more (not counted)': ok.filter((r) => r.blank).map((r) => r.n), failed: rows.filter((r) => r.error).map((r) => `${r.n}: ${r.error}`), counts, sites: drawn.map(({ n, headline, face, words, picture }) => ({ n, headline, face, words, picture })), sheet: join(out, 'sheet.png'), next: 'open the sheet; then write: the shared look, the question nobody answers, what this business can say instead' }, null, 2));
