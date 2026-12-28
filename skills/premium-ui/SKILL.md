@@ -68,7 +68,8 @@ Bundled files:
 
 ## Workflow
 
-Before anything else, run `python3 scripts/learn.py recall --project <name>`
+Before anything else, run `python3 scripts/learn.py recall --project <name> --for "panel laravel stok"`
+(kind, stack, topic of this job)
 and apply what it returns (`references/learning.md` §1): lessons, faces and
 metaphors to avoid, this project's earlier boards and the user's words.
 

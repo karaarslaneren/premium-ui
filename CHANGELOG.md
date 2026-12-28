@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`learn.py recall --for`:** yapılan işe uymayan dersleri (başka altyapı, başka
+  sayfa türü) dışarıda bırakır, konuyla ilgili olanları başa alır.
 - **Skill panelle de sınandı:** yalnızca bu dosyaları okuyan yeni bir ajan bir
   kiralama paneli yaptı. Çıkan kurallar: satır kaynak değil bozulabilecek
   şeydir (verilen sözler), gece katlanır, "perşembeden pazara var mı?" sorusu

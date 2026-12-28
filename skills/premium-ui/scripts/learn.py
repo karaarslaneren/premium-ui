@@ -2,7 +2,7 @@
 """The skill's memory across sessions and projects.
 
 Usage:
-    python3 learn.py recall [--project NAME] [--boards 8]
+    python3 learn.py recall [--project NAME] [--boards 8] [--for "panel laravel stok"]
     python3 learn.py board <board.html> --project NAME
     python3 learn.py choice --project NAME --picked B [--text "user's words"]
     python3 learn.py feedback --project NAME --text "user's words"
@@ -305,9 +305,40 @@ def cmd_recall(a):
 
     # Last, because it is long: a cut-off view must not hide the parts above.
     if lessons:
+        body = re.sub(r"^# .*\n+(One line.*\n+)?", "", lessons).strip()
+        items = [l for l in body.splitlines() if l.startswith("- ")]
+        shown = relevant(items, a.job) if a.job else items
         print("## Lessons\n")
-        print(re.sub(r"^# .*\n+(One line.*\n+)?", "", lessons).strip() or "(none)")
+        print(("\n".join(shown) if a.job else body) or "(none)")
+        if len(shown) < len(items):
+            print(f"\n{len(items) - len(shown)} lessons about another stack or the other kind of page left out; without --for all are shown.")
         print()
+
+
+STACKS = {
+    "laravel": r"laravel|livewire|blade|\bflux\b|filament|wire:", "react": r"\breact\b|next\.js|shadcn", "vue": r"\bvue\b|nuxt",
+    "wordpress": r"wordpress|elementor", "html": r"(?!)"}  # plain HTML: every stack above is another one
+KINDS = {  # sure signs only: "row", "section" or "panel" alone turn up in both
+    "panel": r"dashboard|\bkpi\b|admin panel|yönetim panel|save bar|data table",
+    "site": r"\bhero|footer|slider|carousel|afiş|poster wall|homepage|anasayfa|giriş sahne"}
+
+
+def relevant(items, job):
+    """Lessons for this job: drops those that name only another stack or only the other kind of
+    page, and puts those sharing a word with the job first. Unsure means keep."""
+    words = [w for w in re.findall(r"\w{3,}", job.lower())]
+    keep = []
+    for line in items:
+        ok = True
+        for table in (STACKS, KINDS):
+            asked = [k for k in table if k in words]
+            named = [k for k, p in table.items() if re.search(p, line, re.I)]
+            if asked and named and not set(asked) & set(named):
+                ok = False
+        if ok:
+            keep.append(line)
+    topic = [w for w in words if w not in STACKS and w not in KINDS]
+    return sorted(keep, key=lambda l: -sum(w in l.lower() for w in topic))  # stable: file order otherwise
 
 
 # ---------- share ----------
@@ -449,6 +480,7 @@ def main(argv):
     p = argparse.ArgumentParser(description="premium-ui memory: what earlier sessions designed and learned.")
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("recall"); r.add_argument("--project"); r.add_argument("--boards", type=int, default=8)
+    r.add_argument("--for", dest="job", help="kind (panel, site), stack (laravel, react, vue, wordpress, html) and topic words")
     b = sub.add_parser("board"); b.add_argument("file"); b.add_argument("--project", required=True)
     c = sub.add_parser("choice"); c.add_argument("--project", required=True); c.add_argument("--picked", required=True); c.add_argument("--text")
     f = sub.add_parser("feedback"); f.add_argument("--project", required=True); f.add_argument("--text", required=True)

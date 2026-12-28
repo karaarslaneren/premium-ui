@@ -16,7 +16,7 @@ winners is the homogenisation `direction-finding.md` exists to prevent.
 Before step 0 (or step 3 when the direction is already fixed):
 
 ```bash
-python3 scripts/learn.py recall --project <name>
+python3 scripts/learn.py recall --project <name> --for "<panel or site> <stack> <topic words>"
 ```
 
 `<name>` is a stable project name: the `name` in `package.json` /
@@ -24,6 +24,8 @@ python3 scripts/learn.py recall --project <name>
 (`tarak-hali`). Use the same one all
 session. Then:
 
+- `--for` leaves out lessons that name only another stack or the other kind of page
+  (`panel html kiralama`, `site laravel randevu`). Leave it off when the job is both.
 - **Lessons** are rules. Follow them like `pitfalls.md`.
 - **This project** lists boards already shown here, the pick and the user's
   words. A new board here must not reuse those metaphors or faces (the
