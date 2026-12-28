@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **Sayıya göre doğru Türkçe ek (`copy.md` §7):** `ek('10:40', 'de')` → "10:40'ta",
+  `ek(1250, 'e')` → "1250'ye".
 - **Çok seçenekli ve ölçüye göre yapılan ürünler (`high-end.md`).** Her özellik
   ayrı soru olur, yapılmayan seçenek nedeniyle birlikte görünür kalır, telefonda
   seçerken küçük resim ve fiyat ekranda durur. Ölçüye göre işte de fiyat aralığı

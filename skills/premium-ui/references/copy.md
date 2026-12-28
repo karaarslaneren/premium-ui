@@ -122,8 +122,21 @@ sipariş yok. Mağazanı bağlayınca burada görünür."
   concatenate `{name}'nin`. Move the variable out of the inflected position:
   "Ayşe · 12 sipariş", "Müşteri: Ayşe".
 - **Suffix after a number** follows how it is read: 3'te, 5'te, 6'da, 9'da,
-  10'da, 40'ta, 60'ta, 70'te, 100'de; "%20'si" (sign first, no space), "14:30'da". For computed values use a
-  form with no suffix ("Kalan: 3 gün", "Saat 14:30").
+  10'da, 40'ta, 60'ta, 70'te, 100'de; "%20'si" (sign first, no space), "14:30'da". A template can't write one ending for all:
+  use a form without a suffix ("Kalan: 3 gün", "Saat 14:30"), or let the number choose:
+
+  ```js
+  // ek(14, 'de') → "14'te" · ek('10:40', 'de') → "10:40'ta" · ek('07:00', 'den') → "07:00'den" · ek(1250, 'e') → "1250'ye"
+  const SOZ = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], ON = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+  const son = (n) => (n === 0 ? 'sıfır' : n % 10 ? SOZ[n % 10] : n % 100 ? ON[(n % 100) / 10] : n % 1000 ? 'yüz' : n % 1e6 ? 'bin' : n % 1e9 ? 'milyon' : 'milyar'); // the last word said aloud
+  function ek(value, hal) { // hal: de, den, e, i, in
+    const s = String(value), t = s.match(/^(\d{1,2})[:.](\d{2})$/), w = son(t ? +t[2] || +t[1] : Math.trunc(Math.abs(+s.replace(/[.\s]/g, '').replace(',', '.'))));
+    const v = [...w].filter((c) => 'aeıioöuü'.includes(c)).at(-1), open = 'aıou'.includes(v) ? 'a' : 'e', close = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[v];
+    const vowel = v === w.at(-1), d = 'çfhkpsşt'.includes(w.at(-1)) ? 't' : 'd';
+    return `${s}'${{ de: d + open, den: d + open + 'n', e: (vowel ? 'y' : '') + open, i: (vowel ? 'y' : '') + close, in: (vowel ? 'n' : '') + close + 'n' }[hal]}`;
+  }
+  ```
+
 - **Apostrophe** separates endings from proper names and numbers
   ("Trendyol'a", "2026'da"), never from common nouns ("mağazaya"). One kind
   of apostrophe everywhere.

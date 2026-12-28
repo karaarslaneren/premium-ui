@@ -99,7 +99,10 @@ who comes back finds another page. It needs no motion and no picture.
 - Say how fresh it is ("08:40'ta sayıldı") and what happens when nobody updates it: after a set time
   the page falls back to the sentence that is always true ("Ekmek 07:00'de çıkar").
 - Build every state from one function, `state(now, data)`, and draw each as a still: open, closed,
-  sold out, holiday, no data. The dullest one is seen most.
+  sold out, holiday, no data. The dullest one is seen most. With the text covered no two may
+  look alike (an empty shelf before opening, crumbs when sold out), and each has its own next
+  step: "Yol tarifi" when there is bread, "Yarına ayırt" when there isn't.
+- Times and counts in a sentence change their ending: 10:40'ta, 13:20'de (`copy.md` §7, `ek`).
 - The server renders it, so it is there without JavaScript; cache it no longer than the answer lasts.
 - Check it at the edges: closing minute, midnight, 31 December, a visitor in another time zone.
 
