@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni sektör rehberi: butik otel ve pansiyon (`sectors/boutique-hotels.md`).**
+  13 otelin ana sayfası ölçüldü: 12'si tam ekran manzarayla açılıyor, hiçbirinde
+  fiyat yok. Ziyaretçinin soruları ve kalabalıktan ayrılma yolları.
 - **`verify.js` `turkishCopy` genişledi:** "Lütfen … giriniz", "tarafımızca",
   "Emin misiniz?", "Daha fazla öğren" ve sayıdan sonra çoğul ("3 fotoğraflar").
 - **Yeni denetim: `verify.js` `turkishEndings`.** "10:40'da", "3'de", "40'dan" gibi
