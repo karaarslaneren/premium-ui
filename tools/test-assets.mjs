@@ -14,6 +14,9 @@ const only = process.argv[2] || '', KEYS = { ArrowDown: 40, ArrowUp: 38, ArrowLe
 const doc = (body, js = '', css = '') => `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title><style>:root{--ink:#17202a;--muted:#5b6672;--line:#dde2e7;--accent:#0b6e63;--ring:#0a58ca}[hidden]{display:none!important}body{margin:16px;font:16px system-ui}${css}</style>${body}<script type="module">${js}</script>`;
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
+// The code as printed in a section of references/recipes.md: { html, css, js }. "…" marks what the reader fills in.
+const recipe = (title) => { const t = readFileSync(join(root, 'references', 'recipes.md'), 'utf8'), i = t.indexOf(`\n## ${title}`), part = t.slice(i, t.indexOf('\n## ', i + 5)); if (i < 0) throw new Error(`no recipe "${title}"`);
+  return Object.fromEntries([...part.matchAll(/```(\w+)\n([\s\S]*?)```/g)].map(([, l, c]) => [l, c.replaceAll('…', '')])); };
 const tests = {
   'combobox.js': { page: () => doc('<form><label for="il">İl</label><select id="il" name="il" data-search><option value=""></option><option value="1">Balıkesir</option><option value="2">Şırnak</option><option value="3">İzmir</option></select></form>', asset('combobox.js'), '.cb ul{position:absolute}'),
     run: async ({ b, key, type, is }) => {
@@ -105,6 +108,36 @@ const tests = {
       const start = await b.run('history.length'); await open(); is('open', await at(), 'açık  menu'); await back(); is('Back closes it, the page stays', await at(), 'kapalı  -');
       await open(); await key('Escape'); await sleep(150); is('Escape leaves no entry behind', await at(), 'kapalı  -'); await open(); await b.run('kapat.click()'); await sleep(150); is('nor does the button', await at(), 'kapalı  -'); is('history did not grow', await b.run('history.length') - start <= 1, true);
       await open(); await b.run('document.querySelector("dialog a").click()'); await sleep(200); is('a link closes and goes there', await at(), 'kapalı #dersler -'); is('and scrolls', await b.run('scrollY > 500'), true); await back(); is('Back from there: the page, menu closed', await at(), 'kapalı  -');
+    } },
+  'recipe: tabs': { page: () => doc(recipe('Tabs').html.replace('<div class="body"></div></section>', '<div class="body">Kışın kapalı</div></section>').replace(/(id="yaz"[^>]*><div class="body">)/, '$1Yazın açık')),
+    run: async ({ b, key, is }) => {
+      const now = () => b.run('[...document.querySelectorAll("[role=tab]")].map((t) => t.getAttribute("aria-selected") + t.tabIndex).join(" ") + " " + [...document.querySelectorAll("[role=tabpanel]")].map((p) => p.getAttribute("hidden") ?? "açık").join(" ")');
+      is('first tab open, the other can be found', await now(), 'true0 false-1 açık until-found'); await b.run('document.querySelector("[role=tab]").focus()'); await key('ArrowRight'); is('arrow key opens the next', await now(), 'false-1 true0 until-found açık');
+      await b.run('document.getElementById("kis").dispatchEvent(new Event("beforematch", { bubbles: true }))'); is('find in page opens its tab', await now(), 'true0 false-1 açık until-found');
+    } },
+  'recipe: toast': { page: () => doc(`<dialog id="d"><button>Kapat</button></dialog>${recipe('Toast').html}`),
+    run: async ({ b, mouse, is }) => {
+      await b.run('window.back = 0; d.showModal(); toast("Silindi", { action: "Geri al", onAction: () => back++ })'); await sleep(80); const at = await b.run('(() => { const r = document.querySelector(".toast button").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()');
+      await mouse('mousePressed', ...at); await mouse('mouseReleased', ...at); is('undo can be pressed over an open dialog', await b.run('back + " " + document.querySelectorAll(".toast").length'), '1 0'); await b.run('d.close(); [1, 2, 3, 4].forEach((n) => toast("Not " + n))'); is('three at most', await b.run('document.querySelectorAll(".toast").length'), 3);
+    } },
+  'recipe: consent': { page: () => doc(`<script type="text/plain" data-cerez-izni>window.counted = (window.counted || 0) + 1</script>${recipe('Consent').html}`),
+    run: async ({ b, is }) => {
+      const now = () => b.run('[cerez.hidden ? "gizli" : "soruyor", window.counted || 0].join(" ")'); is('nothing counted before the answer', await now(), 'soruyor 0'); await b.run('document.querySelector("[data-cerez=hayir]").click()'); is('no means no', await now(), 'gizli 0');
+      await b.run('location.reload()').catch(() => {}); await sleep(400); is('and it is remembered', await now(), 'gizli 0'); await b.run('localStorage.clear(); location.reload()').catch(() => {}); await sleep(400); await b.run('document.querySelector("[data-cerez=evet]").click()'); is('yes counts once', await now(), 'gizli 1');
+    } },
+  'recipe: gallery': { page: () => { const px = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'/%3E", h = recipe('Photo gallery').html, li = h.match(/<li>.*?<\/li>/)[0].replace(/(href|src)="[^"]+"/g, `$1="${px}"`); return doc(h.replace(/<ul class="gallery">.*?<\/ul>/, `<ul class="gallery">${li.replace(/alt="[^"]*"/, 'alt="Bir"')}${li.replace(/alt="[^"]*"/, 'alt="İki"')}</ul>`)); },
+    run: async ({ b, key, is }) => {
+      await b.run('document.querySelector(".gallery a").click()'); await key('ArrowRight'); is('arrow key: next photo', await b.run('document.querySelector(".viewer p").textContent + document.querySelector(".viewer span").textContent'), 'İki2 / 2'); await key('ArrowRight'); is('and round again', await b.run('document.querySelector(".viewer p").textContent'), 'Bir');
+      await key('ArrowLeft'); await key('Escape'); is('focus returns to the photo last seen', await b.run('document.querySelector(".viewer").open + document.activeElement.querySelector("img")?.alt'), 'falseİki');
+    } },
+  'recipe: contact': { page: () => doc('', `${recipe('Contact').js}\nconst h = { 1: ['09:00', '18:30'], 2: ['09:00', '18:30'], 5: ['09:00', '18:30'], 6: ['09:00', '12:30'] }; window.T = ['2026-12-28T07:00Z', '2026-12-28T15:30Z', '2026-12-26T10:00Z', '2026-12-28T05:59Z'].map((d) => openText(h, ['2026-12-29'], new Date(d)));`),
+    run: async ({ b, is }) => { const t = await b.run('T'); is('open: says until when', t[0], 'Şu an açık, 18:30 kapanış'); is('closing minute counts as closed, a holiday is skipped', t[1], 'Şu an kapalı. Cuma 09:00 açılış'); is('Saturday afternoon', t[2], 'Şu an kapalı. Pazartesi 09:00 açılış'); is('before opening', t[3], 'Şu an kapalı. Bugün 09:00 açılış'); } },
+  'recipe: not found': { page: () => doc('', `${recipe('Page not found').js}\nconst p = [{ url: '/urunler/mese-masa', title: 'Meşe masa' }, { url: '/iletisim', title: 'İletişim' }, { url: '/kargo-iade', title: 'Kargo ve iade' }]; window.T = ['/meşe-masa-6', '/iletişm', '/iadeler', '/makine', '/%E0%A4%A'].map((a) => nearest(a, p).map((x) => x.url).join() || '-').join(' ');`),
+    run: async ({ b, is }) => is('nearest pages', await b.run('T'), '/urunler/mese-masa /iletisim /kargo-iade - -') },
+  'recipe: sign in': { page: () => { const x = recipe('Sign in'); return doc(x.html, x.js, x.css); },
+    run: async ({ b, key, is }) => {
+      await b.run('document.forms[0].addEventListener("submit", (e) => { e.preventDefault(); window.sent = pw.type; }); mail.value = "a@b.co"; pw.value = "x"; see.click()'); is('show', await b.run('pw.type + " " + see.textContent'), 'text Şifreyi gizle');
+      await b.run('document.forms[0].requestSubmit()'); is('sent as a password', await b.run('sent'), 'password');
     } },
   // Not an asset, but the promise that a redesign loses nothing hangs on it.
   'inventory.js': { page: () => doc('<nav><a href="#">Gönderiler</a><a href="#">Kuryeler</a><a href="/rapor">Rapor</a></nav><h1>Genel</h1><p>Ortalama 1,8 gün</p><button>Yeni gönderi</button><table><tbody><tr><td>RK-2046</td><td>Zeynep</td></tr></tbody></table>'),
