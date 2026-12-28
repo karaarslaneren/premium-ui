@@ -179,6 +179,11 @@
   const unreadable = sheets.filter((s) => !s).length;
   const walkRules = (fn) => { const walk = (list) => { for (const r of list) { fn(r); if (r.cssRules) walk(r.cssRules); } }; sheets.forEach((s) => s && walk(s)); };
 
+  // An app screen: said so (<html data-app>, probe.mjs --panel), a tall side rail, or a data table. Landing-page rules don't apply to it.
+  const app = window.__PUI_PANEL || document.documentElement.hasAttribute('data-app')
+    || [...document.querySelectorAll('nav, aside, [role=navigation]')].some((el) => { const q = el.getBoundingClientRect(); return visible(el) && q.height >= innerHeight * 0.7 && q.width <= 360 && q.width < vw * 0.5; })
+    || [...document.querySelectorAll('table')].some((t) => t.rows.length > 5 && visible(t));
+
   // 3. Text contrast (WCAG AA: 4.5, large text 3)
   {
     const items = []; let checked = 0, skipped = 0;
@@ -544,6 +549,7 @@
       return ['::before', '::after'].some((w) => /^"\(?0[1-9]\)?[.)]?"$|decimal-leading-zero/.test(getComputedStyle(el, w).content));
     });
     if (zero.length > 1) numbered.push(...zero);
+    if (app) numbered.length = 0; // unit and order numbers
     add('aiNumberedEyebrows', numbered.length ? 'warn' : 'pass', numbered.map((e) => sel(e)), 'numbered eyebrows ("02 — Konum") only when the page is a real numbered sequence');
 
     // Sentence moulds: one is a choice, a page full of them reads as generated.
@@ -630,8 +636,8 @@
     }
     // A checkout, sign-up or settings form has a task on its first screen, not a hero.
     const task = scenes <= 3 && [...document.forms].some((f) => { const r = f.getBoundingClientRect(); return r.top + scrollY < innerHeight && [...f.elements].filter((x) => /^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && visible(x) && x.type !== 'submit').length >= 4; });
-    if (task) heroItems.length = 0;
-    add('aiHero', heroItems.length ? 'warn' : 'pass', heroItems, task ? 'form page: not measured' : h1 ? 'headline ≤ 2 lines, sub-text ≤ 20 words, ≤ 4 text elements' : 'no h1 found');
+    if (task || app) heroItems.length = 0;
+    add('aiHero', heroItems.length ? 'warn' : 'pass', heroItems, app ? 'app screen: not measured' : task ? 'form page: not measured' : h1 ? 'headline ≤ 2 lines, sub-text ≤ 20 words, ≤ 4 text elements' : 'no h1 found');
 
     // First screen: headline, one sentence and the primary action are all
     // visible before any scroll. Positions are page positions, so this holds
@@ -647,7 +653,7 @@
       if (!cta) foldItems.push('no primary action found near the headline');
       else if (bottom(cta) > innerHeight) foldItems.push(`primary action ends at ${Math.round(bottom(cta))}px (${sel(cta)})`);
     }
-    if (task) foldItems.length = 0;
+    if (task || app) foldItems.length = 0;
     add('aiFold', foldItems.length ? 'warn' : 'pass', foldItems, desktop ? `landing pages: headline, one sentence and the primary action above the fold at ${innerWidth}×${innerHeight}; run once more at 1280×800` : 'checked only at ≥ 1024px wide');
 
     // Proof nobody can check: counts of customers, "trusted by", star rows, scores.
@@ -754,9 +760,6 @@
       buckets.set(i, (buckets.get(i) || 0) + words);
     }
     const heavy = [...buckets].sort((a, b) => a[0] - b[0]).filter(([, n]) => n > perScreen).map(([i, n]) => `screen ${i + 1} (${i * innerHeight}–${(i + 1) * innerHeight}px): ${n} words`);
-    // An app screen: a tall side rail, or a data table.
-    const app = [...document.querySelectorAll('nav, aside, [role=navigation]')].some((el) => { const q = el.getBoundingClientRect(); return shown(el) && q.height >= innerHeight * 0.7 && q.width <= 360 && q.width < vw * 0.5; })
-      || [...document.querySelectorAll('table')].some((t) => t.rows.length > 5 && shown(t));
     add('aiWordBudget', heavy.length && !app ? 'warn' : 'pass', app ? [] : heavy, app ? 'app screen (side rail or data table): not counted' : `landing pages: ≤ ${perScreen} words per ${innerHeight}px screen outside nav/footer; panels, docs and legal pages are exempt`);
 
     // Machine-made as a whole. Each tell alone is taste; three together caught 62 of 83

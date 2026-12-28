@@ -2,7 +2,8 @@
 // premium-ui probe: one command for everything a single screenshot can't show.
 // Loads the page in several conditions at once and reports only what is wrong.
 //
-//   node probe.mjs <url> [--out DIR] [--wait 2500] [--waivers .premium-ui/waivers.json]
+//   node probe.mjs <url> [more urls] [--panel] [--out DIR] [--wait 2500] [--waivers .premium-ui/waivers.json]
+//   Give one URL per screen or state (hash and query count); --panel: an app screen, landing-page rules off.
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
 //    A page with its own switch (.dark, [data-theme=dark], [data-mode], [data-bs-theme]) is switched
@@ -27,16 +28,28 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { cpus, loadavg } from 'node:os';
 import { browser, decodePng, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
-const url = args.find((a) => /^(https?|file):/.test(a));
-if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
+const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel');
+if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
 const out = opt('out', 'probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
 const waivers = opt('waivers') ? JSON.parse(readFileSync(opt('waivers'), 'utf8')) : [];
 mkdirSync(out, { recursive: true });
+if (urls.length > 1) { // one screen or state after the other, each in its own folder: { url: report }
+  const all = {}, rest = args.filter((a, i) => !urls.includes(a) && a !== '--out' && args[i - 1] !== '--out');
+  for (const [i, u] of urls.entries()) {
+    console.error(`-- ${u}`);
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), u, ...rest, '--out', join(out, String(i + 1))], { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1e8 });
+    try { all[u] = JSON.parse(r.stdout); } catch { all[u] = { error: `no report (exit ${r.status ?? r.signal})` }; }
+    process.exitCode ||= r.status ?? 1;
+  }
+  writeFileSync(1, JSON.stringify(all, null, 2) + '\n'); process.exit(); // written whole before leaving, also into a pipe
+}
 
 const open = async (w, h, { dark, reduced, noJs, forced } = {}) => {
   const b = await browser(w, h);
@@ -116,7 +129,7 @@ const audit = async (name, w, h, media) => {
     let look = await b.run(LOOK), by = '';
     if (media?.dark && look === res.desktop?.look && (by = await b.run(SWITCH))) { await sleep(700); look = await b.run(LOOK); }
     writeFileSync(join(out, `${name}.png`), await b.shot());
-    const r = await b.run(`window.__PUI_WAIVERS = ${JSON.stringify(waivers)}; eval(${JSON.stringify(verify)})`);
+    const r = await b.run(`window.__PUI_PANEL = ${panel}; window.__PUI_WAIVERS = ${JSON.stringify(waivers)}; eval(${JSON.stringify(verify)})`);
     if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)' };
     const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
     if (media?.reduced) { const still = await movesReduced(b, h); if (still.length) r.checks.movesReduced = { status: 'fail', items: still }; }
@@ -326,8 +339,11 @@ const jobs = {
 };
 const res = {};
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
-const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop');
-await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } console.error(`${Object.keys(res).length}/${Object.keys(jobs).length} ${k}`); } })); // progress on stderr, the report on stdout
+// Longest first, so none of them runs alone at the end. More at once only on an idle machine: a busy one gives late frames and false results.
+const slow = ['reduced', 'tab', 'tabPhone', 'forced', 'js', 'blankPhone', 'blank'], rank = (k) => (slow.indexOf(k) + 1) || 99;
+const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop').sort((x, y) => rank(x[0]) - rank(y[0]));
+const lanes = cpus().length >= 8 && loadavg()[0] < cpus().length / 2 && loadavg()[0] > 0 ? 6 : 4;
+await Promise.all(Array.from({ length: lanes }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } console.error(`${Object.keys(res).length}/${Object.keys(jobs).length} ${k}`); } })); // progress on stderr, the report on stdout
 
 const report = { ...(res.desktop.whole ? { aiWhole: res.desktop.whole } : {}), conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
 report.overPictures = { desktop: res.pixels, phone: res.pixelsPhone }; // a fail counts like contrast

@@ -24,6 +24,7 @@ is a report: fold it into another one or cut it. Then pick the overview's shape:
 | Is everything all right? | **Monitor**: exceptions large, healthy things small | states change weekly |
 | Where did money or stock go? | **Ledger**: dated rows, running balance, totals that reconcile | nobody reconciles |
 | What happens when, who is free? | **Schedule**: time axis, resources as lanes, "now" line | duration has no meaning |
+| Will what I promised hold? | **Commitments as lanes** (§8b): each promise's chain up to its deadline | promises never depend on each other |
 | Where is it? | **Map + list**, selection synced | place doesn't change the decision |
 | How far along is each? | **Pipeline**: stages with counts and age in stage | no fixed stages |
 | Are we on track? | **One hero metric**: figure, target, its drivers | nobody can move the number |
@@ -225,14 +226,20 @@ opened one by one: two-line rows. Never a label–value card per row.
 
 ## 8b. Schedules: lanes on a time axis
 
+- **A lane is the thing that can fail,** not always the resource. 140 machines as lanes
+  show nothing; tomorrow's 18 promises, each with what it waits for (at the customer →
+  queue → workshop → ready) and its deadline mark, show the 3 that will break. Sort
+  those first and put the way out beside them, with its result ("110 kVA ver, avluda hazır").
 - **Time is the first signal.** Past blocks go flat and muted, the running one
   fills up to "now", later ones are outlined, the one that misses its deadline
   gets the alert edge. Don't colour by type when the lane already names it.
 - **Lines pass under the blocks.** "Now" and deadlines (a van leaving, a shift
   ending) cross the empty lane only; over a block they cut the name in half.
 - **Labels in the axis:** deadlines on their own row above the hours, "now" as a
-  filled chip. Drop an hour label within ~35 min of either, and align the first
-  and last ones inward or they are clipped.
+  filled chip. Drop an hour label closer than its own width to either (in px, so it holds
+  for a day and for a week), and align the first and last ones inward.
+- **Fold the hours nobody works** into one narrow band ("gece"); work pauses inside it.
+- **Unknown end** (overdue, no news): a dashed line and "belirsiz", never a guessed block.
 - Position and width come from one time → % function, blocks and lines alike.
   Name first, detail second; a block too narrow for its name shows it on
   hover *and* focus. Free lanes stay visibly empty.
@@ -240,6 +247,20 @@ opened one by one: two-line rows. Never a label–value card per row.
   yetişmiyor").
 - Phone: not the chart shrunk, but one row per lane: what it does now or next,
   and until when ("Yıkama 1 · Koru Otel · 14:30 biter", "Boş").
+
+## 8c. "Can you give me one, Thursday to Sunday?"
+
+The phone question of rental, transport and workshops. It must be answered while the
+customer waits.
+
+- A grid of kind × day with the number free; click the first and the last day, or type it
+  ("60 per paz") in the search box of any screen.
+- **Free on each day isn't free for the range:** four free on every single day can still be
+  no unit free on all of them. Count units, not days, and say so under the grid.
+- The answer is a sentence: "Var, 3 tane. Hiçbiri henüz hazır değil." Then the units, those
+  standing ready apart from those that depend on a return, each with its slack.
+- **No is never the end:** a larger kind, a day later, the one that comes back an hour too late.
+- The booking form is on the same screen, and its button names the unit.
 
 ## 9. Finding things
 
@@ -302,7 +323,7 @@ opened one by one: two-line rows. Never a label–value card per row.
 - **Optimistic** only when refusal is rare and reversal easy (tag, assign,
   reorder). Payments, stock and customer messages wait, pending on the row. On
   failure put the value back *and* say why.
-- **Undo beats a confirm** when reversible. Panel toasts stay ~8–10s, pause on
+- **Undo beats a confirm** when reversible. Panel toasts stay ≥ 10s, pause on
   hover and focus, and cover the whole bulk action; keep a second way back
   (Arşiv).
 - On an edit conflict show both values and who saved; never let the last save

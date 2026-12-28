@@ -72,7 +72,7 @@ Three colour swaps of one input are one variant. Vary on these axes:
   search (still `aria-label`).
 - **Focus:** ring with offset · border colour + soft glow · underline that
   draws from the left · surface lightens.
-- **Density:** 48 px comfortable · 44 default · 36–40 compact (tables and
+- **Density:** 48 px comfortable · 44 default · 36–40 compact (mouse only, `@media (pointer: fine)`; tables and
   toolbars only).
 
 ## Text input recipe

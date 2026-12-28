@@ -8,7 +8,10 @@ how the main region is drawn. A schedule has its own recipe there (§8b), explor
 A panel gets a face when its **main region is drawn as the record the trade already keeps**: two
 facing books, a tooth chart on every job, the mooring plan of the cages, a ward board, a rail
 diagram. Because the identity is data, it survives greyscale, dark mode and daily use. The
-frame, the typeface and the accent stay quiet; never decorate the shell instead.
+frame, the typeface and the accent stay quiet; never decorate the shell instead. One small carrier may
+repeat on every screen: the trade's own **number plate** (a unit as "60 | 14", power and
+number; a berth, a tooth, a wagon), always drawn the same, so it is found by shape. Without
+it, quiet frame + ink buttons + white ground can end up correct and faceless.
 
 **Silent test:** screenshot in greyscale with all text hidden. The *shape* must still be readable
 (what is compared, what is late, what is wrong), and at best the trade.

@@ -59,7 +59,7 @@ pays for (the knot, for a rug mender); prefer the owner's records to a costume.
 
 Not measured, by eye: the default is a 240 px rail, four stat tiles, a wide chart beside a narrow
 one, a five-row table, pill statuses and two-word names. Choose the shape from the decision
-(`panel-patterns.md` §1), and fill the screen from the project's own data: a very long name, an
+(`panel-patterns.md` §1). Of the eight steps, 1, 5 and 8 apply. Fill the screen from the project's own data: a very long name, an
 empty cell, an old stuck row, a day when nothing happened.
 
 Limits: the generated sample shares one brief in English; Turkish wording was checked on few pages.

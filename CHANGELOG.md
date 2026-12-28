@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **Skill panelle de sınandı:** yalnızca bu dosyaları okuyan yeni bir ajan bir
+  kiralama paneli yaptı. Çıkan kurallar: satır kaynak değil bozulabilecek
+  şeydir (verilen sözler), gece katlanır, "perşembeden pazara var mı?" sorusu
+  telefonda cevaplanır (`panel-patterns.md` §8b, §8c); işin numara plakası
+  panelin yüzü olabilir (`panel-shapes.md` §1); işteki sayılar önce çarpılır.
+- **`probe.mjs`:** birden çok adres alır, `--panel` tanıtım sayfası kurallarını
+  kapatır; uzun parçalar öne alındı, yaklaşık dörtte bir daha hızlı.
 - **Düzeltildi (`cdp.mjs`):** script bitince ya da kesilince geçici tarayıcı
   klasörü de siliniyor; eskiden her çalıştırma yaklaşık 10 MB bırakıyordu.
 - **`verify.js` odak denetimi:** `:has(input:focus-visible)` ile çizilen halkayı tanır.

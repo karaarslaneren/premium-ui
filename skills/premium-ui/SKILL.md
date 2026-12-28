@@ -12,7 +12,9 @@ understand what the product does by watching the page move.
 Reference files (read the one the task needs, not all). A landing page needs
 `direction-finding.md`, `copy.md`, `high-end.md` §1–1b, `mobile.md` §1–4 and
 `human-look.md`; without photos also `drawing.md`; with something to operate also
-`interaction.md` §1–2. Open the rest when a step names it.
+`interaction.md` §1–2. A panel needs `panel-patterns.md` §1–6 and the sections its
+screens use, `panel-shapes.md`, `direction-finding.md` §1–2a, `mobile.md` §1 and
+§4–6, `copy.md` §6–8. Open the rest when a step names it.
 
 - `references/direction-finding.md` — how to derive directions from the product's world so every project doesn't get the same look. Read before any proposal or "you choose".
 - `references/type-library.md` — faces grouped by genre with character notes, all checked for Turkish glyphs, and how to wire them (weights, latin-ext, form controls, tokens) so nothing falls back. Pick faces from here, not from memory.
@@ -96,7 +98,7 @@ concrete, project-specific improvements ("Bu projede önerdiklerim"). Ask the
 user to pick a direction and which improvements to include, then continue.
 Find the directions with `references/direction-finding.md` (composition before
 colour, §2a), then follow
-`references/proposal-board.md`; its §0 says when to skip the board and §5 what
+`references/proposal-board.md`; its §0 says when to skip the board (also when nobody is there to answer) and §5 what
 to do when one is rejected. Vague words ("kurumsal", "premium", "sade") are
 decoded first, with `direction-finding.md` §1b.
 
@@ -117,6 +119,9 @@ integrations and their status. **Never invent figures, testimonials, customer
 counts or "live" claims** — and that includes offers hidden in button copy:
 "Ücretsiz başla", "14 gün ücretsiz dene", "kredi kartı gerekmez", "%20
 indirim" only if the config or the user says so. Read them from config/DB, or leave them out.
+
+Multiply the brief's numbers once: 15 returns × 3 hours is 45 hours of work, which two
+people can't do in a day. Such a gap changes the design; name it and state your assumption.
 
 ### 2. Handle the reference correctly
 
@@ -224,7 +229,8 @@ dependency. Build the signature moment from its three-frame storyboard.
 
 After each section: load it in the browser at desktop (1440×900) and mobile
 (375×812). Before showing the result, run `node scripts/probe.mjs <url>` once
-(1–3 minutes: in the background, output to a file; progress goes to stderr):
+(1–3 minutes: in the background, output to a file; progress goes to stderr; several
+URLs in one call, one per screen or state; `--panel` for app screens):
 it covers the first bullet in every condition, the Tab walk and the no-JS
 check. It judges nothing visual; a chart with missing bars passes it, so look
 at the screenshots too. Check:
