@@ -16,6 +16,7 @@
 // 4. Hover at 1440, light and dark: text that only becomes unreadable under the pointer.
 // 5. Text over pictures, gradients and video at 1440 and 375, measured on real pixels.
 // 6. No JavaScript: text that never appears without it.
+// 7. Print (A4, dark theme): rows cut by a scrolling box, text not revealed, fixed bars, pale ink. Advice, never a fail.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -193,6 +194,30 @@ const hover = async (dark) => {
   } finally { b.close(); }
 };
 
+// What paper loses: an app shell prints one screen of a long list, and scroll reveals print as gaps.
+const PRINT = `(() => { const out = [], label = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join(''));
+  const shown = (e, o) => e.checkVisibility({ visibilityProperty: true, ...o });
+  for (const e of document.querySelectorAll('body *')) { if (!shown(e) || e.closest('textarea, select, svg, [aria-hidden="true"]')) continue; const s = getComputedStyle(e);
+    if (/auto|scroll|hidden|clip/.test(s.overflowY) && e.clientHeight > 100 && e.scrollHeight > e.clientHeight + 40 && e.innerText.trim() && s.webkitLineClamp === 'none') out.push(label(e) + ': prints ' + e.clientHeight + ' of ' + e.scrollHeight + 'px');
+    if (s.position === 'fixed' && e.innerText.trim() && shown(e, { opacityProperty: true })) out.push(label(e) + ': fixed, prints over every sheet'); }
+  const texts = [...document.querySelectorAll('h1, h2, h3, p, li, td, dd')].filter((e) => e.innerText.trim() && shown(e) && !e.closest('[aria-hidden="true"], [inert]'));
+  const gone = texts.filter((e) => !shown(e, { opacityProperty: true }));
+  if (gone.length) out.push(gone.length + ' texts at opacity 0 print as gaps, first: "' + gone[0].innerText.trim().slice(0, 40) + '"');
+  const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const light = texts.filter((e) => { c.clearRect(0, 0, 1, 1); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data; return a > 200 && .2126 * r + .7152 * g + .0722 * b > 150; });
+  if (light.length > texts.length / 2) out.push('light text on paper: the dark theme is printed (browsers drop backgrounds)');
+  return out.slice(0, 12); })()`;
+const print = async () => {
+  const b = await open(1440, 900, { dark: true });
+  try {
+    if (await b.run(LOOK) === res.desktop?.look) await b.run(SWITCH);
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 718, height: 1000, deviceScaleFactor: 1, mobile: false }); // A4 inside its margins
+    await b.send('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+    await sleep(900);
+    return await b.run(PRINT);
+  } finally { b.close(); }
+};
+
 const pixels = async (w, h) => {
   const b = await open(w, h);
   try { const { probed, measured, fail, warn } = await pixelContrast(b, verify, h); return { probed, measured, ...(fail.length ? { fail } : {}), ...(warn.length ? { warn } : {}) }; } finally { b.close(); }
@@ -215,7 +240,7 @@ const jobs = {
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
   pixels: () => pixels(1440, 900), pixelsPhone: () => pixels(375, 812),
   hover: () => hover(false), hoverDark: () => hover(true),
-  space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
+  print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
   tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
@@ -227,6 +252,7 @@ const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPho
 report.overPictures = { desktop: res.pixels, phone: res.pixelsPhone }; // a fail counts like contrast
 report.hoverContrast = { light: res.hover, dark: res.hoverDark };
 report.textSpacing = { desktop: res.space, phone: res.spacePhone };
+if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
 const themed = res.dark.look !== res.desktop.look;
 if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, probe.mjs could not find it: set it and run again';
 for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small']) {

@@ -344,6 +344,32 @@ Basics are in `craft-baseline.md` §5. At panel level:
   missing ("Trendyol hariç").
 - Design with 0, 1, 7 and 10.000 rows, a 60-character name, a nine-digit amount.
 
+## 15b. Print
+
+Daily lists, slips and invoices end up on paper. An app shell (`100vh`, inner
+scroll) prints one screen: in a test, 14 of 60 rows, in pale grey from the dark
+theme, with the save bar on top. Give such a screen a print style; a slip or
+invoice can be its own route.
+
+```css
+@media print {
+  @page { size: A4; margin: 14mm 12mm 16mm;
+    @bottom-right { content: counter(page) " / " counter(pages); } }  /* Chrome 131+; others skip it */
+  :root { color-scheme: light; --bg: #fff; --surface: #fff; --ink: #111; --muted: #444; --line: #bbb; }
+  .shell, main { display: block; height: auto; overflow: visible; }   /* every scrolling parent */
+  nav, .save-bar, .row-actions, button { display: none; }             /* fixed bars repeat on every sheet */
+  .armed .reveal { opacity: 1; transform: none; }                     /* totals nobody scrolled to */
+  tr, .total { break-inside: avoid; }
+  .badge { background: none; color: inherit; border: 1px solid; }     /* backgrounds are dropped */
+}
+```
+
+- If the dark theme sets its tokens on `.dark`, repeat that selector here.
+- Column names in a real `<thead>` repeat on each sheet. Paged or virtual lists
+  print only the loaded rows: load all first, or offer a PDF.
+- Print the list's name, filter and time: paper can't be refreshed.
+- `probe.mjs` `print` lists what gets cut; then look at the print preview.
+
 ## 16. Keyboard
 
 - Esc closes an overlay and returns focus to its trigger. After a row is

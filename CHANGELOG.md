@@ -2,6 +2,12 @@
 
 ## Yayımlanmamış
 
+- **Yazdırma kuralları (`panel-patterns.md` §15b) ve `probe.mjs` `print`.**
+  Kurgusal bir panelde günlük liste yazdırılınca 60 satırın yalnızca 14'ü,
+  soluk gri ve üstünde kaydet çubuğuyla çıkıyordu; önerilen stille dört
+  sayfada tamamı okunuyor. Denetim kesilen listeyi, boş çıkan yazıyı, her
+  sayfada tekrarlanan çubuğu ve koyu temayı öneri olarak bildirir.
+
 - **`verify.js` Türkçe sitelerde sınandı, iki yanlış alarm giderildi.**
   Kapalı açılır menünün içindeki bağlantılar "küçük düğme", takvimdeki günler
   "sağa yaslanmamış sayı" sayılmıyor.
