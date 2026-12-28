@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni sektör rehberi: üretici ve sanayi (`sectors/manufacturers.md`).** 19
+  üreticinin ana sayfası ölçüldü: 15'i yıl ve ülke sayacı gösteriyor, ilk
+  ekranında ürünün bir ölçüsünü veren yalnızca biri var.
 - **Panelde satır ve kartlar kendi alanına uyar (`panel-patterns.md` §2).** Yan
   bölme açılınca ekran genişliği değişmediği için satırın düğmesi bölmenin altında
   kalıyordu ve denetim bunu görmüyordu. Örnek panelde ölçüldü; çözümü ve sık
