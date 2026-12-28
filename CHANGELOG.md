@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **`verify.js` Türkçe sitelerde sınandı, iki yanlış alarm giderildi.**
+  Kapalı açılır menünün içindeki bağlantılar "küçük düğme", takvimdeki günler
+  "sağa yaslanmamış sayı" sayılmıyor.
+
 - **Telefonda tam ekran menü tarifi (`mobile.md` §6).** Yerleşik `<dialog>`
   ile; klavye, `Esc`, sayfa içi bağlantı ve ekran genişleyince kapanma
   denendi, eski tarayıcı yedeği var.

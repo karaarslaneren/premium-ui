@@ -146,8 +146,10 @@
   // 2. Hit areas: fail under 22px, warn under 24 (the WCAG 2.5.8 minimum). Exempt (as in WCAG 2.5.8): inline links inside running
   // text, and small targets with enough free space — a 24×24 box centred on
   // the target touches no other target.
+  // Inside a closed menu or accordion (height: 0; overflow: hidden, or scaleY(0)) there is nothing to tap.
+  const collapsed = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const r = p.getBoundingClientRect(); if ((r.width < 1 && p.offsetWidth > 0) || (r.height < 1 && p.offsetHeight > 0) || ((r.width < 1 || r.height < 1) && getComputedStyle(p).overflow !== 'visible')) return true; } return false; };
   const focusables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [tabindex]:not([tabindex="-1"])')]
-    .filter((el) => visible(el) && !el.disabled);
+    .filter((el) => visible(el) && !el.disabled && !collapsed(el));
   {
     const items = [], roomy = [];
     const rects = focusables.map((el) => [el, el.getBoundingClientRect()]);
@@ -884,6 +886,9 @@
     for (const t of [...document.querySelectorAll('table')].filter(shown)) {
       const rows = [...t.tBodies].flatMap((b) => [...b.rows]).filter(shown);
       if (rows.length < 3) continue;
+      // A month grid counts days (28 29 30 31 1 2 3): dates, not quantities.
+      const days = rows.filter((row) => { const n = [...row.cells].map((c) => +c.innerText.trim()); return n.length === 7 && n.filter((v, k) => k && (v === n[k - 1] + 1 || (v === 1 && n[k - 1] >= 28))).length >= 5; });
+      if (days.length >= rows.length / 2) continue;
       for (let i = 0; i < rows[0].cells.length; i++) {
         const cells = rows.map((row) => row.cells[i]).filter(Boolean);
         // Quantities only: codes, phones, dates and times stay left-aligned.
