@@ -574,7 +574,8 @@
       // Separators live in short copy (headings, labels, list items). A parenthetical
       // dash inside running prose ("the case — with a speaker — finds itself") is punctuation.
       const block = el.closest('p, li, h1, h2, h3, h4, h5, h6, a, button, td, figcaption') || el;
-      if (textOf(block).length <= 90 && /\s[—–]\s|^\s*[—–]\s|\s[—–]\s*$/.test(t)) dashes.push(`${sel(el)}`);
+      // "6 Oca – 9 Oca", "09:00 – 18:00": a range between two numbers or dates is what the en dash is for.
+      if (textOf(block).length <= 90 && /\s[—–]\s|^\s*[—–]\s|\s[—–]\s*$/.test(t.replace(/(\d[\d.,:\/]*(?:\s\p{L}+\.?)?(?:\s\d{4})?)\s–\s(?=[₺$€]?\d)/gu, '$1–'))) dashes.push(`${sel(el)}`);
       if ((t.match(/·/g) || []).length > 1) dots.push(`${sel(el)}`);
     }
     add('aiDashSeparators', dashes.length ? 'warn' : 'pass', [...new Set(dashes)], 'em/en dash used as a separator in visible copy: rewrite with a period or a line break');

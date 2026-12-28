@@ -49,7 +49,8 @@ screens use, `panel-shapes.md`, `direction-finding.md` §1–2a, `mobile.md` §1
 - `references/learning.md` — the skill's memory. At the start of every session.
 - `references/prompt-template.md` — the brief to ask for when the user gives too little.
 
-Ready-made pieces, tested in a browser; the header of each file says how to use it:
+Ready-made pieces, tested in a browser; the header of each file says how to use it, and
+`assets/pieces.css` holds their starting styles in the project's tokens (dark and contrast themes included):
 
 - `assets/proposal-board.html`, `assets/component-board.html` — board templates (step 0; component scope).
 - `assets/combobox.js` (type-to-find on a `<select>`), `assets/tr-fields.js` (phone, IBAN, T.C. kimlik, vergi no, date, money),

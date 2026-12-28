@@ -1,0 +1,55 @@
+/* Starting styles for the ready-made pieces in this folder: combobox, date-range, table, reorder, upload, filter.
+   Every value is a token from craft-baseline.md §1, so the pieces take the project's look; copy the blocks you use and restyle.
+   What must stay: the states (chosen, active row, taken, dragging), 44 px on touch, and the last block: Windows contrast
+   themes drop backgrounds, so there a state needs an outline or a border. */
+[hidden] { display: none !important; }
+
+/* combobox.js */
+.cb input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 14px; font: inherit; font-size: max(16px, 1em); color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: var(--r, 6px); }
+.cb ul { position: absolute; z-index: 20; inset: calc(100% + 6px) 0 auto; max-height: min(280px, 50dvh); overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--overlay); border: 1px solid var(--line); border-radius: var(--r, 6px); box-shadow: 0 12px 32px -12px rgb(0 0 0 / .3); }
+.cb ul.up { inset: auto 0 calc(100% + 6px); }
+.cb li { min-height: 40px; display: flex; align-items: center; padding: 4px 10px; border-radius: calc(var(--r, 6px) - 2px); cursor: pointer; }
+.cb li[aria-selected=true] { background: var(--sunk); }
+.cb li[data-now] { font-weight: 700; }
+
+/* date-range.js */
+.takvim { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px 24px; }
+.takvim > button { min-height: 44px; font: inherit; font-size: 22px; color: inherit; background: none; border: 0; cursor: pointer; }
+.takvim > button:nth-child(2) { grid-column: 3; }
+.takvim .ay { grid-column: 1 / -1; align-content: start; row-gap: 2px; text-align: center; font-variant-numeric: tabular-nums; }
+.takvim .ay strong { margin-bottom: 8px; } .takvim .ay span { font-size: 13px; color: var(--muted); padding-bottom: 4px; }
+.gun { min-height: 44px; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.gun:hover:not(:disabled) { background: var(--sunk); }
+.gun:disabled { color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
+.gun[data-in] { background: color-mix(in oklab, var(--accent) 16%, var(--surface)); }
+.gun[data-end], .gun[data-end]:hover { background: var(--accent); color: var(--on-accent, #fff); font-weight: 700; }
+@media (min-width: 720px) { .takvim .ay { grid-column: auto / span 1; } .takvim { grid-template-columns: 1fr 1fr; } .takvim > button { justify-self: start; width: 44px; } .takvim > button:nth-child(2) { grid-column: 2; justify-self: end; } }
+
+/* table.js */
+[data-table] input[type=checkbox] { width: 24px; height: 24px; margin: 10px; vertical-align: middle; accent-color: var(--accent); }
+.sirala { font: inherit; font-weight: inherit; color: inherit; background: none; border: 0; padding: 8px 0; cursor: pointer; }
+.sirala::after { content: "↕"; margin-inline-start: 6px; opacity: .55; }
+[aria-sort=ascending] .sirala::after { content: "↑"; opacity: 1; } [aria-sort=descending] .sirala::after { content: "↓"; opacity: 1; }
+tr[data-chosen] { background: color-mix(in oklab, var(--accent) 10%, var(--surface)); }
+[data-bulk] { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 44px; }
+
+/* reorder.js */
+[data-reorder] { list-style: none; margin: 0; padding: 0; } [data-reorder] > li { background: var(--surface); }
+.tut { min-width: 44px; min-height: 44px; font: inherit; color: var(--muted); background: none; border: 0; cursor: grab; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.tasinan { position: relative; z-index: 1; box-shadow: 0 10px 28px -8px rgb(0 0 0 / .35); } .tasinan .tut { cursor: grabbing; }
+
+/* upload.js */
+#kare { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
+#kare li { display: grid; gap: 4px; width: 104px; overflow-wrap: anywhere; } #kare img { width: 104px; height: 104px; object-fit: cover; border-radius: var(--r, 6px); }
+#kare button { min-height: 44px; font: inherit; }
+
+/* filter.js: an option that leaves nothing */
+#flt .none { color: var(--muted); } #flt label span { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+:is(.cb input, .takvim button, .sirala, .tut, #kare button):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.gun:focus-visible { outline-offset: -3px; }
+
+@media (forced-colors: active) {
+  .cb li[aria-selected=true], .tasinan, tr[data-chosen] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .gun[data-in] { border-block: 2px solid Highlight; } .gun[data-end] { border: 3px solid Highlight; } .gun:disabled { color: GrayText; }
+}
