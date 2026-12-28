@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **`verify.js` web bileşenlerinin içini de denetliyor.** Gölge DOM'daki
+  yazı kontrastı, tıklama alanı, odak ve resimler hiç görülmüyordu, rapor da
+  bunu söylemiyordu. Kapalı (`closed`) gölge kökler hâlâ okunamaz.
+
 - **`probe.mjs`: Windows yüksek karşıtlık modu (`forcedColors`).** Bu modda
   kaybolan ikon, anahtar ve doluluk çubuklarını, ötekilerden ayırt edilmeyen
   seçili sekmeyi, okunmayan yazıyı ve görünmeyen odak halkasını öneri olarak

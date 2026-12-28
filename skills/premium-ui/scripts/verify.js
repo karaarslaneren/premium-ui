@@ -53,6 +53,10 @@
     if (window.__PUI_MARKS && el.nodeType === 1) named.set(s, el);
     return s;
   };
+  // Open shadow roots (web components) are part of the page: contrast, targets, focus and images look inside them.
+  const roots = [document]; for (const root of roots) for (const el of root.querySelectorAll('*')) if (el.shadowRoot) roots.push(el.shadowRoot);
+  const deep = (q) => roots.flatMap((root) => [...root.querySelectorAll(q)]);
+  const parentOf = (el) => el.assignedSlot || el.parentElement || el.getRootNode().host || null;
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return false;
@@ -148,7 +152,7 @@
   // the target touches no other target.
   // Inside a closed menu or accordion (height: 0; overflow: hidden, or scaleY(0)) there is nothing to tap.
   const collapsed = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const r = p.getBoundingClientRect(); if ((r.width < 1 && p.offsetWidth > 0) || (r.height < 1 && p.offsetHeight > 0) || ((r.width < 1 || r.height < 1) && getComputedStyle(p).overflow !== 'visible')) return true; } return false; };
-  const focusables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [tabindex]:not([tabindex="-1"])')]
+  const focusables = [...deep('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [tabindex]:not([tabindex="-1"])')]
     .filter((el) => visible(el) && !el.disabled && !collapsed(el));
   {
     const items = [], roomy = [];
@@ -171,14 +175,14 @@
   }
 
   // Stylesheets we cannot read (cross-origin) make the CSS-based checks below uncertain.
-  const sheets = [...document.styleSheets].map((s) => { try { return s.cssRules; } catch { return null; } });
+  const sheets = [...new Set(roots.flatMap((root) => [...root.styleSheets, ...(root.adoptedStyleSheets || [])]))].map((s) => { try { return s.cssRules; } catch { return null; } });
   const unreadable = sheets.filter((s) => !s).length;
   const walkRules = (fn) => { const walk = (list) => { for (const r of list) { fn(r); if (r.cssRules) walk(r.cssRules); } }; sheets.forEach((s) => s && walk(s)); };
 
   // 3. Text contrast (WCAG AA: 4.5, large text 3)
   {
     const items = []; let checked = 0, skipped = 0;
-    const effectiveOpacity = (el) => { let o = 1; for (let p = el; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; };
+    const effectiveOpacity = (el) => { let o = 1; for (let p = el; p && p.nodeType === 1; p = parentOf(p)) o *= +getComputedStyle(p).opacity; return o; };
     const MEDIA = new Set(['CANVAS', 'VIDEO', 'IMG', 'IFRAME', 'svg', 'PICTURE']);
     // Layers painted behind the text: what is really under its centre when it is
     // on screen (catches absolutely positioned backgrounds that aren't ancestors),
@@ -189,14 +193,15 @@
       const onScreen = cx >= 0 && cy >= 0 && cx < innerWidth && cy < innerHeight;
       let stack = [];
       if (onScreen) {
-        const all = document.elementsFromPoint(cx, cy); const i = all.indexOf(el);
+        const all = el.getRootNode().elementsFromPoint(cx, cy); const i = all.indexOf(el);
         // Covered by another layer with its own text or an opaque fill (e.g. a duplicate
         // heading used for an effect): what the reader sees isn't this element.
         const hasText = (p) => [...p.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
         if (all.slice(0, Math.max(i, 0)).some((p) => !el.contains(p) && (hasText(p) || rgba(getComputedStyle(p).backgroundColor).a >= 1))) return null;
         stack = i >= 0 ? all.slice(i) : [];
       }
-      if (!stack.length) for (let p = el; p && p.nodeType === 1; p = p.parentElement) stack.push(p);
+      if (!stack.length) for (let p = el; p && p.nodeType === 1; p = parentOf(p)) stack.push(p);
+      if (el.getRootNode() !== document) for (let p = el; p; p = parentOf(p)) if (!stack.includes(p)) stack.push(p); // hosts and the page behind them
       // Hit testing returns the cell but never its row: a zebra, selected or hovered <tr> would go unseen.
       stack = stack.flatMap((p) => { if (!/^T[DH]$/.test(p.tagName)) return [p]; const up = [p]; for (let q = p.parentElement; q && q.tagName !== 'TABLE'; q = q.parentElement) if (!stack.includes(q)) up.push(q); return up; });
       const layers = []; let opaque = false;
@@ -239,9 +244,11 @@
       return { r: ratio(fg, bg), need, text: `${ink ? `rgb(${ink.r} ${ink.g} ${ink.b}${ink.a < 1 ? ` / ${ink.a.toFixed(2)}` : ''})` : cs.color} on rgb(${Math.round(bg.r)} ${Math.round(bg.g)} ${Math.round(bg.b)})` };
     };
     const offScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; };
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     const els = new Set();
-    while (walker.nextNode()) els.add(walker.currentNode.parentElement);
+    for (const root of roots) {
+      const walker = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+      while (walker.nextNode()) if (walker.currentNode.parentElement) els.add(walker.currentNode.parentElement);
+    }
     const sx = scrollX, sy = scrollY;
     const probe = [];
     for (const el of els) {
@@ -268,7 +275,7 @@
       if (m.r < m.need) items.push(`${sel(el)} ${m.r.toFixed(2)}:1 (need ${m.need}) ${m.text}`);
     }
     // Typed values and placeholders are not text nodes, so the walk above never sees them.
-    for (const el of document.querySelectorAll('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=submit], [type=button], [type=reset]), textarea')) {
+    for (const el of deep('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=image], [type=submit], [type=button], [type=reset]), textarea')) {
       if (!visible(el) || el.matches(':disabled, [aria-disabled="true"]') || el.closest('[aria-hidden="true"]') || effectiveOpacity(el) < 0.99) continue;
       const inks = [];
       if (el.value) inks.push(['value', rgba(getComputedStyle(el).color)]);
@@ -312,7 +319,7 @@
     for (const el of focusables.slice(0, 40)) {
       const before = snap(el);
       el.focus({ preventScroll: true, focusVisible: true });
-      if (document.activeElement === el && snap(el) === before && !hasRule(el)) items.push(sel(el));
+      if (el.getRootNode().activeElement === el && snap(el) === before && !hasRule(el)) items.push(sel(el));
     }
     prev?.focus?.({ preventScroll: true });
     if (prev === document.body) document.activeElement?.blur?.();
@@ -362,7 +369,7 @@
 
   // 6. Images and fonts (CLS / LCP hygiene)
   {
-    const imgs = [...document.images];
+    const imgs = deep('img');
     add('imageAlt', imgs.some((i) => !i.hasAttribute('alt')) ? 'fail' : 'pass', imgs.filter((i) => !i.hasAttribute('alt')).map((i) => i.currentSrc || i.src), 'decorative images need alt=""');
     const unsized = imgs.filter((i) => !(i.getAttribute('width') && i.getAttribute('height')) && !getComputedStyle(i).aspectRatio.match(/\d/) && visible(i));
     add('imageSize', unsized.length ? 'warn' : 'pass', unsized.map((i) => i.currentSrc || i.src), 'set width/height or aspect-ratio to avoid layout shift');
