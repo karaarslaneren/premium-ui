@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **İnce çerez çubuğu tarifi (`recipes.md`).** "Reddet" ile "Kabul et" aynı
+  görünür, kabul edilmeden takip kodu yüklenmez, karar alt bilgiden
+  değiştirilebilir. Telefonda ekranın %16'sını kaplar.
+
 - **Kurum siteleri için dersler (`high-end.md`).** Ciddiyet kutu ve gölgeden
   değil, tek renk, iri yazı ve gerçek işlerin fotoğraflarından gelir; mühür
   küçük damga olur; hızlı erişim altı çizili sade bir listedir.

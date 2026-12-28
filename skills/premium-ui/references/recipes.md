@@ -124,3 +124,43 @@ It never takes focus. When to use one: `craft-baseline.md` §5.
   }
 </script>
 ```
+
+## Consent bar (çerez)
+
+Best: use nothing that needs consent and show no bar. Otherwise one slim bar,
+never a wall in front of the page.
+
+```html
+<aside id="cerez" aria-label="Çerez tercihi" hidden>
+  <p>Ziyaretleri saymak için çerez kullanmak istiyoruz. Sitenin çalışması buna bağlı değil. <a href="/cerez">Ayrıntılar</a></p>
+  <div><button data-cerez="hayir">Reddet</button><button data-cerez="evet">Kabul et</button></div>
+</aside>
+<style>
+  #cerez:not([hidden]) { position: fixed; inset: auto 0 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom)); background: var(--surface); border-block-start: 1px solid var(--line); font-size: 14px; }
+  #cerez p { flex: 1 1 260px; max-width: 70ch; margin: 0; }
+  html:has(#cerez:not([hidden])) body { padding-bottom: 140px; } /* the footer stays reachable */
+</style>
+<script>
+  const izinli = () => document.querySelectorAll('script[type="text/plain"][data-cerez-izni]').forEach((s) => { // nothing is fetched before "Kabul et"
+    const n = document.createElement('script'); if (s.dataset.src) n.src = s.dataset.src; n.text = s.text; s.replaceWith(n);
+  });
+  const secim = localStorage.getItem('cerez');
+  if (secim === 'evet') izinli(); else if (!secim) cerez.hidden = false;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cerez]'); if (!b) return;
+    if (b.dataset.cerez === 'sor') { cerez.hidden = false; cerez.querySelector('button').focus(); return; }  // footer: "Çerez tercihi"
+    const once = localStorage.getItem('cerez'); localStorage.setItem('cerez', b.dataset.cerez); cerez.hidden = true;
+    if (b.dataset.cerez === 'evet' && once !== 'evet') izinli();
+    if (b.dataset.cerez === 'hayir' && once === 'evet') location.reload(); // stops what is already running
+  });
+</script>
+```
+
+- "Reddet" and "Kabul et" look the same: size, weight, fill. No ticked boxes, no
+  "devam ederek kabul edersin". Several purposes (sayım, reklam): a switch each.
+- Trackers sit in the page as `<script type="text/plain" data-cerez-izni
+  data-src="…">`, so nothing loads before a yes. The footer keeps `<button
+  data-cerez="sor">Çerez tercihi</button>`; on a withdrawal delete their cookies too.
+- This is design, not legal advice: check KVKK's "Çerez Uygulamaları Hakkında
+  Rehber" for the text and purposes.
