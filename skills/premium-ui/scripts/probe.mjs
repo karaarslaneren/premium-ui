@@ -22,6 +22,8 @@
 //    (a reveal that never fired, or whose hiding rule outranks the showing one).
 // 9. Forced colors (Windows contrast themes, dark): icon controls and meters that vanish, a selected or
 //    checked state that looks like the others, text hidden by its backplate, focus rings made of shadow. Advice.
+// 10. Demos that play by themselves (first 6 screens, up to 12 s each): a frame whose scene empties before the
+//    loop starts again. Whoever looks at that moment sees a blank mock-up. Advice.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -329,6 +331,45 @@ const blank = async (w, h) => {
   } finally { b.close(); }
 };
 
+// A self-playing demo that wipes its scene before starting over. Sampled every 200 ms without touching anything:
+// a region inside a visible frame that had content, then shows nothing for 600 ms or more. Content = text, pictures, drawn
+// shapes; a neighbour painted over the same place (next slide, tab panel) means it isn't blank.
+const EMPTIES = `(() => { const S = window.__loop = { got: new Map(), out: new Map(), base: null, moved: false }, len = new WeakMap(), min = innerWidth * innerHeight * .04;
+  const label = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join(''));
+  const undrawn = (e, s) => { if (s.fill !== 'none' || s.strokeDasharray === 'none' || !e.getTotalLength) return false; // a stroke not drawn yet, or wiped
+    if (!len.has(e)) len.set(e, e.pathLength?.baseVal || e.getTotalLength()); const L = len.get(e), d = s.strokeDasharray.split(/[ ,]+/).map(parseFloat); if (d.length > 2) return false;
+    const p = d[0] + (d[1] ?? d[0]), o = ((parseFloat(s.strokeDashoffset) % p) + p) % p; return p > 0 && o >= d[0] * .98 && o + L <= p * 1.02; };
+  const tick = () => { const memo = new Map(), solid = (e) => { if (!e || e === document.documentElement) return 1; if (memo.has(e)) return memo.get(e); const s = getComputedStyle(e);
+      const v = s.display === 'none' || /inset\\([^)]*100%/.test(s.clipPath) ? 0 : +s.opacity * solid(e.parentElement); memo.set(e, v); return v; };
+    const leaves = [], boxes = new Map();
+    for (const e of document.body.querySelectorAll('*')) { const r = e.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue;
+      if (r.width * r.height >= min && !(e instanceof SVGElement && e.tagName !== 'svg')) boxes.set(e, r);
+      const shape = e.matches('svg path, svg circle, svg rect, svg line, svg polyline, svg polygon, svg ellipse, svg text, svg use') && !e.closest('defs, clipPath, mask, symbol');
+      if (!(shape || e.matches('img, video, canvas, picture, input') || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) || r.width + r.height < 3) continue;
+      const s = getComputedStyle(e); if (s.visibility !== 'visible' || solid(e) < .2 || (shape && undrawn(e, s))) continue;
+      leaves.push({ e, shape, x: r.left + r.width / 2, y: r.top + r.height / 2, a: r.width * r.height }); }
+    const sum = leaves.length; if (S.base !== null && S.base !== sum) S.moved = true; S.base = sum;
+    const framed = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) { if (!boxes.has(p) || solid(p) < .2) continue; if (p.tagName === 'svg') return p; const s = getComputedStyle(p);
+      if (boxes.get(p).height < innerHeight * .95 && (s.boxShadow !== 'none' || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderBottomWidth) > 0) || (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== getComputedStyle(p.parentElement).backgroundColor))) return p; } };
+    const inside = (r) => leaves.filter((l) => l.x > r.left && l.x < r.right && l.y > r.top && l.y < r.bottom && !(l.shape && l.a > r.width * r.height * .6)); // the shell of a drawn phone isn't its content
+    for (const [e, r] of boxes) { const n = inside(r).filter((l) => e.contains(l.e)).length, g = S.got.get(e); if (n >= (e.tagName === 'svg' ? 2 : 3) && n >= (g?.n || 0) && framed(e)) S.got.set(e, { ...g, n, r, blank: 0 }); }
+    for (const [e, g] of S.got) { if (!e.isConnected || !framed(e.parentElement.closest('body *') && !boxes.has(e) ? e.parentElement : e)) { g.blank = 0; continue; }
+      g.blank = inside(g.r).length ? 0 : g.blank + 1; if (g.blank >= 4) S.out.set(e, Math.max(S.out.get(e) || 0, g.blank)); } };
+  clearInterval(window.__loopT); tick(); window.__loopT = setInterval(tick, 200);
+  window.__loopEnd = () => { clearInterval(window.__loopT); return [...S.out].filter(([e]) => ![...S.out.keys()].some((o) => o !== e && o.contains(e))).map(([e, n]) => label(e) + ': its scene empties for ' + ((n - 1) / 5).toFixed(1) + ' s before the loop starts again'); }; })()`;
+const empties = async (from) => {
+  const b = await open(1440, 900), found = new Set();
+  try {
+    const H = await b.run('document.documentElement.scrollHeight');
+    for (let y = from * 900; y < Math.min(H, (from + 3) * 900); y += 900) {
+      await b.scroll(y); await sleep(1200); await b.run(EMPTIES); await sleep(3000);
+      if (await b.run('__loop.moved')) await sleep(9000); // something appears or leaves by itself: watch a whole round
+      (await b.run('__loopEnd()')).forEach((i) => found.add(i));
+    }
+    return [...found].slice(0, 8);
+  } finally { b.close(); }
+};
+
 const texts = async (noJs) => {
   const b = await open(1440, 900, { noJs });
   try {
@@ -347,13 +388,13 @@ const jobs = {
   pixels: () => pixels(1440, 900), pixelsPhone: () => pixels(375, 812),
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
-  print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
+  empties: () => empties(0), emptiesBelow: () => empties(3), print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
   forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
 // Longest first, so none of them runs alone at the end. More at once only on an idle machine: a busy one gives late frames and false results.
-const slow = ['reduced', 'tab', 'tabPhone', 'forced', 'js', 'blankPhone', 'blank'], rank = (k) => (slow.indexOf(k) + 1) || 99;
+const slow = ['empties', 'emptiesBelow', 'reduced', 'tab', 'tabPhone', 'forced', 'js', 'blankPhone', 'blank'], rank = (k) => (slow.indexOf(k) + 1) || 99;
 const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop').sort((x, y) => rank(x[0]) - rank(y[0]));
 const lanes = cpus().length >= 8 && loadavg()[0] < cpus().length / 2 && loadavg()[0] > 0 ? 6 : 4;
 await Promise.all(Array.from({ length: lanes }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } console.error(`${Object.keys(res).length}/${Object.keys(jobs).length} ${k}`); } })); // progress on stderr, the report on stdout
@@ -363,6 +404,8 @@ report.overPictures = { desktop: res.pixels, phone: res.pixelsPhone }; // a fail
 report.hoverContrast = { light: res.hover, dark: res.hoverDark };
 report.staysBlank = { desktop: res.blank, phone: res.blankPhone }; // a fail
 const part = (k) => ({ desktop: res.space[k] || res.space, phone: res.spacePhone[k] || res.spacePhone });
+const wiped = res.empties.error ? res.empties : res.emptiesBelow.error ? res.emptiesBelow : [...new Set([...res.empties, ...res.emptiesBelow])];
+if (wiped.error || wiped.length) report.emptyFrames = wiped; // the loop's restart shows a blank mock-up
 report.textCut = part('atRest'); // no wider spacing needed: letters are missing for everyone
 report.textSpacing = part('wider');
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices

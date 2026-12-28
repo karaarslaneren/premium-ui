@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs` `emptyFrames`:** kendi kendine oynayan örnek ekran, başa
+  dönmeden önce boşalıyorsa söyler; o anda bakan boş bir çerçeve görür. Hafızada
+  üç kez tekrarlanmıştı. Çözümü `pitfalls.md`'de: sahneyi silme, soluklaştır.
 - **Yazı tipi listesi yeniden sınandı:** 125 yazı tipinin hepsi Türkçe harfleri
   doğru çiziyor. Az görenler için tasarlanan Atkinson Hyperlegible Next eklendi.
 - **`probe.mjs`: Shift+Tab ile geri dönüş de deneniyor.** Yukarı çıkarken
