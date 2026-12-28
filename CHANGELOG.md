@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs`: Windows yüksek karşıtlık modu (`forcedColors`).** Bu modda
+  kaybolan ikon, anahtar ve doluluk çubuklarını, ötekilerden ayırt edilmeyen
+  seçili sekmeyi, okunmayan yazıyı ve görünmeyen odak halkasını öneri olarak
+  bildirir. `craft-baseline.md` §2'deki eski öneri bütün sekmeleri seçili gibi
+  gösteriyor, `Highlight` ise yazıyı kapatıyordu; ikisi de düzeltildi. Bileşen
+  panosunda alan kenarı ve odağı artık bu modda da görünüyor.
+
 - **Sohbet penceresi tarifi (`recipes.md`).** Cevap yazılırken sonu izler;
   okuyan yukarı çıkınca yerinde kalır ve "Yeni mesaj" düğmesi çıkar. Klavye
   açılması, büyüyen yazı alanı ve Enter / Shift+Enter denendi.

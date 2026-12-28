@@ -138,10 +138,21 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   ```
   A parent with `overflow: hidden` clips the ring: use a negative offset
   there. Tab through the page once per section.
-- **Forced colors** (Windows contrast themes): backgrounds and shadows go.
-  Give anything drawn only by them (cards, menus, switches, selected tabs)
-  `border: 1px solid transparent`, which becomes visible there, and mark
-  selection with `Highlight` under `@media (forced-colors: active)`.
+- **Forced colors** (Windows contrast themes): every background becomes the
+  page colour; shadows and gradients go. `probe.mjs` `forcedColors` lists what is lost.
+  - Edges of cards, menus, fields, switches and their thumbs: a transparent
+    `border` or `outline`, which is painted there.
+  - Not for "selected": a transparent border on every tab shows on every tab.
+    Mark the chosen one with a line the others don't have at all, or:
+    ```css
+    @media (forced-colors: active) {
+      [aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+      .icon-mask, .meter-fill { forced-color-adjust: none; background: CanvasText; } /* drawn by background only */
+    }
+    ```
+    Without `forced-color-adjust: none` the browser paints a page-coloured
+    plate behind the text, and `HighlightText` on it is unreadable.
+  - SVG icons use `currentColor`; a fixed dark `fill` disappears on black.
 - **Keyboard**: custom controls (segmented control, carousel, plan finder,
   menus) work with Tab / arrows / Enter / Escape. Use real `<button>` and
   `<a href>`; `aria-pressed` / `aria-selected` / `aria-expanded` reflect state.

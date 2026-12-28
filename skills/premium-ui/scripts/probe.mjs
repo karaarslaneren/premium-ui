@@ -19,6 +19,8 @@
 // 7. Print (A4, dark theme): rows cut by a scrolling box, text not revealed, fixed bars, pale ink. Advice, never a fail.
 // 8. Scrolled top to bottom at 1440 and 375: blocks that stay at opacity 0 and leave a blank band
 //    (a reveal that never fired, or whose hiding rule outranks the showing one).
+// 9. Forced colors (Windows contrast themes, dark): icon controls and meters that vanish, a selected or
+//    checked state that looks like the others, text hidden by its backplate, focus rings made of shadow. Advice.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -36,11 +38,12 @@ const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verif
 const waivers = opt('waivers') ? JSON.parse(readFileSync(opt('waivers'), 'utf8')) : [];
 mkdirSync(out, { recursive: true });
 
-const open = async (w, h, { dark, reduced, noJs } = {}) => {
+const open = async (w, h, { dark, reduced, noJs, forced } = {}) => {
   const b = await browser(w, h);
   await b.send('Emulation.setEmulatedMedia', { features: [
     { name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' },
-    { name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }] });
+    { name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' },
+    { name: 'forced-colors', value: forced ? 'active' : 'none' }] });
   if (noJs) await b.send('Emulation.setScriptExecutionDisabled', { value: true });
   await b.go(url, 100);
   for (let i = 0; i < 80 && !(await b.run('location.href !== "about:blank" && document.readyState === "complete"')); i++) await sleep(150); // slow CDN fonts
@@ -121,11 +124,11 @@ const audit = async (name, w, h, media) => {
   } finally { b.close(); }
 };
 
-const tab = async (w, h) => {
-  const b = await open(w, h);
+const tab = async (w, h, media) => {
+  const b = await open(w, h, media);
   try {
     // The resting look of every control, to compare with its focused look.
-    await b.run(`(() => { window.__look = (e) => { const s = getComputedStyle(e); return [s.outlineStyle, s.outlineWidth, s.outlineColor, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine, s.color].join('|'); };
+    await b.run(`(() => { window.__look = (e) => { const s = getComputedStyle(e); const drawn = (k) => (s[k + 'Style'] === 'none' || s[k + 'Width'] === '0px' ? '' : s[k + 'Style'] + s[k + 'Width'] + s[k + 'Color']); return [...['outline', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'].map(drawn), s.boxShadow, s.backgroundColor, s.textDecorationLine, s.color].join('|'); };
       window.__rest = new Map(); document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]').forEach((e) => { const at = []; for (let p = e, i = 0; p && i < 4; p = p.parentElement, i++) at.push([p, __look(p)]); __rest.set(e, at); }); })()`);
     const steps = [], issues = new Set();
     let stuck = 0;
@@ -220,6 +223,51 @@ const print = async () => {
   } finally { b.close(); }
 };
 
+// Contrast themes replace every background with one colour and drop shadows and gradients. Measured before and after.
+const FORCED = `(() => { const label = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + (e.getAttribute('aria-label') || e.innerText || e.title || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"';
+  const shown = (e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  const one = (e, p, root) => { const s = getComputedStyle(e, p); if (p && /^(none|normal)$/.test(s.content)) return ''; const line = (k) => (s[k + 'Style'] === 'none' || s[k + 'Width'] === '0px' ? '' : s[k + 'Width'] + s[k + 'Style'] + s[k + 'Color']);
+    return [s.display, s.visibility, s.opacity, s.color, s.backgroundColor, s.backgroundImage, s.boxShadow, s.fontWeight, s.fontStyle, s.textDecorationLine, s.transform, s.translate, root.contains(e.offsetParent) ? s.left : '', s.fill, s.stroke, s.content, ...['borderTop', 'borderRight', 'borderBottom', 'borderLeft', 'outline'].map(line)].join('|'); };
+  const look = (e) => [e, ...e.querySelectorAll('*')].slice(0, 40).map((x) => x.tagName + one(x, null, e) + one(x, '::before', e) + one(x, '::after', e)).join('/');
+  const bare = (e) => { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const p = w.currentNode.parentElement; if (w.currentNode.textContent.trim() && shown(p) && p.getBoundingClientRect().width > 4) return false; } return true; };
+  const spots = window.__spots ??= [...document.querySelectorAll('button, a[href], summary, [role=button], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=progressbar], [role=meter]')].filter((e) => shown(e) && bare(e)).slice(0, 60);
+  const same = [], pair = (on, off) => { if (on && off && shown(on) && shown(off) && look(on) === look(off)) same.push(label(on)); };
+  for (const [yes, no] of [['[aria-selected=true]', '[aria-selected=false]'], ['[aria-pressed=true]', '[aria-pressed=false]'], ['[aria-checked=true]', '[aria-checked=false]'], ['a[aria-current]:not([aria-current=false])', 'a[href]:not([aria-current])']])
+    for (const on of [...document.querySelectorAll(yes)].slice(0, 40)) for (let p = on.parentElement, i = 0; p && i < 3; p = p.parentElement, i++) { const off = [...p.querySelectorAll(no)].find((o) => o.tagName === on.tagName && o.className.length && on.className.length ? [...o.classList].some((c) => on.classList.contains(c)) : o.tagName === on.tagName); if (off) { pair(on, off); break; } }
+  for (const on of document.querySelectorAll('input[type=radio]:checked')) { if (shown(on) && getComputedStyle(on).appearance !== 'none' && on.getBoundingClientRect().width > 4) continue; // the browser draws it
+    const off = [...document.querySelectorAll('input[type=radio]:not(:checked)')].find((o) => o.name === on.name && o.form === on.form); pair(on.labels?.[0], off?.labels?.[0]); }
+  const lum = (c) => { const v = c.match(/[\\d.]+/g).slice(0, 3).map((x) => (x /= 255) <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const t = document.createElement('i'); t.style.cssText = 'position:absolute;color:Canvas'; document.body.append(t); const plate = lum(getComputedStyle(t).color); t.remove();
+  const hidden = matchMedia('(forced-colors: active)').matches ? [...document.querySelectorAll('body *')].filter((e) => { const s = getComputedStyle(e); if (s.forcedColorAdjust !== 'auto' || e.closest('svg, script, style, select') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !shown(e)) return false;
+    const l = lum(s.color); return (Math.max(l, plate) + .05) / (Math.min(l, plate) + .05) < 3; }).map(label) : [];
+  return { same, hidden, spots: spots.map((e) => { const r = e.getBoundingClientRect(), i = Math.max(parseFloat(getComputedStyle(e).borderTopWidth) + 1, Math.min(r.width, r.height) * .15); // inside the edge: a border that stays must not hide an icon that went
+    return { id: label(e), x: r.left + scrollX + i, y: r.top + scrollY + i, width: r.width - 2 * i, height: r.height - 2 * i }; }) }; })()`;
+const forced = async () => {
+  const b = await open(1440, 900, { dark: true });
+  try {
+    // Does the box show anything at all? Contrast between its lightest and darkest pixel.
+    const range = async ({ id, ...r }) => {
+      if (r.width < 4 || r.height < 4 || r.x < 0 || r.y < 0 || r.width > 1440 || r.height > 900) return 0;
+      await b.run(`(scrollTo({ top: ${Math.max(0, r.y + r.height / 2 - 450)}, behavior: 'instant' }), new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok(1)))))`);
+      const s = await b.send('Page.captureScreenshot', { format: 'png', clip: { ...r, scale: 1 } }); if (!s?.data) return 0;
+      const { px, bpp } = decodePng(Buffer.from(s.data, 'base64')), lin = (v) => ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+      let lo = 1, hi = 0; for (let i = 0; i < px.length; i += bpp) { const l = .2126 * lin(px[i]) + .7152 * lin(px[i + 1]) + .0722 * lin(px[i + 2]); if (l < lo) lo = l; if (l > hi) hi = l; }
+      return (hi + .05) / (lo + .05);
+    };
+    const measure = async () => { const m = await b.run(FORCED); for (const s of m.spots) s.range = await range(s); return m; };
+    const was = await measure();
+    await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'forced-colors', value: 'active' }] });
+    await sleep(700);
+    const now = await measure(), keys = await tab(1440, 900, { dark: true, forced: true });
+    await b.run("scrollTo({ top: 0, behavior: 'instant' })");
+    writeFileSync(join(out, 'forced-colors.png'), await b.shot());
+    return [...now.spots.filter((s, i) => s.range < 1.5 && was.spots[i]?.range >= 1.5).map((s) => `${s.id}: vanishes`),
+      ...now.same.filter((l) => !was.same.includes(l)).map((l) => `${l}: selected looks like the others`),
+      ...now.hidden.map((l) => `${l}: text has the colour of its backplate`),
+      ...keys.issues.filter((i) => /no visible change/.test(i))];
+  } finally { b.close(); }
+};
+
 const pixels = async (w, h) => {
   const b = await open(w, h);
   try { const { probed, measured, fail, warn } = await pixelContrast(b, verify, h); return { probed, measured, ...(fail.length ? { fail } : {}), ...(warn.length ? { warn } : {}) }; } finally { b.close(); }
@@ -269,7 +317,7 @@ const jobs = {
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
   print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
-  tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
+  forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
@@ -282,6 +330,8 @@ report.hoverContrast = { light: res.hover, dark: res.hoverDark };
 report.staysBlank = { desktop: res.blank, phone: res.blankPhone }; // a fail
 report.textSpacing = { desktop: res.space, phone: res.spacePhone };
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
+const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res.tab.issues?.includes(i)).slice(0, 20); // not what the normal Tab walk already says
+if (lostForced.error || lostForced.length) report.forcedColors = lostForced;
 const themed = res.dark.look !== res.desktop.look;
 if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, probe.mjs could not find it: set it and run again';
 for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small']) {

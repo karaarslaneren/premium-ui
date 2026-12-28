@@ -49,6 +49,9 @@
   .control .adorn { color: var(--muted); font-size: 14px; flex: none; }
   .control:hover, .control.is-hover { box-shadow: inset 0 0 0 1px var(--ink); }
   .control:focus-within, .control.is-focus { box-shadow: inset 0 0 0 2px var(--accent); }
+  /* contrast themes drop shadows: these transparent lines become the edge and the focus ring there */
+  .control { outline: 1px solid transparent; outline-offset: -1px; }
+  .control:focus-within, .control.is-focus { outline-width: 2px; }
   .field .hint { font-size: 13px; color: var(--muted); margin: 0; }
   .field.invalid .control { box-shadow: inset 0 0 0 2px var(--danger); }
   .field.invalid .hint { color: var(--danger); }
