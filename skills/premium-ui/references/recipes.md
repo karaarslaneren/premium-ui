@@ -158,6 +158,30 @@ between groups; each option's number respects the other groups' choices.
 - Check: Back undoes one filter; the link opened elsewhere shows the same list; the numbers
   of the ticked options in a group add up to the list.
 
+## Photo upload
+
+One real `<input type="file">` stays the source of truth: everything below only changes its file
+list, so the form posts normally and works without JavaScript.
+
+```html
+<div class="up" id="up">
+  <label for="foto">Fotoğrafları seçin ya da buraya bırakın</label>
+  <input id="foto" name="foto[]" type="file" accept="image/*" multiple aria-describedby="fotoNot">
+  <p id="fotoNot">En çok 5 fotoğraf, her biri 10 MB. Biri yakından, biri uzaktan olsun.</p>
+  <ul id="kare"></ul><p id="durum" role="status"></p>
+</div>
+```
+
+The behaviour is `assets/upload.js`: pick, drop, paste, preview, remove, limits.
+
+- **Say which photo helps,** in the trade's words, with a drawn example: people don't know what
+  you need to see. That sentence saves a phone call.
+- A second pick adds, it doesn't replace. A refused file is named with its reason; the others stay.
+- No `capture` attribute: on phones it forces the camera and hides the gallery.
+- Upload while they fill the rest, with per-file progress and "Tekrar dene" on that file only.
+- Phone photos carry the place they were taken: strip EXIF on the server, and accept HEIC there.
+- Check: add two, then two more, remove one: the posted form holds exactly the three shown.
+
 ## Toast with undo
 
 `toast('Sipariş #4821 arşivlendi', { action: 'Geri al', onAction: restore })`.

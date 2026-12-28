@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: fotoğraf yükleme (`recipes.md`, `assets/upload.js`).** Seçme,
+  sürükleyip bırakma, yapıştırma, önizleme, kaldırma; form normal gönderilir.
+  Reddedilen dosya nedeniyle birlikte söylenir.
 - **Yeni rehber: `human-look.md`.** Sayfa yapay zekâ yapımı gibi durmasın diye
   her bitmiş sayfaya uygulanan sekiz adımlık son geçiş. 81 üretilmiş ve 38
   köklü sayfanın ölçümüne dayanıyor; yaygın ama yanlış "izleri" de söylüyor.
