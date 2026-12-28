@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Düzeltildi (odak halkası):** `verify.js`, `outline: 0` ile silinmiş halkayı
+  görmüyordu. `probe.mjs`, `::after`'da ya da içteki öğede çizilen halkaya
+  "yok" diyordu. İkisi de düzeldi.
+- **`splitText`:** 1, 2, 3 gibi seçenekleri olan açılır liste, harflere bölünmüş
+  yazı sanılmıyor.
 - **Düzeltildi (`verify.js`, `probe.mjs`):** tıklamayı geçiren
   (`pointer-events: none`) sahne, fotoğraf ve renk katmanları görülmüyor,
   üstlerindeki yazı sayfa rengine göre yargılanıyordu. Okunan yazı hata,

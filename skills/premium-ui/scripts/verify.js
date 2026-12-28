@@ -302,7 +302,8 @@
   // 4. Focus styles (heuristic: programmatic focus may not trigger :focus-visible everywhere)
   {
     const items = []; const prev = document.activeElement;
-    const snap = (el) => { const cs = getComputedStyle(el); return [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.boxShadow, cs.borderColor, cs.backgroundColor, cs.textDecorationLine].join('|'); };
+    // outline: 0 changes the computed width without drawing anything: an undrawn outline is no outline.
+    const snap = (el) => { const cs = getComputedStyle(el); return [cs.outlineStyle === 'none' || cs.outlineWidth === '0px' ? '' : cs.outlineStyle + cs.outlineWidth + cs.outlineColor, cs.boxShadow, cs.borderColor, cs.backgroundColor, cs.textDecorationLine].join('|'); };
     // Selectors of authored :focus / :focus-visible rules, with the pseudo-class stripped,
     // so an element that has such a rule counts even if programmatic focus doesn't apply it.
     // A :focus-within rule on a wrapper (input inside a styled field) also counts for its descendants.
@@ -314,8 +315,10 @@
     // A rule that only removes the ring (outline: none) is not a focus style.
     const shows = (st) => [...st].some((k) => /^(outline-(style|width)|box-shadow|border|background|text-decoration|color|fill|stroke|transform|filter|--)/.test(k) && !/^(none|0(px)?|initial|unset)$/.test(st.getPropertyValue(k).trim()))
       && !(st.length && [...st].every((k) => /^outline/.test(k)) && (st.outlineStyle === 'none' || /^0(px)?$/.test(st.outlineWidth)));
-    walkRules((r) => { if (r.selectorText?.includes(':focus') && shows(r.style)) list(r.selectorText).filter((s) => s.includes(':focus')).forEach((one) => {
-      const s = full(r, one).replace(/:has\(\s*:focus(-visible)?\s*\)/g, ':focus-within');
+    // The ring may be drawn on a pseudo-element, a child or the label beside it: keep only the part up to the focused element.
+    const upToFocus = (s) => { let depth = 0, seen = false, last = -1; for (const m of s.matchAll(/:focus(-visible|-within)?/g)) last = m.index; for (let i = 0; i < s.length; i++) { depth += s[i] === '(' ? 1 : s[i] === ')' ? -1 : 0; seen ||= i >= last; if (seen && !depth && /[\s>+~]/.test(s[i])) return s.slice(0, i); } return s; };
+    walkRules((r) => { if (!r.selectorText || !shows(r.style)) return; list(r.selectorText).map((one) => full(r, one)).filter((s) => s.includes(':focus')).forEach((one) => {
+      const s = upToFocus(one).replace(/::[\w-]+(\([^)]*\))?/g, '').replace(/:has\(\s*:focus(-visible)?\s*\)/g, ':focus-within');
       const bare = s.replace(/:focus(-visible|-within)?/g, '').trim() || '*';
       (/:focus-within\s*$/.test(s.trim()) ? withinSelectors : focusSelectors).push(bare);
     }); });
@@ -722,7 +725,7 @@
     const split = [];
     for (const el of document.querySelectorAll('body *')) {
       const kids = [...el.children];
-      if (kids.length < 4 || el.tagName === 'TR' || !visible(el)) continue; // a table row of 1, 6, 20 is data
+      if (kids.length < 4 || /^(TR|SELECT|OPTGROUP|DATALIST)$/.test(el.tagName) || !visible(el)) continue; // a row or a list of 1, 6, 20 is data
       const single = kids.filter((k) => !k.children.length && (k.textContent || '').trim().length === 1).length;
       if (single / kids.length < 0.6) continue;
       if (el.closest('[aria-hidden="true"]') || kids.every((k) => k.getAttribute('aria-hidden') === 'true')) continue;

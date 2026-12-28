@@ -128,8 +128,11 @@ const tab = async (w, h, media) => {
   const b = await open(w, h, media);
   try {
     // The resting look of every control, to compare with its focused look.
-    await b.run(`(() => { window.__look = (e) => { const s = getComputedStyle(e); const drawn = (k) => (s[k + 'Style'] === 'none' || s[k + 'Width'] === '0px' ? '' : s[k + 'Style'] + s[k + 'Width'] + s[k + 'Color']); return [...['outline', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'].map(drawn), s.boxShadow, s.backgroundColor, s.textDecorationLine, s.color].join('|'); };
-      window.__rest = new Map(); document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]').forEach((e) => { const at = []; for (let p = e, i = 0; p && i < 4; p = p.parentElement, i++) at.push([p, __look(p)]); __rest.set(e, at); }); })()`);
+    await b.run(`(() => { window.__look = (e, w) => { const s = getComputedStyle(e, w); if (w && s.content === 'none') return ''; const drawn = (k) => (s[k + 'Style'] === 'none' || s[k + 'Width'] === '0px' ? '' : s[k + 'Style'] + s[k + 'Width'] + s[k + 'Color']); return [...['outline', 'borderTop', 'borderRight', 'borderBottom', 'borderLeft'].map(drawn), s.boxShadow, s.backgroundColor, s.backgroundImage, s.textDecorationLine, s.color, ...(w ? [s.content, s.opacity, s.transform, s.width] : [])].join('|'); };
+      window.__rest = new Map(); document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]').forEach((e) => { const at = []; for (let p = e, i = 0; p && i < 4; p = p.parentElement, i++) at.push([p, __look(p)]);
+        // The ring may be drawn on ::before/::after, on a child or on the label beside it.
+        for (const w of ['::before', '::after']) at.push([e, __look(e, w), w]); for (const p of [...[...e.querySelectorAll('*')].slice(0, 8), e.nextElementSibling]) if (p) at.push([p, __look(p)]);
+        __rest.set(e, at); }); })()`);
     const steps = [], issues = new Set();
     let stuck = 0;
     for (let i = 0; i < 60; i++) {
@@ -141,7 +144,7 @@ const tab = async (w, h, media) => {
         window.__n ??= new Map(); if (!__n.has(e)) __n.set(e, __n.size);
         const label = (e.getAttribute('aria-label') || e.innerText || e.labels?.[0]?.innerText || e.name || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
         return { n: __n.get(e), id: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' "' + label + '"',
-          changed: !__rest.has(e) || __rest.get(e).some(([p, was]) => __look(p) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
+          changed: !__rest.has(e) || __rest.get(e).some(([p, was, w]) => __look(p, w) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
           hidden: r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true }) || (+getComputedStyle(e).opacity < .1 && !/^(radio|checkbox|range|file)$/.test(e.type || '')),
           off: r.bottom < 0 || r.top > innerHeight, covered: !!top && !e.contains(top) && !top.contains(e) && ![...(e.labels || [])].some((l) => l.contains(top)) && !e.parentElement?.contains(top),
           y: r.top + scrollY, x: r.left, fixed: !!(function f(p) { return p && p !== document.body && (/fixed|sticky/.test(getComputedStyle(p).position) || f(p.parentElement)); })(e) }; })()`);
