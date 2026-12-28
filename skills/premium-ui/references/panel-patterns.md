@@ -183,6 +183,9 @@ Unusual data: UI UX Pro Max `--domain chart` (path in `type-library.md`).
 
 ## 8. Tables are the product
 
+Without a table library, `assets/table.js` gives a real `<table>` the sorting and the
+bulk selection described here (tested; `data-remote` for sorting on the server).
+
 **Columns.** Identity, the deciding fact, state, the rest, actions. Numbers
 right with `tabular-nums` and equal decimals; headers aligned like their cells.
 A left-aligned column after a right-aligned one needs ≥ 24px between them, or

@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni hazır parça: tablo (`assets/table.js`).** Türkçe sıralama, boş hücreler
+  her zaman sonda, Shift ile aralık seçme, "süzgece uyan 1.240 kaydın tümünü
+  seç" ve toplu işlem çubuğu.
 - **`probe.mjs` `emptyFrames`:** kendi kendine oynayan örnek ekran, başa
   dönmeden önce boşalıyorsa söyler; o anda bakan boş bir çerçeve görür. Hafızada
   üç kez tekrarlanmıştı. Çözümü `pitfalls.md`'de: sahneyi silme, soluklaştır.
