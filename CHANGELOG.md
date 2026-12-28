@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: giriş ekranı (`recipes.md`).** Şifre yöneticisiyle çalışan tek
+  sütun form, şifreyi göster/gizle, yanlış şifre ve kilitlenme, oturum bitince
+  aynı sayfaya dönüş, tek alanlı doğrulama kodu.
 - **Düzeltildi (odak halkası):** `verify.js`, `outline: 0` ile silinmiş halkayı
   görmüyordu. `probe.mjs`, `::after`'da ya da içteki öğede çizilen halkaya
   "yok" diyordu. İkisi de düzeldi.

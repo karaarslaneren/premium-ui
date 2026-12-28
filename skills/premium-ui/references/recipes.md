@@ -164,6 +164,50 @@ It never takes focus. When to use one: `craft-baseline.md` §5.
 </script>
 ```
 
+## Sign in
+
+The screen people see most and look at least. No split screen with a gradient and a
+testimonial: whoever is here is already a customer. One column, the product's name, and the one
+thing worth knowing at the door ("Bu gece 23:00-23:30 bakım var").
+
+```html
+<form class="signin" method="post" action="/giris">
+  <h1>Depo paneline giriş</h1>
+  <p class="err" id="err" role="alert" hidden>E-posta ya da şifre yanlış.</p>
+  <label for="mail">E-posta</label>
+  <input id="mail" name="email" type="email" autocomplete="username" required>
+  <div class="row"><label for="pw">Şifre</label><button type="button" id="see" hidden>Şifreyi göster</button></div>
+  <input id="pw" name="password" type="password" autocomplete="current-password" required>
+  <button>Giriş yap</button>
+  <a href="/sifre">Şifremi unuttum</a>
+</form>
+```
+```css
+.signin { display: grid; gap: 8px; max-width: 360px; margin: 12vh auto 0; padding: 0 20px; }
+.signin input { font: inherit; font-size: max(16px, 1em); min-height: 48px; padding: 0 12px; } /* under 16 px iOS zooms in */
+.signin :is(a, button) { min-height: 44px; } .signin a { display: inline-flex; align-items: center; justify-self: start; }
+.signin .row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.signin #see { border: 0; background: none; font: inherit; text-decoration: underline; padding: 0 4px; }
+```
+```js
+const pw = document.getElementById('pw'), see = document.getElementById('see'); see.hidden = false;
+const show = (on) => { pw.type = on ? 'text' : 'password'; see.textContent = on ? 'Şifreyi gizle' : 'Şifreyi göster'; }; // the words say the state: no aria-pressed as well
+see.onclick = () => show(pw.type === 'password');
+pw.form.addEventListener('submit', () => show(false)); // or browsers may keep it as ordinary form text
+```
+
+- **The password manager is the main user:** both fields in one real form, the `autocomplete`
+  values above, paste allowed, no e-mail-first step unless SSO needs it.
+- Wrong details: keep the e-mail, empty the password and focus it, don't say which one was wrong.
+  Locked out: say until when and the other way in.
+- Session ended: say so, and return to the page they were on, with typed text kept. Accept only
+  your own paths as the return address, or the link becomes a phishing tool.
+- **Code step: one field,** not six boxes: `inputmode="numeric" autocomplete="one-time-code"
+  maxlength="6"`, wide letter-spacing. Say where the code went (`05•• ••• 41 27`), a resend with its
+  wait in seconds, and "başka yoldan gir".
+- Check: a password manager fills both fields in one go; Enter in either field submits; with
+  JavaScript off you can still sign in.
+
 ## Consent bar (çerez)
 
 Best: use nothing that needs consent and show no bar. Otherwise one slim bar,
