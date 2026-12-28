@@ -811,9 +811,9 @@
   {
     const shown = (el) => visible(el) && !el.closest('[aria-hidden="true"], [inert]');
     const uniq = (a) => [...new Set(a)].slice(0, MAX);
-    const nameOf = (el) => (el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') || '').split(/\s+/).map((id) => id && document.getElementById(id)?.textContent || '').join(' ')).trim();
+    const nameOf = (el) => (el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') || '').split(/\s+/).map((id) => id && el.getRootNode().getElementById?.(id)?.textContent || '').join(' ')).trim();
     const bgOf = (el) => { // nearest opaque ground, or null when an image or translucency decides it
-      for (let p = el; p; p = p.parentElement) {
+      for (let p = el; p; p = parentOf(p)) {
         const cs = getComputedStyle(p); if (cs.backgroundImage !== 'none') return null;
         const c = rgba(cs.backgroundColor); if (c.a > 0.98) return c; if (c.a > 0.02) return null;
       }
@@ -821,7 +821,7 @@
     };
 
     // Fields: names, autofill, wrong types, iOS zoom, borders you can't see.
-    const fields = [...document.querySelectorAll('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=submit], [type=button], [type=reset], [type=image], [type=file], [type=color]), select, textarea')].filter(shown);
+    const fields = [...deep('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=submit], [type=button], [type=reset], [type=image], [type=file], [type=color]), select, textarea')].filter(shown);
     const form = [], zoom = [], faint = [];
     for (const el of fields) {
       const id = `${sel(el)}${el.name ? ` [${el.name}]` : ''}`, cs = getComputedStyle(el);
@@ -832,10 +832,10 @@
       if (vw <= 480 && parseFloat(cs.fontSize) < 16) zoom.push(`${id} ${cs.fontSize}`);
       // The frame may be drawn by a wrapper (icon + input in one box) or as a shadow ring.
       const e = el.getBoundingClientRect(); let best = 0, known = !el.disabled && !el.readOnly && !search;
-      for (let p = el, i = 0; known && p && i < 4; p = p.parentElement, i++) {
+      for (let p = el, i = 0; known && p && i < 4; p = parentOf(p), i++) {
         const q = p.getBoundingClientRect(), ps = getComputedStyle(p);
         if (p !== el && (q.height > e.height + 28 || q.width > e.width + 140)) break;
-        const ground = p.parentElement && bgOf(p.parentElement), fill = bgOf(p);
+        const ground = parentOf(p) && bgOf(parentOf(p)), fill = bgOf(p);
         if (!ground || !fill) { known = false; break; }
         const edge = parseFloat(ps.borderBottomWidth) >= 1 && ps.borderBottomStyle !== 'none' ? ratio(over(rgba(ps.borderBottomColor), ground), ground) : 1;
         const ring = [...ps.boxShadow.matchAll(/((?:rgba?|oklch|oklab|color|lab|lch)\([^)]*\))\s+0px\s+0px\s+0px\s+[1-9]/g)].map((m) => ratio(over(rgba(m[1]), ground), ground));
@@ -854,6 +854,7 @@
     const spoken = (el) => { // simplified accessible name from content
       if (el.nodeType === 3) return el.data;
       if (el.nodeType !== 1 || /^(script|style)$/i.test(el.tagName) || el.getAttribute('aria-hidden') === 'true') return '';
+      if (el.tagName === 'SLOT' && el.assignedNodes().length) return el.assignedNodes({ flatten: true }).map(spoken).join('');
       const own = nameOf(el) || (el.tagName === 'IMG' ? el.alt : ''); if (own) return own;
       if (el.tagName.toLowerCase() === 'svg') return el.querySelector('title')?.textContent || '';
       const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return '';
@@ -861,7 +862,7 @@
       return [...(el.shadowRoot || el).childNodes, ...(el.shadowRoot ? el.childNodes : [])].map(spoken).join('') + ` ${drawn} ` + (el.title || '');
     };
     const names = [], mismatch = [];
-    for (const el of document.querySelectorAll(CONTROL)) {
+    for (const el of deep(CONTROL)) {
       if (!rendered(el) || el.closest('[aria-hidden="true"]') || fields.includes(el) || /^(submit|reset)$/.test(el.type) && el.tagName === 'INPUT') continue;
       const label = [...(el.labels || [])].map(spoken).join(' '), aria = nameOf(el);
       const name = aria || label || (el.tagName === 'INPUT' ? el.alt || (el.type === 'button' ? el.value : '') || el.title : spoken(el));
