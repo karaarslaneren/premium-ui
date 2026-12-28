@@ -12,7 +12,7 @@ the first screens were shot 3 to 7 s after opening in an automated browser. *(ju
 | On the home page | How many of 12 |
 | --- | --- |
 | Counters: homes built, years, m² | 9 |
-| First screen still blank, grey or broken when shot | 5 (some may load for a real visitor) |
+| First screen blank or grey after several seconds | 3 in both of two runs, 3 more in one of them (depends on the connection; a real visitor may see it load) |
 | Cookie box or popup over it | 5 |
 | A home's price, clearly | 1, abroad (two more could not be confirmed) |
 | Flat size or type (2+1, m²) on the first screen | **0** |

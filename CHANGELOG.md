@@ -38,7 +38,7 @@
   olduğunu sayar; boş gelen ekranı bekler, açılmazsa ayrı yazar. Sektör rehberi olmayan işlerde kalabalıktan ayrılmak için.
 - **Yeni sektör rehberi: inşaat ve konut projesi (`sectors/housing-projects.md`).**
   12 firmanın ana sayfası ölçüldü: ilk ekranında daire tipi ya da kat planı
-  gösteren yok, beşi birkaç saniye sonra hâlâ boş ya da gri.
+  gösteren yok, üçü iki denemede de birkaç saniye sonra hâlâ boş ya da gri.
 - **Yeni sektör rehberi: üretici ve sanayi (`sectors/manufacturers.md`).** 19
   üreticinin ana sayfası ölçüldü: 15'i yıl ve ülke sayacı gösteriyor, ilk
   ekranında ürünün bir ölçüsünü veren yalnızca biri var.
