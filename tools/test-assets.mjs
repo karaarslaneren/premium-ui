@@ -1,0 +1,79 @@
+// Drives every ready-made piece in skills/premium-ui/assets in headless Chrome with real keys, pointer and files.
+//   node tools/test-assets.mjs            all of them, ~10 s
+//   node tools/test-assets.mjs chart      only the ones whose name contains "chart"
+// Run it after changing an asset, verify.js or cdp.mjs. Exit code 1 when something fails.
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui'), asset = (n) => readFileSync(join(root, 'assets', n), 'utf8');
+const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+const only = process.argv[2] || '', KEYS = { ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, Tab: 9, Home: 36 };
+const doc = (body, js = '', css = '') => `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title><style>:root{--ink:#17202a;--muted:#5b6672;--line:#dde2e7;--accent:#0b6e63;--ring:#0a58ca}[hidden]{display:none!important}body{margin:16px;font:16px system-ui}${css}</style>${body}<script type="module">${js}</script>`;
+
+const tests = {
+  'combobox.js': { page: () => doc('<form><label for="il">İl</label><select id="il" name="il" data-search><option value=""></option><option value="1">Balıkesir</option><option value="2">Şırnak</option><option value="3">İzmir</option></select></form>', asset('combobox.js'), '.cb ul{position:absolute}'),
+    run: async ({ b, key, type, is }) => {
+      const now = () => b.run('[document.getElementById("il").value, new FormData(document.forms[0]).get("il")].join("|")');
+      await b.run('document.getElementById("il").focus()'); await type('sir'); is('names that start with the text come first', await b.run('document.querySelector(".cb li").textContent'), 'Şırnak');
+      await key('Enter'); is('Enter picks', await now(), 'Şırnak|2');
+      await b.run('document.getElementById("il").select()'); await type('IZM'); await key('Escape'); is('Escape goes back', await now(), 'Şırnak|2');
+      await b.run('document.getElementById("il").select()'); await type('izmir'); await key('Tab'); is('an exact name counts on leaving', await now(), 'İzmir|3');
+    } },
+  'reorder.js': { page: () => doc(`<ol data-reorder>${[0, 1, 2, 3].map((i) => `<li data-id="${i}"><button type="button" class="tut" hidden aria-label="Satır ${i}">⠿</button><select aria-label="Sıra ${i}"><option>1<option>2<option>3<option>4</select></li>`).join('')}</ol>`, asset('reorder.js'), 'ol{list-style:none;padding:0;margin:0}li{height:60px}.tut{width:44px;height:44px;touch-action:none}'),
+    run: async ({ b, key, mouse, is }) => {
+      const order = () => b.run('[...document.querySelectorAll("li")].map((l) => l.dataset.id).join("")');
+      const drag = async (dy) => { await mouse('mousePressed', 38, 40); for (let i = 1; i <= 6; i++) { await mouse('mouseMoved', 38, 40 + dy * i / 6); await sleep(25); } };
+      await drag(125); is('order changes while the row is held', await order(), '1203'); await key('Escape'); is('Escape restores', await order(), '0123'); await mouse('mouseReleased', 38, 165);
+      await drag(125); await mouse('mouseReleased', 38, 165); is('drop keeps', await order(), '1203');
+      await b.run('document.querySelector(".tut").focus()'); await key('ArrowDown'); is('arrow key moves', await order(), '2103'); is('focus stays on the row', await b.run('document.activeElement.closest("li")?.dataset.id'), '1');
+    } },
+  'filter.js': { page: () => doc(`<form id="flt"><fieldset>${['masa', 'sandalye'].map((v) => `<label><input type="checkbox" name="tur" value="${v}"> ${v} <span></span></label>`).join('')}</fieldset><fieldset>${['mese', 'ceviz'].map((v) => `<label><input type="checkbox" name="agac" value="${v}"> ${v} <span></span></label>`).join('')}</fieldset><button>Uygula</button></form><p id="sum" role="status"></p><ul id="list"><li data-tur="masa" data-agac="mese">1</li><li data-tur="sandalye" data-agac="mese">2</li><li data-tur="sandalye" data-agac="ceviz">3</li></ul>`, asset('filter.js')),
+    run: async ({ b, is }) => {
+      const seen = () => b.run('[...document.querySelectorAll("#list li")].filter((l) => !l.hidden).map((l) => l.textContent).join("")'), box = (v) => b.run(`document.querySelector('[value=${v}]').click()`);
+      await box('masa'); is('one filter', await seen(), '1'); is('counts respect the other group', await b.run('document.querySelector("[value=ceviz]").parentElement.querySelector("span").textContent'), '0');
+      await box('ceviz'); is('empty result offers a way out', await b.run('!!document.querySelector("#sum button")'), true); await b.run('document.querySelector("#sum button").click()'); is('way out works', await seen(), '3');
+      await b.run('history.back()'); await sleep(150); await b.run('history.back()'); await sleep(150); is('Back undoes', await seen(), '1');
+    } },
+  'upload.js': { page: () => doc('<form><div id="up"><label for="foto">Foto</label><input id="foto" name="foto[]" type="file" multiple><ul id="kare"></ul><p id="durum" role="status"></p></div></form>', asset('upload.js')),
+    run: async ({ b, files, is }) => {
+      const sent = () => b.run('new FormData(document.forms[0]).getAll("foto[]").map((f) => f.name).join(",")');
+      await files('#foto', 'a.png', 'b.png'); await files('#foto', 'c.HEIC', 'not.txt'); is('a second pick adds, a text file is refused', await sent(), 'a.png,b.png,c.HEIC');
+      is('refusal is named', /not\.txt/.test(await b.run('document.getElementById("durum").textContent')), true); await b.run('document.querySelectorAll("#kare button")[1].click()'); is('remove', await sent(), 'a.png,c.HEIC');
+    } },
+  'before-after.html': { page: () => doc(asset('before-after.html').replace(/src="[^"]+"/g, 'src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'1200\' height=\'800\'/%3E"')),
+    run: async ({ b, mouse, is }) => {
+      const v = () => b.run('+document.querySelector(".ba input").value'); await mouse('mousePressed', 60, 100); await mouse('mouseReleased', 60, 100); is('a tap on the picture changes nothing', await v(), 50);
+      const at = await b.run('(() => { const r = document.querySelector(".ba .kat").getBoundingClientRect(); return [r.left + r.width / 2, r.left + r.width * 0.8]; })()'); await mouse('mousePressed', at[0], 100); await mouse('mouseMoved', at[1], 100); await mouse('mouseReleased', at[1], 100); is('the line follows the pointer', Math.abs(await v() - 80) <= 1, true);
+    } },
+  'chart.js': { page: () => doc('<div id="g"></div>', `${asset('chart.js')}\nwindow.T = [ticks(0, 47), ticks(0, 1)]; chart(document.getElementById('g'), { title: 'Cuma yoğun', type: 'bar', unit: '₺', labels: ['Per', 'Cum', 'Cmt'], values: [1000, 2500, null], name: 'Bu hafta' });`),
+    run: async ({ b, key, is }) => {
+      is('round axis', JSON.stringify(await b.run('T')), '[[0,20,40,60],[0,0.25,0.5,0.75,1]]'); is('bars match the data', await b.run('(() => { const h = [...document.querySelectorAll("#g svg > rect")].map((r) => +r.getAttribute("height")); return (h[1] / h[0]).toFixed(2); })()'), '2.50'); is('bars stand on an axis that starts at 0', await b.run('document.querySelector("#g svg text").textContent'), '0'); is('a missing value has no bar', await b.run('document.querySelectorAll("#g svg > rect").length'), 2);
+      await b.run('document.querySelector(".cizim").focus()'); await key('Home'); await key('ArrowRight'); is('arrow keys read values', await b.run('document.querySelector(".oku").textContent'), 'Cum: ₺2.500');
+    } },
+  'ink.mjs': { page: () => doc('<canvas id="c" width="80" height="40"></canvas>', `${asset('ink.mjs')}\nconst x = c.getContext('2d'); weave(x, { cols: 4, rows: 2, cell: 20, color: (i) => (i === 3 ? null : '#a62c24') }); window.P = [x.getImageData(6, 6, 1, 1).data[3], x.getImageData(72, 10, 1, 1).data[3], engraveSolid({ cx: 100, cy: 200, profile: (t) => [50, 100 * t], tone: () => 0.5, rings: 10 }).length > 100];`),
+    run: async ({ b, is }) => is('knots drawn, gap left empty, engraving returns a path', JSON.stringify(await b.run('P')), '[255,0,true]') },
+  'email.html': { page: () => asset('email.html').replace(/<style>[\s\S]*?<\/style>/, ''), run: async ({ b, is }) => { is('reads at 375 px without its style block', await b.run('document.documentElement.scrollWidth <= innerWidth'), true); is('no scripts', await b.run('document.scripts.length'), 0); } },
+  'proposal-board.html': { page: () => asset('proposal-board.html'), audit: true }, 'component-board.html': { page: () => asset('component-board.html'), audit: true },
+};
+
+let bad = 0; const verify = readFileSync(join(root, 'scripts', 'verify.js'), 'utf8'), list = Object.entries(tests).filter(([n]) => n.includes(only));
+for (const n of ['a.png', 'b.png', 'c.HEIC', 'not.txt']) writeFileSync(join(dir, n), n);
+await Promise.all([0, 1, 2].map(async (lane) => {
+  for (const [name, t] of list.filter((_, i) => i % 3 === lane)) {
+    const b = await browser(375, 640), out = [], is = (what, got, want) => { const ok = got === want; if (!ok) bad++; out.push(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`); };
+    try {
+      const file = join(dir, `${name}.page.html`); writeFileSync(file, t.page()); await b.go(`file://${file}`, 300);
+      const key = async (k) => { for (const type of ['keyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: KEYS[k] }); await sleep(60); };
+      const type = async (s) => { for (const text of s) await b.send('Input.insertText', { text }); await sleep(60); };
+      const mouse = (type, x, y) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: 1, clickCount: 1 });
+      const files = async (sel, ...names) => { const { result } = await b.send('Runtime.evaluate', { expression: `document.querySelector('${sel}')` }); await b.send('DOM.setFileInputFiles', { files: names.map((n) => join(dir, n)), objectId: result.objectId }); await sleep(120); };
+      await t.run?.({ b, key, type, mouse, files, is });
+      if (t.audit) { const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r?.checks || { missing: { status: 'fail' } }).filter(([, c]) => c.status === 'fail').map(([k]) => k).join(), ''); }
+    } catch (e) { is('ran to the end', String(e.message || e), ''); } finally { b.close(); }
+    console.log(`${name}\n${out.join('\n')}`);
+  }
+}));
+console.log(bad ? `\n${bad} failed` : '\nall passed'); process.exitCode = bad ? 1 : 0;

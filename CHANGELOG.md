@@ -2,6 +2,7 @@
 
 ## Yayımlanmamış
 
+- **`tools/test-assets.mjs`:** bütün hazır parçaları gerçek tarayıcıda sınar.
 - **Yeni hazır parça: grafik (`assets/chart.js`).** Kütüphanesiz çizgi ve çubuk
   grafik: yuvarlak eksen, eksik günde boşluk, bitmeyen gün ayrı, geçen dönemle
   karşılaştırma, tablo görünümü, ok tuşlarıyla okuma.

@@ -279,6 +279,9 @@ ulaşabilir:
   işaretlenmemiş ama sık kullanılan fontları gösterir. Bir rapordaki bilgi
   sürüme girince issue'yu kapatın.
 
+- Hazır parçaları (`assets/`), `verify.js`'i ya da `cdp.mjs`'i değiştirince
+  `node tools/test-assets.mjs` çalıştırın: hepsini gerçek tarayıcıda, tuş ve
+  fareyle birkaç saniyede sınar.
 - Test senaryoları `skills/premium-ui/evals/` altında (`claude plugin eval`
   formatında); tetiklenme sorguları
   [`evals/trigger-queries.json`](evals/trigger-queries.json) içinde.
