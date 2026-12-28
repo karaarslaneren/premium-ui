@@ -29,7 +29,8 @@ depth asks for. Open the rest when a step names it.
 - `references/redesign.md` — before touching a screen that already works: depth, what may never change, keeps check, waivers.
 - `references/sectors/<sector>.md` — a sector's default looks to stand apart from, conversion and legal limits. So far
   `womens-health.md` (also useful for any single-doctor site), `boutique-hotels.md` (pansiyon, bungalov, villa),
-  `restaurants.md` (lokanta, kafe, fırın), `manufacturers.md` (makine, sanayi, üretici).
+  `restaurants.md` (lokanta, kafe, fırın), `manufacturers.md` (makine, sanayi, üretici),
+  `housing-projects.md` (inşaat, konut projesi, arsa).
 
 **Motion and depth**
 - `references/motion-engine.md` — choosing the engine, choreography tokens, scroll timelines, page transitions, budget.
