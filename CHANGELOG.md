@@ -2,6 +2,29 @@
 
 ## Yayımlanmamış
 
+### Kısaca
+
+- **Her işe kendi tasarımı.** Yön renkten değil, ekranı neyin taşıdığından
+  başlar. Parallax, 3D, fotoğrafsız çizim ve dokununca ürünü anlatan etkileşim
+  için ayrı rehberler var.
+- **Yapay zekâ yapmış gibi durmayan sayfalar.** 119 sayfada ölçülmüş izler ve
+  her bitmiş sayfaya uygulanan sekiz adımlık son geçiş (`human-look.md`).
+- **Paneller baştan yazıldı.** Ekranın biçimi işi yapanın kararından çıkar:
+  mutabakat defteri, iş hattı, izleme, verilen sözler, telefonda cevap.
+- **Hazır parçalar (`assets/`).** Yazarak aranan liste, Türkçe form alanları,
+  tarih aralığı, filtre, fotoğraf yükleme, tablo, sıralama, grafik, önce/sonra,
+  e-posta, geri tuşu ve 3D sahne. Kütüphane istemez (3D hariç), koyu temaya uyar.
+- **Tarifler (`recipes.md`).** Fiyat, randevu, giriş, sohbet, iletişim, çok
+  dilli site, hata sayfaları, galeri ve diğerleri.
+- **Denetim çok daha fazlasını görür.** Resim üstündeki yazı, üzerine gelince
+  kaybolan yazı, klavye yolu, kâğıt, yüksek karşıtlık, boş kalan bölüm. Yeniden
+  tasarımda kaybolan bağlantı, düğme ve bilgiyi adıyla söyler.
+- **Uçtan uca denendi.** Yeni ajanlar yalnızca bu dosyalarla bir site ve bir
+  panel yaptı, bir paneli de yeniledi; takıldıkları yerler düzeltildi.
+- **Geliştirenler için:** `tools/test-assets.mjs` ve `tools/test-guides.py`.
+
+### Ayrıntılar
+
 - **Yeni hazır parça: `assets/back-closes.js`.** Telefonda geri tuşu önce açık
   menüyü ya da alt sayfayı kapatır; geçmişte fazladan kayıt bırakmaz.
 - **`probe.mjs` `forcedColors`:** Windows yüksek karşıtlık modunda zemine karışan
