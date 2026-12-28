@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni hazır parça: yazarak aranan liste (`assets/combobox.js`).** Sıradan
+  `<select>`'in üstüne kurulur; "sir" yazınca Şırnak'ı bulur, ok tuşları,
+  Enter ve Esc çalışır, JavaScript yoksa normal liste kalır.
 - **Geri tuşuyla dönüş (`component-craft.md`, `motion-engine.md` §6).** Tarayıcı
   sayfayı bırakıldığı anda donmuş olarak geri getirir: düğme "Gönderiliyor…"da
   takılı kalır, çıkış animasyonlu sayfa boş görünür, sepet sayısı eskidir.

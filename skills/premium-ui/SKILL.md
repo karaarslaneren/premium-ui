@@ -51,6 +51,7 @@ Bundled files:
 - `assets/proposal-board.html` — the proposal board template (step 0).
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
 - `assets/stage.js`, `assets/stage-boot.js` — tested three.js harness for one still-life scene: soft shadows, sleeps when settled, sheds load, shoots its own fallback image. For `webgl.md` §2.
+- `assets/combobox.js` — tested type-to-find list on top of a native `<select>` (`component-craft.md`, "Choosing the control").
 - `assets/filter.js`, `assets/upload.js` — tested behaviour for the filtered list and the photo upload in `recipes.md`.
 - `assets/before-after.html` — tested before/after slider for `recipes.md`.
 - `assets/email.html` — transactional e-mail skeleton for `recipes.md`.

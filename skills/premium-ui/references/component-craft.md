@@ -203,7 +203,9 @@ form.addEventListener('submit', (e) => {
 
   Without `anchor-size(width)` and `white-space: normal` one long option pushes
   the menu and its ticks off a phone screen. A custom combobox comes from the project's
-  library (arrows, Enter, Esc, type-ahead), never by hand. Fold Turkish when filtering,
+  library (arrows, Enter, Esc, type-ahead). Without one: `assets/combobox.js`
+  turns a `<select data-search>` into a tested type-to-find field; the select keeps the value,
+  so the form and the page without JavaScript work as before. Fold Turkish when filtering,
   so "ISTANBUL" and "sisli" find İstanbul and Şişli:
   `s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i')`.
 - **Checkbox / radio / switch:** draw on the native input (`appearance:
