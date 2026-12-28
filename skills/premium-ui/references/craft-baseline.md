@@ -203,6 +203,13 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   fixed width. `probe.mjs` lists what is already cut (`textCut`) and what gets
   cut or spills out when spacing widens (`textSpacing`). Shorten on purpose with
   `text-overflow: ellipsis`, so the reader sees that something is missing.
+- **The reader's text size**: a larger default font in the browser reaches only
+  `rem`, `em` and media queries in them; `px` text stays small. Never set the root
+  in px (`html { font-size: 16px }` switches the setting off for the whole
+  page; leave it out or use `100%`). `probe.mjs` `largerText` sets 24 px at 1440
+  and 32 at 375, then lists the text that ignores it and what gets cut.
+  Once that is clean, `<meta name="text-scale" content="scale">` lets the phone's
+  own text size through too (Chrome 146+; others ignore it).
 - **Hit areas**: ≥ 24×24px (WCAG 2.5.8; `verify.js` fails only under 22),
   44 on touch for primary actions, ≥ 8px between neighbours. Enlarge a small
   icon with padding or an `::after { inset: -8px }`, not by drawing it bigger.

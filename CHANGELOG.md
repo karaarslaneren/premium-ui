@@ -25,6 +25,10 @@
 
 ### Ayrıntılar
 
+- **`probe.mjs` `largerText`: okurun büyük yazı ayarı.** Tarayıcının yazı boyunu
+  büyütüp piksel ile yazıldığı için küçük kalan ve kutusunda kesilen yazıları
+  listeler. `pieces.css` ve tariflerdeki piksel yazı boyları da `rem` oldu;
+  kural `craft-baseline.md` §2'de.
 - **₺ işareti denetleniyor.** PT Sans ve PT Serif ₺ yerine ruble (₽), Schibsted
   Grotesk ₤ basıyor; `check-fonts.py` ve `verify.js` artık söylüyor. Listedeki
   126 yazı tipinin 60'ında işaret hiç yok. `check-fonts.py --lira` yalnızca doğru

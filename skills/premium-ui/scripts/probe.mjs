@@ -24,6 +24,8 @@
 //    checked state that looks like the others, text hidden by its backplate, focus rings made of shadow. Advice.
 // 10. Demos that play by themselves (first 6 screens, up to 12 s each): a frame whose scene empties before the
 //    loop starts again. Whoever looks at that moment sees a blank mock-up. Advice.
+// 11. The reader's larger text setting: default size 24 px at 1440 (Chrome's "Very large"), 32 at 375.
+//    Text that stays small because its size is in px, and text that gets cut because its box is. Advice.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -216,6 +218,26 @@ const spacing = async (w, h) => {
   } finally { b.close(); }
 };
 
+// Larger default text, set the way the browser's own setting does it: rem, em and media queries follow, px does not.
+const READ = `(() => { const list = window.__read ??= [...document.querySelectorAll('body *')].filter((e) => !e.closest('script, style, noscript, svg, [aria-hidden="true"]') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+  return list.map((e) => [parseFloat(getComputedStyle(e).fontSize), [...e.childNodes].reduce((n, c) => n + (c.nodeType === 3 ? c.textContent.trim().length : 0), 0), e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join(''))]); })()`;
+const larger = async (w, h, size) => {
+  const b = await open(w, h);
+  try {
+    const was = await b.run(CUT), before = await b.run(READ);
+    await b.send('Page.setFontSizes', { fontSizes: { standard: size, fixed: Math.round(size * 13 / 16) } });
+    await sleep(700);
+    const now = await b.run(CUT), after = await b.run(READ), fixed = new Map();
+    let all = 0, stuck = 0;
+    before.forEach(([px, n, id], i) => { if (px > 20) return; all += n; // a headline is large already
+      if (after[i][0] < px * 1.1) { stuck += n; const k = `${id} ${px}px`; fixed.set(k, (fixed.get(k) || 0) + n); } });
+    const share = Math.round(stuck / (all || 1) * 100);
+    writeFileSync(join(out, `larger-text-${w}.png`), await b.shot());
+    return [...(share >= 5 ? [`${share}% of the reading text ignores the setting: ${[...fixed].sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k]) => k).join(', ')}`] : []),
+      ...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px`] : [])];
+  } finally { b.close(); }
+};
+
 // Contrast again with every control, row and card held in :hover (and the page's own dark switch).
 const hover = async (dark) => {
   const b = await open(1440, 900, { dark });
@@ -397,6 +419,7 @@ const jobs = {
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
   empties: () => empties(0), emptiesBelow: () => empties(3), print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
+  larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32),
   forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
@@ -416,6 +439,7 @@ const wiped = res.empties.error ? res.empties : res.emptiesBelow.error ? res.emp
 if (wiped.error || wiped.length) report.emptyFrames = wiped; // the loop's restart shows a blank mock-up
 report.textCut = part('atRest'); // no wider spacing needed: letters are missing for everyone
 report.textSpacing = part('wider');
+if (res.larger.error || res.larger.length || res.largerPhone.error || res.largerPhone.length) report.largerText = { desktop: res.larger, phone: res.largerPhone };
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
 const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res.tab.issues?.includes(i)).slice(0, 20); // not what the normal Tab walk already says
 if (lostForced.error || lostForced.length) report.forcedColors = lostForced;

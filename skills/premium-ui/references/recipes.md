@@ -132,7 +132,7 @@ page became 963 in a test):
 @media (max-width: 760px) { /* keep role="table|row|rowheader|cell": display drops them in some browsers */
   .plans, .plans thead, .plans tbody { display: block; }
   .plans tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .plans tbody th { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+  .plans tbody th { grid-column: 1 / -1; font-size: .875rem; color: var(--muted); }
   .plans thead { position: sticky; top: 0; z-index: 1; background: var(--bg); } /* names and prices stay */
 }
 ```
@@ -155,7 +155,7 @@ welcome screen, no PDF, no app, no photo of every dish.
   .cat a[aria-current] { font-weight: 700; border-color: var(--accent); }
   section[id] { scroll-margin-top: 64px; }
   .list { list-style: none; margin: 0; padding: 0; } .list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .list h3 { margin: 0; font-size: 17px; } .list b { font-variant-numeric: tabular-nums; } .list p { grid-column: 1; margin: 0; color: var(--muted); } .out { color: var(--muted); }
+  .list h3 { margin: 0; font-size: 1.0625rem; } .list b { font-variant-numeric: tabular-nums; } .list p { grid-column: 1; margin: 0; color: var(--muted); } .out { color: var(--muted); }
 </style>
 ```
 
@@ -312,7 +312,7 @@ never a wall in front of the page.
 </aside>
 <style>
   #cerez:not([hidden]) { position: fixed; inset: auto 0 0; z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
-    padding: 12px 20px max(12px, env(safe-area-inset-bottom)); background: var(--surface); border-block-start: 1px solid var(--line); font-size: 14px; }
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom)); background: var(--surface); border-block-start: 1px solid var(--line); font-size: .875rem; }
   #cerez p { flex: 1 1 260px; max-width: 70ch; margin: 0; }
   html:has(#cerez:not([hidden])) body { padding-bottom: 140px; } /* the footer stays reachable */
 </style>
@@ -398,7 +398,7 @@ One 720 px column for everything is readable and looks like every blog. Keep the
 text narrow and let the rest use the screen:
 
 ```css
-.read { display: grid; font-size: 18px; line-height: 1.65; /* 65ch must be counted in the body size */
+.read { display: grid; font-size: 1.125rem; line-height: 1.65; /* 65ch must be counted in the body size */
   grid-template-columns: [full-start] minmax(20px, 1fr) [wide-start] minmax(0, 200px) [text-start] min(100% - 40px, 65ch) [text-end] minmax(0, 200px) [wide-end] minmax(20px, 1fr) [full-end]; }
 .read > * { grid-column: text; min-width: 0; }
 .read > :is(header, .wide) { grid-column: wide; }

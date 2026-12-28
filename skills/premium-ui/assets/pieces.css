@@ -14,10 +14,10 @@
 
 /* date-range.js */
 .takvim { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px 24px; }
-.takvim > button { min-height: 44px; font: inherit; font-size: 22px; color: inherit; background: none; border: 0; cursor: pointer; }
+.takvim > button { min-height: 44px; font: inherit; font-size: 1.375rem; color: inherit; background: none; border: 0; cursor: pointer; }
 .takvim > button:nth-child(2) { grid-column: 3; }
 .takvim .ay { grid-column: 1 / -1; align-content: start; row-gap: 2px; text-align: center; font-variant-numeric: tabular-nums; }
-.takvim .ay strong { margin-bottom: 8px; } .takvim .ay span { font-size: 13px; color: var(--muted); padding-bottom: 4px; }
+.takvim .ay strong { margin-bottom: 8px; } .takvim .ay span { font-size: .8125rem; color: var(--muted); padding-bottom: 4px; }
 .gun { min-height: 44px; padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .gun:hover:not(:disabled) { background: var(--sunk); }
 .gun:disabled { color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
@@ -66,11 +66,11 @@ html:has([data-bar][data-state=dirty]) { scroll-padding-bottom: 128px; } /* a fi
 /* palette.js */
 .palet { width: min(560px, calc(100vw - 24px)); margin: 12dvh auto auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r, 8px); background: var(--overlay); color: var(--ink); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .45); overflow: hidden; }
 .palet::backdrop { background: rgb(0 0 0 / .35); }
-.palet input { width: 100%; box-sizing: border-box; min-height: 56px; padding: 0 18px; font: inherit; font-size: 18px; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--control); border-radius: 0; outline: 0; }
+.palet input { width: 100%; box-sizing: border-box; min-height: 56px; padding: 0 18px; font: inherit; font-size: 1.125rem; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--control); border-radius: 0; outline: 0; }
 .palet input:focus-visible { border-color: var(--ring); } .palet input::placeholder, .cb input::placeholder { color: var(--muted); opacity: 1; }
 .palet ul { margin: 0; padding: 6px; list-style: none; max-height: 50dvh; overflow: auto; }
 .palet li { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; padding: 0 12px; border-radius: calc(var(--r, 8px) - 2px); cursor: pointer; }
-.palet li[aria-selected=true] { background: var(--sunk); } .palet small { color: var(--muted); font-size: 14px; } .palet p { margin: 0; padding: 8px 18px 12px; color: var(--muted); font-size: 14px; }
+.palet li[aria-selected=true] { background: var(--sunk); } .palet small { color: var(--muted); font-size: .875rem; } .palet p { margin: 0; padding: 8px 18px 12px; color: var(--muted); font-size: .875rem; }
 
 /* chart.js */
 .cizim:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
