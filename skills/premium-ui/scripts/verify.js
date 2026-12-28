@@ -810,6 +810,8 @@
       const quit = (document.body.innerText || '').match(/[“"'‘]?I (finally )?stopped \w+ing[^.!?\n]{0,60}|[“"][^”"\n]{0,80}(artık [^.”\n]{0,40}m[ıiuü]yor(um|uz)|yıllardır aradığım)[^”"\n]{0,60}/i);
       if (quit) tells.push(`moulded testimonial (${quit[0].slice(0, 50)}): only words a named person really gave`);
       add('aiWhole', tells.length > 2 ? 'warn' : 'pass', tells, tells.length > 2 ? `${tells.length} tells together: the page reads as machine-made. Do the last pass in human-look.md` : 'fewer than 3 tells together: fine');
+      const title = document.querySelector('h1'); // the page as a whole has no element of its own to mark
+      if (window.__PUI_MARKS && tells.length > 2 && title) title.setAttribute('data-pui-mark', [...new Set([...(title.getAttribute('data-pui-mark') || '').split(' '), 'aiWhole'])].join(' ').trim());
     }
 
     // Cards inside cards: a framed box (border or shadow, rounded) holding another.

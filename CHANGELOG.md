@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`story.mjs`:** önce/sonra videosu, sayfanın bütünündeki yapay zekâ izlerini
+  (`aiWhole`) de sayıyor ve başlıkta işaretliyor.
 - **Yeni tarif: çok dilli site (`recipes.md`, `scripts/stretch.js`).** Bayraksız
   dil seçimi, aynı sayfaya geçiş, uzun kelimeler ve sağdan sola yazım. Script
   çeviri gelmeden yazıları uzatıp sayfayı çevirir, bozulanları listeler.
