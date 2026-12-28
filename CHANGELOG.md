@@ -26,7 +26,7 @@
 ### Ayrıntılar
 
 - **`verify.js` `imageQuality`:** dosyasından büyük gösterildiği için bulanık çıkan
-  ve en-boy oranı bozulmuş resimleri bulur. `art-direction.md` §2b: müşteriden
+  ve en-boy oranı bozulmuş resimleri bulur, CSS arka planları dahil. `art-direction.md` §2b: müşteriden
   gelen küçük, karanlık fotoğraflarla ne yapılır.
 - **Yeni tarif: gönderdikten sonraki sayfa (`recipes.md`).** "Teşekkürler" yerine
   gün, tutar, adres, düzeltme ve iptal; telefonun takvimine ekleyen dosya da var.

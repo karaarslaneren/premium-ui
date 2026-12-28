@@ -444,6 +444,14 @@
       if (by === undefined && (stretch > 1.05 || stretch < 0.95)) poor.push(`${sel(i)}: squashed, file ${nw}×${nh}, shown ${Math.round(w)}×${Math.round(h)}`);
       if (real > 40 && drawn / real > 1.15) /* a few pixels: the blurred stand-in until the photo arrives */ poor.push(`${sel(i)}: blurry, ${Math.round(real)} px wide file drawn at ${Math.round(drawn)} px`);
     }
+    for (const el of deep('body, body *')) { // the same for a photo set as a CSS background
+      const w = el.clientWidth, h = el.clientHeight; if (w < 200 || h < 100) continue;
+      const cs = getComputedStyle(el), src = cs.backgroundImage.match(/url\("([^"]+)"\)/)?.[1];
+      if (!src || /image-set|\.svg([?#]|$)|^url\("data:image\/svg/i.test(cs.backgroundImage) || /\.svg([?#]|$)|^data:image\/svg/i.test(src) || !visible(el)) continue;
+      const file = new Image(); file.src = src; const nw = file.naturalWidth, nh = file.naturalHeight; if (!nw) continue; // not in the cache: nothing to say
+      const size = cs.backgroundSize.split(',').at(-1).trim(), one = size.match(/^([\d.]+)(px|%)/), scale = size === 'cover' ? Math.max(w / nw, h / nh) : size === 'contain' ? Math.min(w / nw, h / nh) : one ? (one[2] === '%' ? w * one[1] / 100 : +one[1]) / nw : 1;
+      if (nw > 40 && scale > 1.15) poor.push(`${sel(el)}: blurry background, ${nw} px wide file drawn at ${Math.round(nw * scale)} px`);
+    }
     add('imageQuality', poor.length ? 'warn' : 'pass', poor, 'show a small photo small, or get a larger file (art-direction.md §2b)');
     add('lazyAboveFold', lazyAbove.length ? 'warn' : 'pass', lazyAbove.map((i) => i.currentSrc || i.src), 'above-the-fold (likely LCP) images should not be loading="lazy"');
     const fonts = [...document.fonts].filter((f) => f.status === 'loaded' && !['swap', 'optional', 'fallback'].includes(f.display));

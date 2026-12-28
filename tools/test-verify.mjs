@@ -53,6 +53,9 @@ const cases = [
   ['imageQuality', 'a broken srcset does not stop the audit', `<img alt="" src="${png(300, 200)}" srcset="http://[ 2x" style="width:900px;height:600px">`, 'blurry'],
   ['imageQuality', 'a five-pixel stand-in while the photo loads', `<img alt="" src="${png(6, 4)}" style="width:900px;height:600px">`, null],
   ['imageQuality', 'a drawing has no pixels', `<img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'/%3E" style="width:600px;height:400px">`, null],
+  ['imageQuality', 'a small file as a background', `<div style="width:900px;height:400px;background:url(${png(300, 200)}) center/cover"></div>`, 'blurry background, 300 px'],
+  ['imageQuality', 'a small background tiled at its own size', `<div style="width:900px;height:400px;background:url(${png(300, 200)})"></div>`, null],
+  ['imageQuality', 'a large enough background', `<div style="width:900px;height:400px;background:url(${png(1000, 600)}) center/cover"></div>`, null],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);
