@@ -158,6 +158,19 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
     Without `forced-color-adjust: none` the browser paints a page-coloured
     plate behind the text, and `HighlightText` on it is unreadable.
   - SVG icons use `currentColor`; a fixed dark `fill` disappears on black.
+- **More contrast** (the macOS / iOS "Increase contrast" switch; all engines): the
+  quiet greys are what these visitors can't see. Raise only the tokens; text on a
+  surface reaches 7:1, dividers and control borders 4.5:1.
+  ```css
+  @media (prefers-contrast: more) {   /* after every theme block */
+    :root:root { --muted: color-mix(in oklab, var(--ink) 85%, var(--bg)); --control: var(--ink);
+      --line: color-mix(in oklab, var(--ink) 60%, var(--bg)); }
+  }
+  ```
+  Mixing from ink and background serves light and dark at once. The doubled
+  `:root` matters: a plain one loses to `:root[data-theme="dark"]`, so dark mode
+  silently stays faint. Never mix a token from itself (`--muted` from `--muted`):
+  that is a cycle, and the colour is dropped.
 - **Keyboard**: custom controls (segmented control, carousel, plan finder,
   menus) work with Tab / arrows / Enter / Escape. Use real `<button>` and
   `<a href>`; `aria-pressed` / `aria-selected` / `aria-expanded` reflect state.

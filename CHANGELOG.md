@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **"Kontrastı artır" ayarı (`craft-baseline.md` §2).** Mac ve iPhone'da bu ayarı
+  açan ziyaretçi için soluk yazı, çizgi ve alan kenarları belirginleşir; tek kural
+  açık ve koyu temada çalışır. Örnek sayfada ölçüldü: yazı 4,7'den 10'a, çizgi
+  1,2'den 4,5'e çıktı.
 - **Yeni hazır parça: tarih aralığı (`assets/date-range.js`).** Otel geceleri ve
   kiralama günleri için tek takvim; dolu günler, en az gece sayısı, dolu
   gecenin sabahı çıkış, ok tuşları. JavaScript yoksa iki tarih alanı kalır.
