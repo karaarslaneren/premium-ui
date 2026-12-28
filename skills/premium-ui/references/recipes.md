@@ -98,10 +98,10 @@ steps or things to compare.
 - Padding and border go on `.body`: a closed panel keeps its own box, and 24 px
   of padding on it leaves an empty 50 px strip.
 - A reset with `[hidden] { display: none }` switches the finding off; write
-  `[hidden]:not([hidden="until-found"])`. The panel must stay a block, grid or flex.
+  `[hidden]:not([hidden="until-found"])`. Keep the panel block, grid or flex.
 - Without the script every panel shows and the tab row doesn't.
 - Chrome 102, Firefox 148; Safari 26.2 may not scroll to the word; older
-  browsers just keep it hidden. Works for "Devamını oku" too.
+  ones keep it hidden. Works for "Devamını oku" too.
 
 ## Pricing
 
