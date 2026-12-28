@@ -278,7 +278,8 @@ customer waits.
 - **Search** says what it covers ("Sipariş no, müşteri, barkod"), debounces
   200–300ms and drops stale responses. An exact id opens the record.
 - **Command palette** (`⌘K` / `Ctrl K`) from ~10 destinations: recents, records,
-  pages, actions, limited to the role; never the only path.
+  pages, actions, limited to the role; never the only path. Code: `assets/palette.js`
+  (Turkish letters, words in any order, late answers dropped).
 
 ## 10. List → detail
 

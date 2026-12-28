@@ -269,6 +269,7 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 | [`upload.js`](skills/premium-ui/assets/upload.js) | Fotoğraf yükleme: seçme, bırakma, yapıştırma, önizleme |
 | [`table.js`](skills/premium-ui/assets/table.js) | Panel tablosu: Türkçe sıralama, toplu seçim |
 | [`save-bar.js`](skills/premium-ui/assets/save-bar.js) | Ayar formu: neyin değiştiğini söyleyen kaydet çubuğu, çıkarken uyarı |
+| [`palette.js`](skills/premium-ui/assets/palette.js) | Panelde Ctrl K ile hızlı geçiş: sayfa, kayıt ve işlem arama |
 | [`reorder.js`](skills/premium-ui/assets/reorder.js) | Sürükleyerek, ok tuşuyla ya da numara seçerek sıralama |
 | [`chart.js`](skills/premium-ui/assets/chart.js) | Çizgi ve çubuk grafik: eksik gün boşluk, bitmeyen gün ayrı |
 | [`section-nav.js`](skills/premium-ui/assets/section-nav.js) | Üstte duran bölüm şeridi: sayfa kaydıkça bulunulan bölümü işaretler |

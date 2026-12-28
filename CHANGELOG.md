@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni hazır parça: hızlı geçiş (`assets/palette.js`).** Panelde Ctrl K ile
+  sayfa, kayıt ya da işlem bulma; Türkçe harfsiz yazım, sözcük sırası serbest,
+  son açılanlar üstte.
 - **Yeni tarif: QR menü ve fiyat listesi (`recipes.md`, `assets/section-nav.js`).**
   Restoran, kuaför, atölye için PDF'siz liste; üstteki bölüm şeridi sayfa
   kaydıkça yerini gösterir, biten ürün listede "Bugün bitti" diye kalır.

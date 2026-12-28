@@ -63,12 +63,21 @@ html:has([data-bar][data-state=dirty]) { scroll-padding-bottom: 128px; } /* a fi
 :is([data-bar] button, [data-bar] p, .cb input, .takvim button, .sirala, .tut, #kare button, #sum button, #flt input, #up input):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 .gun:focus-visible { outline-offset: -3px; }
 
+/* palette.js */
+.palet { width: min(560px, calc(100vw - 24px)); margin: 12dvh auto auto; padding: 0; border: 1px solid var(--line); border-radius: var(--r, 8px); background: var(--overlay); color: var(--ink); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .45); overflow: hidden; }
+.palet::backdrop { background: rgb(0 0 0 / .35); }
+.palet input { width: 100%; box-sizing: border-box; min-height: 56px; padding: 0 18px; font: inherit; font-size: 18px; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--control); border-radius: 0; outline: 0; }
+.palet input:focus-visible { border-color: var(--ring); } .palet input::placeholder, .cb input::placeholder { color: var(--muted); opacity: 1; }
+.palet ul { margin: 0; padding: 6px; list-style: none; max-height: 50dvh; overflow: auto; }
+.palet li { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; padding: 0 12px; border-radius: calc(var(--r, 8px) - 2px); cursor: pointer; }
+.palet li[aria-selected=true] { background: var(--sunk); } .palet small { color: var(--muted); font-size: 14px; } .palet p { margin: 0; padding: 8px 18px 12px; color: var(--muted); font-size: 14px; }
+
 /* chart.js */
 .cizim:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 
 @media (forced-colors: active) {
   .cizim svg text { fill: CanvasText; } .cizim svg { --line: GrayText; --accent: Highlight; --ink: CanvasText; --muted: CanvasText; forced-color-adjust: none; }
-  .cb li[aria-selected=true], .tasinan, tr[data-chosen] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .cb li[aria-selected=true], .palet li[aria-selected=true], .tasinan, tr[data-chosen] { outline: 2px solid Highlight; outline-offset: -2px; }
   .gun[data-in] { border-block: 2px solid Highlight; } .gun[data-end] { border: 3px solid Highlight; } .gun:disabled { color: GrayText; }
   #up input::file-selector-button { border: 1px solid ButtonText; }
 }
