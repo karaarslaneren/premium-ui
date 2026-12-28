@@ -64,6 +64,45 @@ search-result link to a phrase opens the answer it is in.
 - The box opens at once and only the content moves; never animate the height.
 - Headings: `<summary><h3>…</h3></summary>`. The whole row is the target.
 
+## Tabs whose text can still be found
+
+Ctrl+F and links to a phrase miss text in a closed tab. With `hidden="until-found"`
+the browser finds it and opens the tab. Tabs are for parallel views, never for
+steps or things to compare.
+
+```html
+<div class="tabs">
+  <div role="tablist" aria-label="Mevsim" hidden>
+    <button role="tab" id="t-kis" aria-controls="kis">Kış</button><button role="tab" id="t-yaz" aria-controls="yaz">Yaz</button></div>
+  <section role="tabpanel" id="kis" aria-labelledby="t-kis"><div class="body">…</div></section>
+  <section role="tabpanel" id="yaz" aria-labelledby="t-yaz"><div class="body">…</div></section>
+</div>
+<script>
+  for (const box of document.querySelectorAll('.tabs')) {
+    const list = box.querySelector('[role=tablist]'), tabs = [...list.children], panel = (t) => document.getElementById(t.getAttribute('aria-controls'));
+    const show = (on) => tabs.forEach((t) => {
+      t.setAttribute('aria-selected', t === on); t.tabIndex = t === on ? 0 : -1;
+      if (t === on) panel(t).removeAttribute('hidden'); else panel(t).setAttribute('hidden', 'until-found');
+    });
+    tabs.forEach((t) => { t.onclick = () => show(t); panel(t).addEventListener('beforematch', () => show(t)); });
+    list.onkeydown = (e) => {
+      const i = tabs.indexOf(e.target), n = tabs.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); show(tabs[to]); tabs[to].focus();
+    };
+    list.hidden = false; show(tabs[0]);
+  }
+</script>
+```
+
+- Padding and border go on `.body`: a closed panel keeps its own box, and 24 px
+  of padding on it leaves an empty 50 px strip.
+- A reset with `[hidden] { display: none }` switches the finding off; write
+  `[hidden]:not([hidden="until-found"])`. The panel must stay a block, grid or flex.
+- Without the script every panel shows and the tab row doesn't.
+- Chrome 102, Firefox 148; Safari 26.2 may not scroll to the word; older
+  browsers just keep it hidden. Works for "Devamını oku" too.
+
 ## Pricing
 
 Three equal cards plus a comparison table say everything twice, and on a phone

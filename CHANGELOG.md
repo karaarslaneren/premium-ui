@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Sekme tarifi (`recipes.md`).** Kapalı sekmedeki yazı Ctrl+F ile ve bir
+  cümleye verilen bağlantıyla bulunur, sekme kendiliğinden açılır. Ok tuşları
+  çalışır, JavaScript yoksa bütün içerik görünür.
+
 - **Okuma sayfası tarifi (`recipes.md`).** Yazı dar kalır; başlık, görsel ve
   tablo genişler, yan notlar kenara geçer. Telefonda notlar kendi paragrafının
   altında akar.
