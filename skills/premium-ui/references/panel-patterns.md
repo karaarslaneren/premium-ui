@@ -62,6 +62,26 @@ can't reach. Inspect a rendered element (`outerHTML`) first. These are rungs
 - Motion is state feedback, 100–200ms. No count-ups or replayed entrances on
   daily screens: the figure appears at its real value.
 
+**Rows and cards answer to their own width, not the window's.** Folding the nav or
+opening a detail pane changes the room without changing the viewport, so `@media` keeps
+the wide form: at 1280px with a 420px pane open, a 4-column row stayed 750px in a 562px
+slot and its button slid under the pane, with no overflow and no `verify.js` finding.
+Keep `@media` for the frame; use a container for what sits inside it (Chrome 106,
+Firefox 110, Safari 16):
+
+```css
+.jobs > li { container: job / inline-size; }              /* the slot */
+.job { display: grid; gap: 4px 16px; }                    /* base = the narrow form */
+@container job (min-width: 46rem) { .job { grid-template-columns: 2fr 1fr 130px 120px; } }
+```
+
+- The container is a wrapper: its query styles what is inside, never itself.
+- It ignores its content's width. On a shrink-to-fit box (`fit-content`, an `auto` grid
+  column, a flex item without `flex: 1`) it collapses to 0; put it on a block that fills its slot.
+- The width compared is the content box, without the container's padding. `var()` in the
+  condition never matches, and without a container above, the rule is silently off.
+- Check at one window size: nav open, nav folded, pane open. Look at the right edge of the rows.
+
 ## 3. Hierarchy and density
 
 - **One primary region** takes at least half of the content area at 1440×900.

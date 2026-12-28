@@ -267,8 +267,8 @@ at a time, inputs near its top.
 - Landscape phone (`(orientation: landscape) and (max-height: 500px)`): no
   pins, slim header, sticky bars go static.
 - 600–900 px is its own layout: two columns, sheets become centred dialogs.
-- An unfolded foldable is nearly square and resizes live: container queries,
-  state kept on resize, no text or buttons across the middle.
+- An unfolded foldable is nearly square and resizes live: container queries
+  (`panel-patterns.md` §2), state kept on resize, no text or buttons across the middle.
 
 ## Level check: designed or merely responsive?
 

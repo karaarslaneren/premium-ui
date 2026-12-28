@@ -25,6 +25,10 @@
 
 ### Ayrıntılar
 
+- **Panelde satır ve kartlar kendi alanına uyar (`panel-patterns.md` §2).** Yan
+  bölme açılınca ekran genişliği değişmediği için satırın düğmesi bölmenin altında
+  kalıyordu ve denetim bunu görmüyordu. Örnek panelde ölçüldü; çözümü ve sık
+  düşülen tuzakları yazıldı.
 - **Yeni sektör rehberi: lokanta, kafe ve fırın (`sectors/restaurants.md`).**
   14 lokantanın ana sayfası ölçüldü: hiçbirinin ilk ekranında çalışma saati ya
   da bir yemeğin adı, ana sayfasında da fiyat yok.
