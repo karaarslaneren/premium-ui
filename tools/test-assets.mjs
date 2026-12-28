@@ -185,6 +185,14 @@ const tests = {
       is('amounts it will not guess', await all('amount', ['1,250,00', '5,32E+09', 'sorunuz', '12-15']), 'NaN NaN NaN NaN');
       is('dates', await all('day', ['3.1.2026', '29/02/2028', '31.02.2026', '03.01.26', '46025', '']), '2026-01-03 2028-02-29 NaN NaN NaN null');
     } },
+  'recipe: after sending': { page: () => { const x = recipe('After sending'); return doc(x.html, `${x.js}\nwindow.ics = ics;`); },
+    run: async ({ b, is }) => {
+      const t = await b.run(`ics({ id: '7f3a@x', title: 'Fren bakımı, ön', start: new Date('2026-12-30T14:30+03:00'), end: new Date('2026-12-30T15:30+03:00'), place: 'Blok 4; No 12', note: 'Ruhsatı getirin.\\n' + 'ğüşıöç '.repeat(30) })`), lines = t.split('\r\n');
+      is('Turkish time to UTC', lines.filter((l) => /^DT(START|END)/.test(l)).join(' '), 'DTSTART:20261230T113000Z DTEND:20261230T123000Z');
+      is('no line over 75 bytes', lines.every((l) => Buffer.byteLength(l) <= 75), true); const flat = t.replace(/\r\n /g, '');
+      is('commas, semicolons, line breaks escaped', ['SUMMARY:Fren bakımı\\, ön', 'LOCATION:Blok 4\\; No 12', 'DESCRIPTION:Ruhsatı getirin.\\n' + 'ğüşıöç '.repeat(30)].every((x) => flat.includes(x + '\r\n')), true);
+      is('ends with a line break', t.endsWith('END:VCALENDAR\r\n'), true);
+    } },
   'recipe: failed save': { page: () => { const x = recipe("When a save doesn't go through"); return doc(x.html, x.js, x.css); },
     run: async ({ b, is }) => {
       const go = async (answer, online = true) => { await b.run(`Object.defineProperty(navigator, 'onLine', { value: ${online}, configurable: true }); window.sent = 0; window.fetch = async (u, o) => { sent++; window.opt = o; ${answer} }; document.getElementById('not').value = 'Kapıcıya bırakın'; kayit.requestSubmit(); kayit.requestSubmit()`); await sleep(60); return b.run('olmadi.textContent + "|" + sent + "|" + document.getElementById("not").value + "|" + kayit.querySelector("button").textContent'); };

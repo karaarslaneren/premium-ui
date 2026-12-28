@@ -6,7 +6,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 `--ring`, `--ease`).
 
 Read only the section you need, the file is long:
-`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -466,6 +466,40 @@ never a wall in front of the page.
   a screen reader reads every fragment. Offer "Durdur".
 - Say who answers ("Asistan", a name) and how to reach a person. An unsent message
   stays in place with "Tekrar dene".
+
+## After sending: the page that says it worked
+
+Usually a green tick and "Teşekkürler!". But this is where people take a screenshot, look for the
+address, and notice the wrong phone number. Design it like a page, not a message.
+
+```html
+<main class="done">
+  <h1>Çarşamba 14:30’da bekliyoruz</h1>
+  <p>Onayı 05•• ••• 41 27 numarasına mesajla gönderdik. Numara yanlışsa <a href="/randevu/7f3a/duzelt">düzeltin</a>.</p>
+  <dl><dt>Ne</dt><dd>Fren bakımı, yaklaşık 1 saat</dd><dt>Nerede</dt><dd>Sanayi Sitesi 4. Blok No 12 <a href="https://…">Yol tarifi</a></dd><dt>Tutar</dt><dd>₺1.450, iş bitince ödenir</dd></dl>
+  <h2>Gelirken</h2>
+  <p>Ruhsatı getirin. Aracı saat 14:15’ten sonra bırakabilirsiniz.</p>
+  <p><a href="/randevu/7f3a.ics">Takvime ekle</a> <a href="/randevu/7f3a/degistir">Saati değiştir</a> <a href="/randevu/7f3a/iptal">İptal et</a></p>
+</main>
+```
+```js
+// The text of an .ics file, the standard calendar format (try it on a real phone before launch). Send it from the server as text/calendar; charset=utf-8.
+function ics({ id, title, start, end, place, note }) { // start: new Date('2026-12-30T14:30+03:00')
+  const at = (d) => d.toISOString().replace(/[-:]|\.\d+/g, ''), esc = (s = '') => s.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+  const fold = (line) => { let out = '', n = 0; for (const ch of line) { const b = new TextEncoder().encode(ch).length; if (n + b > 74) { out += '\r\n '; n = 1; } out += ch; n += b; } return out; }; // 75 bytes a line, and ş is two
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//randevu//TR', 'BEGIN:VEVENT', `UID:${id}`, `DTSTAMP:${at(new Date())}`, `DTSTART:${at(start)}`, `DTEND:${at(end)}`,
+    `SUMMARY:${esc(title)}`, `LOCATION:${esc(place)}`, `DESCRIPTION:${esc(note)}`, 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n') + '\r\n';
+}
+```
+
+- **The heading is the result,** in their own facts: the day, the amount, the delivery date. For a
+  plain message: who answers and by when ("Elif Hanım yarın 12:00’ye kadar arar"). Promise only what is kept.
+- Its own address, reached by a redirect after the POST: refreshing doesn't send again, and the
+  link in the e-mail opens the same page. The address can't be guessed (no `/siparis/4822`).
+- Changing and cancelling live here, or they become phone calls. No newsletter box, no "bizi
+  takip edin", no confetti over the address.
+- Payment not yet confirmed is its own state: "Ödemeniz bankada bekliyor", never the success page.
+- Conversion counting only behind consent, and once per order, not per refresh.
 
 ## E-mail the site sends
 

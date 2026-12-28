@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: gönderdikten sonraki sayfa (`recipes.md`).** "Teşekkürler" yerine
+  gün, tutar, adres, düzeltme ve iptal; telefonun takvimine ekleyen dosya da var.
 - **Yeni tarif: Excel'den liste aktarma (`recipes.md`).** Yapıştırılan hücreleri,
   Türkçe tutarı ("1.250,50") ve tarihi okur; emin olamadığını tahmin etmez, sorar.
 - **Yeni tarif: kayıt gitmediğinde (`recipes.md`).** Bağlantı koptu, yanıt gelmedi,
