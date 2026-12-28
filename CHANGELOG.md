@@ -25,6 +25,10 @@
 
 ### Ayrıntılar
 
+- **Çok seçenekli ve ölçüye göre yapılan ürünler (`high-end.md`).** Her özellik
+  ayrı soru olur, yapılmayan seçenek nedeniyle birlikte görünür kalır, telefonda
+  seçerken küçük resim ve fiyat ekranda durur. Ölçüye göre işte de fiyat aralığı
+  tabloyla yazılır; form önce ölçüyü ve fotoğrafı ister. Örnek sayfada denendi.
 - **Yeni tasarım yönü: bugünü bilen sayfa (`interaction.md` §6).** İlk ekran o
   günün cevabı olur: kalan ekmek, ilk boş gün, mevsimdeki ürün. Ruh hâlini
   değil cevabı değiştirir; saati değiştirerek sınama kodu da var.

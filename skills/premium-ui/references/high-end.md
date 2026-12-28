@@ -313,6 +313,24 @@ the look must not. When you study a new page, add the lesson here, not the site.
 - Accessories under a product are added in place ("+" beside the price, 48 px
   hit area), without leaving the page.
 
+**Shops: many options, or made to measure**
+- One question per axis (size, material, side), never one flat list of
+  every combination: three short choices replace a dozen look-alike tiles.
+  A combination you don't make stays visible with its reason ("Cam 180 cm'ye kadar").
+- Each combination has its own URL, name, stock and price, so it can be sent to
+  a partner or a carpenter. The option tile shows the whole product in that option.
+- On a phone the choices can sit a full screen below the picture, so nobody
+  sees what they changed. Keep one slim sticky row while choosing: small
+  picture, the choice in words, the price.
+- Made to measure still has a price: a short table by size band ("91–120 cm"),
+  the largest size stated, tax stated, the visitor's band marked. "Fiyat için
+  arayın" hides the one thing they came for. Bands never wrap (`white-space: nowrap`).
+- Beside each part, a line drawing where only the dimension that sets the price
+  changes (`drawing.md`).
+- The request form asks for what the maker needs first: width, height, unit, a
+  photo or rough sketch. Contact details come last. Say next to it what comes
+  back, from whom, and that asking isn't ordering.
+
 **A small cast instead of stock illustration**
 - Four or five shapes cut from the logo, some with a face, play every part:
   a crowd around the headline, one guard in the security scene, two at rest by
