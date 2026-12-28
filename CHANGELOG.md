@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Randevu seçimi tarifi (`component-craft.md`, "Booking").** Gün ve saat iki
+  ayrı seçenek grubu; klavye ve ekran okuyucu kendiliğinden çalışır, dolu
+  günler görünür kalır, düğme seçilen saati tekrar eder.
+
 - **Yazdırma kuralları (`panel-patterns.md` §15b) ve `probe.mjs` `print`.**
   Kurgusal bir panelde günlük liste yazdırılınca 60 satırın yalnızca 14'ü,
   soluk gri ve üstünde kaydet çubuğuyla çıkıyordu; önerilen stille dört

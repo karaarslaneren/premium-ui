@@ -191,6 +191,38 @@ form.addEventListener('submit', (e) => {
 - **OTP:** one input with `autocomplete="one-time-code"` drawn as boxes beats
   six inputs: paste, autofill and Backspace just work.
 
+## Booking: a day, then a time
+
+Two radio groups, not a calendar with everything greyed out. Arrow keys, form
+submit and "Saat, 14:30, radio" for screen readers come free.
+
+```html
+<fieldset class="days"><legend>Gün</legend>
+  <label><input type="radio" name="gun" value="2026-12-30"><span>Çarşamba<b>30 Ara</b><small>4 boş saat</small></span></label>
+  <label><input type="radio" name="gun" value="2026-12-31" disabled><span>Perşembe<b>31 Ara</b><small>Dolu</small></span></label> …
+</fieldset>
+<fieldset class="slots"><legend>Saat</legend><label><input type="radio" name="saat" value="14:30"><span>14:30</span></label> …</fieldset>
+<style>
+  .days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(92px, 1fr); gap: 8px; overflow-x: auto; padding: 4px; margin-inline: -4px; } /* room for the focus ring */
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+  .days legend, .slots legend, .slots p { grid-column: 1 / -1; }
+  .days label, .slots label { position: relative; }
+  .days input, .slots input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+  .days span, .slots span { display: grid; place-items: center; min-height: 48px; padding: 8px; border: 1px solid var(--control); border-radius: 6px; }
+  input:checked + span { background: var(--accent); color: var(--on-accent); }
+  input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 2px; }
+  input:disabled + span { border: 1px dashed var(--line); color: var(--muted); }
+</style>
+```
+
+- Each day says how many times are free, and full days stay visible: "Dolu" tells
+  more than a missing day. Open on the first day that has room.
+- Group times with a `<p>` (Sabah, Öğleden sonra). None left: offer the next free day as a
+  button, and the phone number.
+- The button repeats the choice: "30 Aralık 14:30'a al". If someone took the slot
+  meanwhile, keep the form and show the nearest free times.
+- Far dates: a "Başka gün" field (`type="date"` with `min` / `max`) after the strip.
+
 ## Overlays: native first
 
 | Need | Element |
