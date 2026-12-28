@@ -13,6 +13,7 @@
   köklü sayfanın ölçümüne dayanıyor; yaygın ama yanlış "izleri" de söylüyor.
 - **Yeni denetim: `verify.js` `aiWhole`.** Tek iz uyarı vermez, üçü bir arada
   verir. Üretilmiş 83 sayfanın 62'sinde uyardı.
+  3D sahneyi resim sayar; sayıyla başlayan tam cümleyi iz saymaz.
 - **Skill'in kendi aynılık kuralları değişti:** başlangıç zemini artık hafif
   renkli değil beyaz; başlık örneklerine etiket, soru ve beklenmedik gerçek
   eklendi; küçük büyük harfli üst başlık önerisi kalktı; ince çizgi yerine

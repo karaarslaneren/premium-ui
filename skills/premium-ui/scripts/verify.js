@@ -778,7 +778,7 @@
       if (heads.length >= 3 && heads.filter((h) => /[^.]\.$/.test(h)).length / heads.length >= 0.75) tells.push('nearly every heading is a sentence with a full stop: mix in labels, names, questions');
       const sizes = heads.map((h) => wordsOf(h).length);
       if (heads.length >= 4 && spread(sizes) < 0.25) tells.push(`all headings are the same length (${sizes.join(', ')} words)`);
-      const counted = heads.find((h) => /^(two|three|four|five|six|seven|iki|üç|dört|beş|altı|yedi)\s+\p{L}/u.test(low(h)));
+      const counted = heads.find((h) => wordsOf(h).length <= 5 && /^(two|three|four|five|six|seven|iki|üç|dört|beş|altı|yedi)\s+\p{L}/u.test(low(h)));
       if (counted) tells.push(`"${counted.slice(0, 40)}" counts the cards below it: name what they are`);
       const pair = heads.find((h) => { const x = h.split(/(?<=[.!?])\s+/); return x.length === 2 && x.every((y) => wordsOf(y).length <= 5); });
       if (pair) tells.push(`"${pair.slice(0, 50)}": two clipped halves`);
@@ -797,7 +797,8 @@
         if (hue >= 50 && hue <= 115 && (/(^|[^-])\bserif\b/.test(face.replace(/sans-serif/g, '')) || /newsreader|fraunces|instrument serif|playfair|cormorant|lora|garamond|source serif|dm serif/i.test(face.split(',')[0]))) tells.push('serif headline on warm paper');
       }
       // Pictures. A labelled data drawing across half the page counts as one; decoration does not.
-      const area = [...document.querySelectorAll('img, video, canvas')].filter(shown).map((e) => e.getBoundingClientRect()).map((q) => q.width * q.height).filter((q) => q > 8000).reduce((x, y) => x + y, 0) / (vw * document.documentElement.scrollHeight);
+      const area = [...document.querySelectorAll('img, video, canvas')].filter(visible) // an aria-hidden scene is still a picture
+       .map((e) => e.getBoundingClientRect()).map((q) => q.width * q.height).filter((q) => q > 8000).reduce((x, y) => x + y, 0) / (vw * document.documentElement.scrollHeight);
       const drawn = [...document.querySelectorAll('svg[role=img], figure svg')].some((e) => visible(e) && e.getBoundingClientRect().width > vw * 0.5 && e.querySelectorAll('text').length >= 6);
       if (screens >= 2 && area < 0.03 && !drawn) tells.push(`${(area * 100).toFixed(1)} % of the page is picture: ask for photos, or let one data drawing carry a scene`);
       // Copy.
