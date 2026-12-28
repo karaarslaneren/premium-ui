@@ -255,6 +255,32 @@ search-result link to a phrase opens the answer it is in.
 - The box opens at once and only the content moves; never animate the height.
 - Headings: `<summary><h3>…</h3></summary>`. The whole row is the target.
 
+## Pricing
+
+Three equal cards plus a comparison table say everything twice, and on a phone
+the table shows one plan at a time. Make the table the page (1.890 px of phone
+page became 963 in a test):
+
+- **One variable** (seats, orders): one control and one price; name the plan it
+  lands on. **Several:** plans as columns, with who it is for, price and
+  button in the header.
+- What every plan has goes in one sentence above; rows hold only differences,
+  "Var / Yok" in words, and what happens at the limit ("SMS bitince").
+- Highlight a plan by the reader's case ("2–6 koltuk"). "En popüler" only from
+  real sales data.
+- Beside the price: period, KDV (consumers see the price with KDV included),
+  the yearly total if it is billed yearly, how to leave.
+- Up to three columns fit a phone when the row's name sits above its values:
+
+```css
+@media (max-width: 760px) { /* keep role="table|row|rowheader|cell": display drops them in some browsers */
+  .plans, .plans thead, .plans tbody { display: block; }
+  .plans tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .plans tbody th { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+  .plans thead { position: sticky; top: 0; z-index: 1; background: var(--bg); } /* names and prices stay */
+}
+```
+
 ## Buttons, tables, cards (same method, short)
 
 - **Buttons:** primary / secondary / ghost / destructive / icon-only, told

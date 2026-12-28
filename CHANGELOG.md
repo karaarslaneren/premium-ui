@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **Fiyat sayfası kuralları (`component-craft.md`, "Pricing").** Kart +
+  tablo tekrarı yerine tek karşılaştırma tablosu; telefonda üç paket yan yana
+  okunur (denemede sayfa 1.890 pikselden 963'e indi). KDV, dönem ve sınır
+  dolunca ne olacağı fiyatın yanında yazar.
+- **`verify.js` `splitText`:** kısa değerli tablo satırları harflerine
+  bölünmüş başlık sanılmıyor.
+
 - **`story.mjs`: önce/sonra videosu yeni bulguları da işaretliyor.** Zeminine
   karışan yazılar ve kalıp sözler kırmızı çizgiyle gösterilir; yakalamadan
   önce sayfanın yüklenmesi beklenir.
