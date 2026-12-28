@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yazı tipi listesi yeniden sınandı:** 125 yazı tipinin hepsi Türkçe harfleri
+  doğru çiziyor. Az görenler için tasarlanan Atkinson Hyperlegible Next eklendi.
 - **`probe.mjs`: Shift+Tab ile geri dönüş de deneniyor.** Yukarı çıkarken
   odaklanan bağlantı yapışkan üst çubuğun altında kalabiliyordu ve yalnızca
   ileri gidildiği için görülmüyordu. `craft-baseline.md` §2: sabit alt çubuk

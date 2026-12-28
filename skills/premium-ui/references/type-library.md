@@ -74,6 +74,7 @@ one per board, and only with a product reason.
 | Face | Character / fits |
 | --- | --- |
 | Alegreya Sans | Literary, warm; books, culture, education |
+| Atkinson Hyperlegible Next | Made for low vision: I, l, 1 and 0, O never look alike, 200–800; health, public services, older readers, codes and plates (has a Mono) |
 | Be Vietnam Pro | Friendly neo-humanist; consumer and community apps |
 | Cabin | Edward Johnston/Gill echoes; transport, British-flavoured, outdoors |
 | Commissioner | Variable flair axis, from plain to flared; fits many, good as one-family system |
@@ -219,7 +220,7 @@ is an overused pattern; prefer mono for codes, numbers and labels only.
 | Bungee | Vertical-signage display, *single*; street, urban, arcades |
 | Chakra Petch | Squared, techy Thai-heritage; gaming, hardware |
 | Cinzel | Roman inscription capitals; classical, luxury, history |
-| Climate Crisis | Variable "year" axis that melts the letters; activism, data stories |
+| Climate Crisis | Variable "year" axis that melts the letters, *single* weight; activism, data stories |
 | Josefin Sans | Vintage geometric with tall caps; 1920s, elegant retail |
 | Marcellus | Flared Roman caps, *single*; spa, wine, hotels |
 | Oxanium | Squarish sci-fi; dashboards with a game feel |
@@ -284,7 +285,8 @@ and the missing weight or letters.
 
 ## Checked and failing (do not use for Turkish)
 
-Missing ğ ş or İ as of the last check: Arvo, Atkinson Hyperlegible (no İ),
+Missing ğ ş or İ as of the last check (all faces here re-checked 28 Dec 2026): Arvo,
+Atkinson Hyperlegible (no İ; the newer *Next* is fine),
 Bagel Fat One, Fredoka, Gochi Hand, Italiana, Josefin Slab, Lilita One,
 Permanent Marker, Prata, Titan One (no İ). A missing glyph falls back to
 another font mid-word and looks broken.
