@@ -3,7 +3,10 @@
 Native-first code for pieces most sites need, each tested with a keyboard, on a
 phone width and without extra libraries. Take the behaviour; the look comes from
 the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent`,
-`--ring`, `--ease`). Read only the section you need.
+`--ring`, `--ease`).
+
+Read only the section you need, the file is long:
+`awk '/^## Sign in/{p=1;print;next} /^## /{p=0} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
