@@ -17,6 +17,8 @@
 // 5. Text over pictures, gradients and video at 1440 and 375, measured on real pixels.
 // 6. No JavaScript: text that never appears without it.
 // 7. Print (A4, dark theme): rows cut by a scrolling box, text not revealed, fixed bars, pale ink. Advice, never a fail.
+// 8. Scrolled top to bottom at 1440 and 375: blocks that stay at opacity 0 and leave a blank band
+//    (a reveal that never fired, or whose hiding rule outranks the showing one).
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -223,6 +225,31 @@ const pixels = async (w, h) => {
   try { const { probed, measured, fail, warn } = await pixelContrast(b, verify, h); return { probed, measured, ...(fail.length ? { fail } : {}), ...(warn.length ? { warn } : {}) }; } finally { b.close(); }
 };
 
+// Blocks that hold their place on the page but never appear while a visitor scrolls past them.
+// Skipped as hidden on purpose: overlays (absolute / fixed), panels stacked on a sibling, closed accordions, hover-only controls.
+const BLANK = `(() => { const seen = window.__shown ??= new Set(), all = window.__blank ??= new Set();
+  for (const e of document.querySelectorAll('body *')) { if (seen.has(e) || +getComputedStyle(e).opacity >= .05) { seen.add(e); all.delete(e); continue; }
+    const r = e.getBoundingClientRect(); if (r.width > 40 && r.height > 16 && r.top < innerHeight * .7 && r.bottom > innerHeight * .1) all.add(e); }
+  return (window.__left = [...all].filter((e) => { if (!e.isConnected || e.closest('[aria-hidden="true"], [inert], svg') || e.parentElement.closest('a, button, label')) return false;
+    const r = e.getBoundingClientRect(), text = (e.textContent || '').trim();
+    if (r.height < 48 && !e.matches('h1, h2, h3, h4') && !e.querySelector('h1, h2, h3, h4')) return false; // a line inside a demo, not a blank band
+    if (!(e.matches('h1, h2, h3, h4, p, li, img, picture, video, figure') || e.querySelector('h1, h2, h3, h4, p, li, img, video') || text.length > 40)) return false;
+    for (let p = e; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/absolute|fixed/.test(s.position) || (p !== e && (all.has(p) || (s.overflowY !== 'visible' && p.clientHeight < 10)))) return false; }
+    return ![...e.parentElement.children].some((o) => { if (o === e) return false; const q = o.getBoundingClientRect();
+      return Math.max(0, Math.min(r.right, q.right) - Math.max(r.left, q.left)) * Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)) > r.width * r.height / 2; });
+  })).map((e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + (e.textContent || e.alt || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '" (' + Math.round(e.getBoundingClientRect().height) + 'px high)'); })()`;
+const blank = async (w, h) => {
+  const b = await open(w, h);
+  try {
+    let left = [];
+    for (let y = 0; y < Math.min(await b.run('document.documentElement.scrollHeight'), 30000); y += h * .5) { await b.run(`(async () => { const a = scrollY; for (let i = 1; i <= 4; i++) { scrollTo(0, a + (${y} - a) * i / 4); await new Promise((r) => setTimeout(r, 40)); } })()`); await sleep(200); left = await b.run(BLANK); }
+    // Go back and stand in front of each one: slow entrances and demos that play step by step get 5 s.
+    const spots = left.length ? await b.run(`[...new Set(__left.map((e) => { const r = e.getBoundingClientRect(); return Math.max(0, Math.round((r.top + scrollY + Math.min(r.height, innerHeight) / 2 - innerHeight / 2) / 300) * 300); }))].slice(0, 5)`) : [];
+    for (const y of spots) { await b.scroll(y); for (let i = 0; i < 17 && left.length; i++) { await sleep(300); left = await b.run(BLANK); } }
+    return left.length > 12 ? [...left.slice(0, 12), `and ${left.length - 12} more`] : left;
+  } finally { b.close(); }
+};
+
 const texts = async (noJs) => {
   const b = await open(1440, 900, { noJs });
   try {
@@ -240,6 +267,7 @@ const jobs = {
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
   pixels: () => pixels(1440, 900), pixelsPhone: () => pixels(375, 812),
   hover: () => hover(false), hoverDark: () => hover(true),
+  blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
   print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
   tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
@@ -251,6 +279,7 @@ await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) {
 const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
 report.overPictures = { desktop: res.pixels, phone: res.pixelsPhone }; // a fail counts like contrast
 report.hoverContrast = { light: res.hover, dark: res.hoverDark };
+report.staysBlank = { desktop: res.blank, phone: res.blankPhone }; // a fail
 report.textSpacing = { desktop: res.space, phone: res.spacePhone };
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
 const themed = res.dark.look !== res.desktop.look;
@@ -272,4 +301,4 @@ else {
   report.noJs = { textWithJs: res.js.size, missingWithoutJs: lost.length, examples: lost.slice(0, 12) };
 }
 console.log(JSON.stringify(report, null, 2));
-process.exitCode = Object.values(res).some((r) => r?.error || Object.keys(r?.fail || {}).length) || res.hover?.length || res.hoverDark?.length || res.tab.issues?.length ? 1 : 0;
+process.exitCode = Object.values(res).some((r) => r?.error || Object.keys(r?.fail || {}).length) || res.hover?.length || res.hoverDark?.length || res.blank?.length || res.blankPhone?.length || res.tab.issues?.length ? 1 : 0;

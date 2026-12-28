@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs`: kaydırınca boş kalan bölümler (`staysBlank`).** Giriş
+  animasyonu hiç çalışmayan ya da gizleyen kuralı baskın çıkan bölümler
+  sayfada boşluk bırakıyordu ve gözle aranıyordu. Artık masaüstü ve telefonda
+  sayfa baştan sona kaydırılır, görünmeyen blokların başında beklenir, yine
+  görünmezse hata yazılır. Açılır kutu, ipucu ve adım adım oynayan sahneler
+  sayılmaz.
+
 - **İnce çerez çubuğu tarifi (`recipes.md`).** "Reddet" ile "Kabul et" aynı
   görünür, kabul edilmeden takip kodu yüklenmez, karar alt bilgiden
   değiştirilebilir. Telefonda ekranın %16'sını kaplar.
