@@ -4,11 +4,13 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32, deflateSync } from 'node:zlib';
 import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui', 'scripts', 'verify.js'), 'utf8'), only = process.argv[2] || '';
 const dark = '<style>section{position:relative;padding:40px}.on{position:absolute;inset:0;background:#112;pointer-events:none}p{position:relative}</style>';
 const options = [1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join('');
+const png = (w, h) => { const c = Buffer.alloc(13); c.writeUInt32BE(w); c.writeUInt32BE(h, 4); c[8] = 8; const part = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), n = Buffer.alloc(4), k = Buffer.alloc(4); n.writeUInt32BE(d.length); k.writeUInt32BE(crc32(b)); return Buffer.concat([n, b, k]); }; return `data:image/png;base64,${Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), part('IHDR', c), part('IDAT', deflateSync(Buffer.alloc((w + 1) * h, 128))), part('IEND', Buffer.alloc(0))]).toString('base64')}`; };
 // Four screens of landing page: as a model writes it, or as an owner would.
 const wholePage = (made) => { const heads = made ? ['Ağaçtan şişeye altı saat.', 'Az üretiyoruz, iyi üretiyoruz.', 'Üç yağ, üç ayrı sofra.', 'Hemen başla, ilk adım.'] : ['1.180 litre çıktı bu yıl', 'Elimizde kalanlar', 'Dolapta donar mı?', 'Küçükköy yolu, 09:00 ile 18:00 arası açığız'];
   const text = made ? 'Elle topluyoruz biz zeytini. Aynı gün sıkıyoruz yağı. Soğuk sıkım yapıyoruz hep.' : 'Erken toplanan zeytinin yağı ilk aylarda acıdır ve genzi yakar, çünkü içindeki polifenol henüz azalmamıştır; mart gibi yumuşar ve salataya o zaman yakışır. Bitti.';
@@ -41,6 +43,16 @@ const cases = [
   ['fontMatch', 'the same face without a price', '<style>@font-face{font-family:"PT Sans";src:local("Arial")}</style><p style="font-family:\'PT Sans\'">Fiyat sorun</p>', null],
   ['turkishCaps', 'uppercase on a page that says lang="tr"', '<p style="text-transform:uppercase">iptal edildi ğ</p>', null],
   ['aiWhole', 'a page with every default', wholePage(true), 'slogan'], ['aiWhole', 'the same length, said by somebody', wholePage(false), null],
+  ['imageQuality', 'a small file drawn large', `<img alt="" src="${png(300, 200)}" style="width:900px;height:600px">`, '300 px wide file drawn at 900 px'],
+  ['imageQuality', 'a small file filling a banner', `<img alt="" src="${png(300, 200)}" style="width:600px;height:100px;object-fit:cover">`, 'blurry'],
+  ['imageQuality', 'squashed', `<img alt="" src="${png(300, 200)}" style="width:200px;height:200px">`, 'squashed'],
+  ['imageQuality', 'cropped, not squashed', `<img alt="" src="${png(300, 200)}" style="width:200px;height:200px;object-fit:cover">`, null],
+  ['imageQuality', 'srcset: sizes says 100vw, the file has the pixels', `<img alt="" srcset="${png(900, 600)} 900w" sizes="300px" style="width:800px;height:auto">`, null],
+  ['imageQuality', 'srcset: the only file is too small', `<img alt="" srcset="${png(300, 200)} 300w" sizes="100vw" style="width:900px;height:auto">`, '300 px wide'],
+  ['imageQuality', 'srcset without a space after the comma', `<img alt="" srcset="${png(30, 20)} 30w,${png(900, 600)} 900w" sizes="300px" style="width:800px;height:auto">`, null],
+  ['imageQuality', 'a broken srcset does not stop the audit', `<img alt="" src="${png(300, 200)}" srcset="http://[ 2x" style="width:900px;height:600px">`, 'blurry'],
+  ['imageQuality', 'a five-pixel stand-in while the photo loads', `<img alt="" src="${png(6, 4)}" style="width:900px;height:600px">`, null],
+  ['imageQuality', 'a drawing has no pixels', `<img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'/%3E" style="width:600px;height:400px">`, null],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);

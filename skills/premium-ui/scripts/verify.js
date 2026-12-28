@@ -6,7 +6,7 @@
 // Deterministic checks: horizontal overflow, centred content cut at its start
 // (`outOfReach`), small hit areas, text contrast
 // (WCAG AA), infinite animations under reduced motion, non-composited
-// animated properties, images without alt / size, fonts without swap,
+// animated properties, images without alt / size, blurry or squashed, fonts without swap,
 // document basics, performance (LCP, CLS, weight, long frames; lab numbers, warn only).
 // Font match (`fontMatch`): weights used but not loaded, letters outside the
 // loaded subset, form controls on the system face, too many families.
@@ -431,6 +431,20 @@
     const unsized = imgs.filter((i) => !(i.getAttribute('width') && i.getAttribute('height')) && !getComputedStyle(i).aspectRatio.match(/\d/) && visible(i));
     add('imageSize', unsized.length ? 'warn' : 'pass', unsized.map((i) => i.currentSrc || i.src), 'set width/height or aspect-ratio to avoid layout shift');
     const lazyAbove = imgs.filter((i) => i.loading === 'lazy' && i.getBoundingClientRect().top < innerHeight && visible(i));
+    // Blurry (drawn larger than the file's pixels) and squashed pictures. naturalWidth is already divided by the srcset density.
+    const poor = [];
+    for (const i of imgs) {
+      const src = i.currentSrc || i.src, cs = getComputedStyle(i), w = i.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = i.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (!i.complete || !i.naturalWidth || w < 48 || h < 24 || !visible(i) || /\.svg([?#]|$)|^data:image\/svg/i.test(src) || cs.imageRendering === 'pixelated') continue;
+      const nw = i.naturalWidth, nh = i.naturalHeight, by = { cover: Math.max(w / nw, h / nh), contain: Math.min(w / nw, h / nh), 'scale-down': Math.min(1, w / nw, h / nh), none: 1 }[cs.objectFit];
+      const sets = [i.srcset, ...[...(i.closest('picture')?.querySelectorAll('source') || [])].map((s) => s.srcset)].join(', ');
+      const [, n, unit] = [...sets.matchAll(/(\S+)\s+([\d.]+)([wx])/g)].map((m) => [URL.parse?.(m[1].replace(/^,+/, ''), document.baseURI)?.href, +m[2], m[3]]).find((m) => m[0] === src) || [];
+      if (sets.replace(/[,\s]/g, '') && !unit && src !== i.src) continue; // which file this is can't be told
+      const real = unit === 'w' ? n : unit === 'x' ? nw * n : nw, drawn = by === undefined ? w : nw * by, stretch = (w / h) / (nw / nh);
+      if (by === undefined && (stretch > 1.05 || stretch < 0.95)) poor.push(`${sel(i)}: squashed, file ${nw}×${nh}, shown ${Math.round(w)}×${Math.round(h)}`);
+      if (real > 40 && drawn / real > 1.15) /* a few pixels: the blurred stand-in until the photo arrives */ poor.push(`${sel(i)}: blurry, ${Math.round(real)} px wide file drawn at ${Math.round(drawn)} px`);
+    }
+    add('imageQuality', poor.length ? 'warn' : 'pass', poor, 'show a small photo small, or get a larger file (art-direction.md §2b)');
     add('lazyAboveFold', lazyAbove.length ? 'warn' : 'pass', lazyAbove.map((i) => i.currentSrc || i.src), 'above-the-fold (likely LCP) images should not be loading="lazy"');
     const fonts = [...document.fonts].filter((f) => f.status === 'loaded' && !['swap', 'optional', 'fallback'].includes(f.display));
     add('fontDisplay', fonts.length ? 'warn' : 'pass', fonts.map((f) => `${f.family} ${f.weight} display=${f.display}`), 'use font-display: swap (Google Fonts: &display=swap)');

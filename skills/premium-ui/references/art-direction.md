@@ -35,6 +35,23 @@ Loading: modern formats (AVIF/WebP via the framework's image component),
 explicit `width`/`height`, lazy below the fold, a blurred or dominant-colour
 placeholder that matches the grade.
 
+## 2b. The photos are small, dark or badly framed
+
+What a small firm really sends: phone pictures through a chat app, a few hundred pixels wide.
+Enlarging them makes the whole page look cheap.
+
+- **The file sets the size.** Sharp on today's screens means drawn at half its pixel width: a
+  900 px file is a 450 px picture. `verify.js` `imageQuality` reports files drawn beyond their pixels.
+- Small ones work together: a tight row or contact sheet of eight at 200 px, captioned with facts
+  ("Mart, Karşıyaka, 3 gün"), says more than one blurred hero. The first screen is then type
+  (§4) or a drawing, not the least bad photo.
+- Crop before you correct: cut to the hands, the joint, the plate. That removes the bin, the
+  finger and the ceiling lamp. Then one treatment for all (§2).
+- **Ask once for the originals,** in words the owner can follow: "WhatsApp'tan fotoğraf olarak
+  değil, belge olarak gönderin; küçülmüyor."
+- No AI enlarging or retouching of work, food, rooms or people: it invents the detail the customer
+  is judging.
+
 ## 3. No photos? Write a shot list, then draw
 
 Never fill gaps with stock or generated people. Two things instead:
