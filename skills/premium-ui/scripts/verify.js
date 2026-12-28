@@ -1035,7 +1035,11 @@
         [/\bbaşarıyla\b[^\n.]{0,30}/giu, 'drop "başarıyla"'],
         [/[^\s]+m[ae]kt[ae]d[ıi]r[^\s]*/giu, 'plain verb instead of -maktadır'],
         [/\bgerçekleştir[^\s]*/giu, 'use the real verb'],
-        [/(?<![\d.,:/'’])\b\d+\s+(sipariş|ürün|müşteri|mağaza|kullanıcı|gün|kişi|kayıt|mesaj|dosya|fatura)l[ae]r\b/giu, 'singular after a number'],
+        [/(?<![\d.,:/'’])\b\d+\s+(sipariş|ürün|müşteri|mağaza|kullanıcı|gün|kişi|kayıt|mesaj|dosya|fatura|yorum|sonuç|bildirim|randevu|oda|gece|hafta|ay|saat|dakika|koltuk|paket|şube|proje|gönderi|adım|seçenek|fotoğraf|soru|öğrenci|çalışan|üye|araç|ülke|şehir)l[ae]r(?!\p{L})/giu, 'singular after a number'],
+        [/lütfen[^\n.!?]{0,50}(giriniz|seçiniz|doldurunuz)(?!\p{L})/giu, 'the label is enough, or say what is missing'],
+        [/(?<!\p{L})tarafımızca[^\n.]{0,30}/giu, 'say "we": Hazırlıyoruz'],
+        [/(?<!\p{L})emin misiniz\s*\?/giu, 'name what happens: "Fatura silinsin mi?"'],
+        [/(?<!\p{L})daha fazla (öğren(in)?|bilgi edin(in)?)(?!\p{L})/giu, 'say what is behind the link'],
       ]) for (const m of text.match(re) || []) stiff.push(`"${m.trim().slice(0, 48)}": ${why}`);
     }
     add('turkishCopy', stiff.length ? 'warn' : 'pass', uniq(stiff), 'phrases that sound translated; legal text may keep them');
