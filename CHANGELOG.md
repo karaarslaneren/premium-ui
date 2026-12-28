@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Bileşen panosu şablonu: hatalı ve salt okunur alanda odak görünüyor.**
+  Hata çizgisi klavye odağını örtüyordu. `component-craft.md`: durumlar üst
+  üste gelebilir, hata kenarda, odak dışarıda durur.
+- **`verify.js` `colorScheme`:** `<meta name="color-scheme">` da kabul ediliyor.
+
 - **Yazı tipi gelince sayfa kaymasın (`check-fonts.py --fallback`).** Arial ya
   da Times New Roman'ı seçilen yazı tipinin genişliğine ve satır yüksekliğine
   ayarlayan `@font-face` kodunu yazar. Dört yazı tipinde toplam kayma 1.342

@@ -1005,7 +1005,8 @@
     // A dark page without color-scheme keeps white scrollbars, selects and autofill.
     const page = bgOf(document.body);
     const dark = page && lum(page) < 0.12;
-    const scheme = getComputedStyle(document.documentElement).colorScheme;
+    // <meta name="color-scheme"> works too, but the computed value stays "normal".
+    const scheme = [getComputedStyle(document.documentElement).colorScheme, document.querySelector('meta[name="color-scheme"]')?.content].filter((v) => v && v !== 'normal').join(' ') || 'normal';
     add('colorScheme', dark && !/dark/.test(scheme) ? 'warn' : 'pass', dark && !/dark/.test(scheme) ? [`page background is dark, color-scheme is "${scheme}"`] : [], 'set color-scheme: dark so native controls match');
   }
 

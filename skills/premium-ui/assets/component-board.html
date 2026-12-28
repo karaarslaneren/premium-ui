@@ -55,6 +55,8 @@
   .field.valid .hint { color: var(--ok); }
   .field.disabled { opacity: .55; }
   .field.readonly .control { background: var(--sunken); box-shadow: none; }
+  /* error and read-only repaint the edge, so focus sits outside it and both stay visible */
+  .field:is(.invalid, .readonly) .control:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--ink); animation: spin .8s linear infinite; flex: none; }
   .sizes { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
   .sizes .control { flex: 1 1 90px; }

@@ -56,6 +56,11 @@ confirms values) · loading/pending · with leading/trailing adornment ·
 small / default / large · dark mode · forced colors · longest real
 Turkish label.
 
+**States combine.** An invalid field gets focus the moment the form fails, and a
+read-only one is still in the Tab order. If error and focus both paint the same
+edge, the later rule hides the other: keep the error on the border and focus as
+an outline outside it.
+
 ## Variants differ in kind
 
 Three colour swaps of one input are one variant. Vary on these axes:
