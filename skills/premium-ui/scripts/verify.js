@@ -561,7 +561,7 @@
 
     // CTAs: wrapping labels at desktop, and how many distinct labels there are.
     const ctas = [...document.querySelectorAll('button, a[href], [role=button]')].filter((el) => {
-      if (!shown(el) || el.closest('nav, footer, header')) return false;
+      if (!shown(el) || el.closest('nav, footer, header, [class*="cookie" i], [id*="cookie" i], [class*="consent" i], [id*="consent" i]')) return false; // a consent bar's "OK" is not the page's action
       const cs = getComputedStyle(el), t = textOf(el);
       // Button-sized only: a whole clickable card (bento tile) isn't a CTA label.
       const r = el.getBoundingClientRect();

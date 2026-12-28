@@ -323,6 +323,18 @@ the look must not. When you study a new page, add the lesson here, not the site.
 - "Details" scene: the title stays pinned while real interface states pass
   beside it at true size (a status pill, a stacked notification).
 
+**Institutions (university, museum, clinic): official without boxes**
+- Authority comes from restraint: one serif for lines, one sans for the rest, one
+  institution colour used only on display lines and link underlines. No cards,
+  shadows, icons or gradients. Presence comes from scale (100–128 px, light
+  weight) and from pictures of real work in uneven sizes.
+- The seal is a small stamp that stays in a corner, not a banner of logos.
+- The first line states a fact only it can claim (founding year, what it has
+  graduated or keeps), and quick links are a plain list of underlined routes under a statement, sorted by who you are.
+- Programmes: a photo of what people make there, the name, the degree. Three
+  facts, no description.
+- A moving collage has a visible "Hareketi durdur" button.
+
 **One value, or one lead, holds a long page together**
 - List the product's variants, make them states, and let one scroll value
   change colour band, object, headline, card and nav tab together. The variant
@@ -375,6 +387,8 @@ the look must not. When you study a new page, add the lesson here, not the site.
   no `<img>` or text behind it.
 - Intros of 9–12 s behind a counter. If one is unavoidable, it can be skipped.
 - Accent text at 2.3:1 over pictures, which only `scenes.mjs --contrast` sees.
+- A consent box hiding the last word of the headline and a fifth of every
+  screen: make it a slim bar, and shoot the first screen with it open.
 - On phones: the headline scrolled away before its data visual arrived, and a
   floating chat button covering card buttons.
 - "Scroll to explore" cues, giant footer wordmarks, 100+ words on one screen.

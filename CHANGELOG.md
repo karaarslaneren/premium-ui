@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Kurum siteleri için dersler (`high-end.md`).** Ciddiyet kutu ve gölgeden
+  değil, tek renk, iri yazı ve gerçek işlerin fotoğraflarından gelir; mühür
+  küçük damga olur; hızlı erişim altı çizili sade bir listedir.
+- **`verify.js`:** çerez kutusunun düğmesi sayfanın ana düğmesi sanılmıyor.
+
 - **Geri alınabilir bildirim tarifi (`recipes.md`).** Açık bir pencerenin
   arkasında bildirim görünüyor ama "Geri al" basılmıyordu; kutu pencerenin
   içine taşınır, pencere kapanınca geri döner. Üzerindeyken süre durur.
