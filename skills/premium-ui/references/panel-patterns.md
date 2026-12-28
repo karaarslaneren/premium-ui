@@ -330,7 +330,7 @@ customer waits.
   `assets/save-bar.js` does this for a plain form, and asks before leaving; a
   router that swaps pages without a load (`wire:navigate`, React) never fires
   that question, so ask in its own navigation event.
-  Never lose input to an error or expired session. Save stays clickable and leads to the first invalid field.
+  Never lose input to an error or expired session (code: `recipes.md` "When a save doesn't go through"). Save stays clickable and leads to the first invalid field.
 - Over ~12 fields: named sections with an index, saved separately.
 - State the effect: "Stok 5'in altına düşünce e-posta gider."
 - **Danger zone:** last, apart. Real counts of what goes ("3 mağaza, 1.204

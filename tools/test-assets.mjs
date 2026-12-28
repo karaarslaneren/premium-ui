@@ -175,6 +175,17 @@ const tests = {
       await b.run('document.forms[0].addEventListener("submit", (e) => { e.preventDefault(); window.sent = pw.type; }); mail.value = "a@b.co"; pw.value = "x"; see.click()'); is('show', await b.run('pw.type + " " + see.textContent'), 'text Şifreyi gizle');
       await b.run('document.forms[0].requestSubmit()'); is('sent as a password', await b.run('sent'), 'password');
     } },
+  'recipe: failed save': { page: () => { const x = recipe("When a save doesn't go through"); return doc(x.html, x.js, x.css); },
+    run: async ({ b, is }) => {
+      const go = async (answer, online = true) => { await b.run(`Object.defineProperty(navigator, 'onLine', { value: ${online}, configurable: true }); window.sent = 0; window.fetch = async (u, o) => { sent++; window.opt = o; ${answer} }; document.getElementById('not').value = 'Kapıcıya bırakın'; kayit.requestSubmit(); kayit.requestSubmit()`); await sleep(60); return b.run('olmadi.textContent + "|" + sent + "|" + document.getElementById("not").value + "|" + kayit.querySelector("button").textContent'); };
+      const has = async (what, answer, words, online) => { const t = await go(answer, online); is(what, t.includes(words) && t.endsWith('|1|Kapıcıya bırakın|Kaydet'), true); };
+      await has('offline, sent once', 'throw new TypeError()', 'Bağlantı yok', false);
+      await b.run('window.fetch = async () => { sent++; return { ok: true }; }; dispatchEvent(new Event("online"))'); await sleep(60); is('goes out when the line is back', await b.run('sent + olmadi.textContent'), '2');
+      await b.run('dispatchEvent(new Event("online"))'); await sleep(60); is('and only once', await b.run('sent'), 2);
+      await has('no answer', 'throw new DOMException("", "TimeoutError")', 'yanıt gelmedi'); await has('session gone', 'return { status: 419 }', 'Oturumunuz kapanmış'); await has('sent to the sign-in page', 'return { status: 0, type: "opaqueredirect" }', 'Oturumunuz kapanmış');
+      is('sign-in opens beside the form', await b.run('olmadi.querySelector("a").target + opt.redirect'), '_blankmanual'); await has('changed by somebody else', 'return { status: 409 }', 'değişmiş'); await has('server fault', 'return { status: 500 }', 'sorun bizde');
+      await go('return { ok: true }'); is('a good save clears the message', await b.run('olmadi.textContent'), '');
+    } },
   // Not an asset, but the promise that a redesign loses nothing hangs on it.
   'verify.js: outOfReach': { page: () => doc(`<nav id="s">${['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g) => `<a href="#">${g}</a>`).join('')}</nav><div id="o"><div>${'<p>Satır</p>'.repeat(20)}</div></div>`, '', '#s{display:flex;overflow-x:auto}#s a{flex:none;padding:12px 16px}#o{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto}'),
     run: async ({ b, is }) => {

@@ -6,7 +6,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 `--ring`, `--ease`).
 
 Read only the section you need, the file is long:
-`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -299,6 +299,58 @@ pw.form.addEventListener('submit', () => show(false)); // or browsers may keep i
   wait in seconds, and "başka yoldan gir".
 - Check: a password manager fills both fields in one go; Enter in either field submits; with
   JavaScript off you can still sign in.
+
+## When a save doesn't go through
+
+A generic "Bir hata oluştu" leaves the person guessing whether to press again. There are five
+different cases, and each has its own next step. In all of them the typed text stays on screen.
+
+```html
+<form id="kayit" method="post" action="/siparis/2046">
+  <input type="hidden" name="istek" value="b7c1…"><!-- printed by the server, one per opened form -->
+  <label for="not">Teslimat notu</label><textarea id="not" name="not"></textarea>
+  <p id="olmadi" role="alert"></p>
+  <button>Kaydet</button>
+</form>
+```
+```js
+const form = document.getElementById('kayit'), note = document.getElementById('olmadi'), button = form.querySelector('button');
+const says = {
+  offline: 'Bağlantı yok. Yazdıklarınız burada duruyor, bağlantı gelince gönderilecek.',
+  unsure: 'Sunucudan yanıt gelmedi. Yeniden deneyin; kayıt iki kez oluşmaz.',
+  session: 'Oturumunuz kapanmış. Yazdıklarınız burada duruyor. ',
+  conflict: 'Siz yazarken bu kayıt değişmiş. ',
+  server: 'Kaydedilemedi, sorun bizde. Yazdıklarınız burada duruyor, birazdan yeniden deneyin.',
+};
+const links = { session: ['/giris', 'Yeni sekmede giriş yapın, sonra Kaydet’e basın'], conflict: [location.pathname, 'Son halini yeni sekmede açın'] };
+let busy = false, waiting = false;
+function fail(why) {
+  waiting = why === 'offline'; note.textContent = says[why];
+  if (links[why]) note.append(Object.assign(document.createElement('a'), { href: links[why][0], target: '_blank', textContent: links[why][1] }));
+}
+async function save() {
+  if (busy) return; busy = true; waiting = false; note.textContent = ''; button.textContent = 'Kaydediliyor…';
+  try {
+    const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, redirect: 'manual', signal: AbortSignal.timeout(15000) });
+    if (r.ok) form.dispatchEvent(new CustomEvent('saved'));
+    else if (r.type === 'opaqueredirect' || r.status === 401 || r.status === 419) fail('session'); // followed, a redirect to the sign-in page would look like a 200
+    else if (r.status === 409) fail('conflict');
+    else if (r.status === 422) form.dispatchEvent(new CustomEvent('invalid-fields', { detail: await r.json() })); // beside each field
+    else fail('server');
+  } catch { fail(navigator.onLine ? 'unsure' : 'offline'); } finally { busy = false; button.textContent = 'Kaydet'; }
+}
+form.addEventListener('submit', (e) => { e.preventDefault(); save(); });
+addEventListener('online', () => { if (waiting) save(); });
+```
+
+- **No answer doesn't mean not saved.** The server keeps one record per `istek`: the same number
+  again updates that record instead of making a second order. Without this, don't resend by itself
+  and don't promise "iki kez oluşmaz".
+- After signing in again the CSRF token has changed: read it when sending, not when the page loads.
+  The server also checks that the same person came back; on a shared computer it may be someone else.
+- Conflict: never overwrite silently. The server compares the version the form was opened with.
+- Warn before the session ends only if the server really ends it by the clock, with a button that extends it.
+- Check: turn the network off and save; delete the session cookie and save; press Kaydet twice fast.
 
 ## Consent bar (çerez)
 

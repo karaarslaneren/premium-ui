@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: kayıt gitmediğinde (`recipes.md`).** Bağlantı koptu, yanıt gelmedi,
+  oturum kapandı, kaydı başkası değiştirdi, sunucu hatası: her birinin ayrı
+  cümlesi ve ayrı yolu var, yazılan hiçbirinde kaybolmuyor.
 - **Rengi kullanıcının seçtiği etiketler (`craft-baseline.md` §1).** Müşteri
   markası, takvim ya da etiket rengi doğrudan yazıya verilince beyaz zeminde üç
   renkten ikisi okunmuyordu. Yeni tarif rengin tonunu korur, açıklığını sınırlar;
