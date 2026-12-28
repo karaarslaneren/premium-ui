@@ -410,6 +410,20 @@ function openText(hours, closed = [], now = new Date()) {
   load it on a tap, or draw the block with two landmarks.
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").
 
+## Before and after
+
+For repair, cleaning, renovation. The divider is a native range over two pictures; without
+JavaScript both show, one under the other, with their captions.
+
+The code is `assets/before-after.html` (mouse, touch, arrow keys, focus ring).
+
+- **Same place, same light, same distance.** Otherwise people compare the photos, not the work:
+  then put them side by side, larger, without a slider.
+- Start where the difference is, not at 50 by habit. No automatic sweep.
+- The caption carries what the pictures can't: how long, how much, what was done.
+- Two or three good pairs beat a gallery. People and patients: only with written consent, and
+  health has its own limits (`sectors/`).
+
 ## Photo gallery with a viewer
 
 The links open the large files, so it works without JavaScript too. The `alt` is

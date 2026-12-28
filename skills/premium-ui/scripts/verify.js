@@ -318,7 +318,7 @@
     // The ring may be drawn on a pseudo-element, a child or the label beside it: keep only the part up to the focused element.
     const upToFocus = (s) => { let depth = 0, seen = false, last = -1; for (const m of s.matchAll(/:focus(-visible|-within)?/g)) last = m.index; for (let i = 0; i < s.length; i++) { depth += s[i] === '(' ? 1 : s[i] === ')' ? -1 : 0; seen ||= i >= last; if (seen && !depth && /[\s>+~]/.test(s[i])) return s.slice(0, i); } return s; };
     walkRules((r) => { if (!r.selectorText || !shows(r.style)) return; list(r.selectorText).map((one) => full(r, one)).filter((s) => s.includes(':focus')).forEach((one) => {
-      const s = upToFocus(one).replace(/::[\w-]+(\([^)]*\))?/g, '').replace(/:has\(\s*:focus(-visible)?\s*\)/g, ':focus-within');
+      const s = upToFocus(one).replace(/::[\w-]+(\([^)]*\))?/g, '').replace(/:has\([^()]*:focus(-visible)?\s*\)/g, ':focus-within');
       const bare = s.replace(/:focus(-visible|-within)?/g, '').trim() || '*';
       (/:focus-within\s*$/.test(s.trim()) ? withinSelectors : focusSelectors).push(bare);
     }); });

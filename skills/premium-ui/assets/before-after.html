@@ -1,0 +1,25 @@
+<!-- Before/after pictures with a native range as the divider. Rules: references/recipes.md, "Before and after".
+     Copy the three parts into the project; pictures of one pair have the same size. -->
+<style>
+.ba { margin: 0; } .ba figcaption { margin-top: 8px; } .ba .kat { position: relative; } .ba img { display: block; width: 100%; height: auto; }
+.ba span { position: absolute; top: 12px; left: 12px; padding: 4px 10px; background: #111; color: #fff; }
+.ba.js { display: grid; overflow-x: clip; } /* the range is wider than the picture, the page must not be */
+.ba.js > :is(.kat, input) { grid-area: 1 / 1; }
+.ba.js .son { clip-path: inset(0 0 0 calc(var(--v) * 1%)); } .ba.js .son span { left: auto; right: 12px; }
+.ba input { position: relative; z-index: 1; width: calc(100% + 44px); height: 100%; margin: 0 -22px; appearance: none; background: none; pointer-events: none; }
+.ba input::-webkit-slider-runnable-track { height: 100%; } .ba input::-moz-range-track { height: 100%; }
+.ba input::-webkit-slider-thumb { appearance: none; pointer-events: auto; cursor: ew-resize; width: 44px; height: 100%; background: radial-gradient(circle, #111 13px, #fff 14px 16px, #0000 17px), linear-gradient(#fff 0 0) center / 3px 100% no-repeat; }
+.ba input::-moz-range-thumb { pointer-events: auto; cursor: ew-resize; border: 0; border-radius: 0; width: 44px; height: 100%; background: radial-gradient(circle, #111 13px, #fff 14px 16px, #0000 17px), linear-gradient(#fff 0 0) center / 3px 100% no-repeat; }
+.ba input:focus-visible { outline: 0; } .ba:has(input:focus-visible) .kat { outline: 3px solid var(--ring, #0a58ca); outline-offset: -3px; }
+</style>
+
+<figure class="ba" style="--v: 50">
+  <div class="kat"><img src="once.webp" width="1200" height="800" alt="Koltuğun kolu, kumaşı yırtık"><span>Önce</span></div>
+  <div class="kat son"><img src="sonra.webp" width="1200" height="800" alt="Aynı kol, yeni kumaşla"><span>Sonra</span></div>
+  <input type="range" min="0" max="100" value="50" aria-label="Önce ve sonra arasındaki çizgi" hidden>
+  <figcaption>Berjer, 4 iş günü, ₺6.800</figcaption>
+</figure>
+
+<script>
+document.querySelectorAll('.ba').forEach((f) => { const r = f.querySelector('input'); r.hidden = false; f.classList.add('js'); r.oninput = () => f.style.setProperty('--v', r.value); });
+</script>

@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **`verify.js` odak denetimi:** `:has(input:focus-visible)` ile çizilen halkayı tanır.
+- **Yeni tarif: önce ve sonra (`recipes.md`, `assets/before-after.html`).**
+  Tamir, temizlik, tadilat için çizgisi çekilen iki fotoğraf; fare, dokunma ve
+  ok tuşlarıyla çalışır, JavaScript yoksa ikisi alt alta görünür.
 - **`ink.mjs` `weave`:** halı düğümü, örgü ilmeği ve çini çizen fonksiyon;
   boş bırakılan hücre delik ya da henüz yapılmamış sıradır.
 - **Skill baştan sona sınandı:** yalnızca bu dosyaları okuyan yeni bir ajan bir
