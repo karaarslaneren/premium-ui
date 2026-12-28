@@ -2,6 +2,13 @@
 
 ## Yayımlanmamış
 
+- **Yeni rehber: `panel-shapes.md`.** Panel kimliğini kabuğundan değil, o işin
+  kendi kaydından alır: karşılıklı iki defter, her işin üstünde diş şeması,
+  kafeslerin denizdeki planı. Üç çalışan panelden çıkan ölçülü tarifler:
+  mutabakat defteri, aşamada bekleme süresi, yalnız sorunun ses çıkardığı
+  izleme ekranı. Renk bütçesi ve "sessiz ekran" sınaması.
+- **`verify.js` `tableNumbers`:** gün ve fiş no sütunları miktar sayılmıyor.
+
 - **Fotoğrafsız güçlü görseller (`drawing.md` ve `assets/ink.mjs`).** Çizim
   tekniği ürünün nasıl yapıldığından çıkar: dövme bakır gravürle, meyve
   sargısı iki renk yarım tonla, torna parçası ölçülü teknik çizimle, bağıra

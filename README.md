@@ -217,6 +217,7 @@ ulaşabilir:
 | [`proposal-board.md`](skills/premium-ui/references/proposal-board.md) | Ne zaman pano gerekir, yönleri gerçek boyutta ilk ekranlarla önerme, reddedilince ne yapılacağı |
 | [`motion-catalog.md`](skills/premium-ui/references/motion-catalog.md) | Animasyon teknikleri ve hazır kodları: scroll reveal, line mask, count-up, SVG akış, sabitlenen bölüm, magnetic buton, glow kart, plan önerici, carousel |
 | [`panel-patterns.md`](skills/premium-ui/references/panel-patterns.md) | Panel tasarımı: ekranın biçimini işi yapan kişinin kararından çıkarma, yoğunluk, panelin imza öğesi, grafik, tablo, arama ve filtre, ayarlar, canlı veri, roller, koyu mod, klavye; seviye kontrolü |
+| [`panel-shapes.md`](skills/premium-ui/references/panel-shapes.md) | Panelin ana bölgesi nasıl çizilir: mutabakat defteri, aşamada bekleme süresi, yalnız sorunun ses çıkardığı izleme ekranı; renk bütçesi ve kimlik |
 | [`mobile.md`](skills/premium-ui/references/mobile.md) | Telefon için tasarım: sahneleri yeniden kurma, ilk ekran, uzun Türkçe kelimeler, başparmak mesafesi, klavye, alt sayfalar, dokunma, telefonda hareket; seviye kontrolü ve test listesi |
 | [`craft-baseline.md`](skills/premium-ui/references/craft-baseline.md) | Tip ve boşluk ölçekleri, erişilebilirlik, performans bütçesi, metin, yükleniyor/boş/hata durumları |
 | [`high-end.md`](skills/premium-ui/references/high-end.md) | Üst düzey bir sitenin farkı: sahne kurgusu, marka motifi, gerçek görseller, gerçek veriden etkileşimli görselleştirme, detaylar, koreografi; seviye kontrolü |

@@ -902,10 +902,13 @@
         // Quantities only: codes, phones, dates and times stay left-aligned.
         const qty = cells.filter((c) => /^[₺$€£%+\-−\s]*\d{1,3}([.,\s]\d{3})*([.,]\d{1,2})?\s*(₺|TL|%|\$|€)?$/.test(c.innerText.trim()));
         if (qty.length < 3 || qty.length < cells.length * 0.7) continue;
+        // The lowest heading row names the column (a group heading spans several). Days, slips and ids are names.
+        const head = ([...(t.tHead?.rows || [])].at(-1)?.cells[i]?.innerText || '').trim();
+        if (/^(#|no|sıra|sira|fiş|kod|id|tarih|gün|date|day|oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara)\.?$/i.test(head)) continue;
         const cs = getComputedStyle(qty[0]), why = [];
         if (!/right|end/.test(cs.textAlign) && !(cs.direction === 'rtl')) why.push('not right-aligned');
         if (!/tabular/.test(cs.fontVariantNumeric) && !/tnum/.test(cs.fontFeatureSettings) && !/mono/i.test(cs.fontFamily)) why.push('no tabular-nums');
-        if (why.length) nums.push(`column ${i + 1} (${(t.tHead?.rows[0]?.cells[i]?.innerText || qty[0].innerText).trim().slice(0, 24)}): ${why.join(', ')}`);
+        if (why.length) nums.push(`column ${i + 1} (${(head || qty[0].innerText).trim().slice(0, 24)}): ${why.join(', ')}`);
       }
     }
     add('tableNumbers', nums.length ? 'warn' : 'pass', uniq(nums), 'quantities in tables: right-aligned, tabular-nums (panel-patterns.md §8)');

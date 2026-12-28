@@ -29,7 +29,8 @@ is a report: fold it into another one or cut it. Then pick the overview's shape:
 | Are we on track? | **One hero metric**: figure, target, its drivers | nobody can move the number |
 | What do I set up first? | **Setup path**: steps ticked from real state | setup is done; it then disappears |
 
-One shape leads; a second may support it, smaller. Roles with different
+How to draw the ledger, pipeline and monitor, and give a panel a face of its own:
+`panel-shapes.md`. One shape leads; a second may support it, smaller. Roles with different
 decisions get different first screens.
 
 ## 2. Theme and shell
@@ -69,7 +70,8 @@ can't reach. Inspect a rendered element (`outerHTML`) first. These are rungs
   ("₺48.200 · bugün · geçen salı ₺41.900"). Drop those that change no action.
 - ≤ 3 framed boxes on the first screen; separate the rest with space and
   hairlines.
-- Strong colour is for exceptions: on a normal day the screen is near neutral.
+- Strong colour is for exceptions, spent in one place: under ~0,5 % of pixels on a
+  normal day, ~2 % on a bad one (`panel-shapes.md` §1).
 
 | Density | Text | Row | Rows at 1440×900 | For |
 | --- | --- | --- | --- | --- |
@@ -119,7 +121,8 @@ Look at how the trade already shows its state (`direction-finding.md` §1).
 | Clinic | appointments tile | the day as a strip, rooms as lanes, gaps visibly free |
 | Cold storage | gauge | each room's allowed band, the reading inside or outside it |
 
-It replaces a generic component, is large in one place and returns small at
+The strongest form is the main region itself drawn as the trade's record
+(`panel-shapes.md` §1). It replaces a generic component, is large in one place and returns small at
 most three times (status glyph, empty state). It moves only when data changes,
 reads in greyscale and at phone width, and has a text equivalent. Swap test: if
 a bank and a gym could both use it, keep looking.
@@ -291,6 +294,8 @@ opened one by one: two-line rows. Never a label–value card per row.
   for parts that move. Pause in a hidden tab, refresh on return.
 - **Show age** ("14:02'de güncellendi"). After 2–3 missed updates say it is
   stale and keep the last values.
+- **No data is not "fine" and not an alarm:** its own look, the last value with its
+  time, left out of the healthy count.
 - **Never move a row under the pointer.** Cells update in place with one ≤ 1s
   tint; new rows wait behind "12 yeni sipariş". Put `aria-live` on
   that summary, not on cells.

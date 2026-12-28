@@ -27,6 +27,7 @@ Reference files (read the one the task needs, not all):
 - `references/mobile.md` — designing the phone version: recomposing scenes, svh/dvh, Turkish words at phone width, thumb reach and bottom bars, keyboard, sheets, strips, tables, touch, phone motion; its own level check and test list. Read when planning any page or panel.
 - `references/webgl.md` — the optional 3D tier: when it earns its place, stack, device tiers, fallback.
 - `references/panel-patterns.md` — app screens: the overview's shape from the operator's job, density, the panel's signature, charts, tables, finding, list → detail, settings, live data, roles, dark ladder, keyboard; its own level check. Read before any panel work.
+- `references/panel-shapes.md` — how to draw a ledger that reconciles, a pipeline with age in stage and a monitor where only the exception is loud; how a panel gets a face from the trade's own record, colour budget, silent test. Read after `panel-patterns.md` §1.
 - `references/craft-baseline.md` — type/spacing scales, accessibility, performance budget, copy, loading/empty/error states.
 - `references/visual-critique.md` — how to look at the board and each built section (screenshots, six questions, fix and re-shoot) before the user sees it.
 - `references/learning.md` — the skill's memory across sessions: recall what earlier boards used and what went wrong, log choices and feedback, distil lessons. Read at the start of every session.
