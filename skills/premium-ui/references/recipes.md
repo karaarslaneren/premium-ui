@@ -377,6 +377,40 @@ text narrow and let the rest use the screen:
 - Over ~1.500 words: a list of the `h2`s after the lead. End with the one next
   step, not with twelve related cards.
 
+## More than one language
+
+```html
+<html lang="tr"> <!-- and on every page: -->
+<link rel="alternate" hreflang="tr" href="https://example.com/odalar">
+<link rel="alternate" hreflang="de" href="https://example.com/de/zimmer">
+<link rel="alternate" hreflang="x-default" href="https://example.com/en/rooms">
+
+<nav aria-label="Dil"><ul class="dil">
+  <li><a href="/odalar" lang="tr" hreflang="tr" aria-current="true">Türkçe</a></li>
+  <li><a href="/de/zimmer" lang="de" hreflang="de">Deutsch</a></li>
+  <li><a href="/ar/ghuraf" lang="ar" hreflang="ar" dir="rtl">العربية</a></li>
+</ul></nav>
+```
+
+- **Each language in its own name,** visible in the header: someone who can't read the page can't
+  look for "Dil". No flags: a flag is a country. Two or three as text, more in a menu.
+- The switch opens **the same page**, not the home page. Not translated yet: leave that language
+  out there, or say so; never a half-translated page.
+- Suggest, don't redirect: a bar in the visitor's language ("Diese Seite gibt es auf Deutsch"),
+  dismissed for good. Redirecting by country traps travellers and search engines.
+- `lang` on `<html>` drives capitals (İ/I), hyphenation and the screen reader's voice. Dates,
+  prices and plurals through `Intl` with that language; never glued sentences.
+- **Room for longer words:** German and Russian run about a third longer. No fixed widths on
+  buttons and nav; check the face has the letters (`check-fonts.py --chars "ЖЩӘ"`), Arabic needs
+  its own face, a little larger, with no letter-spacing.
+- **Right to left:** write `margin-inline`, `padding-inline`, `inset-inline`, `text-align: start` from
+  the first day; then `dir="rtl"` turns the page. Arrows flip; logos, phone numbers and clocks don't.
+- The words are part of the design: headlines are rewritten per language, not translated.
+
+Check before any translation exists: run `scripts/stretch.js` in the page at 375 and 1440. It makes
+every text 35 % longer, mirrors the page and lists what sticks out or is cut; look at the screenshot
+too, a margin on the wrong side isn't in the list.
+
 ## Contact: where, when, open now
 
 "Açık" typed by hand is wrong every evening. Compute it on the shop's clock (a

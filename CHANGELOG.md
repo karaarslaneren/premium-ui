@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: çok dilli site (`recipes.md`, `scripts/stretch.js`).** Bayraksız
+  dil seçimi, aynı sayfaya geçiş, uzun kelimeler ve sağdan sola yazım. Script
+  çeviri gelmeden yazıları uzatıp sayfayı çevirir, bozulanları listeler.
 - **Tekrarlar tek yerde (`visual-critique.md` §2b):** ilk ekran, yazı ve düğme
   sınırları tek tabloda; hangi denetimin ölçtüğü yanında yazıyor.
 - **`learn.py recall --for`:** yapılan işe uymayan dersleri (başka altyapı, başka
