@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni hazır parça: `assets/back-closes.js`.** Telefonda geri tuşu önce açık
+  menüyü ya da alt sayfayı kapatır; geçmişte fazladan kayıt bırakmaz.
 - **`probe.mjs` `forcedColors`:** Windows yüksek karşıtlık modunda zemine karışan
   grafik ve çizim yazılarını da bulur.
 - **Kayıp denetimi düzeltildi (`inventory.js`):** aynı adrese giden bağlantılar,

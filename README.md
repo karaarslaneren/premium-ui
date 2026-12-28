@@ -270,6 +270,7 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 | [`table.js`](skills/premium-ui/assets/table.js) | Panel tablosu: Türkçe sıralama, toplu seçim |
 | [`reorder.js`](skills/premium-ui/assets/reorder.js) | Sürükleyerek, ok tuşuyla ya da numara seçerek sıralama |
 | [`chart.js`](skills/premium-ui/assets/chart.js) | Çizgi ve çubuk grafik: eksik gün boşluk, bitmeyen gün ayrı |
+| [`back-closes.js`](skills/premium-ui/assets/back-closes.js) | Telefonda geri tuşu önce açık menüyü kapatır, sayfadan çıkarmaz |
 | [`before-after.html`](skills/premium-ui/assets/before-after.html) | Önce/sonra fotoğraf karşılaştırma |
 | [`email.html`](skills/premium-ui/assets/email.html) | Sipariş, randevu, şifre e-postası iskeleti |
 | [`ink.mjs`](skills/premium-ui/assets/ink.mjs) | Fotoğraf yokken çizim: gravür, yarım ton, halı düğümü, örgü, çini, teknik çizim |

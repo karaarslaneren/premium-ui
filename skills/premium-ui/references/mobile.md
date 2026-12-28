@@ -152,7 +152,8 @@ vv.addEventListener('resize', place); vv.addEventListener('scroll', place);
 | Several steps or a long form | a page with its own URL |
 
 A tab bar holds places, never actions. Back closes an open menu or sheet
-before it leaves the page.
+before it leaves the page: `assets/back-closes.js` does it for any `<dialog>` and
+keeps the history clean (`backCloses(menu)`).
 
 **Full-screen menu.** A native dialog: focus trap, `Esc` and focus back on the
 button come free. Hide `.open` where the wide nav shows. The word "Menü" beats

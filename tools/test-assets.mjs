@@ -86,6 +86,13 @@ const tests = {
       const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r.checks).filter(([, c]) => c.status === 'fail').map(([k, c]) => k + c.items[0]).join(), '');
       if (process.env.SHOT) writeFileSync(process.env.SHOT, await b.shot());
     } },
+  'back-closes.js': { page: () => doc('<button id="ac" onclick="menu.showModal()">Menü</button><dialog id="menu"><button id="kapat" onclick="menu.close()">Kapat</button><a href="#dersler">Dersler</a></dialog><div style="height:1500px"></div><h2 id="dersler">Dersler</h2><div style="height:900px"></div>', `${asset('back-closes.js')}\nbackCloses(document.getElementById('menu'));`),
+    run: async ({ b, key, is }) => {
+      const at = () => b.run('[menu.open ? "açık" : "kapalı", location.hash, history.state?.dialog || "-"].join(" ")'), open = async () => { await b.run('ac.click()'); await sleep(80); }, back = async () => { await b.run('history.back()'); await sleep(150); };
+      const start = await b.run('history.length'); await open(); is('open', await at(), 'açık  menu'); await back(); is('Back closes it, the page stays', await at(), 'kapalı  -');
+      await open(); await key('Escape'); await sleep(150); is('Escape leaves no entry behind', await at(), 'kapalı  -'); await open(); await b.run('kapat.click()'); await sleep(150); is('nor does the button', await at(), 'kapalı  -'); is('history did not grow', await b.run('history.length') - start <= 1, true);
+      await open(); await b.run('document.querySelector("dialog a").click()'); await sleep(200); is('a link closes and goes there', await at(), 'kapalı #dersler -'); is('and scrolls', await b.run('scrollY > 500'), true); await back(); is('Back from there: the page, menu closed', await at(), 'kapalı  -');
+    } },
   // Not an asset, but the promise that a redesign loses nothing hangs on it.
   'inventory.js': { page: () => doc('<nav><a href="#">Gönderiler</a><a href="#">Kuryeler</a><a href="/rapor">Rapor</a></nav><h1>Genel</h1><p>Ortalama 1,8 gün</p><button>Yeni gönderi</button><table><tbody><tr><td>RK-2046</td><td>Zeynep</td></tr></tbody></table>'),
     run: async ({ b, is }) => {
