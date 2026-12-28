@@ -257,7 +257,7 @@ ulaşabilir:
 ### Hazır parçalar
 
 Projeye kopyalanıp kullanılan dosyalar. Davranışları `tools/test-assets.mjs` ile
-gerçek tarayıcıda (Chrome) sınanır; 3D altyapısı elle denendi. Form parçaları
+gerçek tarayıcıda (Chrome) sınanır. Form parçaları
 JavaScript yokken sıradan form alanı olarak çalışır.
 
 | Dosya | Ne yapar |

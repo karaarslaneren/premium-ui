@@ -13,6 +13,7 @@ const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => r
 const only = process.argv[2] || '', KEYS = { ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, Tab: 9, Home: 36 };
 const doc = (body, js = '', css = '') => `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title><style>:root{--ink:#17202a;--muted:#5b6672;--line:#dde2e7;--accent:#0b6e63;--ring:#0a58ca}[hidden]{display:none!important}body{margin:16px;font:16px system-ui}${css}</style>${body}<script type="module">${js}</script>`;
 
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
 const tests = {
   'combobox.js': { page: () => doc('<form><label for="il">İl</label><select id="il" name="il" data-search><option value=""></option><option value="1">Balıkesir</option><option value="2">Şırnak</option><option value="3">İzmir</option></select></form>', asset('combobox.js'), '.cb ul{position:absolute}'),
     run: async ({ b, key, type, is }) => {
@@ -87,6 +88,16 @@ const tests = {
     } },
   'ink.mjs': { page: () => doc('<canvas id="c" width="80" height="40"></canvas>', `${asset('ink.mjs')}\nconst x = c.getContext('2d'); weave(x, { cols: 4, rows: 2, cell: 20, color: (i) => (i === 3 ? null : '#a62c24') }); window.P = [x.getImageData(6, 6, 1, 1).data[3], x.getImageData(72, 10, 1, 1).data[3], engraveSolid({ cx: 100, cy: 200, profile: (t) => [50, 100 * t], tone: () => 0.5, rings: 10 }).length > 100];`),
     run: async ({ b, is }) => is('knots drawn, gap left empty, engraving returns a path', JSON.stringify(await b.run('P')), '[255,0,true]') },
+  // The scene of references/webgl.md §2, read from the guide itself, with three.js from a CDN: skipped without a connection.
+  'stage.js': { needs: THREE_URL, page: () => {
+    const guide = readFileSync(join(root, 'references', 'webgl.md'), 'utf8'), block = (l) => guide.match(new RegExp('```' + l + '\\n([\\s\\S]*?)```'))[1], url = (js) => 'data:text/javascript;base64,' + Buffer.from(js).toString('base64');
+    return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>Test</title><style>body{margin:0;background:#c3cbb2}${block('css')}</style><script type="importmap">${JSON.stringify({ imports: { three: THREE_URL, './stage-boot.js': url(asset('stage-boot.js')), './stage.js': url(asset('stage.js')), './scene.js': url(block('js')) } })}</script>${block('html').replace('tugla.webp', '')}<div style="height:200vh"></div>`;
+  }, run: async ({ b, is }) => {
+    for (let i = 0; i < 40 && !(await b.run('!!window.api?.stats.samples && api.stats.sleeping')); i++) await sleep(300);
+    is('the scene settles', await b.run('window.api ? api.stats.samples : "no scene"'), 128); is('and then stops drawing', await b.run('new Promise((ok) => { const f = api.stats.frames; setTimeout(() => ok(api.stats.frames - f), 700); })'), 0);
+    is('the number in the headline comes from the scene', await b.run('document.getElementById("n").textContent'), '24'); is('it shoots its own still', await b.run('api.snapshot(300, .35, "#c3cbb2", 8).startsWith("data:image/webp")'), true);
+    await b.run('api.renderer.forceContextLoss()'); await sleep(300); is('a lost context brings the still back', await b.run('document.getElementById("stage").classList.contains("live")'), false);
+  } },
   'email.html': { page: () => asset('email.html').replace(/<style>[\s\S]*?<\/style>/, ''), run: async ({ b, is }) => { is('reads at 375 px without its style block', await b.run('document.documentElement.scrollWidth <= innerWidth'), true); is('no scripts', await b.run('document.scripts.length'), 0); } },
   'proposal-board.html': { page: () => asset('proposal-board.html'), audit: true }, 'component-board.html': { page: () => asset('component-board.html'), audit: true },
 };
@@ -95,6 +106,7 @@ let bad = 0; const verify = readFileSync(join(root, 'scripts', 'verify.js'), 'ut
 for (const n of ['a.png', 'b.png', 'c.HEIC', 'not.txt']) writeFileSync(join(dir, n), n);
 await Promise.all([0, 1, 2].map(async (lane) => {
   for (const [name, t] of list.filter((_, i) => i % 3 === lane)) {
+    if (t.needs && !(await fetch(t.needs, { method: 'HEAD', signal: AbortSignal.timeout(6000) }).then((r) => r.ok, () => false))) { console.log(`${name}\n  skipped: ${new URL(t.needs).host} not reachable`); continue; }
     const b = await browser(375, 640), out = [], is = (what, got, want) => { const ok = got === want; if (!ok) bad++; out.push(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`); };
     try {
       const file = join(dir, `${name}.page.html`); writeFileSync(file, t.page()); await b.go(`file://${file}`, 300);

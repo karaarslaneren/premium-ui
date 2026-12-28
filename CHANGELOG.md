@@ -41,7 +41,8 @@
   kutusu ve iki basamak atlayan sıralama düzeldi.
 - **Skill açıklaması 1.024 karakterin altına indi** ve yeni konuları anıyor: giriş
   ekranı, randevu, filtre, e-posta, 3D, "yapay zekâ yapmış gibi duruyor".
-- **`tools/test-assets.mjs`:** bütün hazır parçaları gerçek tarayıcıda sınar.
+- **`tools/test-assets.mjs`:** bütün hazır parçaları gerçek tarayıcıda sınar;
+  3D altyapısını da `webgl.md`'deki örnekle dener (internet yoksa atlar).
 - **`tools/test-guides.py`:** rehberlerdeki kodları ve yönlendirmeleri sınar.
 - **Yeni hazır parça: grafik (`assets/chart.js`).** Kütüphanesiz çizgi ve çubuk
   grafik: yuvarlak eksen, eksik günde boşluk, bitmeyen gün ayrı, geçen dönemle
