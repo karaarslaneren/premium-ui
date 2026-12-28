@@ -1,0 +1,45 @@
+// Does verify.js still see what it should, and stay quiet where it should? One small page per case.
+//   node tools/test-verify.mjs [word]      a few seconds; exit code 1 when a case changes
+// Every false alarm or missed fault that was fixed gets a case here: [check, what, html, text one item must contain, or null for silence].
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
+
+const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui', 'scripts', 'verify.js'), 'utf8'), only = process.argv[2] || '';
+const dark = '<style>section{position:relative;padding:40px}.on{position:absolute;inset:0;background:#112;pointer-events:none}p{position:relative}</style>';
+const options = [1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join('');
+const cases = [
+  ['contrast', 'dark text on a tint that lets clicks through', `${dark}<section><div class="on"></div><p style="color:#334">Koyu yazı</p></section>`, '→|1.'],
+  ['contrast', 'white text on that tint', `${dark}<section><div class="on"></div><p style="color:#fff">Beyaz yazı</p></section>`, null],
+  ['contrast', 'pale text on white', '<p style="color:#ccc">Soluk yazı</p>', 'p '],
+  ['contrast', 'a hidden menu over the page is no background', '<p style="color:#222">Yazı</p><div style="position:fixed;inset:0;background:#000;opacity:0;pointer-events:none"></div>', null],
+  ['focusStyles', 'ring removed with outline: 0', '<style>button:focus{outline:0}</style><button>Gönder</button>', 'Gönder'],
+  ['focusStyles', 'ring drawn on ::after', '<style>button:focus{outline:0}button:focus-visible::after{content:"";border:3px solid red}</style><button>Gönder</button>', null],
+  ['focusStyles', 'ring drawn on the label beside it', '<style>input:focus{outline:0}input:focus-visible + label{outline:3px solid red}</style><input type="checkbox" id="a"><label for="a">Kabul</label>', null],
+  ['focusStyles', 'ring drawn on the wrapper with :has()', '<style>input:focus{outline:0}div:has(input:focus-visible){outline:3px solid red}</style><div><input aria-label="Ad"></div>', null],
+  ['splitText', 'a heading cut into letters', '<h1><span>D</span><span>e</span><span>n</span><span>i</span><span>z</span></h1>', 'Deniz'],
+  ['splitText', 'a list of 1 to 5', `<select aria-label="Sıra">${options}</select>`, null],
+  ['aiDashSeparators', 'dash as decoration', '<p>Hızlı – güvenli – kolay</p>', 'Hızlı'],
+  ['aiDashSeparators', 'a range of dates, hours, prices', '<p>6 Oca – 9 Oca</p><p>09:00 – 18:00</p><p>₺400 – ₺600</p>', null],
+  ['turkishEndings', "10:40'da", "<p>10:40'da saydık</p>", "10:40'ta"], ['turkishEndings', "3'de", "<p>3'de açılır</p>", "3'te"], ['turkishEndings', '1.250’e', '<p>1.250’e çıktı</p>', "1.250'ye"],
+  ['turkishEndings', 'right endings, codes and other suffixes', "<p>10:40'ta, 13:20'de, 2026'da, 40'tan, 9'a, RK-2046'de, 5'li, A4'e, 90'lar</p>", null],
+  ['turkishCopy', 'plural after a number', '<p>3 fotoğraflar</p>', 'singular'], ['turkishCopy', 'Lütfen … giriniz', '<p>Lütfen adınızı giriniz</p>', 'giriniz'], ['turkishCopy', 'dolar is not a plural', '<p>500 dolar, 24 saatlik destek</p>', null],
+  ['aiCopyMoulds', 'a headline any hotel could use', '<h1>Konforun Buluşma Noktası</h1>', 'buluşma noktası'], ['aiCopyMoulds', 'English capitals on a Turkish page', '<h1>TIMELESS ELEGANCE</h1>', 'timeless elegance'], ['aiCopyMoulds', 'a fact', '<h1>14 ekmek kaldı</h1>', null],
+  ['tableNumbers', 'quantities on the left', `<table><thead><tr><th>Ad</th><th>Tutar</th></tr></thead><tbody>${['120', '1.450', '90', '2.300', '15'].map((n) => `<tr><td>Ürün</td><td>${n}</td></tr>`).join('')}</tbody></table>`, 'Tutar'],
+  ['tableNumbers', 'a column of slip numbers', `<table><thead><tr><th>Ad</th><th>No</th></tr></thead><tbody>${['120', '1.450', '90', '2.300', '15'].map((n) => `<tr><td>Ürün</td><td>${n}</td></tr>`).join('')}</tbody></table>`, null],
+  ['tableNumbers', 'plain four digits may be years or codes', `<table><thead><tr><th>Ad</th><th>Model</th></tr></thead><tbody>${[1998, 2004, 2011, 2026].map((n) => `<tr><td>Ürün</td><td>${n}</td></tr>`).join('')}</tbody></table>`, null],
+  ['chartNames', 'a name that says nothing', '<svg width="400" height="200" role="img" aria-label="grafik"><text x="9" y="20">1</text><text x="9" y="60">2</text><text x="9" y="90">3</text></svg>', 'svg'],
+  ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
+];
+let bad = 0, n = 0; const b = await browser(1280, 800);
+try {
+  for (const [check, what, html, want, attr = ''] of cases) {
+    if (!`${check} ${what}`.includes(only)) continue; n++;
+    await b.send('Page.setDocumentContent', { frameId: (await b.send('Page.getFrameTree')).frameTree.frame.id, html: `<!doctype html><html lang="tr" ${attr}><head><meta charset="utf-8"><title>Durum</title></head><body style="font:16px system-ui;background:#fff">${html}</body></html>` }); await sleep(30);
+    const r = await b.run(`eval(${JSON.stringify(src)})`), c = r?.checks?.[check], items = c && c.status !== 'pass' ? c.items : [];
+    const ok = c && (want === null ? !items.length : items.some((i) => want.split('|').some((w) => i.includes(w))));
+    if (!ok) { bad++; console.log(`FAIL ${check}: ${what}\n     got ${c ? JSON.stringify(items) : r?.error || 'no such check'}, want ${want ?? 'silence'}`); }
+  }
+} finally { b.close(); }
+console.log(bad ? `${bad} of ${n} failed` : `all ${n} cases as expected`); process.exitCode = bad ? 1 : 0;

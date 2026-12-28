@@ -139,6 +139,8 @@
 - **`tools/test-assets.mjs`:** bütün hazır parçaları ve `recipes.md`'deki
   tariflerin kodunu (rehberden okuyarak) gerçek tarayıcıda sınar;
   3D altyapısını da `webgl.md`'deki örnekle dener (internet yoksa atlar).
+- **`tools/test-verify.mjs`:** `verify.js`'in bulması ve susması gereken durumları
+  sınar.
 - **`tools/test-guides.py`:** rehberlerdeki kodları ve yönlendirmeleri sınar.
 - **Yeni hazır parça: grafik (`assets/chart.js`).** Kütüphanesiz çizgi ve çubuk
   grafik: yuvarlak eksen, eksik günde boşluk, bitmeyen gün ayrı, geçen dönemle
