@@ -293,3 +293,34 @@ function openText(hours, closed = [], now = new Date()) {
 - "Yol tarifi al" links to the maps app. An embedded map is heavy and sets cookies:
   load it on a tap, or draw the block with two landmarks.
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").
+
+## Photo gallery with a viewer
+
+The links open the large files, so it works without JavaScript too. The `alt` is
+the caption.
+
+```html
+<ul class="gallery"><li><a href="oda-1600.avif"><img src="oda-600.avif" width="1600" height="1067" alt="Pencereye bakan muayene odası"></a></li> …</ul>
+<dialog class="viewer" aria-label="Fotoğraf"><img alt=""><p></p>
+  <div><button data-step="-1">Önceki</button> <span aria-live="polite"></span> <button data-step="1">Sonraki</button> <button>Kapat</button></div></dialog>
+<style>
+  .viewer { width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; background: #111; color: #fff; }
+  .viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+  .viewer img { width: 100%; height: 100%; object-fit: contain; touch-action: pan-y pinch-zoom; }
+</style>
+<script>
+  const links = [...document.querySelectorAll('.gallery a')], view = document.querySelector('.viewer'), [big, text, count] = ['img', 'p', 'span'].map((s) => view.querySelector(s));
+  let at = 0, x0 = null;
+  const show = (i) => {
+    const want = at = (i + links.length) % links.length, small = links[at].querySelector('img'), full = new Image();
+    big.src = small.currentSrc || small.src; big.alt = text.textContent = small.alt; count.textContent = `${at + 1} / ${links.length}`;
+    full.src = links[at].href; full.decode().then(() => { if (at === want) big.src = full.src; }, () => {});
+  };
+  links.forEach((a, i) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); show(i); view.showModal(); }));
+  view.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) b.dataset.step ? show(at + +b.dataset.step) : view.close(); });
+  view.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) show(at + d); });
+  view.addEventListener('close', () => links[at].focus());
+  big.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+  big.addEventListener('pointerup', (e) => { const d = e.clientX - x0; if (Math.abs(d) > 40) show(at - Math.sign(d)); });
+</script>
+```

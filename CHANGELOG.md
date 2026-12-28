@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Fotoğraf galerisi tarifi (`recipes.md`).** Ok tuşları, parmakla kaydırma
+  ve `Esc` çalışır; önce küçük dosya görünür, büyüğü arkadan gelir. JavaScript
+  yoksa bağlantı büyük fotoğrafı açar.
+
 - **İletişim bölümü tarifi (`recipes.md`).** "Şu an açık" bilgisi iş yerinin
   saatine göre hesaplanır; kapanış dakikası, tatil ve gece yarısı sonrası üç
   saat diliminde denendi. Harita ancak dokununca yüklenir.
