@@ -89,3 +89,38 @@ page became 963 in a test):
   .plans thead { position: sticky; top: 0; z-index: 1; background: var(--bg); } /* names and prices stay */
 }
 ```
+
+## Toast with undo
+
+`toast('Sipariş #4821 arşivlendi', { action: 'Geri al', onAction: restore })`.
+It never takes focus. When to use one: `craft-baseline.md` §5.
+
+```html
+<div id="toasts" role="status" popover="manual"></div>
+<style>
+  #toasts { inset: auto 0 calc(var(--bar, 0px) + env(safe-area-inset-bottom, 0px)); width: auto; margin: 0; border: 0; padding: 16px; background: none; overflow: visible;
+    display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+  .toast { display: flex; gap: 12px; max-width: min(100%, 440px); pointer-events: auto; } /* + ground, ink, a 36px button */
+</style>
+<script>
+  const toasts = document.getElementById('toasts');
+  const settle = () => { // behind an open modal everything is inert, "Geri al" too: move inside it
+    const home = [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
+    if (toasts.parentNode !== home) home.append(toasts);
+    if (!toasts.matches(':popover-open')) toasts.showPopover(); // top layer, no z-index
+  };
+  settle(); document.addEventListener('close', settle, true);
+  function toast(text, { action, onAction, ms = action ? 10000 : 5000 } = {}) {
+    const el = Object.assign(document.createElement('div'), { className: 'toast' });
+    el.append(Object.assign(document.createElement('span'), { textContent: text }));
+    if (action) el.append(Object.assign(document.createElement('button'), { type: 'button', textContent: action, onclick: () => { onAction(); el.remove(); } }));
+    settle(); toasts.append(el);
+    if (toasts.children.length > 3) toasts.firstElementChild.remove();
+    let left = ms, since, timer;
+    const run = () => { since = performance.now(); clearTimeout(timer); timer = setTimeout(() => el.remove(), left); };
+    const hold = () => { clearTimeout(timer); left = Math.max(1500, left - (performance.now() - since)); };
+    el.addEventListener('pointerenter', hold); el.addEventListener('focusin', hold);
+    el.addEventListener('pointerleave', run); el.addEventListener('focusout', run); run();
+  }
+</script>
+```

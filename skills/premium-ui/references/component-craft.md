@@ -230,8 +230,9 @@ form.addEventListener('submit', (e) => {
   for harmless dialogs; with typed input, ask before closing. No dialog
   on top of a dialog.
 - **Toasts:** a `role="status"` container present from load; 5 s, ≥ 10 s with
-  an action, paused on hover/focus. Errors that need a fix stay inline instead. While a modal is open
-  the page behind it is inert, so show the message inside the dialog.
+  an action, paused on hover/focus. Errors that need a fix stay inline instead.
+  Behind an open modal the page is inert, so the toast has to live inside it
+  (`recipes.md`, "Toast with undo").
 
 ## Buttons, tables, cards (same method, short)
 

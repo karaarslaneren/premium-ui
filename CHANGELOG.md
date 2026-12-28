@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Geri alınabilir bildirim tarifi (`recipes.md`).** Açık bir pencerenin
+  arkasında bildirim görünüyor ama "Geri al" basılmıyordu; kutu pencerenin
+  içine taşınır, pencere kapanınca geri döner. Üzerindeyken süre durur.
+
 - **Yeni `references/recipes.md`.** Fiyat tablosu, randevu seçimi ve açılır
   kutu tarifleri `component-craft.md`'den buraya taşındı; `SKILL.md` dizininde
   yer alır, diğer denenmiş kodların yerini de gösterir.
