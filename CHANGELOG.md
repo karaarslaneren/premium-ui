@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Düzeltildi (`cdp.mjs`):** script bitince ya da kesilince geçici tarayıcı
+  klasörü de siliniyor; eskiden her çalıştırma yaklaşık 10 MB bırakıyordu.
 - **`verify.js` odak denetimi:** `:has(input:focus-visible)` ile çizilen halkayı tanır.
 - **Yeni tarif: önce ve sonra (`recipes.md`, `assets/before-after.html`).**
   Tamir, temizlik, tadilat için çizgisi çekilen iki fotoğraf; fare, dokunma ve

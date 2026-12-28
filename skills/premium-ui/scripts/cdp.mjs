@@ -24,8 +24,11 @@ export const browser = async (width, height) => {
   if (!chrome) { console.error('No Chrome/Chromium/Edge found; set CHROME=/path/to/browser'); process.exit(2); }
   const dir = mkdtempSync(join(tmpdir(), 'pui-'));
   const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
-  // A script that crashes or calls process.exit() must not leave its browser running for days.
-  const reap = () => { try { proc.kill('SIGKILL'); } catch {} }; process.on('exit', reap); proc.once('exit', () => process.off('exit', reap));
+  // A script that crashes or calls process.exit() must leave neither its browser running nor its profile (~10 MB) on disk.
+  // Chrome's helpers may write for a moment after it dies, so the removal is tried again, blocking: exit handlers can't await.
+  const wipe = () => { for (let i = 0; i < 12 && existsSync(dir); i++) { try { rmSync(dir, { recursive: true, force: true }); } catch {} if (existsSync(dir)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 80); } };
+  const reap = () => { try { proc.kill('SIGKILL'); } catch {} wipe(); }; process.on('exit', reap);
+  proc.once('exit', () => setTimeout(() => { wipe(); process.off('exit', reap); }, 150));
   let target;
   for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { const port = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} }
   if (!target) { proc.kill(); throw new Error('Chrome did not open a debugging port'); }
@@ -69,7 +72,7 @@ export const browser = async (width, height) => {
     shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.
     scroll: (y) => run(`(async()=>{const a=scrollY,b=${y};for(let i=1;i<=12;i++){scrollTo(0,a+(b-a)*i/12);await new Promise(r=>setTimeout(r,40));}})()`),
-    close: () => { ws.onclose = null; try { ws.close(); } catch {} proc.once('exit', () => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); } catch {} }); proc.kill(); },
+    close: () => { ws.onclose = null; try { ws.close(); } catch {} proc.kill(); },
   };
 };
 
