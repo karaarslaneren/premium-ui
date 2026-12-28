@@ -2,6 +2,14 @@
 
 ## Yayımlanmamış
 
+- **3D rehberi yeniden yazıldı (`webgl.md`).** Sahne artık ürünün ölçülebilir
+  bir gerçeğinden çıkıyor (kuyudan gelen kayanın kırıkları, kapıyı tutan
+  parçalar, odaya giren güneş); parçacık bulutu ve parlak damla gerekçe
+  sayılmıyor. Fotoğraf gibi ışık, sayfanın üstünde duran nesne, sık hatalar.
+- **Yeni hazır dosyalar: `assets/stage.js`, `assets/stage-boot.js`.** Yumuşak
+  gölgeli tek sahneyi kurar, durunca çizmeyi bırakır, yavaş cihazda yükü
+  azaltır, yedek fotoğrafı sahnenin kendisinden çeker.
+
 - **Yeni rehber: `interaction.md`.** Dokununca ürünün kuralını anlatan
   etkileşim ile yalnızca numara olanı ayıran sınama; sayfanın kendisinin küçük
   bir araç olması, sonucun sürüklerken görünmesi, üç yolla sıralama,

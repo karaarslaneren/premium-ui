@@ -26,7 +26,7 @@ Reference files (read the one the task needs, not all):
 - `references/drawing.md` — strong pictures without photographs or 3D: choosing the technique from how the product is made, what separates a drawing from clip-art, engraving, halftone, technical drawing, the word as picture; with `assets/ink.mjs`. Read whenever good photos are missing.
 - `references/copy.md` — headlines and scene text that carry the design; buttons, errors, empty states; Turkish grammar in templates and phrases that sound translated.
 - `references/mobile.md` — designing the phone version: recomposing scenes, svh/dvh, Turkish words at phone width, thumb reach and bottom bars, keyboard, sheets, strips, tables, touch, phone motion; its own level check and test list. Read when planning any page or panel.
-- `references/webgl.md` — the optional 3D tier: when it earns its place, stack, device tiers, fallback.
+- `references/webgl.md` — the optional 3D tier: getting a scene from a truth about the product, light like a photograph, a tested minimal scene, stack, budget, fallback, common faults.
 - `references/panel-patterns.md` — app screens: the overview's shape from the operator's job, density, the panel's signature, charts, tables, finding, list → detail, settings, live data, roles, dark ladder, keyboard; its own level check. Read before any panel work.
 - `references/panel-shapes.md` — how to draw a ledger that reconciles, a pipeline with age in stage and a monitor where only the exception is loud; how a panel gets a face from the trade's own record, colour budget, silent test. Read after `panel-patterns.md` §1.
 - `references/craft-baseline.md` — type/spacing scales, accessibility, performance budget, copy, loading/empty/error states.
@@ -44,6 +44,7 @@ Bundled files:
 
 - `assets/proposal-board.html` — the proposal board template (step 0).
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
+- `assets/stage.js`, `assets/stage-boot.js` — tested three.js harness for one still-life scene: soft shadows, sleeps when settled, sheds load, shoots its own fallback image. For `webgl.md` §2.
 - `assets/ink.mjs` — tested drawing functions (engraved solids, halftone plates, hatch, dimension lines, Turkish capitals fitted like wood type) for `drawing.md`.
 - `scripts/verify.js` — the page audit run in step 6 (now with lab performance: LCP, CLS, weight, long frames).
 - `scripts/probe.mjs` — one command for all conditions (Node 22+): `verify.js` at 1440, 375 and 360×640, light, dark (system theme, or the site's own `.dark` / `data-theme` switch) and reduced motion (anything still moving, canvas and JS loops included), a Tab walk, text cut under wider spacing or unreadable on hover, blocks still blank after scrolling past them, what print and Windows contrast themes lose, and which text is missing without JavaScript. Reports only problems, with a first-screen PNG each.
