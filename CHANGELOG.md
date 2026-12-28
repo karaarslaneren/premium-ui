@@ -89,8 +89,8 @@
   kutusu ve iki basamak atlayan sıralama düzeldi.
 - **Skill açıklaması 1.024 karakterin altına indi** ve yeni konuları anıyor: giriş
   ekranı, randevu, filtre, e-posta, 3D, "yapay zekâ yapmış gibi duruyor".
-- **`tools/test-assets.mjs`:** bütün hazır parçaları ve `recipes.md`'deki yedi
-  tarifin kodunu (rehberden okuyarak) gerçek tarayıcıda sınar;
+- **`tools/test-assets.mjs`:** bütün hazır parçaları ve `recipes.md`'deki
+  tariflerin kodunu (rehberden okuyarak) gerçek tarayıcıda sınar;
   3D altyapısını da `webgl.md`'deki örnekle dener (internet yoksa atlar).
 - **`tools/test-guides.py`:** rehberlerdeki kodları ve yönlendirmeleri sınar.
 - **Yeni hazır parça: grafik (`assets/chart.js`).** Kütüphanesiz çizgi ve çubuk
