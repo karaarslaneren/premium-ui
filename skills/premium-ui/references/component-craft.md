@@ -140,6 +140,22 @@ form.addEventListener('submit', (e) => {
 - **While sending:** spinner + "Kaydediliyor…", second press ignored with
   `aria-disabled` (native `disabled` can drop focus). On failure keep every value, passwords included, and put the
   message by the button. Server errors go to their field.
+- **Coming back:** Back usually shows the page as it was frozen on leaving, no reload: the button
+  still says "Gönderiliyor…" and ignores presses, the cart count is old. Undo on `pagehide`,
+  refresh on return:
+
+  ```js
+  // on submit: b.dataset.sending = b.textContent, then aria-disabled + the new label
+  addEventListener('pagehide', () => {
+    document.documentElement.classList.remove('leaving'); // an exit animation's class, if any
+    document.querySelectorAll('[data-sending]').forEach((b) => { b.removeAttribute('aria-disabled'); b.textContent = b.dataset.sending; delete b.dataset.sending; });
+  });
+  addEventListener('pageshow', (e) => { if (e.persisted) refresh(); }); // cart, stock, session: ask the server
+  ```
+
+  The button works again, so the server must refuse the same order twice (one key per form).
+  Check with a real click, then Back; a reload hides the fault. Never listen to `unload`: in some
+  browsers it turns this instant return off.
 - **After:** say what happens next, not only "gönderildi"; settings show
   "Kaydedildi · 14:02". Warn before leaving with unsaved changes.
 - **Steps** only for distinct topics or > 8 fields: named ("Adres · Kargo ·

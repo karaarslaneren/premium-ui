@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Geri tuşuyla dönüş (`component-craft.md`, `motion-engine.md` §6).** Tarayıcı
+  sayfayı bırakıldığı anda donmuş olarak geri getirir: düğme "Gönderiliyor…"da
+  takılı kalır, çıkış animasyonlu sayfa boş görünür, sepet sayısı eskidir.
+  Üçü de gerçek tıklama ve Geri ile Chrome'da üretildi, kısa çözümü sınandı.
 - **Yeni tarif: bulunamayan sayfa ve hata sayfaları (`recipes.md`).** Dev bir
   "404" yerine adrese bakıp en yakın gerçek sayfaları önerir; taşınan, biten
   ürün, bakım ve sunucu hatası için ayrı davranış.

@@ -231,6 +231,10 @@ Between pages of a multi-page site (Laravel, plain HTML): `@view-transition
 Livewire
 `wire:navigate`, Next.js and Nuxt have their own hooks; see the stack file.
 
+A hand-made exit (fade out, then set `location`) leaves a blank page on Back: the page returns
+frozen at `opacity: 0`. Remove the class on `pagehide` (`component-craft.md`, "Coming back"),
+or use the transition above, which has no such state.
+
 Give each transition a meaning: the clicked card's image *becomes* the
 detail hero; a tab's content slides in the direction of the tab. No
 cross-fade-everything.
