@@ -3,6 +3,8 @@
 // unfinished period hatched or an open dot, lines labelled directly, the values as a table, reading by mouse, tap and arrow keys.
 //   chart(document.querySelector('#iade'), { title: 'İadeler 3 haftadır artıyor', type: 'line', unit: ' adet' (or '₺': written in front),
 //     labels: ['1 Ara', …], values: [12, 15, null, …], name: 'Bu ay', before: [9, 11, …], beforeName: 'Geçen ay', openLast: true });
+// Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
+// heading: 'h2' makes the title a real heading (when the chart replaces a titled section, keep its heading or use this).
 // Colours: --ink, --muted, --line, --accent from the page. The title is the answer, not the name of the data.
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const money = (u) => /^[₺$€£]$/.test(u.trim()); // ₺24.300, but 24 adet
@@ -39,10 +41,10 @@ export function draw({ type = 'line', labels, values, before, name = '', beforeN
 export function chart(host, o) {
   const { labels, values, before, unit = '', name = '', beforeName = '', openLast } = o, fig = document.createElement('figure'); fig.style.margin = 0;
   const nf = new Intl.NumberFormat(o.lang || 'tr', { maximumFractionDigits: 2 }), show = (v) => (v == null ? 'veri yok' : money(unit) ? unit.trim() + nf.format(v) : nf.format(v) + unit);
-  fig.innerHTML = `<figcaption><strong>${esc(o.title)}</strong></figcaption><p class="oku" role="status" style="min-height:1.5em;margin:4px 0"></p><div class="cizim" tabindex="0" role="group" aria-label="${esc(o.title)}. Ok tuşlarıyla değerleri okuyun."></div>
+  fig.innerHTML = `<figcaption>${/^h[2-6]$/.test(o.heading) ? `<${o.heading}>${esc(o.title)}</${o.heading}>` : `<strong>${esc(o.title)}</strong>`}</figcaption><p class="oku" role="status" style="min-height:1.5em;margin:4px 0"></p><div class="cizim" tabindex="0" role="group" aria-label="${esc(o.title)}. Ok tuşlarıyla değerleri okuyun."></div>
     <details><summary>Tablo olarak göster</summary><table><thead><tr><th></th><th>${esc(name)}</th>${before ? `<th>${esc(beforeName)}</th>` : ''}</tr></thead><tbody>${labels.map((l, i) => `<tr><th scope="row">${esc(l)}</th><td style="text-align:right;font-variant-numeric:tabular-nums">${show(values[i])}</td>${before ? `<td style="text-align:right;font-variant-numeric:tabular-nums">${show(before[i])}</td>` : ''}</tr>`).join('')}</tbody></table></details>`;
   host.replaceChildren(fig); const area = fig.querySelector('.cizim'), read = fig.querySelector('.oku'); let d, at = -1;
-  const rest = () => { at = -1; read.textContent = [before && o.type === 'bar' ? `Siyah çizgi: ${beforeName}.` : '', openLast ? `${labels.at(-1)} henüz bitmedi.` : ''].filter(Boolean).join(' '); area.querySelector('.iz')?.setAttribute('visibility', 'hidden'); };
+  const rest = () => { at = -1; read.textContent = [before && o.type === 'bar' ? `Kısa çizgi: ${beforeName}.` : '', openLast ? `${labels.at(-1)} henüz bitmedi.` : ''].filter(Boolean).join(' '); area.querySelector('.iz')?.setAttribute('visibility', 'hidden'); };
   const go = (i) => { at = Math.max(0, Math.min(labels.length - 1, i)); const l = area.querySelector('.iz'); l.setAttribute('x1', d.x(at)); l.setAttribute('x2', d.x(at)); l.setAttribute('visibility', 'visible');
     read.textContent = `${labels[at]}: ${show(values[at])}${openLast && at === labels.length - 1 ? ', henüz bitmedi' : ''}${before ? `. ${beforeName}: ${show(before[at])}` : ''}`; };
   const paint = () => { const w = Math.floor(area.clientWidth); if (!w) return; d = draw(o, w, w < 480 ? 220 : 280); area.innerHTML = d.svg; if (at > -1) go(at); };

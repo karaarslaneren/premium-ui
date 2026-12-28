@@ -86,6 +86,16 @@ const tests = {
       const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r.checks).filter(([, c]) => c.status === 'fail').map(([k, c]) => k + c.items[0]).join(), '');
       if (process.env.SHOT) writeFileSync(process.env.SHOT, await b.shot());
     } },
+  // Not an asset, but the promise that a redesign loses nothing hangs on it.
+  'inventory.js': { page: () => doc('<nav><a href="#">Gönderiler</a><a href="#">Kuryeler</a><a href="/rapor">Rapor</a></nav><h1>Genel</h1><p>Ortalama 1,8 gün</p><button>Yeni gönderi</button><table><tbody><tr><td>RK-2046</td><td>Zeynep</td></tr></tbody></table>'),
+    run: async ({ b, is }) => {
+      const src = readFileSync(join(root, 'scripts', 'inventory.js'), 'utf8'), before = await b.run(src), html = await b.run('document.body.innerHTML');
+      const after = async (js) => { await b.run(`document.body.innerHTML = ${JSON.stringify(html)}; ${js}`); return b.run(`window.__PUI_BEFORE = ${JSON.stringify(before)}; ${src}`); };
+      let r = await after(''); is('nothing changed', `${r.status} ${r.kept.links} ${r.kept.buttons}`, 'pass 3/3 1/1');
+      r = await after('document.querySelectorAll("a")[1].remove()'); is('one of two links on "#" is missed', `${r.status} ${r.lost.fail.links}`, 'fail "Kuryeler" → #');
+      r = await after('document.querySelector("button").remove()'); is('a lost button', r.status, 'fail'); r = await after('document.querySelector("button").textContent = "Gönderi ekle"'); is('a renamed button only warns', r.status, 'warn');
+      r = await after('document.querySelector("table").remove()'); is('lost cells are named', r.lost.warn.facts.join(), 'RK-2046,Zeynep'); r = await after('document.querySelector("table").outerHTML = "<p>RK-2046, Zeynep</p>"'); is('a cell may become a sentence', r.status, 'pass');
+    } },
   'ink.mjs': { page: () => doc('<canvas id="c" width="80" height="40"></canvas>', `${asset('ink.mjs')}\nconst x = c.getContext('2d'); weave(x, { cols: 4, rows: 2, cell: 20, color: (i) => (i === 3 ? null : '#a62c24') }); window.P = [x.getImageData(6, 6, 1, 1).data[3], x.getImageData(72, 10, 1, 1).data[3], engraveSolid({ cx: 100, cy: 200, profile: (t) => [50, 100 * t], tone: () => 0.5, rings: 10 }).length > 100];`),
     run: async ({ b, is }) => is('knots drawn, gap left empty, engraving returns a path', JSON.stringify(await b.run('P')), '[255,0,true]') },
   // The scene of references/webgl.md §2, read from the guide itself, with three.js from a CDN: skipped without a connection.

@@ -1,5 +1,5 @@
 // Type-to-find list on top of a native <select data-search>. The select keeps the value, so the form posts as before
-// and works without JavaScript. Rules: references/component-craft.md, "Choosing the control". Load as a module or deferred.
+// and works without JavaScript. Rules: references/component-craft.md, "Choosing the control". Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
 // Style .cb, .cb input, .cb ul, .cb li, [aria-selected=true] (the row the arrows are on), .cb li[data-now] (the chosen one).
 const fold = (t) => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '');
 export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {

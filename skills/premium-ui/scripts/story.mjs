@@ -35,7 +35,7 @@ if (!['capture', 'render'].includes(cmd)) usage();
 
 // Checks a viewer can see in a screenshot, with their redline labels.
 const LABELS = {
-  tr: { aiWhole: 'yapay zekâ kalıbı', contrast: 'düşük kontrast', hitAreas: 'küçük tıklama alanı', horizontalOverflow: 'yana taşıyor', aiEyebrows: 'eyebrow etiketi', aiNumberedEyebrows: 'numaralı eyebrow', aiDashSeparators: 'tire ayırıcı', aiDotChains: 'nokta zinciri', aiCtaWrap: 'kırılan buton', aiPhrases: 'rozet / kaydır işareti', aiProof: 'doğrulanamayan iddia', aiFold: 'ilk ekranın dışında', cardInCard: 'kart içinde kart', aiEmoji: 'emoji ikon', aiGradientText: 'gradyan başlık', splitText: 'harf harf bölünmüş', layoutAnimations: 'düzeni oynatan animasyon', aiStatTiles: 'eşit sayı kutuları', fieldBorder: 'silik alan kenarı', tinyText: 'okunmayan küçük yazı', turkishCaps: 'büyük harf hatası', aiCopyMoulds: 'kalıp söz', before: 'Önce', after: 'Sonra', issues: 'görünür sorun' },
+  tr: { aiWhole: 'yapay zekâ kalıbı', contrast: 'düşük kontrast', hitAreas: 'küçük tıklama alanı', horizontalOverflow: 'yana taşıyor', aiEyebrows: 'eyebrow etiketi', aiNumberedEyebrows: 'numaralı eyebrow', aiDashSeparators: 'tire ayırıcı', aiDotChains: 'nokta zinciri', aiCtaWrap: 'kırılan buton', aiPhrases: 'rozet / kaydır işareti', aiProof: 'doğrulanamayan iddia', aiFold: 'ilk ekranın dışında', cardInCard: 'kart içinde kart', aiEmoji: 'emoji ikon', aiGradientText: 'gradyan başlık', splitText: 'harf harf bölünmüş', layoutAnimations: 'düzeni oynatan animasyon', aiStatTiles: 'eşit sayı kutuları', fieldBorder: 'silik alan kenarı', tinyText: 'çok küçük yazı', turkishCaps: 'büyük harf hatası', aiCopyMoulds: 'kalıp söz', before: 'Önce', after: 'Sonra', issues: 'görünür sorun' },
   en: { aiWhole: 'machine-made pattern', contrast: 'low contrast', hitAreas: 'tiny target', horizontalOverflow: 'overflows', aiEyebrows: 'eyebrow label', aiNumberedEyebrows: 'numbered eyebrow', aiDashSeparators: 'dash separator', aiDotChains: 'dot chain', aiCtaWrap: 'wrapping button', aiPhrases: 'badge / scroll cue', aiProof: 'unverifiable claim', aiFold: 'below the fold', cardInCard: 'card in card', aiEmoji: 'emoji icon', aiGradientText: 'gradient headline', splitText: 'split letters', layoutAnimations: 'layout animation', aiStatTiles: 'equal stat tiles', fieldBorder: 'faint field edge', tinyText: 'text too small', turkishCaps: 'broken capitals', aiCopyMoulds: 'stock phrase', before: 'Before', after: 'After', issues: 'visible issues' },
 };
 const VISIBLE = Object.keys(LABELS.en).filter((k) => !['before', 'after', 'issues'].includes(k));
@@ -77,7 +77,9 @@ if (cmd === 'capture') {
     const shown = marks.map((m) => ({ ...m, checks: m.checks.filter((c) => VISIBLE.includes(c)) })).filter((m) => m.checks.length)
       // a mark inside another mark with the same check says nothing new
       .filter((m, i, all) => !all.some((o, j) => j !== i && o.checks.some((c) => m.checks.includes(c)) && o.x <= m.x && o.y <= m.y && o.x + o.w >= m.x + m.w && o.y + o.h >= m.y + m.h && (o.w * o.h > m.w * m.h)))
-      .sort((a, c) => a.y - c.y || a.x - c.x);
+      .sort((a, c) => a.y - c.y || a.x - c.x)
+      // two of a kind make the point; eight of them hide the page
+      .filter((m, i, all) => m.checks.some((c) => all.slice(0, i).filter((o) => o.checks.includes(c)).length < 2));
     const issues = pixelFails + Object.entries(report.checks).filter(([k, c]) => VISIBLE.includes(k) && (c.status === 'warn' || c.status === 'fail')).reduce((n, [, c]) => n + c.count, 0);
     writeFileSync(join(dir, `${name}.png`), png);
     writeFileSync(join(dir, `${name}.json`), JSON.stringify({ url, width: w, height: h, y, issues, summary: report.summary, marks: shown }, null, 2));

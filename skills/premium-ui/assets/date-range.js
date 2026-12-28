@@ -5,6 +5,7 @@
 // data-full: taken nights (or days). data-min: shortest stay. data-nights: the last day is departure, so a stay may end on the
 // morning of a taken night; leave it off for rentals, where the last day is used too. The server checks again: someone may have booked meanwhile.
 // "range" bubbles from the fieldset: { from, to, count }. Style: .ay, .gun, [data-in] between, [data-end] both ends, :disabled taken.
+// Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
 const iso = (d) => d.toISOString().slice(0, 10), day = (s) => new Date(`${s}T00:00:00Z`), add = (s, n) => { const d = day(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); }; // UTC: no hour is lost when clocks change
 const f = (o) => new Intl.DateTimeFormat('tr', { timeZone: 'UTC', ...o }), long = f({ day: 'numeric', month: 'long', weekday: 'long' }), title = f({ month: 'long', year: 'numeric' }), short = f({ day: 'numeric', month: 'short' });
 export function dateRange(set) {

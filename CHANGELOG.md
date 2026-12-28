@@ -2,6 +2,12 @@
 
 ## Yayımlanmamış
 
+- **Kayıp denetimi düzeltildi (`inventory.js`):** aynı adrese giden bağlantılar,
+  düğmeler, sayılar ve tablo hücreleri artık tek tek sayılıyor. Eskiden menü,
+  düğme ve tablo silinse de "geçti" diyordu.
+- **Yeniden tasarım yolu sınandı:** yeni bir ajan bir paneli yalnızca bu
+  dosyalarla toparladı; çıkan eksikler `redesign.md`, `chart.js`, `table.js`,
+  `pieces.css`, `story.mjs` ve `verify.js` (`chartNames`) içinde kapatıldı.
 - **Uzun listeler (`craft-baseline.md` §3).** Tarayıcı ekranda olmayan satırları
   atlar. 1.500 satırlık, işlemcisi yavaşlatılmış örnekte ilk yerleşim yaklaşık
   500 ms'den 100 ms'nin altına indi. Tablo satırında işe yaramadığı, satırdan taşan

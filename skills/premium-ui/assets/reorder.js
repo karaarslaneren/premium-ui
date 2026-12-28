@@ -1,5 +1,5 @@
 // Reorder a list by dragging a handle, with the arrow keys on the handle, or with a "Sıra" select in each row.
-// Rules: references/interaction.md §3. Load as a module or deferred.
+// Rules: references/interaction.md §3. Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
 //   <ol data-reorder> <li data-id="7"> <button type="button" class="tut" hidden aria-label="Liman Otel, sırasını değiştir">⠿</button>
 //     <select name="sira[7]" aria-label="Liman Otel, sıra">…1, 2, 3…</select> Liman Otel </li> … </ol>
 // Without JavaScript the selects are the way to do it: when two rows claim one place, the server lets the changed one win.

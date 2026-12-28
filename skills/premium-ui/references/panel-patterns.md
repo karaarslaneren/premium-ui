@@ -449,5 +449,6 @@ Score 0–2 each on the real screen with realistic data:
 | 7 | Bad day | happy path only | partial, stale, conflict, limit, least role designed |
 | 8 | Endurance | mouse only, light only | keyboard path, dark ladder, right density |
 
-Under 12 of 16: improve the lowest rows first. A 0 on row 4 blocks shipping.
+A row the task can't reach (no routes, no backend in a static page) is "yok": score the rest and
+say so; don't invent features for points. Under three quarters: improve the lowest rows first. A 0 on row 4 blocks shipping.
 Report one line ("Panel seviyesi: 13/16, en zayıf: çakışma durumu yok").

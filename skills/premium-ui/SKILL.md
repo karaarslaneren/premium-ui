@@ -14,7 +14,8 @@ Reference files (read the one the task needs, not all). A landing page needs
 `human-look.md`; without photos also `drawing.md`; with something to operate also
 `interaction.md` §1–2. A panel needs `panel-patterns.md` §1–6 and the sections its
 screens use, `panel-shapes.md`, `direction-finding.md` §1–2a, `mobile.md` §1 and
-§4–6, `copy.md` §6–8. Open the rest when a step names it.
+§4–6, `copy.md` §6–8. An existing screen needs `redesign.md` first, then only what its
+depth asks for. Open the rest when a step names it.
 
 **Direction and design**
 - `references/direction-finding.md` — directions from the product's world. Before any proposal or "you choose".

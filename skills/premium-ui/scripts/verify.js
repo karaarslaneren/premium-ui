@@ -994,6 +994,7 @@
       const q = el.getBoundingClientRect();
       if (!shown(el) || q.width < 200 || q.height < 100) return false;
       if (el.tagName !== 'CANVAS' && el.querySelectorAll('text').length < 3) return false; // illustration, logo
+      if (/^(grafik|çizim|şekil|chart|graph|diagram|bar chart|line chart|image|resim)$/i.test(nameOf(el) || '')) return true; // a name that says nothing
       return !nameOf(el) && !el.querySelector?.(':scope > title') && !el.closest('figure')?.querySelector('figcaption, table') && !(el.closest('[role=img]') && nameOf(el.closest('[role=img]')));
     });
     add('chartNames', charts.length ? 'warn' : 'pass', uniq(charts.map((e) => sel(e))), 'charts: the takeaway as a caption or aria-label, plus a table view; decorative canvases need aria-hidden="true"');

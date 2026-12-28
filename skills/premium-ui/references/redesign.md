@@ -27,7 +27,7 @@ Tell the user the class and the 3–5 worst findings in one short message
 before you edit. The user's words can fix the depth up front: "keep the
 layout", "sadece renkleri", "dokunma düzene" → restyle (colour, type,
 radius, shadow, motion, controls; layout stays); "polish", "ufak
-düzeltmeler" → polish. Depths don't blend: if a polish shows that the
+düzeltmeler" → polish. "Toparla", "daha profesyonel" fix nothing: decide by looking. Depths don't blend: if a polish shows that the
 concept itself is wrong, recommend a rebuild and wait for an answer.
 
 A "Sound" verdict is a real result, not a failure to find work. Rebuilding
@@ -39,6 +39,8 @@ Whatever the depth, carry these over as they are:
 
 - Every fact, name, price, date, limit and quote on the page. If copy is
   rewritten, list each changed line as before → after in the reply.
+- A chart without values: take the ratios from the marks, index the highest to 100, say so
+  on the chart, and ask for the data. Never fill in plausible numbers.
 - Every link, form, field, binding (`wire:model`, `v-model`, `x-model`,
   `name=`), handler (`wire:click`, `@click`, `onClick`, `hx-post`…),
   route, `id` that something points to, and `data-testid`.
@@ -50,7 +52,8 @@ Whatever the depth, carry these over as they are:
 
 ## 3. Record before, compare after
 
-`scripts/inventory.js` turns §2 into a check.
+`scripts/inventory.js` turns §2 into a check: links by address *and* words, buttons, forms,
+bindings, and facts (numbers and table cells). Reworded sentences it can't judge.
 
 1. **Before any edit**, on each route you will touch, run
    `inventory.js` in the browser (like `verify.js`) and save the JSON as
@@ -62,10 +65,10 @@ Whatever the depth, carry these over as they are:
 2. **After the redesign**, prepend `window.__PUI_BEFORE = <that JSON>;` to
    `inventory.js` and run it on the same route. It returns `kept` (e.g.
    `links 14/14`) and what was lost:
-   - `fail`: a link, form, field, binding, handler attribute, test id, or
+   - `fail`: a link, button, form, field, binding, handler attribute, test id, or
      an id that a link or `aria-*` pointed to. Restore it, or write the
      reason in `.premium-ui/dropped.md` and name it in the reply.
-   - `warn`: other ids, headings, images, scripts, and React/Vue handler
+   - `warn`: facts that are nowhere on the new page (restore them), renamed buttons, other ids, headings, images, scripts, and React/Vue handler
      counts that went down (those handlers live in JS, so the script can
      only count them). Confirm each.
 3. Also `git diff` the templates for removed handler and binding
@@ -92,10 +95,12 @@ the whole screen before starting the next:
 3. **Icons.** One set, one size, one stroke; emoji and decorative icons go.
 4. **Copy.** Before type, because the headline's length decides its size.
    `copy.md`: say what it does for whom, changes say what they compare to
-   ("+12% geçen aya göre"), no greetings, no hype.
+   ("+12% geçen aya göre"), no hype. A greeting may leave the headline,
+   but a name it carried stays on the page.
 5. **Type.** Faces, scale, weights, tabular figures.
 6. **Layout.** Keep the sections and their order unless the depth is
-   "full". Panels keep real app proportions (sidebar 240–280px, content
+   "rebuild"; then the order may follow the decision, the sections stay. Don't add a dark
+   theme the page didn't have: suggest it. Panels keep real app proportions (sidebar 240–280px, content
    capped near 1440–1600px, never a narrow centred column).
 7. **Details.** Nested radius, states (`craft-baseline.md` §5), focus,
    active rows as a surface step.

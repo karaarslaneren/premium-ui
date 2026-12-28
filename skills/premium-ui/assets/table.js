@@ -1,9 +1,11 @@
-// Sorting and bulk selection for a real <table>. Rules: references/panel-patterns.md §8. Load as a module or deferred.
+// Sorting and bulk selection for a real <table>. Rules: references/panel-patterns.md §8. Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
 //   <div data-bulk hidden><span></span> <button name="etiket">Etiket bas</button></div>
 //   <table data-table data-total="1240">
 //     <thead><tr><th><input type="checkbox" aria-label="Bu sayfadakilerin tümünü seç"></th><th data-sort="text">Müşteri</th><th data-sort="number">Tutar</th></tr></thead>
 //     <tbody><tr data-id="4821"><td><input type="checkbox" aria-label="4821'i seç"></td><th scope="row">…</th><td data-value="1249.9">₺1.249,90</td></tr> …
 // data-sort: text, number or date (ISO in data-value). data-value on a cell is what gets sorted when it differs from the text.
+// A preset aria-sort on a header states the order the rows already have. Ranked words (Gecikti, Yolda, Teslim edildi): data-sort="text"
+// with data-value="1", "2", "3", so the first press shows the most urgent.
 // data-total: rows matching the filter on all pages; more than on this page → offers to take them all.
 // Events on the table, bubbling: "table:sort" { column, direction }, "table:select" { ids, all }. For server-side sorting, set
 // data-remote and answer "table:sort" yourself. Rows keep their selection by id: after replacing <tbody> call table.refresh().

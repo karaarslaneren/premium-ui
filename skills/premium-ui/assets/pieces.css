@@ -55,7 +55,11 @@ tr[data-chosen] { background: color-mix(in oklab, var(--accent) 10%, var(--surfa
 :is(.cb input, .takvim button, .sirala, .tut, #kare button, #sum button, #flt input, #up input):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 .gun:focus-visible { outline-offset: -3px; }
 
+/* chart.js */
+.cizim:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
 @media (forced-colors: active) {
+  .cizim svg text { fill: CanvasText; } .cizim svg { --line: GrayText; --accent: Highlight; --ink: CanvasText; --muted: CanvasText; forced-color-adjust: none; }
   .cb li[aria-selected=true], .tasinan, tr[data-chosen] { outline: 2px solid Highlight; outline-offset: -2px; }
   .gun[data-in] { border-block: 2px solid Highlight; } .gun[data-end] { border: 3px solid Highlight; } .gun:disabled { color: GrayText; }
   #up input::file-selector-button { border: 1px solid ButtonText; }

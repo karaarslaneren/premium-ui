@@ -5,6 +5,7 @@
 //   parse.money('1.249,9') → { value: 1249.9, text: '1.249,90' }   ·   parse.iban('TR12…') → { error: '…' }
 // The checksums catch typing mistakes, they don't prove that a person, company or account exists. Ask for a T.C. kimlik no only
 // when the law or the job needs it.
+// Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
 const digits = (s) => s.replace(/\D/g, ''), sum = (a) => a.reduce((x, y) => x + y, 0);
 const count = (n, need, what) => (n < need ? `${what} ${need} rakam olmalı, ${need - n} rakam eksik.` : `${what} ${need} rakam olmalı, ${n - need} rakam fazla.`);
 export const parse = {
