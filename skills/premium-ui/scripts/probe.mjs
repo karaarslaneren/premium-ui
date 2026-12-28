@@ -120,7 +120,7 @@ const audit = async (name, w, h, media) => {
     if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)' };
     const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
     if (media?.reduced) { const still = await movesReduced(b, h); if (still.length) r.checks.movesReduced = { status: 'fail', items: still }; }
-    return { name, look, ...(by ? { switchedWith: by } : {}), ...(b.settled ? {} : { stillLoading: 'content was still arriving after 20 s: these results may describe a half-loaded page' }), fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
+    return { name, look, ...(name === 'desktop' && r.checks.aiWhole ? { whole: { status: r.checks.aiWhole.status, tells: r.checks.aiWhole.items } } : {}), ...(by ? { switchedWith: by } : {}), ...(b.settled ? {} : { stillLoading: 'content was still arriving after 20 s: these results may describe a half-loaded page' }), fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };
   } finally { b.close(); }
 };
 
@@ -327,9 +327,9 @@ const jobs = {
 const res = {};
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
 const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop');
-await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } } }));
+await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } console.error(`${Object.keys(res).length}/${Object.keys(jobs).length} ${k}`); } })); // progress on stderr, the report on stdout
 
-const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
+const report = { ...(res.desktop.whole ? { aiWhole: res.desktop.whole } : {}), conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPhone }, screenshots: out };
 report.overPictures = { desktop: res.pixels, phone: res.pixelsPhone }; // a fail counts like contrast
 report.hoverContrast = { light: res.hover, dark: res.hoverDark };
 report.staysBlank = { desktop: res.blank, phone: res.blankPhone }; // a fail
@@ -343,7 +343,7 @@ const themed = res.dark.look !== res.desktop.look;
 if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, probe.mjs could not find it: set it and run again';
 for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small']) {
   if (!themed && /dark/i.test(k)) continue;
-  const { name, look, ...r } = res[k];
+  const { name, look, whole, ...r } = res[k];
   if (k !== 'desktop') delete r.warn?.performance;
   // Repeat only what this condition adds to its light, full-motion twin.
   const twin = { dark: 'desktop', reduced: 'desktop', phoneDark: 'phone', small: 'phone' }[k];

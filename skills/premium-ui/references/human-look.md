@@ -10,7 +10,8 @@ sentence the same length. Do this pass on every finished page, after `visual-cri
    went wrong this year, who answers the phone, how long it really takes. Missing ones become
    questions to the user. Never invent one, and mark placeholders as placeholders.
 2. **Put the most surprising fact in the h1.** "Ağaçtan şişeye altı saat." could be any oil;
-   "1.180 litre çıktı bu yıl" is one farm in one year.
+   "1.180 litre çıktı bu yıl" is one farm in one year. When the fact has conditions, the h1 points
+   at the picture ("Bu delik iki günlük iş.") and the line below carries them.
 3. **Read the headings as a list.** At most half are finished sentences with a full stop. One is a
    plain label ("Elimizde kalanlar"), one a question customers really ask ("Dolapta donar mı?").
 4. **Replace one trio of cards** with the owner's own record: the stock, the days, the batches.
@@ -18,7 +19,8 @@ sentence the same length. Do this pass on every finished page, after `visual-cri
 6. **Write one sentence of 20 words or more** that explains a cause with "çünkü". It is the only
    long one; the caps in `copy.md` hold elsewhere.
 7. **Give every link a real destination,** and link out: the map, the price list, the register
-   entry, the news item. End on a fact still needed (address, delivery day, who answers), not on
+   entry, the news item, one message link per kind of request. A one-page shop may have few: don't
+   pad. End on a fact still needed (address, delivery day, who answers), not on
    "Bugün başlayın".
 8. **Delete whatever a competitor could keep unchanged.**
 
@@ -50,7 +52,8 @@ none of the established ones.
 one alignment edge, one accent, equal cards, a dark page. Don't break good order to look human.
 
 **The first metaphor is everyone's.** Given one brief, 31 of 81 pages used the same card-and-slip
-words. Strike the first three nouns that come to mind; prefer the owner's records to a costume.
+words. Strike the first three nouns that come to mind, unless one carries the number the customer
+pays for (the knot, for a rug mender); prefer the owner's records to a costume.
 
 ## 3. Panels
 

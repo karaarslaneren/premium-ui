@@ -276,6 +276,9 @@ browser:
    installed (a brand face not added yet, a typo) silently renders the
    fallback. Load it, or remove the name.
 
+Plain HTML: `check-fonts.py --save <folder> "Family:wght@400;700"` downloads the
+files and prints their `@font-face` rules, so no CDN decides when the text appears.
+
 After wiring, run `verify.js` and read `fontMatch`; it lists the element
 and the missing weight or letters.
 

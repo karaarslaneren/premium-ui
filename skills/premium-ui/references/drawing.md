@@ -17,6 +17,9 @@ could say it, choose again.
 | woven, tiled, knitted | the grid itself, one cell = one knot | how much work it is |
 | a word people shout or read on a sign | the word is the picture | nothing to add |
 
+Keep text off the patterned part: compose a plain area for it, and give the phone its own
+crop. A scrim over a drawing ruins both.
+
 ## 2. Drawn, not clip-art
 
 1. **Real proportions,** written down before the first line (coffee pot: 7,4 cm high, handle 19).

@@ -20,7 +20,8 @@ python3 scripts/learn.py recall --project <name>
 ```
 
 `<name>` is a stable project name: the `name` in `package.json` /
-`composer.json`, else the git repo's folder name. Use the same one all
+`composer.json`, else the git repo's folder name, else the business in short
+(`tarak-hali`). Use the same one all
 session. Then:
 
 - **Lessons** are rules. Follow them like `pitfalls.md`.

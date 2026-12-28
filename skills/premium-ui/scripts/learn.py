@@ -207,11 +207,6 @@ def cmd_recall(a):
         print(f"No memory yet ({HOME}). Nothing to avoid; log this session's board and choices as you go.")
         return
 
-    if lessons:
-        print("## Lessons\n")
-        print(re.sub(r"^# .*\n+(One line.*\n+)?", "", lessons).strip() or "(none)")
-        print()
-
     boards = [e for e in events if e.get("type") == "board"]
     choices = []
     last_board = {}
@@ -306,6 +301,13 @@ def cmd_recall(a):
         if len(new_lessons) >= 2 or new_issues >= 5:
             print(f"\n## Sharing\n\n{len(new_lessons)} new lessons and {new_issues} issues since the last share. "
                   "At the end of this session, offer once to share them (learning.md §4).")
+
+
+    # Last, because it is long: a cut-off view must not hide the parts above.
+    if lessons:
+        print("## Lessons\n")
+        print(re.sub(r"^# .*\n+(One line.*\n+)?", "", lessons).strip() or "(none)")
+        print()
 
 
 # ---------- share ----------

@@ -3,11 +3,16 @@
 
 Usage:
     python3 check-fonts.py "Family One" "Family Two" [--chars "ğĞşŞıİçÇöÖüÜ"]
-    python3 check-fonts.py --fallback "Family One:wght@600" [--serif]
+    python3 check-fonts.py --fallback "Family One:wght@400;700" [--serif]
+    python3 check-fonts.py --save public/fonts "Family One:wght@400;700"
 
 --fallback prints an @font-face that makes Arial (Times New Roman with --serif)
 take the same room as the web font, so the text doesn't jump when it arrives.
-Pass the weight the text uses: bold runs wider. Needs fonttools and brotli.
+Pass every weight the text uses: bold runs wider, and with font-synthesis: none
+a missing bold fallback shows up thin. Needs fonttools and brotli.
+
+--save downloads the woff2 files (latin and latin-ext) into a folder and prints the
+@font-face rules for them, for pages without a build step. No CDN, no late faces.
 
 Downloads the family's CSS from fonts.googleapis.com, reads every font file's
 character map (needs `fonttools` and `brotli`), and prints one line per family:
@@ -23,6 +28,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130 Safari/537.36"
 DEFAULT_CHARS = "ğĞşŞıİçÇöÖüÜ"
@@ -104,10 +110,36 @@ SAMPLE = ("Siparişin nerede? Artık sen de biliyorsun. Kargo kodu 15 dakikada m
 SYSTEM = {"Arial": (0.4597, 0.4911), "Times New Roman": (0.4138, 0.4447)}
 
 
-def fallback(spec, TTFont):
-    """An @font-face whose local face is scaled to the web font's width and line box."""
+def weights(spec):
+    """("Family", [400, 700]) from "Family:wght@400;700"."""
     family, _, axis = spec.partition(":")
-    weight = int((re.search(r"wght@(\d+)", axis) or [0, 400])[1])
+    return family, [int(w) for w in re.findall(r"\d+", axis.partition("@")[2])] or [400]
+
+
+def save(spec, folder):
+    """Download the Latin and Turkish files and return @font-face rules that point at them."""
+    family, _, axis = spec.partition(":")
+    css = get(f"https://fonts.googleapis.com/css2?family={urllib.parse.quote_plus(family)}:{axis or 'wght@400'}&display=swap").decode()
+    folder.mkdir(parents=True, exist_ok=True)
+    out, seen, total = [], {}, 0
+    for block in re.findall(r"@font-face\s*{[^}]*}", css):
+        m = FACE.search(block)
+        if not m or not (covers(m[2], "a") or covers(m[2], "ğ")):
+            continue
+        if m[1] not in seen:  # a variable font serves every weight from one file
+            weight = re.search(r"font-weight:\s*([\d ]+)", block)[1].strip().replace(" ", "-")
+            italic = "-italic" if "font-style: italic" in block else ""
+            name = f"{re.sub(r'[^a-z0-9]+', '-', family.lower())}-{weight}{italic}-{'latin' if covers(m[2], 'a') else 'latin-ext'}.woff2"
+            data = get(m[1])
+            (folder / name).write_bytes(data)
+            seen[m[1]] = name
+            total += len(data)
+        out.append(block.replace(m[1], f"{folder.name}/{seen[m[1]]}"))
+    return "\n".join(out) + f"\n/* {family}: {len(seen)} files, {total / 1024:.0f} KB in {folder}. Paths are relative to a page beside that folder. */"
+
+
+def fallback(family, weight, TTFont):
+    """An @font-face whose local face is scaled to the web font's width and line box."""
     css = get(f"https://fonts.googleapis.com/css2?family={urllib.parse.quote_plus(family)}:wght@{weight}").decode()
     adv, head = {}, None
     for m in FACE.finditer(css):
@@ -131,9 +163,8 @@ def fallback(spec, TTFont):
     elif serif:
         names = 'local("Times New Roman"), local("TimesNewRomanPSMT")'
     a, d, g = (f"{v / scale * 100:.1f}%" for v in head)
-    return (f'@font-face {{ font-family: "{family} Fallback"; font-weight: {weight}; src: {names};\n'
-            f"  size-adjust: {scale * 100:.1f}%; ascent-override: {a}; descent-override: {d}; line-gap-override: {g}; }}\n"
-            f'/* font-family: "{family}", "{family} Fallback", {"serif" if serif else "sans-serif"}; */')
+    return (f'@font-face {{ font-family: "{family} Fallback"; font-weight: {weight}; src: {names}; font-display: swap;\n'
+            f"  size-adjust: {scale * 100:.1f}%; ascent-override: {a}; descent-override: {d}; line-gap-override: {g}; }}")
 
 
 def main(argv):
@@ -151,12 +182,26 @@ def main(argv):
         TTFont = None
         print("fonttools not installed: falling back to the latin-ext subset check")
 
+    if "--save" in argv:
+        i = argv.index("--save")
+        folder = Path(argv[i + 1])
+        for spec in argv[:i] + argv[i + 2:]:
+            try:
+                print(save(spec, folder))
+            except urllib.error.HTTPError:
+                print(f"{spec}: NOT FOUND (family name, or a weight it doesn't have)")
+                return 1
+        return 0
+
     if "--fallback" in argv:
         if TTFont is None:
             return 2
         for spec in (a for a in argv if not a.startswith("--")):
             try:
-                print(fallback(spec, TTFont))
+                family, wanted = weights(spec)
+                for w in wanted:
+                    print(fallback(family, w, TTFont))
+                print(f'/* font-family: "{family}", "{family} Fallback", {"serif" if "--serif" in argv else "sans-serif"}; */')
             except urllib.error.HTTPError:
                 print(f"{spec}: NOT FOUND (family name, or a weight it doesn't have)")
                 return 1

@@ -2,6 +2,14 @@
 
 ## Yayımlanmamış
 
+- **Skill baştan sona sınandı:** yalnızca bu dosyaları okuyan yeni bir ajan bir
+  site yaptı, takıldığı yerler düzeltildi. Tanıtım sayfası için hangi
+  rehberlerin okunacağı yazıldı; "yazılı vazgeçiş" ile seviye kontrolü, ilk
+  akla gelen benzetme ve cevap verecek kimse yokken öneri adımı netleşti.
+- **`check-fonts.py --save`:** yazı tipi dosyalarını projeye indirir, hazır
+  `@font-face` kurallarını yazar. `--fallback` artık birden çok kalınlık alır.
+- **`probe.mjs`:** ilerlemeyi gösterir ve `aiWhole` sonucunu başta verir.
+- **`learn.py recall`:** uzun ders listesi en sona alındı.
 - **Panelde bildirimler (`panel-patterns.md` §12b).** Hangi olay kullanıcıyı
   böler, hangisi listede bekler, hangisi yalnızca kayda geçer; sayaç haberi
   değil yapılacak işi sayar, tekrar eden olaylar tek satırda birleşir.

@@ -9,7 +9,10 @@ Premium is not "more effects". It is: one clear visual idea, type and spacing
 that feel deliberate, and motion that **explains the product**. A reader should
 understand what the product does by watching the page move.
 
-Reference files (read the one the task needs, not all):
+Reference files (read the one the task needs, not all). A landing page needs
+`direction-finding.md`, `copy.md`, `high-end.md` §1–1b, `mobile.md` §1–4 and
+`human-look.md`; without photos also `drawing.md`; with something to operate also
+`interaction.md` §1–2. Open the rest when a step names it.
 
 - `references/direction-finding.md` — how to derive directions from the product's world so every project doesn't get the same look. Read before any proposal or "you choose".
 - `references/type-library.md` — faces grouped by genre with character notes, all checked for Turkish glyphs, and how to wire them (weights, latin-ext, form controls, tokens) so nothing falls back. Pick faces from here, not from memory.
@@ -58,7 +61,7 @@ Bundled files:
 - `scripts/study.js` — measures a reference site (scenes, type scale, palette, motion stack, chrome) in the browser; step 2.
 - `scripts/snapshot.py` — when there is no browser tool: headless Chrome screenshots (desktop, mobile) of a local HTML file plus the `verify.js` report.
 - `scripts/learn.py` — the memory: `recall` at the start, `board` / `choice` / `feedback` / `issue` as they happen, `lesson` at the end, `share` (opt-in) to send anonymous lessons to the skill's repo. Stored in `~/.claude/premium-ui/`, outside the plugin.
-- `scripts/check-fonts.py` — checks that Google Fonts families exist and contain the needed glyphs (default ğĞşŞıİçÇöÖüÜ). Run it on every face before it goes on a board. `--fallback` prints a size-matched fallback `@font-face`, so text doesn't jump when the web font arrives.
+- `scripts/check-fonts.py` — checks that Google Fonts families exist and contain the needed glyphs (default ğĞşŞıİçÇöÖüÜ). Run it on every face before it goes on a board. `--fallback` prints a size-matched fallback `@font-face`, so text doesn't jump when the web font arrives; `--save` downloads the files for a page without a build step.
 
 ## Workflow
 
@@ -135,7 +138,7 @@ sentence which part of the product's world it comes from. Then define tokens
 before any component:
 
 - Colours: background, raised surface, ink, muted text, a faint divider, a
-  control border (3:1), one brand accent, one secondary "event" colour (e.g. orders = orange). Light and dark values.
+  control border (3:1), one brand accent; a second colour only if the product has a second kind of event. Light and dark values.
 - Type: one face for UI (from `type-library.md`), and one emphasis device chosen with the direction
   (weight contrast, colour, case/tracking, a second face, highlight…) used
   sparingly in headings. Tracking and line-height follow the face — tight
@@ -219,7 +222,8 @@ dependency. Build the signature moment from its three-frame storyboard.
 ### 6. Verify in a real browser — always
 
 After each section: load it in the browser at desktop (1440×900) and mobile
-(375×812). Before showing the result, run `node scripts/probe.mjs <url>` once:
+(375×812). Before showing the result, run `node scripts/probe.mjs <url>` once
+(1–3 minutes: in the background, output to a file; progress goes to stderr):
 it covers the first bullet in every condition, the Tab walk and the no-JS
 check. It judges nothing visual; a chart with missing bars passes it, so look
 at the screenshots too. Check:

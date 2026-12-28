@@ -271,6 +271,10 @@ Score the board's page plan, or a built page, 0–2 on each:
 | 7 | Motion | one-shot fades only | scrubbed, sequenced, explains something; one signature moment storyboarded in 3 strong frames |
 | 8 | Fresh | reuses this skill's recent moves | nothing from `recall`'s recent moves without a reason |
 
+A written refusal (`direction-finding.md` §2a) that does the row's job another way
+scores 2: a page without a nav bar or scrubbed scenes can be complete. The rows look for
+care, not for the full kit.
+
 Under 12 of 16: improve the lowest rows before showing. Report the score in
 one line ("Seviye kontrolü: 13/16, en zayıf: görseller, proje fotoğrafı
 yok").

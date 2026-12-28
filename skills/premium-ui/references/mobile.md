@@ -33,7 +33,7 @@ becomes`. A scene whose entry is "stacks" isn't designed yet.
 375×812 and 360×640 are device sizes; browser bars take part of them. Plan
 the first screen for about 375×640 and 360×520 (estimates, bars differ). It
 holds the claim, one supporting line, the primary action and the top of the
-visual.
+visual. When they don't all fit, the supporting line moves below the action.
 
 | Unit | Assumes bars | Use for |
 | --- | --- | --- |

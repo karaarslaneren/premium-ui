@@ -23,7 +23,10 @@ Skip it and say so in one line when:
 - the direction is already fixed by an approved page, a brand guide or a
   brief, e.g. inner pages of a site whose home is approved;
 - the user hands over an example and says "do it like this": ask the
-  reference question in `direction-finding.md` §1b, then build.
+  reference question in `direction-finding.md` §1b, then build;
+- nobody can answer (an unattended run): write two or three directions as text, each with
+  its carrier and refusal, pick one, say why and what it costs, then build it. The
+  others often return as scenes.
 
 ## 1. What to gather first (read-only)
 
@@ -52,7 +55,7 @@ a slot. Two finished screens beat three sketches.
 | Part | Rule |
 | --- | --- |
 | Name + one-line idea | why it fits *this* product (swap test, `direction-finding.md` §5) |
-| Hero, full width | real logo and nav, a benefit headline, one sentence, one or two actions, a real picture or real data. About one viewport tall |
+| Hero, full width | real logo and nav, a benefit headline, one sentence, one or two actions, a real picture or real data, minus what the refusal leaves out. About one viewport tall |
 | Refusal | one line: what the first screen leaves out and what does that job instead (`direction-finding.md` §2a) |
 | Second scene | the next thing the visitor meets, with real records; it proves the look survives past the hero |
 | Panel piece | shell stub, one real number, two real rows, in the same tokens |

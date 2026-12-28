@@ -81,8 +81,8 @@ mistake.
 data: a trade's measuring tool as a calculator, a shelf whose spine widths
 were real quotas, a floor plan with the real steps.
 The ones rejected were scenery around the content (a sign, a globe, a
-gate, a paper folder), even when taken from the client's logo. Strike the first three that come to mind: every model lands on them
-(`human-look.md` §2). Test:
+gate, a paper folder), even when taken from the client's logo. Strike the first three that come to mind (every model lands on them,
+`human-look.md` §2) unless one carries the number the customer pays for. Test:
 remove the metaphor. If no information is lost, use it as a small detail
 (divider, progress line) and let the content be the hero.
 
