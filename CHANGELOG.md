@@ -25,6 +25,11 @@
 
 ### Ayrıntılar
 
+- **Rengi kullanıcının seçtiği etiketler (`craft-baseline.md` §1).** Müşteri
+  markası, takvim ya da etiket rengi doğrudan yazıya verilince beyaz zeminde üç
+  renkten ikisi okunmuyordu. Yeni tarif rengin tonunu korur, açıklığını sınırlar;
+  216 renkte, açık ve koyu temada ölçüldü, en kötüsü 4,6:1. Yeni
+  `contrast-color()` üç tarayıcıda da var, desteği MDN verisiyle doğrulandı.
 - **`probe.mjs --quick`:** yapım sırasında denetimi iki boyda ve koyu temada
   saniyeler içinde çalıştırır. Skill artık her bölümde 100 KB'lik `verify.js`
   dosyasını okuyup sayfaya yapıştırmıyor. Rehberlerin tek bölümünü getiren

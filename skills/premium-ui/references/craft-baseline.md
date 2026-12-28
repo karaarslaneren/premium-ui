@@ -73,6 +73,25 @@ tint `--bg` only from a source (brand sheet, photo, material), or enough to be a
 - White text needs a fill at `L` ≤ .54 (4.5:1 at chroma .12); vivid fills
   (chroma .15–.21) allow .57 for red, pink and violet, .49 for teal and cyan. Yellow and
   lime can't get there and stay themselves: use ink text on them.
+- **A colour you don't choose** (a label the user picks, a customer's brand, a calendar) never
+  goes straight into `color`: on white, two in three fail 4.5:1. Keep its hue and limit the
+  lightness. Worst case over 216 colours: 4.9:1 on the tint, 4.6:1 on the solid fill:
+
+  ```css
+  .from-data {   /* style="--c: #ffe600", checked on the server: # and six hex digits, nothing else */
+    color: light-dark(oklch(from var(--c) min(l, .48) c h), oklch(from var(--c) max(l, .8) c h));
+    background: light-dark(color-mix(in oklab, var(--c) 14%, var(--surface)), color-mix(in oklab, var(--c) 20%, var(--surface)));
+  }
+  @supports (color: contrast-color(red)) {   /* Chrome 147, Safari 26, Firefox 146 */
+    .from-data.solid { background: var(--c); color: contrast-color(var(--c));   /* black or white */
+      box-shadow: inset 0 0 0 1px light-dark(oklch(from var(--c) min(l, .62) c h), oklch(from var(--c) max(l, .58) c h)); }
+  }
+  ```
+
+  Without the ring a white or black choice disappears into the page. Keep the `@supports`: a
+  value holding `var()` is never rejected early, so a fallback line above it is ignored.
+  Always print the name too: users pick two near-identical blues, or your error red.
+  A brand colour you know in advance gets its text colour by hand, not from this.
 - **Dark mode is its own ladder, not an inversion.** Higher = lighter
   (.17 → .21 → .25). Raise the accent to `L` ≈ .72 with dark text on it, cut
   its chroma, and re-check every pair.
