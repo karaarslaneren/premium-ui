@@ -19,8 +19,8 @@ eye; a small corner place may differ. Lines marked *(judgement)* are advice.
 | Phone number that can be tapped | 8 |
 | Link to a map | 4 |
 
-Two of the popups were the most useful thing on the page: "this Sunday we are open". That is a
-fact for the first screen, not a box over it.
+One popup ("this Sunday we are open") and one thin strip ("closed from 11 January") were the most
+useful things on their pages. Such a fact belongs in the first screen, not in a box over it.
 
 ## 2. What visitors ask *(judgement)*
 
