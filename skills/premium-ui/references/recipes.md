@@ -197,3 +197,27 @@ never a wall in front of the page.
   a screen reader reads every fragment. Offer "Durdur".
 - Say who answers ("Asistan", a name) and how to reach a person. An unsent message
   stays in place with "Tekrar dene".
+
+## Reading page (article, guide, news)
+
+One 720 px column for everything is readable and looks like every blog. Keep the
+text narrow and let the rest use the screen:
+
+```css
+.read { display: grid; font-size: 18px; line-height: 1.65; /* 65ch must be counted in the body size */
+  grid-template-columns: [full-start] minmax(20px, 1fr) [wide-start] minmax(0, 200px) [text-start] min(100% - 40px, 65ch) [text-end] minmax(0, 200px) [wide-end] minmax(20px, 1fr) [full-end]; }
+.read > * { grid-column: text; min-width: 0; }
+.read > :is(header, .wide) { grid-column: wide; }
+.read > .full { grid-column: full; }
+.read > :is(h2, h3) { margin-block: 2.2em .5em; }                 /* belongs to what follows */
+@media (min-width: 1100px) { .read > .note { grid-column: text-end / wide-end; margin-inline-start: 32px; align-self: start; } } /* put it right after its paragraph */
+```
+
+- `wide`: the headline, pictures, comparison tables. `full`: one picture per
+  article at most. A `.note` holds the source or the exception, so the sentence
+  stays short; on a phone it follows its paragraph.
+- Header: headline, a lead that already answers the question, who wrote or checked
+  it and when it was last updated. No stock cover picture.
+- A caption says what to see ("Doğru hafta ortadaki"), not what it is.
+- Over ~1.500 words: a list of the `h2`s after the lead. End with the one next
+  step, not with twelve related cards.

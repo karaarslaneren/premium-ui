@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Okuma sayfası tarifi (`recipes.md`).** Yazı dar kalır; başlık, görsel ve
+  tablo genişler, yan notlar kenara geçer. Telefonda notlar kendi paragrafının
+  altında akar.
+
 - **`probe.mjs` `textCut`: kutusunda sessizce kesilen yazılar.** Araç bunları
   görüyor ama rapora yazmıyordu. Üç noktayla bilerek kısaltılan yazılar ve
   kaydırmalı kartlar sorun sayılmaz.
