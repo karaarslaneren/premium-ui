@@ -226,6 +226,7 @@ ulaşabilir:
 | [`webgl.md`](skills/premium-ui/references/webgl.md) | İsteğe bağlı 3D katmanı: ne zaman değer, three.js, cihaz kademeleri, yedek |
 | [`redesign.md`](skills/premium-ui/references/redesign.md) | Var olan bir ekranı yeniden tasarlamak: önce bakıp derinliğe karar verme (baştan / rötuş / dokunma), asla değişmeyecekler, önce/sonra envanter karşılaştırması, düzeltme sırası, `verify.js` uyarıları için gerekçeli muafiyet |
 | [`component-craft.md`](skills/premium-ui/references/component-craft.md) | Tek bileşen ailesi istendiğinde: kapsam kuralları, durum matrisi, varyantlar; input, select, checkbox, buton, tablo tarifleri; form akışı, doğru kontrolü seçme, dialog ve menüler |
+| [`recipes.md`](skills/premium-ui/references/recipes.md) | Denenmiş, kütüphanesiz sayfa parçaları: fiyat tablosu, gün ve saat seçimi, açılır kutu (SSS); diğer hazır kodların nerede olduğu |
 | [`visual-critique.md`](skills/premium-ui/references/visual-critique.md) | Panoyu ve her bölümü kullanıcıdan önce görmek: ekran görüntüsü, altı soru, düzelt ve tekrar çek |
 | [`learning.md`](skills/premium-ui/references/learning.md) | Oturumlar arası hafıza: neyin hatırlanacağı, ne zaman kaydedileceği, kuralların nasıl çıkarılacağı |
 | [`pitfalls.md`](skills/premium-ui/references/pitfalls.md) | Gerçekte yaşanmış, stack'ten bağımsız hatalar ve çözümleri |

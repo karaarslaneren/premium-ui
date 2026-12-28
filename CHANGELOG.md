@@ -2,7 +2,11 @@
 
 ## Yayımlanmamış
 
-- **Randevu seçimi tarifi (`component-craft.md`, "Booking").** Gün ve saat iki
+- **Yeni `references/recipes.md`.** Fiyat tablosu, randevu seçimi ve açılır
+  kutu tarifleri `component-craft.md`'den buraya taşındı; `SKILL.md` dizininde
+  yer alır, diğer denenmiş kodların yerini de gösterir.
+
+- **Randevu seçimi tarifi (`recipes.md`, "Booking").** Gün ve saat iki
   ayrı seçenek grubu; klavye ve ekran okuyucu kendiliğinden çalışır, dolu
   günler görünür kalır, düğme seçilen saati tekrar eder.
 
@@ -20,7 +24,7 @@
   ile; klavye, `Esc`, sayfa içi bağlantı ve ekran genişleyince kapanma
   denendi, eski tarayıcı yedeği var.
 
-- **Fiyat sayfası kuralları (`component-craft.md`, "Pricing").** Kart +
+- **Fiyat sayfası kuralları (`recipes.md`, "Pricing").** Kart +
   tablo tekrarı yerine tek karşılaştırma tablosu; telefonda üç paket yan yana
   okunur (denemede sayfa 1.890 pikselden 963'e indi). KDV, dönem ve sınır
   dolunca ne olacağı fiyatın yanında yazar.
@@ -126,7 +130,7 @@
   kaymış düğme" sayılmıyor.
 
 - **Yeni web özellikleri (destekleri MDN verisiyle doğrulandı).**
-  - `component-craft.md`: JavaScript gerektirmeyen açılır kutu (`<details
+  - `recipes.md`: JavaScript gerektirmeyen açılır kutu (`<details
     name>`) tarifi, ne zaman kullanılmayacağı ve yüksekliği oynatmadan
     hareketi.
   - `commandfor` ile script'siz açılan dialog; `motion-engine.md`'de
