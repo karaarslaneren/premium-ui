@@ -28,6 +28,8 @@ is a report: fold it into another one or cut it. Then pick the overview's shape:
 | Where is it? | **Map + list**, selection synced | place doesn't change the decision |
 | How far along is each? | **Pipeline**: stages with counts and age in stage | no fixed stages |
 | Are we on track? | **One hero metric**: figure, target, its drivers | nobody can move the number |
+| Is each new price right? | **Rule + preview** (§8d) | one price changes |
+| Does the shelf match the record? | **Count** (§8e) | nothing is stored |
 | What do I set up first? | **Setup path**: steps ticked from real state | setup is done; it then disappears |
 
 How to draw the ledger, pipeline and monitor, and give a panel a face of its own:
@@ -285,6 +287,41 @@ customer waits.
   standing ready apart from those that depend on a return, each with its slack.
 - **No is never the end:** a larger kind, a day later, the one that comes back an hour too late.
 - The booking form is on the same screen, and its button names the unit.
+
+## 8d. Bulk price change ("hepsine yüzde 12 zam")
+
+- One line of rule (which products, percent, rounding), and under it every row as it will be: now,
+  new, real rise, margin over cost. Nothing is saved until "15 fiyatı değiştir"; the button carries the count.
+- **Rounding changes the rise.** To 50 kuruş, +12 % on a 1,25 item is +20 %. Show the real rise per
+  row, flag the odd ones, and never let a rise round down below the old price.
+- Rows to look at come first, with the reason: "Alışın altında", "Yuvarlama oranı bozdu",
+  "Kampanyada, dokunulmadı". Skipped rows stay in the list.
+- The new price is a field: Enter and ↓ go to the next, ↑ back. A price typed by hand survives a
+  change of the rule.
+- **The shelf is half the job.** Afterwards: "15 etiketi yazdır", changed ones only, in shelf order.
+  In Turkey, when shelf and till differ the customer pays the lower one.
+- Undo restores only prices still equal to what was applied, and names the ones somebody changed
+  since. The server refuses rows whose old price moved since the preview.
+
+The arithmetic, in whole kuruş: `assets/price-change.js`.
+
+## 8e. Counting stock on a phone
+
+- One product at a time: name, one large field, "Hiç yok", "Kaydet, sıradaki"; the shelf's list
+  below. **Not counted and zero are different**: "sayılmadı" is never 0.
+- **Don't show the recorded stock,** people copy it. If the entry is far off, say so without the
+  number: "Bu sayı kayıttan çok farklı, bir daha sayın"; accept the same number the second time.
+  Counting the till at closing works the same way.
+- **The shop stays open:** remember the stock on record when each product was counted and write the
+  difference, not the count. Counted 22, two sold meanwhile: the record becomes 20.
+- Same product on a second shelf: "Üstüne ekle". If one was sold in between, ask for a recount.
+- One field takes quantity and barcode: a scanner types into whatever has focus, so 8-14 digits
+  are a product, never a quantity. Unknown code: "Ürünü kenara ayırın", and go on.
+- Every entry is kept on the phone at once; a reload continues at the first uncounted product.
+- End: differences by money at cost, "Yeniden say" on each. Uncounted products: "Stoklarına
+  dokunma" (default) or "Rafta yoklar, sıfırla".
+
+The arithmetic: `assets/count.js`.
 
 ## 9. Finding things
 

@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **İki yeni panel kalıbı (`panel-patterns.md` §8d, §8e):** toplu fiyat değişikliği
+  ve telefonda stok sayımı; hesapları `price-change.js` ve `count.js` içinde.
 - **`verify.js` `imageQuality`:** dosyasından büyük gösterildiği için bulanık çıkan
   ve en-boy oranı bozulmuş resimleri bulur, CSS arka planları dahil. `art-direction.md` §2b: müşteriden
   gelen küçük, karanlık fotoğraflarla ne yapılır.
