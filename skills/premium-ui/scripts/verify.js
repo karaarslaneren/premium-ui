@@ -562,7 +562,7 @@
       const t = textOf(el), head = /^H[1-3]$/.test(el.tagName); if (!t || t.length > 260) continue;
       if (/\p{L}{2,} değil[,;:]\s+\p{L}/u.test(t) || /\bnot (just|only|merely) [^.]{2,40}[,.;—–]\s*(it|but|they)\b|\b(isn't|aren't|is not) [^.,]{2,40}[.,;—–]\s*(it's|it is|they're)\b/i.test(t)) contrast.push(el);
       if (head && /^\p{L}+, \p{L}+(,| ve| and|, and) \p{L}+[.!]?$/u.test(t)) mould.push(`${sel(el)}: three words in a row`);
-      const stock = head && t.toLocaleLowerCase(lang).match(/geleceğ[ei]\S*|dijital dönüşüm\S*|yenilikçi çözüm\S*|yeni nesil|fark yarat\S*|bir adım önde|kusursuz deneyim\S*|sınırları zorla\S*|tek platformda her şey|seamless\S*|next-level|unlock\S*|elevate\S*/);
+      const stock = head && `${t.toLocaleLowerCase(lang)}\n${t.toLowerCase()}`.match(/geleceğ[ei]\S*|dijital dönüşüm\S*|yenilikçi çözüm\S*|yeni nesil|fark yarat\S*|bir adım önde|kusursuz deneyim\S*|sınırları zorla\S*|tek platformda her şey|seamless\S*|next-level|unlock\S*|elevate\S*|buluşma noktası|buluştuğu (yer|nokta)|en unutulmaz|unutulmaz (deneyim|anı|lezzet)\S*|yenilikçi teknoloji\S*|zamansız (zarafet|şıklık)\S*|(sektörün|türkiye'nin|türkiye’nin) (lider|öncü)\S*|güvenilir (çözüm )?ortağı\S*|çözüm ortağı\S*|kalitenin adresi|en iyi seçim\S*|timeless elegance|your (best choice|future)|tomorrow['’]s \p{L}+|leader in|solution partner|innovative solutions|memories are made/u);
       if (stock) mould.push(`${sel(el)}: "${stock[0]}"`);
     }
     if (contrast.length > 1) mould.push(...contrast.map((el) => `${sel(el)}: "X değil, Y"`));

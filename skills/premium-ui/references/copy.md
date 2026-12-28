@@ -48,7 +48,9 @@ Rules:
 "geleceği", "dijital dönüşüm", "yenilikçi çözümler", "tek platformda her
 şey", "sınırları zorla", "fark yarat", "bir adım önde", "kusursuz deneyim",
 "güçlü", "akıllı", "yeni nesil", "inovatif", "seamless", "next-level",
-"unlock", "elevate", emoji in headlines, three adjectives in a row.
+"unlock", "elevate", emoji in headlines, three adjectives in a row. Also those found on real
+Turkish trade sites in Dec 2026: "… buluşma noktası", "en unutulmaz …", "sektörün lideri",
+"çözüm ortağınız", "en iyi seçiminiz", "zamansız zarafet".
 
 "X değil, Y" ("Bir yazılım değil, bir ekip arkadaşı") at most once per page: it
 spends half the sentence on what the product isn't. Say Y with its proof.

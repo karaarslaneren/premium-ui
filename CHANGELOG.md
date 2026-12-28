@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **`verify.js` `aiCopyMoulds` genişledi:** gerçek sitelerde görülen kalıp
+  başlıkları da tanır ("buluşma noktası", "en unutulmaz", "çözüm ortağınız").
 - **`probe.mjs` `largerText`: okurun büyük yazı ayarı.** Tarayıcının yazı boyunu
   büyütüp piksel ile yazıldığı için küçük kalan ve kutusunda kesilen yazıları
   listeler. `pieces.css` ve tariflerdeki piksel yazı boyları da `rem` oldu;
