@@ -162,16 +162,17 @@ const tab = async (w, h, media) => {
 };
 
 // Text cut by a clipping box, or taller / wider than the box it is written in.
-const CUT = `(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+const CUT = `(() => { const out = [], own = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.textContent.trim() || e.closest('script, style, noscript, svg, [aria-hidden="true"]') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     range.selectNodeContents(n); const t = range.getBoundingClientRect(); if (t.width < 2 || t.height < 2) continue;
+    let first = true; // the text's own box, not a slider or a cropped picture around it
     for (let p = e, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) { const s = getComputedStyle(p); if (s.display === 'inline' || s.display === 'contents') continue;
       if (s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none' || /auto|scroll/.test(s.overflowX + s.overflowY)) break; // shortened on purpose, or scrollable
       const r = p.getBoundingClientRect(); if (r.width <= 1 || r.height <= 1) break; // screen-reader text
       const clip = /hidden|clip/.test(s.overflowX + s.overflowY), box = clip || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0;
-      if (box && (t.bottom > r.bottom + 3 || t.top < r.top - 3 || t.right > r.right + 3 || t.left < r.left - 3)) { out.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : [...p.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + n.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"' + (clip ? ' is cut' : ' spills out')); break; }
-      if (clip) break; } }
-  return { cut: [...new Set(out)], wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`;
+      if (box && (t.bottom > r.bottom + 3 || t.top < r.top - 3 || t.right > r.right + 3 || t.left < r.left - 3)) { out.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : [...p.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + n.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"' + (clip ? ' is cut' : ' spills out')); if (first && t.right > r.left && t.left < r.right && !p.getAnimations({ subtree: true }).length) own.push(out.at(-1)); break; }
+      first = false; if (clip) break; } }
+  return { cut: [...new Set(out)], own: [...new Set(own)], wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`;
 const spacing = async (w, h) => {
   const b = await open(w, h);
   try {
@@ -179,7 +180,8 @@ const spacing = async (w, h) => {
     await b.run(`(() => { const s = document.createElement('style'); s.textContent = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }'; document.head.append(s); })()`);
     await sleep(500);
     const now = await b.run(CUT);
-    return [...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px`] : [])];
+    const wider = [...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px`] : [])];
+    return { atRest: was.own.slice(0, 12), wider };
   } finally { b.close(); }
 };
 
@@ -328,7 +330,9 @@ const report = { conditions: {}, keyboard: { desktop: res.tab, phone: res.tabPho
 report.overPictures = { desktop: res.pixels, phone: res.pixelsPhone }; // a fail counts like contrast
 report.hoverContrast = { light: res.hover, dark: res.hoverDark };
 report.staysBlank = { desktop: res.blank, phone: res.blankPhone }; // a fail
-report.textSpacing = { desktop: res.space, phone: res.spacePhone };
+const part = (k) => ({ desktop: res.space[k] || res.space, phone: res.spacePhone[k] || res.spacePhone });
+report.textCut = part('atRest'); // no wider spacing needed: letters are missing for everyone
+report.textSpacing = part('wider');
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
 const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res.tab.issues?.includes(i)).slice(0, 20); // not what the normal Tab walk already says
 if (lostForced.error || lostForced.length) report.forcedColors = lostForced;

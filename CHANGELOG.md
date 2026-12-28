@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs` `textCut`: kutusunda sessizce kesilen yazılar.** Araç bunları
+  görüyor ama rapora yazmıyordu. Üç noktayla bilerek kısaltılan yazılar ve
+  kaydırmalı kartlar sorun sayılmaz.
+
 - **`verify.js` web bileşenlerinin içini de denetliyor.** Gölge DOM'daki
   yazı kontrastı, tıklama alanı, odak ve resimler hiç görülmüyordu, rapor da
   bunu söylemiyordu. Kapalı (`closed`) gölge kökler hâlâ okunamaz.
