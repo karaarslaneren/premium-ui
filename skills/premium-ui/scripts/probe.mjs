@@ -273,6 +273,14 @@ const FORCED = `(() => { const label = (e) => e.tagName.toLowerCase() + (e.id ? 
   const t = document.createElement('i'); t.style.cssText = 'position:absolute;color:Canvas'; document.body.append(t); const plate = lum(getComputedStyle(t).color); t.remove();
   const hidden = matchMedia('(forced-colors: active)').matches ? [...document.querySelectorAll('body *')].filter((e) => { const s = getComputedStyle(e); if (s.forcedColorAdjust !== 'auto' || e.closest('svg, script, style, select') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !shown(e)) return false;
     const l = lum(s.color); return (Math.max(l, plate) + .05) / (Math.min(l, plate) + .05) < 3; }).map(label) : [];
+  // Text inside a drawing keeps its own colour in these themes: grey axis labels vanish on black. On a filled shape it may still be fine.
+  if (matchMedia('(forced-colors: active)').matches) { const by = new Map();
+    for (const t of document.querySelectorAll('svg text')) { const s = getComputedStyle(t), v = s.fill.match(/^rgba?\\(/) && t.textContent.trim() && shown(t) && !t.closest('[aria-hidden="true"] [aria-hidden="true"]'); if (!v) continue;
+      const l = lum(s.fill); if ((Math.max(l, plate) + .05) / (Math.min(l, plate) + .05) >= 3) continue;
+      const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, root = t.ownerSVGElement;
+      if ([...root.querySelectorAll('rect, path, circle, ellipse, polygon')].some((h) => { const q = h.getBoundingClientRect(); return getComputedStyle(h).fill !== 'none' && q.left <= x && q.right >= x && q.top <= y && q.bottom >= y; })) continue;
+      by.set(root, [...(by.get(root) || []), t.textContent.trim()]); }
+    for (const [root, texts] of by) hidden.push(label(root.closest('[id]') || root) + ': ' + texts.length + ' texts in the drawing (' + texts.slice(0, 3).join(', ') + ')'); }
   return { same, hidden, spots: spots.map((e) => { const r = e.getBoundingClientRect(), i = Math.max(parseFloat(getComputedStyle(e).borderTopWidth) + 1, Math.min(r.width, r.height) * .15); // inside the edge: a border that stays must not hide an icon that went
     return { id: label(e), x: r.left + scrollX + i, y: r.top + scrollY + i, width: r.width - 2 * i, height: r.height - 2 * i }; }) }; })()`;
 const forced = async () => {

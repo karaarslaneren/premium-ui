@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs` `forcedColors`:** Windows yüksek karşıtlık modunda zemine karışan
+  grafik ve çizim yazılarını da bulur.
 - **Kayıp denetimi düzeltildi (`inventory.js`):** aynı adrese giden bağlantılar,
   düğmeler, sayılar ve tablo hücreleri artık tek tek sayılıyor. Eskiden menü,
   düğme ve tablo silinse de "geçti" diyordu.
