@@ -223,6 +223,7 @@ ulaşabilir:
 | [`motion-engine.md`](skills/premium-ui/references/motion-engine.md) | Kaydırmaya bağlı, koreografili hareket: GSAP + ScrollTrigger, CSS scroll timeline, View Transitions ile sayfa geçişleri, koreografi token'ları, yarıda kesilebilen yay hareketi, ne zaman animasyon yapılmayacağı, takılma teşhisi, hareket bütçesi |
 | [`depth.md`](skills/premium-ui/references/depth.md) | Kaydırmayla derinlik ve parallax: ne zaman anlam taşır, beş denenmiş teknik ve ölçüleri |
 | [`art-direction.md`](skills/premium-ui/references/art-direction.md) | Görsel envanteri, tüm fotoğraflara tek işlem (grade, duotone, grain, marka maskesi), fotoğraf yoksa çekim listesi, gerçek veriden SVG görseller, görsel olarak tipografi |
+| [`drawing.md`](skills/premium-ui/references/drawing.md) | Fotoğraf yokken güçlü görsel: ürünün yapılışından çıkan çizim teknikleri (gravür, yarım ton, teknik çizim, kelimenin resim olması); hazır fonksiyonlar `assets/ink.mjs` |
 | [`copy.md`](skills/premium-ui/references/copy.md) | Tasarımı taşıyan başlıklar: kalıplar, yasak klişeler, sahne metni düzeni; buton, hata ve boş durum metinleri, Türkçe ekler, çeviri kokan kalıplar |
 | [`webgl.md`](skills/premium-ui/references/webgl.md) | İsteğe bağlı 3D katmanı: ne zaman değer, three.js, cihaz kademeleri, yedek |
 | [`redesign.md`](skills/premium-ui/references/redesign.md) | Var olan bir ekranı yeniden tasarlamak: önce bakıp derinliğe karar verme (baştan / rötuş / dokunma), asla değişmeyecekler, önce/sonra envanter karşılaştırması, düzeltme sırası, `verify.js` uyarıları için gerekçeli muafiyet |

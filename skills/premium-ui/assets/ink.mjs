@@ -1,0 +1,114 @@
+// premium-ui ink: drawing blocks for pictures made from the product (references/drawing.md).
+// Pure functions, no dependencies: SVG strings in Node (prerender them) or in the browser. Copy what you need.
+export const rng = (s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);   // same seed = same drawing
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const bump = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+
+// 1. RIBBON: a line whose width carries the tone. pts = [[x, y, width], …]. Below `min` the line stops (tapered ends).
+// Output is a filled outline in integer units (use a viewBox ×10), relative commands: about half the bytes of absolute decimals.
+export function ribbon(pts, min = 0.25, k = 10) {
+  let out = '', run = [];
+  const flush = () => {
+    if (run.length > 2) {
+      const L = [], R = [];
+      run.forEach(([x, y, w], i) => {
+        const a = run[Math.max(0, i - 1)], b = run[Math.min(run.length - 1, i + 1)];
+        const dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, h = (i === 0 || i === run.length - 1 ? 0 : w) / 2;
+        L.push([x - (dy / m) * h, y + (dx / m) * h]); R.unshift([x + (dy / m) * h, y - (dx / m) * h]);
+      });
+      let px = 0, py = 0;
+      [...L, ...R].forEach(([x, y], i) => { const X = Math.round(x * k), Y = Math.round(y * k); if (i && X === px && Y === py) return;
+        out += i ? `${i === 1 ? 'l' : X - px < 0 ? '' : ' '}${X - px}${Y - py < 0 ? '' : ' '}${Y - py}` : `M${X} ${Y}`; px = X; py = Y; });
+      out += 'z';
+    }
+    run = [];
+  };
+  for (const p of pts) p[2] > min ? run.push(p) : flush();
+  flush(); return out;
+}
+
+// 2. ENGRAVED SOLID OF REVOLUTION: rings follow the form, tone sets their width.
+// profile(t) → [radius, height] for t 0…1 (bottom → top); tone(nx, ny, nz, theta, h) → 0…1 = INK amount.
+export function engraveSolid({ cx, cy, profile, tone, rings = 90, steps = 90, tilt = 0.24, pitch, gain = 0.92, min }) {
+  const c = Math.sqrt(1 - tilt * tilt); let d = '';
+  for (let i = 0; i <= rings; i++) {
+    const t = i / rings, [r, h] = profile(t), [r2, h2] = profile(Math.min(1, t + 0.004)), [r1, h1] = profile(Math.max(0, t - 0.004));
+    const dr = r2 - r1, dh = h2 - h1, m = Math.hypot(dr, dh) || 1, out = dh / m, up = -dr / m, p = pitch ?? ((profile(1)[1] - profile(0)[1]) * c) / rings, pts = [];
+    for (let j = 0; j <= steps; j++) { const th = Math.PI * (j / steps), nx = -Math.cos(th) * out, nz = Math.sin(th) * out;
+      pts.push([cx - r * Math.cos(th), cy - h * c + r * Math.sin(th) * tilt, p * gain * clamp(tone(nx, up, nz, th, h))]); }
+    d += ribbon(pts, min ?? p * 0.1);
+  }
+  return d;
+}
+
+// Polished, hammered metal: a sharp highlight strip, a dark band next to it, a rim light. Returns LIGHT 0…1.
+export function metal(nx, ny, nz, th, h, { hammer = 0.16, cell = 17, r = 150 } = {}) {
+  const row = Math.round(h / (cell * 0.86)), a = (th * r) / cell + (row % 2) / 2, dx = a - Math.round(a), dy = h / (cell * 0.86) - row;
+  const u = (Math.atan2(nx, nz) / Math.PI) * 2 + hammer * dx * (1 - 1.6 * dy * dy), v = ny - hammer * 0.9 * dy;
+  return clamp(0.2 + 0.42 * clamp(-u * 0.7 + 0.35) + 0.95 * bump(u, -0.42, 0.13) - 0.3 * bump(u, -0.12, 0.14) + 0.45 * bump(u, 0.8, 0.1) + v * 0.5 - 0.25 * bump(u, 0.45, 0.25));
+}
+
+// 3. HALFTONE PLATE on Canvas 2D: one ink, one screen angle. tone(x, y) → 0…1 in CSS px.
+export function halftone(ctx, { x0 = 0, y0 = 0, x1, y1, cell = 7, angle = 45, tone }) {
+  const a = (angle * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, R = Math.hypot(x1 - x0, y1 - y0) / 2 + cell, n = Math.ceil(R / cell);
+  ctx.beginPath(); let dots = 0;
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+    const x = mx + (i * c - j * s) * cell, y = my + (i * s + j * c) * cell;
+    if (x < x0 - cell || x > x1 + cell || y < y0 - cell || y > y1 + cell) continue;
+    const t = clamp(tone(x, y)); if (t < 0.02) continue;
+    const r = cell * (t < 0.785 ? Math.sqrt(t / Math.PI) : 0.5 + (t - 0.785) * 0.97);        // over 78 % the dots join
+    ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
+    if (++dots % 400 === 0) { ctx.fill(); ctx.beginPath(); }                                   // short paths: one path with 20 000 arcs is many times slower
+  }
+  ctx.fill(); return dots;
+}
+
+// 4. SECTION HATCH: 45° lines clipped to a polygon by geometry (no clipPath, survives export/laser/print).
+export function hatch(poly, gap = 3, deg = 45) {
+  const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), P = poly.map(([x, y]) => [x * c + y * s, -x * s + y * c]);
+  const lo = Math.min(...P.map((p) => p[1])), hi = Math.max(...P.map((p) => p[1])); let d = '';
+  for (let v = Math.ceil(lo / gap) * gap; v < hi; v += gap) { const xs = [];
+    P.forEach(([x1, y1], i) => { const [x2, y2] = P[(i + 1) % P.length]; if (y1 <= v !== y2 <= v) xs.push(x1 + ((v - y1) / (y2 - y1)) * (x2 - x1)); });
+    xs.sort((p, q) => p - q);
+    for (let i = 0; i + 1 < xs.length; i += 2) d += `M${(xs[i] * c - v * s).toFixed(2)} ${(xs[i] * s + v * c).toFixed(2)}L${(xs[i + 1] * c - v * s).toFixed(2)} ${(xs[i + 1] * s + v * c).toFixed(2)}`;
+  }
+  return d;
+}
+
+// 5. DIMENSION (ISO 129): extension lines with a gap, 3:1 filled arrows, text above the line. dir 'h' | 'v'; from/to on the object, at = line position.
+export function dim({ dir = 'h', a, b, from, fromB = from, at, text, fs = 5, cls = '' }) {
+  const s = Math.sign(at - from) || 1, g = fs * 0.25, o = fs * 0.4, A = fs * 0.7, w = A / 6, out = b - a < A * 3.2, m = (a + b) / 2;
+  const P = (u, v) => (dir === 'h' ? `${+u.toFixed(2)} ${+v.toFixed(2)}` : `${+v.toFixed(2)} ${+u.toFixed(2)}`), k = out ? -1 : 1;
+  const arrow = (u, q) => `M${P(u, at)}L${P(u + q * A, at - w)}L${P(u + q * A, at + w)}z`;
+  const tw = text.length * fs * 0.5, tx = out ? b + A * 1.6 + tw / 2 : m;
+  const line = out ? `M${P(a - A * 2, at)}L${P(b + A * 1.6 + tw, at)}` : `M${P(a, at)}L${P(b, at)}`;
+  const t = dir === 'h' ? `x="${tx.toFixed(2)}" y="${(at - fs * 0.32).toFixed(2)}"` : `transform="translate(${(at - fs * 0.32).toFixed(2)} ${tx.toFixed(2)}) rotate(-90)"`;
+  return `<g class="dim ${cls}"><path class="thin" d="M${P(a, from + s * g)}L${P(a, at + s * o)}M${P(b, fromB + s * g)}L${P(b, at + s * o)}${line}"/><path class="fill" d="${arrow(a, k)}${arrow(b, -k)}"/><text ${t} font-size="${fs}" text-anchor="middle">${text}</text></g>`;
+}
+
+// 6. TURKISH CAPITALS LIKE WOOD TYPE (browser only).
+// Set a block of Turkish capitals like wood type: every line fills the measure (width axis first, size second),
+// and the lines sit as close as their real ink allows, so only marks that would collide (Ş Ç Ğ over İ Ö Ü Ğ) push a line down.
+const cv = globalThis.document?.createElement('canvas').getContext('2d');
+export function fitBlock(box, { min = 62, max = 125, gap = 0.05 } = {}) {
+  const lines = [...box.children], W = box.clientWidth, cs = getComputedStyle(box); let prev = null, y = 0;
+  const width = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  const rows = lines.map((el) => {
+    el.style.cssText = 'display:block;width:max-content;position:absolute;left:0;white-space:nowrap;font-size:100px;line-height:1';
+    let lo = min, hi = max; const at = (w) => { el.style.fontStretch = w + '%'; return width(el); };
+    const target = box.dataset.size ? (W / box.dataset.size) * 100 : null;                    // wished size → wished width at 100 px
+    for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; at(mid) < (target ?? W) ? (lo = mid) : (hi = mid); }
+    const fs = (100 * W) / at(+((lo + hi) / 2).toFixed(1)); el.style.fontSize = fs + 'px';
+    return { el, fs, st: el.style.fontStretch };
+  });
+  for (const r of rows) {                                                                    // ink box of every letter, from the live layout
+    cv.font = `${cs.fontWeight} ${r.fs}px ${cs.fontFamily}`; const node = r.el.firstChild, t = node.data; const L = r.el.getBoundingClientRect().left; r.ink = [];
+    r.cap = cv.measureText('H').actualBoundingBoxAscent;
+    for (let i = 0; i < t.length; i++) { const g = document.createRange(); g.setStart(node, i); g.setEnd(node, i + 1); const q = g.getBoundingClientRect(), m = cv.measureText(t[i]); r.ink.push({ x0: q.left - L, x1: q.right - L, up: m.actualBoundingBoxAscent, down: Math.max(0, m.actualBoundingBoxDescent) }); }
+    const m = cv.measureText('H'), base = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent + r.fs) / 2;      // baseline inside a line-height:1 box
+    let b = Math.max(...r.ink.map((k) => k.up));
+    if (prev) { b = 0; for (const p of prev.ink) for (const k of r.ink) if (p.x1 > k.x0 && k.x1 > p.x0) b = Math.max(b, p.down + k.up); b = prev.b + b + gap * r.fs; }
+    r.b = b; r.el.style.top = b - base + 'px'; prev = r; y = b + Math.max(...r.ink.map((k) => k.down));
+  }
+  box.style.height = y + 'px'; return rows.map((r) => [r.el.textContent, r.st, Math.round(r.fs)]);
+}

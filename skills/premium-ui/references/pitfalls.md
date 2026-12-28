@@ -34,6 +34,7 @@ Stack-agnostic ones. Framework-specific pitfalls are at the end of each
 | `position: fixed` bar scrolls with the page | An ancestor has `transform` / `filter`, so it becomes the containing block | Move the bar outside that wrapper |
 | Section shifts sideways, or `scrollWidth` grows with nothing visible | `overflow: hidden` boxes can still be scrolled by focus or script; an absolutely positioned hidden label escapes a horizontal scroller | `overflow: clip` on a separate decoration layer (so it doesn't cut content); `position: relative` on the scroller |
 | Utility classes lose to a plain reset (`a, button { color: inherit }`) | In Tailwind v4 utilities are layered; unlayered CSS wins at any specificity | Put resets in `@layer base` |
+| Slider announced with its value as its name | `<label>Boy <output/><input></label>` labels the first labelable child, the `output` | `for` / `id`, and the `output` outside the label |
 | Drawn SVG line appears in broken pieces | `vector-effect: non-scaling-stroke` measures dashes in screen pixels and defeats `pathLength` | Don't combine it with dash animation |
 | Hover menu never opens with a mouse click | `mouseenter` opens it, then the click toggles it shut | Mouse clicks only open; toggle on keyboard clicks (`event.detail === 0`) |
 | Answer or tab panel jumps in height | Each panel sets its own height | Stack all panels in one grid cell (`grid-area: 1/1`), toggle `visibility` + opacity |

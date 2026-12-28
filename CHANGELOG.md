@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Fotoğrafsız güçlü görseller (`drawing.md` ve `assets/ink.mjs`).** Çizim
+  tekniği ürünün nasıl yapıldığından çıkar: dövme bakır gravürle, meyve
+  sargısı iki renk yarım tonla, torna parçası ölçülü teknik çizimle, bağıra
+  çağıra söylenen kelime kendisiyle çizilir. Fonksiyonlar hazır ve denenmiş.
+
 - **Tasarım yönü önce kompozisyondan çıkar (`direction-finding.md` §2a).** Yedi
   eksen: ekranı ne taşıyor, göz nasıl ilerliyor, yazı ile resim nasıl duruyor…
   Taşıyıcıyı ürünün gerçekleri seçer; her yön neyi bilerek dışarıda

@@ -59,9 +59,9 @@ better than photos):
   real durations. Isometric works for buildings, warehouses and stacks
   (`transform: rotateX(55deg) rotateZ(-45deg)` on a flat SVG, or draw in
   isometric coordinates).
-- **Objects of the product's world** drawn simply in the brand shape: a
-  ticket, a parcel label, a plate, a receipt; one illustration style
-  (stroke weight, corner radius, fill rule) for all of them.
+- **Objects of the product's world,** drawn in a technique that comes from how they
+  are made (engraving, halftone, technical drawing, woven grid): rules and tested
+  functions in `drawing.md`. A simple outline icon of the object is clip-art.
 
 Placeholders that must remain are honest and well-proportioned: the right
 ratio, the grade colour, a small label ("Fotoğraf: depo, 16:9").
@@ -78,6 +78,8 @@ page:
   with scroll or hover (weight 300 → 800 as a word comes into focus).
   Choose a variable face in `type-library.md` and load the axis range
   you use.
+- **The word is the object** (`drawing.md` §3): set and cut so it looks like what it
+  names, with the Turkish marks shaping the layout.
 - **Scale as composition:** a single word at 18–30vw cropped by the
   viewport, or a number set huge with its unit small. Make it a scene's
   idea, not the footer's decoration (`high-end.md`, footer note).

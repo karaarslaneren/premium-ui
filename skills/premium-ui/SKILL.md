@@ -22,6 +22,7 @@ Reference files (read the one the task needs, not all):
 - `references/motion-engine.md` — scroll-linked, choreographed motion: choosing GSAP/ScrollTrigger, Motion (motion.dev), CSS scroll timelines or View Transitions, choreography tokens, master timelines, page transitions, WebGL scenes (one canvas, DOM as content layer, fallbacks), motion budget. Also interruption and springs by object (§10), when not to animate, modern CSS support, jank diagnosis.
 - `references/depth.md` — parallax and scroll-made depth that explains: when it earns its place, speeds from distances, a window onto a still scene, zoom from detail to whole, sheets that hand over, a long passage; tested native code. Read before any parallax or pinned scene.
 - `references/art-direction.md` — image inventory and one treatment for all photos, shot lists when there are none, visuals drawn from real data, type as image.
+- `references/drawing.md` — strong pictures without photographs or 3D: choosing the technique from how the product is made, what separates a drawing from clip-art, engraving, halftone, technical drawing, the word as picture; with `assets/ink.mjs`. Read whenever good photos are missing.
 - `references/copy.md` — headlines and scene text that carry the design; buttons, errors, empty states; Turkish grammar in templates and phrases that sound translated.
 - `references/mobile.md` — designing the phone version: recomposing scenes, svh/dvh, Turkish words at phone width, thumb reach and bottom bars, keyboard, sheets, strips, tables, touch, phone motion; its own level check and test list. Read when planning any page or panel.
 - `references/webgl.md` — the optional 3D tier: when it earns its place, stack, device tiers, fallback.
@@ -41,6 +42,7 @@ Bundled files:
 
 - `assets/proposal-board.html` — the proposal board template (step 0).
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
+- `assets/ink.mjs` — tested drawing functions (engraved solids, halftone plates, hatch, dimension lines, Turkish capitals fitted like wood type) for `drawing.md`.
 - `scripts/verify.js` — the page audit run in step 6 (now with lab performance: LCP, CLS, weight, long frames).
 - `scripts/probe.mjs` — one command for all conditions (Node 22+): `verify.js` at 1440, 375 and 360×640, light, dark (system theme, or the site's own `.dark` / `data-theme` switch) and reduced motion (anything still moving, canvas and JS loops included), a Tab walk, text cut under wider spacing or unreadable on hover, blocks still blank after scrolling past them, what print and Windows contrast themes lose, and which text is missing without JavaScript. Reports only problems, with a first-screen PNG each.
 - `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them). `--contrast` measures text over images, gradients and video on real pixels.
