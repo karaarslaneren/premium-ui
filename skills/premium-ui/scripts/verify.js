@@ -3,7 +3,8 @@
 // expression is the JSON report. Run it after animations have settled, once
 // at 1440×900 and once at 375×812, light and dark.
 //
-// Deterministic checks: horizontal overflow, small hit areas, text contrast
+// Deterministic checks: horizontal overflow, centred content cut at its start
+// (`outOfReach`), small hit areas, text contrast
 // (WCAG AA), infinite animations under reduced motion, non-composited
 // animated properties, images without alt / size, fonts without swap,
 // document basics, performance (LCP, CLS, weight, long frames; lab numbers, warn only).
@@ -145,6 +146,49 @@
     }
     add('horizontalOverflow', document.documentElement.scrollWidth > vw ? 'fail' : 'pass', items,
       `scrollWidth ${document.documentElement.scrollWidth} vs viewport ${vw}`);
+  }
+
+  // 1b. Out of reach: a centred or end-aligned row that is wider (or a column taller) than its box spills past the START
+  // edge too, and nothing scrolls there. The first tab or a dialog's title is gone for everyone. `safe center` fixes it.
+  {
+    const items = [], centred = (v) => /center|end|right/.test(v) && !/safe/.test(v.replace('unsafe', ''));
+    // Where scrolling back stops, in viewport pixels; null when the box cuts on purpose or is moved by a transform.
+    const start = (box, x) => {
+      for (let p = box; p && p !== document.body && p !== document.documentElement; p = parentOf(p)) {
+        const s = getComputedStyle(p), o = x ? s.overflowX : s.overflowY, r = p.getBoundingClientRect();
+        if (/auto|scroll/.test(o)) return x ? r.left + p.clientLeft - p.scrollLeft : r.top + p.clientTop - p.scrollTop;
+        if (/hidden|clip/.test(o) || s.transform !== 'none') return null;
+        if (s.position === 'fixed') return 0;
+      }
+      for (const p of [document.body, document.documentElement]) if (/hidden|clip/.test(getComputedStyle(p)[x ? 'overflowX' : 'overflowY'])) return null;
+      return x ? -scrollX : -scrollY;
+    };
+    for (const box of deep('*')) {
+      const s = getComputedStyle(box), flex = /flex/.test(s.display);
+      if (!(flex || /grid/.test(s.display)) || !visible(box) || box.closest('[aria-hidden=true]') || (flex && /reverse/.test(s.flexDirection))) continue;
+      const row = flex && !/column/.test(s.flexDirection);
+      for (const x of [true, false]) {
+        if (x && s.direction === 'rtl') continue;
+        const main = flex ? row === x : false, content = x ? s.justifyContent : s.alignContent;
+        let from, lost = 0, first = null;
+        for (const el of box.children) {
+          const c = getComputedStyle(el);
+          if (!/static|relative/.test(c.position) || c.transform !== 'none') continue;
+          const self = x && !flex ? c.justifySelf : c.alignSelf, items = x && !flex ? s.justifyItems : s.alignItems;
+          if (!(main ? centred(s.justifyContent) : centred(self === 'auto' ? items : self) || (!flex && centred(content)))) continue;
+          if (!visible(el) || srOnly(el) || !((el.innerText || '').trim() || el.matches('a, button, input, select, textarea') || el.querySelector('input, button, a[href]'))) continue;
+          if (from === undefined) from = start(box, x);
+          if (from === null) break;
+          const range = document.createRange(); range.selectNodeContents(el);
+          let r = range.getBoundingClientRect(); if (!r.width || !r.height) r = el.getBoundingClientRect();
+          const own = box.getBoundingClientRect(), at = x ? r.left : r.top;
+          const gone = Math.min(from, box === document.body ? from : x ? own.left + box.clientLeft : own.top + box.clientTop) - at; // a drawer parked off screen spills nothing
+          if (gone > Math.max(lost, 4)) { lost = gone; first = el; }
+        }
+        if (first) items.push(`${sel(first)}: ${Math.round(lost)}px past the ${x ? 'left' : 'top'} edge, where nothing scrolls: use \`safe center\` / \`safe end\` or an auto margin`);
+      }
+    }
+    add('outOfReach', items.length ? 'fail' : 'pass', items);
   }
 
   // 2. Hit areas: fail under 22px, warn under 24 (the WCAG 2.5.8 minimum). Exempt (as in WCAG 2.5.8): inline links inside running

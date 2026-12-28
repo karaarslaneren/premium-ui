@@ -25,6 +25,11 @@
 
 ### Ayrıntılar
 
+- **Yeni denetim: `verify.js` `outOfReach`.** Ortalanmış bir sekme şeridi telefona
+  sığmayınca ilk sekmeler, kısa ekranda da pencerenin üst kısmı kaydırarak bile
+  ulaşılamayan yerde kalıyordu ve denetim "geçti" diyordu. Artık hata olarak
+  yazılır; çözümü `pitfalls.md`'de (`safe center`). 12 gerçek sitede, iki ekran
+  boyunda yanlış alarm vermedi.
 - **`verify.js` `aiCopyMoulds` genişledi:** gerçek sitelerde görülen kalıp
   başlıkları da tanır ("buluşma noktası", "en unutulmaz", "çözüm ortağınız").
 - **`probe.mjs` `largerText`: okurun büyük yazı ayarı.** Tarayıcının yazı boyunu

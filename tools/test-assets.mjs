@@ -176,6 +176,11 @@ const tests = {
       await b.run('document.forms[0].requestSubmit()'); is('sent as a password', await b.run('sent'), 'password');
     } },
   // Not an asset, but the promise that a redesign loses nothing hangs on it.
+  'verify.js: outOfReach': { page: () => doc(`<nav id="s">${['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'].map((g) => `<a href="#">${g}</a>`).join('')}</nav><div id="o"><div>${'<p>Satır</p>'.repeat(20)}</div></div>`, '', '#s{display:flex;overflow-x:auto}#s a{flex:none;padding:12px 16px}#o{position:fixed;inset:0;display:flex;flex-direction:column;overflow:auto}'),
+    run: async ({ b, is }) => {
+      const found = async (strip, overlay) => { await b.run(`s.style.justifyContent = '${strip}'; o.style.justifyContent = '${overlay}'`); return b.run(`eval(${JSON.stringify(readFileSync(join(root, 'scripts', 'verify.js'), 'utf8'))}).checks.outOfReach.count`); };
+      is('starts at the edge: nothing lost', await found('', ''), 0); is('centred strip loses its first tab', await found('center', ''), 1); is('centred dialog loses its top', await found('', 'center'), 1); is('safe center keeps both', await found('safe center', 'safe center'), 0);
+    } },
   'inventory.js': { page: () => doc('<nav><a href="#">Gönderiler</a><a href="#">Kuryeler</a><a href="/rapor">Rapor</a></nav><h1>Genel</h1><p>Ortalama 1,8 gün</p><button>Yeni gönderi</button><table><tbody><tr><td>RK-2046</td><td>Zeynep</td></tr></tbody></table>'),
     run: async ({ b, is }) => {
       const src = readFileSync(join(root, 'scripts', 'inventory.js'), 'utf8'), before = await b.run(src), html = await b.run('document.body.innerHTML');
