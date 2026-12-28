@@ -260,3 +260,36 @@ text narrow and let the rest use the screen:
 - A caption says what to see ("Doğru hafta ortadaki"), not what it is.
 - Over ~1.500 words: a list of the `h2`s after the lead. End with the one next
   step, not with twelve related cards.
+
+## Contact: where, when, open now
+
+"Açık" typed by hand is wrong every evening. Compute it on the shop's clock (a
+visitor abroad sees the same), with holidays, and redraw every minute:
+
+```js
+const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const place = (d) => { // the shop's clock, not the visitor's
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+};
+function openText(hours, closed = [], now = new Date()) {
+  const { date, time } = place(now);
+  for (let i = 0; i < 8; i++) {
+    const day = new Date(`${date}T12:00:00Z`); day.setUTCDate(day.getUTCDate() + i);
+    const iso = day.toISOString().slice(0, 10), h = hours[day.getUTCDay()];
+    if (!h || closed.includes(iso) || (i === 0 && time >= h[1])) continue;
+    if (i === 0 && time >= h[0]) return `Şu an açık, ${h[1]} kapanış`;
+    return `Şu an kapalı. ${i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : DAYS[day.getUTCDay()]} ${h[0]} açılış`;
+  }
+  return '';
+}
+// openText({ 1: ['09:00', '18:30'], …, 6: ['09:00', '12:30'] }, ['2027-01-01']): keys are weekdays, 0 = Pazar
+```
+
+- Print the hours as a table too: that is what works without JavaScript. Both come
+  from one source (settings), or they will disagree.
+- The address in words people use ("saat kulesinin karşısı") before the postal one,
+  as text that can be copied; the phone as `tel:`.
+- "Yol tarifi al" links to the maps app. An embedded map is heavy and sets cookies:
+  load it on a tap, or draw the block with two landmarks.
+- A form only if someone answers it: say who and by when ("Hafta içi aynı gün").

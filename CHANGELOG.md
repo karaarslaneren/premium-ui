@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **İletişim bölümü tarifi (`recipes.md`).** "Şu an açık" bilgisi iş yerinin
+  saatine göre hesaplanır; kapanış dakikası, tatil ve gece yarısı sonrası üç
+  saat diliminde denendi. Harita ancak dokununca yüklenir.
+
 - **Sekme tarifi (`recipes.md`).** Kapalı sekmedeki yazı Ctrl+F ile ve bir
   cümleye verilen bağlantıyla bulunur, sekme kendiliğinden açılır. Ok tuşları
   çalışır, JavaScript yoksa bütün içerik görünür.
