@@ -5,7 +5,9 @@
 // Without JavaScript the selects are the way to do it: when two rows claim one place, the server lets the changed one win.
 // Events on the list, both bubbling: "reorder:move" while dragging (show the consequence now), "reorder" when it is settled.
 // detail = { ids, id, from, to }. CSS: .tut { touch-action: none; min-width: 44px; min-height: 44px; cursor: grab } .tasinan { position: relative; z-index: 1 }
+const ready = new WeakSet();
 export function reorder(list) {
+  if (ready.has(list)) return; ready.add(list); // React's development mode runs effects twice
   const rows = () => [...list.children], ids = () => rows().map((r) => r.dataset.id), still = matchMedia('(prefers-reduced-motion: reduce)');
   const say = Object.assign(document.createElement('p'), { style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0' }); say.setAttribute('role', 'status'); list.after(say);
   const number = () => rows().forEach((r, i) => { const s = r.querySelector('select'); if (s) s.selectedIndex = i; });

@@ -43,6 +43,10 @@ Check the installed major version first; these APIs change between majors.
 - Hydration: same rule as React — stable first render for count-ups,
   greetings and dates; adjust after mount (`<ClientOnly>` if needed).
 
+The ready-made pieces in `assets/` change the page themselves: start `chart`, `combobox` or
+`reorder` in `onMounted` on a template ref, and read the result from the events. Same limits as in
+`react-next.md` §3 (not tested in Vue).
+
 ## 3. Pitfalls seen in Vue projects
 
 | Symptom | Cause | Fix |

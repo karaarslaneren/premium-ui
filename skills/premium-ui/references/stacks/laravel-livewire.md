@@ -79,6 +79,11 @@ between versions.
   Test responses may lack Livewire's script and `wire:loading` CSS; add both
   or every spinner shows. Dump again after each build (asset hashes change).
 
+- **The ready-made pieces in `assets/`** (`combobox`, `reorder`, `chart`) add their own markup, which
+  a Livewire update would remove: wrap each in `wire:ignore`. The `<select>` keeps its `wire:model`
+  (its `change` event still fires); for `reorder` call `$wire.sirala(e.detail.ids)`. In plain Blade
+  they work as they are. (Not tested in Livewire.)
+
 ## 3. Language (non-English UI)
 
 - `APP_LOCALE` (and `APP_FALLBACK_LOCALE`) in `.env` / `config/app.php`.

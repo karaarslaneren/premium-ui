@@ -63,6 +63,18 @@ with `display=swap` + `preconnect`.
 - **Sliding highlight / shared ring**: `motion`'s `layoutId` does it in one
   line; without it, measure in `useLayoutEffect` and on `ResizeObserver`.
 
+**The ready-made pieces in `assets/`** change the page themselves. Prefer the component library's
+combobox and sortable list. Without one, start the piece from an effect on a `ref` (tested with
+React 18, strict mode, and an update from outside):
+
+```jsx
+useEffect(() => { chart(ref.current, options); const el = ref.current; return () => el.replaceChildren(); }, [options]); // keep options stable (useMemo)
+useEffect(() => { combobox(select.current); }, []); // an uncontrolled <select defaultValue>; listen to its change event
+```
+
+After `reorder`, save the new order in your state from its `reorder` event, or the next render puts
+the old one back. `filter.js` and `upload.js` look for fixed ids: take their logic, not the file.
+
 ## 4. Data and i18n
 
 - Dashboards: fetch in server components / route handlers scoped to the

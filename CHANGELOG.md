@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Hazır parçalar React, Vue ve Livewire'da:** çerçeve rehberlerine nasıl
+  kullanılacağı yazıldı. React'in geliştirme sürümünde iki kez kurulan arama
+  kutusu ve iki basamak atlayan sıralama düzeldi.
 - **Skill açıklaması 1.024 karakterin altına indi** ve yeni konuları anıyor: giriş
   ekranı, randevu, filtre, e-posta, 3D, "yapay zekâ yapmış gibi duruyor".
 - **`tools/test-assets.mjs`:** bütün hazır parçaları gerçek tarayıcıda sınar.

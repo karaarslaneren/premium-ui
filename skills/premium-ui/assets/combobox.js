@@ -3,6 +3,7 @@
 // Style .cb, .cb input, .cb ul, .cb li, [aria-selected=true] (the row the arrows are on), .cb li[data-now] (the chosen one).
 const fold = (t) => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '');
 export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {
+  if (select.nextElementSibling?.matches('.cb')) return select.nextElementSibling.querySelector('input'); // set up already (React's development mode runs effects twice)
   const id = select.id || `cb${Math.random().toString(36).slice(2, 8)}`, box = document.createElement('div'), list = document.createElement('ul');
   const input = Object.assign(document.createElement('input'), { type: 'text', id, autocomplete: 'off', required: select.required, disabled: select.disabled, placeholder: select.dataset.placeholder || '' });
   const say = Object.assign(document.createElement('span'), { className: 'cb-say' }); say.setAttribute('role', 'status');
