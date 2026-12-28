@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Uzun listeler (`craft-baseline.md` §3).** Tarayıcı ekranda olmayan satırları
+  atlar. 1.500 satırlık, işlemcisi yavaşlatılmış örnekte ilk yerleşim yaklaşık
+  500 ms'den 100 ms'nin altına indi. Tablo satırında işe yaramadığı, satırdan taşan
+  menüyü ve odak halkasını kestiği de sınandı; çözümleri yazıldı.
 - **`assets/pieces.css`:** hazır parçaların başlangıç görünümü, projenin kendi
   renkleriyle; koyu tema ve Windows yüksek karşıtlık dahil.
   Filtre kutuları parmakla tutulacak boyda, fotoğraf bırakma alanı belli.

@@ -246,6 +246,21 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   something (çıkış, sepete ekle, dil değiştir, one-time links) with
   `data-no-prefetch`, or better make it a POST. Skip it where the router already
   prefetches (Next.js, Nuxt, `wire:navigate`).
+- **Long lists** (hundreds of cards, orders, comments on one page): let the browser
+  skip what is off screen. With 1,500 rows on a 4× slowed CPU, first style and layout
+  fell from about 500 ms to under 100, a text-size change from 500 to 70; Ctrl+F and `#id`
+  links still work. Chrome 85, Firefox 125, Safari 26; others lay out everything:
+
+  ```css
+  .orders > li { content-visibility: auto; contain-intrinsic-size: auto 130px; } /* a typical row, measured */
+  ```
+
+  - Without the second property unseen rows count as empty: the page was 45,000px tall
+    instead of 179,000 and grew under the scrollbar.
+  - It does nothing on `<tr>`: page the table instead (`panel-patterns.md` §8).
+  - Each item clips what leaves its box. Menus must be `popover` (top layer); an
+    absolute one is cut at the row's edge. Give the item side padding, or the focus ring
+    of its first control loses a side. Look at both in a screenshot.
 - **Motion cost**: `motion-engine.md`; `will-change` only on elements that are
   animating right now.
 - **Scroll-pinned sections on mobile**: fewer vh per step, or a simple
