@@ -38,18 +38,25 @@ tr[data-chosen] { background: color-mix(in oklab, var(--accent) 10%, var(--surfa
 .tut { min-width: 44px; min-height: 44px; font: inherit; color: var(--muted); background: none; border: 0; cursor: grab; touch-action: none; user-select: none; -webkit-touch-callout: none; }
 .tasinan { position: relative; z-index: 1; box-shadow: 0 10px 28px -8px rgb(0 0 0 / .35); } .tasinan .tut { cursor: grabbing; }
 
-/* upload.js */
+/* upload.js: the whole field is the place to drop */
+#up { padding: 20px; border: 1.5px dashed var(--control); border-radius: var(--r, 6px); } #up > label { display: block; margin-bottom: 8px; font-weight: 600; }
+#up input[type=file] { max-width: 100%; min-height: 44px; font: inherit; color: inherit; }
+#up input::file-selector-button { min-height: 44px; margin-inline-end: 12px; padding: 0 16px; font: inherit; font-weight: 600; color: var(--on-accent, #fff); background: var(--accent); border: 0; border-radius: var(--r, 6px); cursor: pointer; }
 #kare { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; padding: 0; list-style: none; }
 #kare li { display: grid; gap: 4px; width: 104px; overflow-wrap: anywhere; } #kare img { width: 104px; height: 104px; object-fit: cover; border-radius: var(--r, 6px); }
-#kare button { min-height: 44px; font: inherit; }
+#kare button { min-height: 44px; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 
-/* filter.js: an option that leaves nothing */
+/* filter.js: .none is an option that leaves nothing */
+#flt { display: grid; gap: 16px; } #flt fieldset { display: flex; flex-wrap: wrap; gap: 0 20px; border: 0; margin: 0; padding: 0; min-width: 0; } #flt legend { padding: 0; font-weight: 600; }
+#flt label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; } #flt input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); }
+#list { list-style: none; margin: 0; padding: 0; } #sum button { min-height: 44px; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 #flt .none { color: var(--muted); } #flt label span { color: var(--muted); font-variant-numeric: tabular-nums; }
 
-:is(.cb input, .takvim button, .sirala, .tut, #kare button):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+:is(.cb input, .takvim button, .sirala, .tut, #kare button, #sum button, #flt input, #up input):focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 .gun:focus-visible { outline-offset: -3px; }
 
 @media (forced-colors: active) {
   .cb li[aria-selected=true], .tasinan, tr[data-chosen] { outline: 2px solid Highlight; outline-offset: -2px; }
   .gun[data-in] { border-block: 2px solid Highlight; } .gun[data-end] { border: 3px solid Highlight; } .gun:disabled { color: GrayText; }
+  #up input::file-selector-button { border: 1px solid ButtonText; }
 }

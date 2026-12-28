@@ -19,7 +19,7 @@ function draw(no = []) {
   kare.querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
   kare.replaceChildren(...files.map((f, i) => {
     const li = document.createElement('li'), img = new Image(), b = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Kaldır' });
-    img.src = URL.createObjectURL(f); img.alt = ''; img.onerror = () => img.replaceWith(f.name); // HEIC has no preview in most browsers
+    img.src = URL.createObjectURL(f); img.alt = ''; img.width = img.height = 104; img.onerror = () => img.replaceWith(f.name); // HEIC has no preview in most browsers
     b.setAttribute('aria-label', `${f.name}, kaldır`);
     b.onclick = () => { files.splice(i, 1); draw(); (kare.querySelectorAll('button')[Math.min(i, files.length - 1)] || inp).focus(); };
     li.append(img, b); return li;

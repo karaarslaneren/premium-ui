@@ -4,6 +4,7 @@
 
 - **`assets/pieces.css`:** hazır parçaların başlangıç görünümü, projenin kendi
   renkleriyle; koyu tema ve Windows yüksek karşıtlık dahil.
+  Filtre kutuları parmakla tutulacak boyda, fotoğraf bırakma alanı belli.
 - **`verify.js` `aiDashSeparators`:** "6 Oca – 9 Oca" gibi aralıklar süs tiresi
   sayılmıyor.
 - **"Kontrastı artır" ayarı (`craft-baseline.md` §2).** Mac ve iPhone'da bu ayarı
