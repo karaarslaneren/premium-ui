@@ -9,6 +9,10 @@ import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui', 'scripts', 'verify.js'), 'utf8'), only = process.argv[2] || '';
 const dark = '<style>section{position:relative;padding:40px}.on{position:absolute;inset:0;background:#112;pointer-events:none}p{position:relative}</style>';
 const options = [1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join('');
+// Four screens of landing page: as a model writes it, or as an owner would.
+const wholePage = (made) => { const heads = made ? ['Ağaçtan şişeye altı saat.', 'Az üretiyoruz, iyi üretiyoruz.', 'Üç yağ, üç ayrı sofra.', 'Hemen başla, ilk adım.'] : ['1.180 litre çıktı bu yıl', 'Elimizde kalanlar', 'Dolapta donar mı?', 'Küçükköy yolu, 09:00 ile 18:00 arası açığız'];
+  const text = made ? 'Elle topluyoruz biz zeytini. Aynı gün sıkıyoruz yağı. Soğuk sıkım yapıyoruz hep.' : 'Erken toplanan zeytinin yağı ilk aylarda acıdır ve genzi yakar, çünkü içindeki polifenol henüz azalmamıştır; mart gibi yumuşar ve salataya o zaman yakışır. Bitti.';
+  return `<style>section{min-height:820px}h1,h2{font-size:40px}</style>${heads.map((h, i) => `<section><h${i ? 2 : 1}>${h}</h${i ? 2 : 1}><p>${text}</p><p>${text}</p>${Array.from({ length: made ? 1 : 5 }, (_, k) => `<a href="${made ? '#' : `/s${i}${k}`}">Bağlantı</a> `).join('')}</section>`).join('')}`; };
 const cases = [
   ['contrast', 'dark text on a tint that lets clicks through', `${dark}<section><div class="on"></div><p style="color:#334">Koyu yazı</p></section>`, '→|1.'],
   ['contrast', 'white text on that tint', `${dark}<section><div class="on"></div><p style="color:#fff">Beyaz yazı</p></section>`, null],
@@ -30,6 +34,13 @@ const cases = [
   ['tableNumbers', 'a column of slip numbers', `<table><thead><tr><th>Ad</th><th>No</th></tr></thead><tbody>${['120', '1.450', '90', '2.300', '15'].map((n) => `<tr><td>Ürün</td><td>${n}</td></tr>`).join('')}</tbody></table>`, null],
   ['tableNumbers', 'plain four digits may be years or codes', `<table><thead><tr><th>Ad</th><th>Model</th></tr></thead><tbody>${[1998, 2004, 2011, 2026].map((n) => `<tr><td>Ürün</td><td>${n}</td></tr>`).join('')}</tbody></table>`, null],
   ['chartNames', 'a name that says nothing', '<svg width="400" height="200" role="img" aria-label="grafik"><text x="9" y="20">1</text><text x="9" y="60">2</text><text x="9" y="90">3</text></svg>', 'svg'],
+  ['contrast', 'pale placeholder', '<style>input::placeholder{color:#bbb;opacity:1}</style><input aria-label="Ad" placeholder="Adınız">', 'placeholder'],
+  ['contrast', 'the ground comes from the table row', '<table><tr style="background:#123"><td style="color:#fff">Seçili</td></tr></table>', null],
+  ['contrast', 'dark text on a dark row', '<table><tr style="background:#123"><td style="color:#234">Seçili</td></tr></table>', 'Seçili'],
+  ['fontMatch', 'a face that prints ₺ as another currency', '<style>@font-face{font-family:"PT Sans";src:local("Arial")}</style><p style="font-family:\'PT Sans\'">₺1.250</p>', 'rouble'],
+  ['fontMatch', 'the same face without a price', '<style>@font-face{font-family:"PT Sans";src:local("Arial")}</style><p style="font-family:\'PT Sans\'">Fiyat sorun</p>', null],
+  ['turkishCaps', 'uppercase on a page that says lang="tr"', '<p style="text-transform:uppercase">iptal edildi ğ</p>', null],
+  ['aiWhole', 'a page with every default', wholePage(true), 'slogan'], ['aiWhole', 'the same length, said by somebody', wholePage(false), null],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);
