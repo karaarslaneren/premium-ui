@@ -16,12 +16,16 @@ const chromePath = () => [process.env.CHROME,
   ...['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge'].map(which),
 ].find((p) => p && existsSync(p));
 
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(1)); // so the exit handlers run
+
 // Start a headless browser with one page at width×height.
 export const browser = async (width, height) => {
   const chrome = chromePath();
   if (!chrome) { console.error('No Chrome/Chromium/Edge found; set CHROME=/path/to/browser'); process.exit(2); }
   const dir = mkdtempSync(join(tmpdir(), 'pui-'));
   const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+  // A script that crashes or calls process.exit() must not leave its browser running for days.
+  const reap = () => { try { proc.kill('SIGKILL'); } catch {} }; process.on('exit', reap); proc.once('exit', () => process.off('exit', reap));
   let target;
   for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { const port = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} }
   if (!target) { proc.kill(); throw new Error('Chrome did not open a debugging port'); }

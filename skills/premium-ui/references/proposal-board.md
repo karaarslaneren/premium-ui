@@ -53,6 +53,7 @@ a slot. Two finished screens beat three sketches.
 | --- | --- |
 | Name + one-line idea | why it fits *this* product (swap test, `direction-finding.md` §5) |
 | Hero, full width | real logo and nav, a benefit headline, one sentence, one or two actions, a real picture or real data. About one viewport tall |
+| Refusal | one line: what the first screen leaves out and what does that job instead (`direction-finding.md` §2a) |
 | Second scene | the next thing the visitor meets, with real records; it proves the look survives past the hero |
 | Panel piece | shell stub, one real number, two real rows, in the same tokens |
 | Signature animation | the one moving thing that shows a product truth; its still frame must be complete |

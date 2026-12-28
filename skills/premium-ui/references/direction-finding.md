@@ -85,6 +85,39 @@ gate, a paper folder), even when taken from the client's logo. Test:
 remove the metaphor. If no information is lost, use it as a small detail
 (divider, progress line) and let the content be the hero.
 
+## 2a. Composition first, skin second
+
+The table above is mostly skin. Two directions with new colours and faces on one
+layout are one direction, so fix the composition before any colour:
+
+| Axis | Positions |
+| --- | --- |
+| Carrier: what holds most of the screen | one object · a place · a set of records · one sentence · an instrument the visitor sets · a time or state |
+| Reading path | down · across rows · along a line · wander · fill in and get an answer |
+| Words on the first screen | ≤ 40 · 41–90 · 90+ |
+| Type and picture | type only · picture only · type inside the picture · type *is* the picture · side by side (the default) |
+| Colour sits on | the field · the objects · one state · nothing |
+| Time or place enters as | today changes the layout · a process · true scale · a map · not at all |
+| Edge | contained · bleeds · cut off and continuing · empty, content held at one edge |
+
+**The facts choose the carrier.** Sort what you know by kind and take two directions
+from two *different* kinds; two metaphors from one kind land in one layout:
+countable things → records · a thing with parts, a before and after → object · a
+duration or a round → time · the question people phone with → instrument · a real
+room → place · a claim only this business can make → sentence. Check: take the fact
+away. If the layout still stands, the fact didn't choose it.
+
+A carpet washer gives three first screens a stranger wouldn't link: the page *is* the
+kilim, half still dusty (object); a neighbourhood × day table where today's column is
+wide (time); one editable sentence that ends in a price and two days (instrument).
+
+**Write the refusal.** One line per direction: what its first screen leaves out (no
+claim, no picture, no nav bar, no price) and what does that job instead. Strong pages
+are remembered by an omission; pages with the full kit look alike.
+
+The axes don't rank ideas: a valid position can still be generic, so the swap test
+(§5) stays.
+
 ## 2b. From a metaphor to tokens
 
 These are the rules behind theme catalogues that work, learnt from studying
@@ -206,9 +239,8 @@ Different in *kind* first, then in look:
 - **One bolder reading of the domain,** from the less obvious half of the
   noun list, if it passes "a metaphor has to carry content" (§2). The
   obvious nouns give the same board every time.
-- Every pair differs on **at least three axes**, one of them *value* or
-  *type character*, and in composition. Palettes swapped on one layout are
-  one direction.
+- Every pair differs in **carrier, reading path and type–picture relation** (§2a),
+  then in value or type character. Side by side is allowed once per board.
 - At least one grows straight from existing assets (logo, brand guide).
 - Name a direction after what makes it this product's ("Teslim Fişi",
   "Rota Haritası"), not a generic style ("Minimal", "Modern").
@@ -259,8 +291,11 @@ kind of direction too: `proposal-board.md` §5.
   different product (a bank, a recipe app). If it still fits, it is generic:
   make it more specific or replace it. A content-led direction passes when
   the first screen couldn't exist without this client's material.
-- **Squint test.** Picture the heroes blurred. If two look alike
-  (same value, same layout block, same accent position), change one.
+- **Compare them.** `node scripts/compare.mjs <A> <B>` measures how much of the first
+  screen holds a different *kind* of thing: under 0.35 is one direction in two skins,
+  over 0.5 is two. Read the phone number too, where directions converge.
+- **Hand test.** Put button, link style, corners, footer line and drawing technique side
+  by side. If three of five match, they share an author, however different the layout.
 
 ## 6. Recommending one
 

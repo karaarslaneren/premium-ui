@@ -46,6 +46,7 @@ Bundled files:
 - `scripts/scenes.mjs` — Node + headless Chrome: real-time scrolled screenshots, one viewport per stop, for pinned/scrubbed pages (snapshot.py's full-page shot can't show them). `--contrast` measures text over images, gradients and video on real pixels.
 - `scripts/story.mjs` — before → after video of a redesign (10 s, 1080², or 1920×1080): verify.js marks the before screen's problems with redlines, a wipe reveals the after screen, the issue count drops (`redesign.md` §6). Needs ffmpeg for the mp4; `story.html` plays without it. `scripts/cdp.mjs` is its shared Chrome/pixel code with scenes.mjs.
 - `scripts/inventory.js` — the keeps check for redesigns: records a page's links, forms, fields, bindings, handlers and test ids before, and lists what the new page lost after (`redesign.md` §3).
+- `scripts/compare.mjs` — two or more directions (URLs or files): are they different compositions or one layout in two skins, at 1440 and 375 (`direction-finding.md` §5). Run it before showing a board.
 - `scripts/study.js` — measures a reference site (scenes, type scale, palette, motion stack, chrome) in the browser; step 2.
 - `scripts/snapshot.py` — when there is no browser tool: headless Chrome screenshots (desktop, mobile) of a local HTML file plus the `verify.js` report.
 - `scripts/learn.py` — the memory: `recall` at the start, `board` / `choice` / `feedback` / `issue` as they happen, `lesson` at the end, `share` (opt-in) to send anonymous lessons to the skill's repo. Stored in `~/.claude/premium-ui/`, outside the plugin.
@@ -81,7 +82,8 @@ answer) as full-size first screens with the project's real logo, pictures and
 numbers, a panel piece and the signature animation running, plus a list of
 concrete, project-specific improvements ("Bu projede önerdiklerim"). Ask the
 user to pick a direction and which improvements to include, then continue.
-Find the directions with `references/direction-finding.md`, then follow
+Find the directions with `references/direction-finding.md` (composition before
+colour, §2a), then follow
 `references/proposal-board.md`; its §0 says when to skip the board and §5 what
 to do when one is rejected. Vague words ("kurumsal", "premium", "sade") are
 decoded first, with `direction-finding.md` §1b.

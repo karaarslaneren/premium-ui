@@ -2,6 +2,14 @@
 
 ## Yayımlanmamış
 
+- **Tasarım yönü önce kompozisyondan çıkar (`direction-finding.md` §2a).** Yedi
+  eksen: ekranı ne taşıyor, göz nasıl ilerliyor, yazı ile resim nasıl duruyor…
+  Taşıyıcıyı ürünün gerçekleri seçer; her yön neyi bilerek dışarıda
+  bıraktığını yazar. Aynı işletmeye birbirine benzemeyen üç ekranla denendi.
+- **Yeni `scripts/compare.mjs`.** İki yön gerçekten farklı mı, yoksa aynı
+  yerleşimin iki rengi mi, ölçer.
+- **`cdp.mjs`:** script yarıda kalınca arkada açık Chrome kalmıyor.
+
 - **Yeni rehber: `depth.md` (kaydırmayla derinlik, parallax).** Parallax ancak
   hız farkı bir şey anlatıyorsa yapılır. Beş denenmiş teknik: uzaklığa göre
   hız, duran sahneye açılan pencere, ayrıntıdan bütüne açılma, üst üste
