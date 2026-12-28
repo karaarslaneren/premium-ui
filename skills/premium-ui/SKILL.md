@@ -33,7 +33,8 @@ depth asks for. Open the rest when a step names it.
 **Motion and depth**
 - `references/motion-engine.md` — choosing the engine, choreography tokens, scroll timelines, page transitions, budget.
 - `references/motion-catalog.md` — single techniques with drop-in code.
-- `references/interaction.md` — what a page does when touched. Before a signature moment or any drag.
+- `references/interaction.md` — what a page does when touched. Before a signature moment or any drag. Also a page
+  whose first screen is today's answer (§6).
 - `references/depth.md` — before any parallax or pinned scene. `references/webgl.md` — the optional 3D tier.
 
 **Panels, components, phone**

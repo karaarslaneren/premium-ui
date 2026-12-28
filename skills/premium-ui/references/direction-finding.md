@@ -98,7 +98,7 @@ layout are one direction, so fix the composition before any colour:
 | Words on the first screen | ≤ 40 · 41–90 · 90+ |
 | Type and picture | type only · picture only · type inside the picture · type *is* the picture · side by side (the default) |
 | Colour sits on | the field · the objects · one state · nothing |
-| Time or place enters as | today changes the layout · a process · true scale · a map · not at all |
+| Time or place enters as | today changes the layout (`interaction.md` §6) · a process · true scale · a map · not at all |
 | Edge | contained · bleeds · cut off and continuing · empty, content held at one edge |
 
 **The facts choose the carrier.** Sort what you know by kind and take two directions

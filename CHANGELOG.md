@@ -25,6 +25,9 @@
 
 ### Ayrıntılar
 
+- **Yeni tasarım yönü: bugünü bilen sayfa (`interaction.md` §6).** İlk ekran o
+  günün cevabı olur: kalan ekmek, ilk boş gün, mevsimdeki ürün. Ruh hâlini
+  değil cevabı değiştirir; saati değiştirerek sınama kodu da var.
 - **Yeni hazır parça: hızlı geçiş (`assets/palette.js`).** Panelde Ctrl K ile
   sayfa, kayıt ya da işlem bulma; Türkçe harfsiz yazım, sözcük sırası serbest,
   son açılanlar üstte.

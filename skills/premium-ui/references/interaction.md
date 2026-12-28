@@ -81,3 +81,30 @@ addEventListener('pagereveal', (e) => { const u = globalThis.navigation?.activat
 - `navigator.vibrate(8)` once, on touch, only where letting go changes meaning (a threshold). Chrome
   on Android only, so never the only signal.
 - Sound is off by default, starts after an action, has a visible switch.
+
+## 6. A page that knows today
+
+For a business whose answer changes with the day (kitchen, workshop queue, boat trips, nursery,
+clinic), the first screen can *be* today's answer: what is open, ready, in season, next. A visitor
+who comes back finds another page. It needs no motion and no picture.
+
+| It may change | From |
+| --- | --- |
+| the headline fact: "Bugün 14 ekmek kaldı", "İlk boş gün 19 Ocak" | the stock, the calendar, the queue |
+| which section comes first: in the evening tomorrow's menu, in frost the closed road | the clock in the shop's time zone, the owner's switch |
+| light and colour of a drawing that shows a real place | computed sunrise and sunset there |
+
+- **It changes an answer, not the mood.** "Günaydın" and a dark theme at night are decoration. So is
+  a countdown. "3 kişi şu an bakıyor" is a lie unless it is counted.
+- Say how fresh it is ("08:40'ta sayıldı") and what happens when nobody updates it: after a set time
+  the page falls back to the sentence that is always true ("Ekmek 07:00'de çıkar").
+- Build every state from one function, `state(now, data)`, and draw each as a still: open, closed,
+  sold out, holiday, no data. The dullest one is seen most.
+- The server renders it, so it is there without JavaScript; cache it no longer than the answer lasts.
+- Check it at the edges: closing minute, midnight, 31 December, a visitor in another time zone.
+
+```js
+// Before the page's own scripts, in a test: the page believes it is this moment, and time goes on.
+const at = new Date('2026-12-31T23:59:30+03:00').getTime(), start = Date.now(), Real = Date;
+window.Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(Real.now() - start + at); } static now() { return Real.now() - start + at; } };
+```
