@@ -230,7 +230,8 @@ at a time, inputs near its top.
   included, and restart a story loop from frame 0 on entry.
 - The headline and LCP image never start at `opacity: 0`: Chromium skips
   invisible elements for LCP and slow phones show an empty screen.
-- Drop cursor effects, parallax, smooth-scroll libraries, animated blur; one
+- Drop cursor effects, decorative drift, smooth-scroll libraries, animated blur
+  (depth that explains stays: `depth.md`, with its px floor); one
   loop on screen at most. Keep the signature moment and press feedback. Travel 12–24 px, not 40–80.
 - ScrollTrigger already ignores address-bar resizes on touch-only devices
   (`ignoreMobileResize`). Don't undo it with your own `resize` → `refresh()`;

@@ -178,18 +178,17 @@ it; `verify.js` `nativeScroll` warns on the virtual kind.
 
 ## 5. CSS scroll-driven animations (no library)
 
-For progress bars, parallax and "reveal while crossing the viewport":
+For progress bars and "reveal while crossing the viewport" (parallax, stacks,
+zoom-through and long passages: `depth.md`):
 
 ```css
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-    .parallax { animation: drift linear both; animation-timeline: view(); }
     .read-progress { transform-origin: left; animation: grow linear both; animation-timeline: scroll(root); }
   }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
-@keyframes drift { from { transform: translateY(-8%); } to { transform: translateY(8%); } }
 @keyframes grow { from { transform: scaleX(0); } }
 ```
 

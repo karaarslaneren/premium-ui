@@ -2,6 +2,12 @@
 
 ## Yayımlanmamış
 
+- **Yeni rehber: `depth.md` (kaydırmayla derinlik, parallax).** Parallax ancak
+  hız farkı bir şey anlatıyorsa yapılır. Beş denenmiş teknik: uzaklığa göre
+  hız, duran sahneye açılan pencere, ayrıntıdan bütüne açılma, üst üste
+  dizilen katmanlar, uzun bir yerin içinden geçme. Eski tek satırlık parallax
+  örneği kaldırıldı.
+
 - **Fotoğraf galerisi tarifi (`recipes.md`).** Ok tuşları, parmakla kaydırma
   ve `Esc` çalışır; önce küçük dosya görünür, büyüğü arkadan gelir. JavaScript
   yoksa bağlantı büyük fotoğrafı açar.
