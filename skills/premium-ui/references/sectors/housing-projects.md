@@ -34,6 +34,10 @@ it, and may I see their last building? The default page answers with a slogan an
 - **The building is the menu.** A front or section where every flat is a cell: free, reserved, sold,
   its size, floor and price. Pointing at one opens its plan. It is `drawing.md` and `interaction.md` §2
   with real data, and nobody else has that building.
+  Tried with 28 flats: lit windows are sold, dark ones free with the price above, a type filter fades
+  the rest, and the headline counts ("28 dairenin 12 tanesi boş"). On a phone the chosen flat's card
+  comes above the building, so the answer isn't under the thumb. Each flat is a button with its whole
+  sentence as the name ("Daire 26, 7. kat, 2+1, boş").
 - **The plan at human scale:** furniture people own, door widths, the sun at the visitor's chosen hour
   (`webgl.md` §1 names that scene), the pram through the hall.
 - **The site as it is today:** one photo a month from the same spot, dated, with what was done and

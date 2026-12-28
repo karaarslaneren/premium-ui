@@ -17,7 +17,9 @@ a missing bold fallback shows up thin. Needs fonttools and brotli.
 Downloads the family's CSS from fonts.googleapis.com, reads every font file's
 character map (needs `fonttools` and `brotli`), and prints one line per family:
 OK, MISSING <chars>, UNMARKED <chars>, or NOT FOUND. UNMARKED means the letter
-exists but is drawn without its mark (Golos Text's ğ looks like g). Without fonttools it falls back to checking
+exists but is drawn without its mark (Golos Text's ğ looks like g). The lira sign is
+reported beside it and doesn't fail a face: "no ₺" (nearly half the faces: prices borrow
+it from another font), or "₺ drawn as ₽" / "as ₤". Without fonttools it falls back to checking
 that a latin-ext subset exists, which is weaker: some fonts ship latin-ext but
 still lack İ.
 """
@@ -87,7 +89,7 @@ def check(family, chars, TTFont):
         ok = "latin-ext" in css
         return f"{family}: {'latin-ext present' if ok else 'NO latin-ext'}", ok
     strokes, cps = {}, set()
-    wanted = set(chars) | {BARE[c] for c in chars if c in BARE}
+    wanted = set(chars) | {BARE[c] for c in chars if c in BARE} | set("₺₽₤£")
     try:
         for font_url in sorted({m[1] for m in FACE.finditer(css) if covers(m[2], wanted)}):
             font = TTFont(io.BytesIO(get(font_url)))
@@ -101,7 +103,13 @@ def check(family, chars, TTFont):
     missing = "".join(c for c in chars if ord(c) not in cps)
     flat = "".join(c for c in chars if c in BARE and strokes.get(c) and strokes[c] == strokes.get(BARE[c]))
     problems = [f"{k} {v}" for k, v in (("MISSING", missing), ("UNMARKED", flat)) if v]
-    return f"{family}: {', '.join(problems) or 'OK'}", not problems
+    note = ""
+    if "₺" not in chars and ord("₺") not in cps:
+        note = " (no ₺)"
+    elif strokes.get("₺"):  # the same outline as another currency, or known by eye (type-library.md)
+        twin = next((c for c in "₽₤£" if strokes.get(c) == strokes["₺"]), {"PT Sans": "₽", "Schibsted Grotesk": "₤"}.get(family))
+        note = f" (₺ drawn as {twin})" if twin else ""
+    return f"{family}: {', '.join(problems) or 'OK'}{note}", not problems
 
 
 # Average advance of SAMPLE in em, regular and bold, measured from the system files.

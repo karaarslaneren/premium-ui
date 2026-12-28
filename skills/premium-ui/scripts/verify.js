@@ -420,8 +420,11 @@
       const key = `${cs.fontWeight}|${style}`;
       if (!u.combos.has(key)) u.combos.set(key, el);
       for (const ch of t) if (ch.charCodeAt(0) > 127 && /\p{L}/u.test(ch)) u.chars.add(ch);
+      if (t.includes('₺')) u.lira ??= el;
     }
     const items = [];
+    // These draw another currency where ₺ should be: a price in roubles.
+    for (const [fam, u] of used) if (u.lira && /^(PT Sans|PT Serif|Schibsted Grotesk)\b/i.test(fam)) items.push(`"${fam}" draws ₺ as ${/^PT/i.test(fam) ? '₽ (rouble)' : '₤'}: ${sel(u.lira)}. Take ₺ from another face or write TL (type-library.md)`);
     const wr = (f) => { const [a, b] = String(f.weight).split(' ').map((n) => parseFloat(n) || 400); return [a, b ?? a]; };
     for (const [fam, u] of used) {
       const faces = declared.get(fam.toLowerCase());
