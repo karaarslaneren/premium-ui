@@ -44,8 +44,10 @@ Check the installed major version first; these APIs change between majors.
   greetings and dates; adjust after mount (`<ClientOnly>` if needed).
 
 The ready-made pieces in `assets/` change the page themselves: start `chart`, `combobox` or
-`reorder` in `onMounted` on a template ref, and read the result from the events. Same limits as in
-`react-next.md` §3 (not tested in Vue).
+`reorder` in `onMounted` on a template ref, and read the result from the events (tested with Vue 3.5):
+`@change` on the `<select>`, and `items.value = [...e.detail.ids]` for `reorder`. Redraw the chart in
+a `watch`. When you set the select's value yourself, fire `change` on it so the field follows.
+`filter.js` and `upload.js` look for fixed ids: take their logic, not the file.
 
 ## 3. Pitfalls seen in Vue projects
 

@@ -21,6 +21,7 @@ const tests = {
       await key('Enter'); is('Enter picks', await now(), 'Şırnak|2');
       await b.run('document.getElementById("il").select()'); await type('IZM'); await key('Escape'); is('Escape goes back', await now(), 'Şırnak|2');
       await b.run('document.getElementById("il").select()'); await type('izmir'); await key('Tab'); is('an exact name counts on leaving', await now(), 'İzmir|3');
+      await b.run('(() => { const s = document.querySelector("select"); s.value = "1"; s.dispatchEvent(new Event("change", { bubbles: true })); })()'); is('follows a value set from outside', await now(), 'Balıkesir|1');
     } },
   'reorder.js': { page: () => doc(`<ol data-reorder>${[0, 1, 2, 3].map((i) => `<li data-id="${i}"><button type="button" class="tut" hidden aria-label="Satır ${i}">⠿</button><select aria-label="Sıra ${i}"><option>1<option>2<option>3<option>4</select></li>`).join('')}</ol>`, asset('reorder.js'), 'ol{list-style:none;padding:0;margin:0}li{height:60px}.tut{width:44px;height:44px;touch-action:none}'),
     run: async ({ b, key, mouse, is }) => {
@@ -29,6 +30,7 @@ const tests = {
       await drag(125); is('order changes while the row is held', await order(), '1203'); await key('Escape'); is('Escape restores', await order(), '0123'); await mouse('mouseReleased', 38, 165);
       await drag(125); await mouse('mouseReleased', 38, 165); is('drop keeps', await order(), '1203');
       await b.run('document.querySelector(".tut").focus()'); await key('ArrowDown'); is('arrow key moves', await order(), '2103'); is('focus stays on the row', await b.run('document.activeElement.closest("li")?.dataset.id'), '1');
+      await b.run('document.querySelector("ol").append(document.querySelector("li"))'); await sleep(50); is('numbers follow a change from outside', await b.run('[...document.querySelectorAll("li select")].map((s) => s.value).join("")'), '1234');
     } },
   'filter.js': { page: () => doc(`<form id="flt"><fieldset>${['masa', 'sandalye'].map((v) => `<label><input type="checkbox" name="tur" value="${v}"> ${v} <span></span></label>`).join('')}</fieldset><fieldset>${['mese', 'ceviz'].map((v) => `<label><input type="checkbox" name="agac" value="${v}"> ${v} <span></span></label>`).join('')}</fieldset><button>Uygula</button></form><p id="sum" role="status"></p><ul id="list"><li data-tur="masa" data-agac="mese">1</li><li data-tur="sandalye" data-agac="mese">2</li><li data-tur="sandalye" data-agac="ceviz">3</li></ul>`, asset('filter.js')),
     run: async ({ b, is }) => {

@@ -48,6 +48,7 @@ export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {
   });
   // Leaving: an exact name counts, an emptied field clears, half a word goes back to what was chosen.
   input.addEventListener('blur', () => { const q = fold(input.value.trim()); if (!q) take(null); else { const hit = options.find(({ key }) => key === q); if (hit) take(hit); else { input.value = chosen(); close(); } } });
+  select.addEventListener('change', () => { if (list.hidden) input.value = chosen(); }); // value set from outside: fire change on the select
   list.addEventListener('mousedown', (e) => e.preventDefault()); // keeps focus in the field
   list.addEventListener('click', (e) => { const i = [...list.children].indexOf(e.target.closest('[role=option]')); if (i > -1) take(rows[i]); });
   select.form?.addEventListener('reset', () => setTimeout(() => { input.value = chosen(); close(); }));

@@ -51,5 +51,6 @@ export function reorder(list) {
   });
   list.addEventListener('change', (e) => { const row = e.target.matches('select') && e.target.closest('li'); if (!row) return; const from = rows().indexOf(row); place(row, e.target.selectedIndex); e.target.focus(); done(row, from); });
   list.querySelectorAll('.tut').forEach((h) => { h.hidden = false; }); number();
+  new MutationObserver(() => { if (!g) number(); }).observe(list, { childList: true }); // rows changed from outside (a framework, an undo)
 }
 document.querySelectorAll('[data-reorder]').forEach(reorder);
