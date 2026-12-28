@@ -1039,6 +1039,18 @@
       ]) for (const m of text.match(re) || []) stiff.push(`"${m.trim().slice(0, 48)}": ${why}`);
     }
     add('turkishCopy', stiff.length ? 'warn' : 'pass', uniq(stiff), 'phrases that sound translated; legal text may keep them');
+    // The ending after a number follows its last spoken word: 14'te, 10:40'ta, 13:20'de. A template that prints one ending for all gets most of them wrong.
+    const endings = [];
+    if (turkish) {
+      const ones = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], tens = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+      const spoken = (n) => (n === 0 ? 'sıfır' : n % 10 ? ones[n % 10] : n % 100 ? tens[(n % 100) / 10] : n % 1000 ? 'yüz' : n % 1e6 ? 'bin' : n % 1e9 ? 'milyon' : 'milyar');
+      for (const m of (document.body.innerText || '').matchAll(/(?<![\p{L}\d.,:/-])(\d{1,2}[:.]\d{2}|\d{1,3}(?:\.\d{3})+|\d+)['’]([dt][ae]n?|y?[ae])(?![\p{L}])/gu)) {
+        const t = m[1].match(/^(\d{1,2})[:.](\d{2})$/), w = spoken(t ? +t[2] || +t[1] : +m[1].replace(/\./g, '')), v = [...w].filter((c) => 'aeıioöuü'.includes(c)).at(-1), o = 'aıou'.includes(v) ? 'a' : 'e';
+        const want = /^[dt]/.test(m[2]) ? ('çfhkpsşt'.includes(w.at(-1)) ? 't' : 'd') + o + (m[2].endsWith('n') ? 'n' : '') : (v === w.at(-1) ? 'y' : '') + o;
+        if (m[2] !== want) endings.push(`${m[0]} → ${m[1]}'${want}`);
+      }
+    }
+    add('turkishEndings', endings.length ? 'warn' : 'pass', uniq(endings), 'the ending after a number follows how it is read (copy.md §7 has a function for computed numbers)');
 
     // position: fixed inside a transformed (or filtered, contained) ancestor scrolls with the page.
     const stuck = [];

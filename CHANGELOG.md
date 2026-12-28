@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **Yeni denetim: `verify.js` `turkishEndings`.** "10:40'da", "3'de", "40'dan" gibi
+  yanlış ekleri bulur ve doğrusunu yazar.
 - **Sayıya göre doğru Türkçe ek (`copy.md` §7):** `ek('10:40', 'de')` → "10:40'ta",
   `ek(1250, 'e')` → "1250'ye".
 - **Çok seçenekli ve ölçüye göre yapılan ürünler (`high-end.md`).** Her özellik
