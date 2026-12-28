@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: bulunamayan sayfa ve hata sayfaları (`recipes.md`).** Dev bir
+  "404" yerine adrese bakıp en yakın gerçek sayfaları önerir; taşınan, biten
+  ürün, bakım ve sunucu hatası için ayrı davranış.
 - **`story.mjs`:** önce/sonra videosu, sayfanın bütünündeki yapay zekâ izlerini
   (`aiWhole`) de sayıyor ve başlıkta işaretliyor.
 - **Yeni tarif: çok dilli site (`recipes.md`, `scripts/stretch.js`).** Bayraksız

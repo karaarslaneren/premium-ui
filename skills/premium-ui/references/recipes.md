@@ -6,7 +6,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 `--ring`, `--ease`).
 
 Read only the section you need, the file is long:
-`awk '/^## Sign in/{p=1;print;next} /^## /{p=0} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Before and after · Photo gallery with a viewer.
+`awk '/^## Sign in/{p=1;print;next} /^## /{p=0} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Filtered list (shop, catalogue, listings) · Photo upload · Toast with undo · Sign in · Consent bar (çerez) · Chat window · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -446,6 +446,39 @@ function openText(hours, closed = [], now = new Date()) {
 - "Yol tarifi al" links to the maps app. An embedded map is heavy and sets cookies:
   load it on a tap, or draw the block with two landmarks.
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").
+
+## Page not found, and other dead ends
+
+People arrive from an old link, a printed code or a typo. The page has one job: get them to
+what they wanted. No giant "404", no joke, no astronaut.
+
+- **Say what happened to *this* address,** using what the server knows: moved → redirect (301), don't
+  show a page at all; sold out or ended → its own page stays, with the date and what replaced it;
+  unknown → "Bu adreste sayfa yok" and the nearest real pages.
+- Guess from the address: split it into words, search the site's own titles, show up to three. An
+  empty guess shows the two or three pages people open most, not the whole menu again.
+- The search field holds the guessed words, ready to correct. The phone number is there too.
+- Keep the site's header and the right status (404, 410 for gone for good, 503 with `Retry-After` for
+  maintenance): a "not found" page sent as 200 stays in search results.
+- **Server error (500):** a static file without database, scripts or web fonts, or it fails with the
+  site. Say whose fault it is, and whether to try again: "Bizde bir hata var, siparişiniz alınmadı.
+  Beş dakika sonra yeniden deneyin ya da 0232 000 00 00."
+- Maintenance: until when, and what still works (phone, WhatsApp).
+
+```js
+// Nearest pages for a dead address. pages = [{ url, title }], from the sitemap or the database.
+const words = (t) => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '').split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+const near = (a, o) => a === o || (o.length > 3 && a.startsWith(o)) || (Math.min(a.length, o.length) > 4 && a.slice(0, 5) === o.slice(0, 5)); // Turkish endings differ, stems don't
+export function nearest(path, pages, max = 3) {
+  try { path = decodeURIComponent(path); } catch {} // a broken % must not break the error page
+  const asked = words(path);
+  return pages.map((p) => { const own = new Set([...words(p.title), ...words(p.url)]);
+    return [asked.filter((a) => [...own].some((o) => near(a, o))).length / Math.max(1, asked.length), p]; })
+    .filter(([s]) => s > 0).sort((x, y) => y[0] - x[0]).slice(0, max).map(([, p]) => p);
+}
+```
+
+- Check: a mistyped, an old and a nonsense address; `curl -I` shows 404, not 200.
 
 ## Before and after
 
