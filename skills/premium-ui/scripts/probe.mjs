@@ -11,7 +11,7 @@
 //    The reduced run also compares pixels down the page (first 8 screens): whatever still moves
 //    is `movesReduced`, however it is driven (canvas, requestAnimationFrame, GSAP, video, GIF).
 // 2. Tab walk at 1440 and 375: controls without a visible focus change, focus on
-//    something invisible or covered, focus that jumps back up, focus that gets stuck.
+//    something invisible or covered, focus that jumps back up, focus that gets stuck; then back with Shift+Tab (sticky headers).
 // 3. Wider text spacing (WCAG 1.4.12: a reader's own style, dyslexia tools) at 1440 and 375:
 //    text that gets cut or spills out of its box, and pages that start to scroll sideways.
 // 4. Hover at 1440, light and dark: text that only becomes unreadable under the pointer.
@@ -145,21 +145,25 @@ const tab = async (w, h, media) => {
       window.__rest = new Map(); document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]').forEach((e) => { const at = []; for (let p = e, i = 0; p && i < 4; p = p.parentElement, i++) at.push([p, __look(p)]);
         // The ring may be drawn on ::before/::after, on a child or on the label beside it.
         for (const w of ['::before', '::after']) at.push([e, __look(e, w), w]); for (const p of [...[...e.querySelectorAll('*')].slice(0, 8), e.nextElementSibling]) if (p) at.push([p, __look(p)]);
-        __rest.set(e, at); }); })()`);
+        __rest.set(e, at); });
+      window.__cover = (e) => { const r = e.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1), top = document.elementFromPoint(x, y);
+        return !!top && !e.contains(top) && !top.contains(e) && ![...(e.labels || [])].some((l) => l.contains(top)) && !e.parentElement?.contains(top); };
+      window.__id = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' "' + (e.getAttribute('aria-label') || e.innerText || e.labels?.[0]?.innerText || e.name || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'; })()`);
+    const press = async (back, ms) => {
+      for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: back ? 8 : 0 });
+      await sleep(ms);
+      await b.run('new Promise((ok) => { let y = scrollY, still = 0, n = 0; const t = setInterval(() => { still = scrollY === y ? still + 1 : 0; y = scrollY; if (still > 1 || ++n > 40) { clearInterval(t); ok(1); } }, 40); })'); // smooth scrolling
+    };
     const steps = [], issues = new Set();
     let stuck = 0;
     for (let i = 0; i < 60; i++) {
-      for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
-      await sleep(i < 3 ? 260 : 120); // skip links and rings may fade in
-      await b.run('new Promise((ok) => { let y = scrollY, still = 0, n = 0; const t = setInterval(() => { still = scrollY === y ? still + 1 : 0; y = scrollY; if (still > 1 || ++n > 40) { clearInterval(t); ok(1); } }, 40); })'); // smooth scrolling
+      await press(false, i < 3 ? 260 : 120); // skip links and rings may fade in
       const s = await b.run(`(() => { const e = document.activeElement; if (!e || e === document.body) return null;
-        const r = e.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1), top = document.elementFromPoint(x, y);
-        window.__n ??= new Map(); if (!__n.has(e)) __n.set(e, __n.size);
-        const label = (e.getAttribute('aria-label') || e.innerText || e.labels?.[0]?.innerText || e.name || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
-        return { n: __n.get(e), id: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' "' + label + '"',
+        const r = e.getBoundingClientRect(); window.__n ??= new Map(); if (!__n.has(e)) __n.set(e, __n.size);
+        return { n: __n.get(e), id: __id(e),
           changed: !__rest.has(e) || __rest.get(e).some(([p, was, w]) => __look(p, w) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
           hidden: r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true }) || (+getComputedStyle(e).opacity < .1 && !/^(radio|checkbox|range|file)$/.test(e.type || '')),
-          off: r.bottom < 0 || r.top > innerHeight, covered: !!top && !e.contains(top) && !top.contains(e) && ![...(e.labels || [])].some((l) => l.contains(top)) && !e.parentElement?.contains(top),
+          off: r.bottom < 0 || r.top > innerHeight, covered: __cover(e),
           y: r.top + scrollY, x: r.left, fixed: !!(function f(p) { return p && p !== document.body && (/fixed|sticky/.test(getComputedStyle(p).position) || f(p.parentElement)); })(e) }; })()`);
       if (!s) break; // left the page: done
       const last = steps.at(-1);
@@ -173,6 +177,15 @@ const tab = async (w, h, media) => {
       if (last && !s.fixed && !last.fixed && s.y < last.y - h * 0.6 && Math.abs(s.x - last.x) < w * 0.25) issues.add(`${s.id}: focus jumps back up ${Math.round(last.y - s.y)}px after ${last.id}`);
       steps.push(s);
     }
+    // Back up with Shift+Tab: the browser counts a control under a sticky header as on screen and doesn't scroll to it.
+    const under = new Set();
+    if (!stuck) for (let i = 0; i < steps.length; i++) {
+      await press(true, 40);
+      const id = await b.run(`(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight && __cover(e) ? __id(e) : ''; })()`);
+      if (id === null && i) break;
+      if (id && !issues.has(`${id}: covered by another layer while focused`)) under.add(id);
+    }
+    if (under.size) issues.add(`${[...under].slice(0, 3).join(', ')}${under.size > 3 ? ` and ${under.size - 3} more` : ''}: covered by another layer when reached with Shift+Tab (scroll-margin, craft-baseline.md §2)`);
     return { stops: steps.length, issues: [...issues] };
   } finally { b.close(); }
 };

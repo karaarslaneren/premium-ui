@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs`: Shift+Tab ile geri dönüş de deneniyor.** Yukarı çıkarken
+  odaklanan bağlantı yapışkan üst çubuğun altında kalabiliyordu ve yalnızca
+  ileri gidildiği için görülmüyordu. `craft-baseline.md` §2: sabit alt çubuk
+  varsa sayfa sonuna onun boyu kadar boşluk.
 - **Hazır parçalar React, Vue ve Livewire'da:** çerçeve rehberlerine nasıl
   kullanılacağı yazıldı. React'in geliştirme sürümünde iki kez kurulan arama
   kutusu ve iki basamak atlayan sıralama düzeldi.

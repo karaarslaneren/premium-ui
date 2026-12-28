@@ -139,7 +139,10 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   :target, :focus { scroll-margin-block: calc(var(--header) + 16px); }          /* sticky bars must not cover it */
   ```
   A parent with `overflow: hidden` clips the ring: use a negative offset
-  there. Tab through the page once per section.
+  there. Tab through each section, then back with Shift+Tab: the browser counts
+  a link under a sticky header as on screen and doesn't scroll to it. At the
+  page's end there is nothing left to scroll, so a fixed bottom bar also needs
+  `padding-bottom` of its height on `body`.
 - **Forced colors** (Windows contrast themes): every background becomes the
   page colour; shadows and gradients go. `probe.mjs` `forcedColors` lists what is lost.
   - Edges of cards, menus, fields, switches and their thumbs: a transparent
