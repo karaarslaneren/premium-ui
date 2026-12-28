@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Transactional e-mail skeleton. Rules: references/recipes.md, "E-mail the site sends".
+     Tables and inline styles on purpose: some mail apps drop the style block, one still lays out like Word.
+     Replace every value; colours come from the direction's tokens, as plain hex. -->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Siparişiniz yarın yola çıkıyor</title>
+<style>
+  /* Only improvements live here: the mail must read well without this block. */
+  @media (prefers-color-scheme: dark) {
+    .bg { background: #14181d !important; }
+    .ink { color: #eef1f4 !important; }
+    .dim { color: #aab3bd !important; }
+    .line { border-color: #38414b !important; }
+    .btn { background: #eef1f4 !important; }
+    .btn a { color: #14181d !important; }
+  }
+</style>
+</head>
+<body class="bg" style="margin:0;padding:0;background:#ffffff">
+<!-- The grey line in the inbox: say what the subject doesn't. -->
+<div style="display:none;max-height:0;overflow:hidden">2 ürün, ₺1.249,90. Kargo takip numarası yarın akşam gelir.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#ffffff">
+<tr><td align="center" style="padding:32px 20px">
+  <!--[if mso]><table role="presentation" width="560"><tr><td><![endif]-->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;text-align:left;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;font-size:16px;line-height:24px;color:#1a1f24" class="ink">
+    <tr><td style="font-weight:700;padding-bottom:28px">Çarşı Kırtasiye</td></tr>
+    <tr><td><h1 style="margin:0 0 12px;font-size:28px;line-height:34px">Siparişiniz yarın yola çıkıyor</h1></td></tr>
+    <tr><td style="padding-bottom:24px">Bugün 14:00'ten sonra verdiğiniz için yarın sabah paketliyoruz, çünkü kargo günde bir kez geliyor. Salı ya da çarşamba elinizde olur.</td></tr>
+    <tr><td style="padding-bottom:28px">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+        <td class="btn" bgcolor="#1a1f24" style="background:#1a1f24;border-radius:4px"><a href="https://example.com/siparis/4821" style="display:inline-block;padding:13px 22px;color:#ffffff;font-weight:700;text-decoration:none">Siparişi gör</a></td>
+      </tr></table>
+    </td></tr>
+    <tr><td>
+      <table width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:16px;line-height:24px">
+        <tr><th align="left" class="line" style="font-weight:400;padding:10px 12px 10px 0;border-top:1px solid #d5dae0">Kareli defter, A5, 3 adet</th><td align="right" class="line" style="padding:10px 0;border-top:1px solid #d5dae0;white-space:nowrap">₺449,70</td></tr>
+        <tr><th align="left" class="line" style="font-weight:400;padding:10px 12px 10px 0;border-top:1px solid #d5dae0">Dolma kalem, ince uç</th><td align="right" class="line" style="padding:10px 0;border-top:1px solid #d5dae0;white-space:nowrap">₺800,20</td></tr>
+        <tr><th align="left" class="line" style="padding:10px 12px 10px 0;border-top:1px solid #d5dae0">Toplam, KDV dahil</th><td align="right" class="line" style="font-weight:700;padding:10px 0;border-top:1px solid #d5dae0;white-space:nowrap">₺1.249,90</td></tr>
+      </table>
+    </td></tr>
+    <tr><td class="dim" style="padding-top:28px;font-size:14px;line-height:21px;color:#59636e">Adres yanlışsa bu e-postayı yanıtlayın; yarın 09:00'a kadar değiştirebiliriz.<br>Sipariş no 4821, 28 Aralık 2026<br>Çarşı Kırtasiye, Örnek Sokak 4, İzmir</td></tr>
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

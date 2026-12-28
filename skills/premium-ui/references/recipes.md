@@ -334,6 +334,25 @@ never a wall in front of the page.
 - Say who answers ("Asistan", a name) and how to reach a person. An unsent message
   stays in place with "Tekrar dene".
 
+## E-mail the site sends
+
+Order, appointment, password link: often the only design a customer sees twice. Start from
+`assets/email.html` (one column, inline styles, light and dark).
+
+- **The subject is the news:** "Siparişiniz yarın yola çıkıyor", not "Sipariş #4821 hakkında". The
+  hidden first line adds what the subject lacks (amount, day), or the inbox shows menu text.
+- One message, one button, and the button says where it goes. The facts are text, never inside an
+  image: many people see the mail with pictures off.
+- Real sender name, and an address that can be answered. "no-reply" throws away the customer
+  who has just noticed a wrong address.
+- System fonts, 16 px, 560 px wide. Skip web fonts, background pictures, flex and grid.
+- Mail apps recolour in dark mode on their own: no logo with black text on a transparent ground,
+  no colour that carries meaning alone.
+- Security mails (code, new sign-in): the code in the text and large, how long it lasts, and
+  "Siz istemediyseniz bir şey yapmanız gerekmez" only when that is true.
+- Send a plain-text version too, and keep the HTML under ~100 KB (Gmail cuts the rest off).
+- Check: delete the `<style>` block and all images; it must still read well at 375 px.
+
 ## Reading page (article, guide, news)
 
 One 720 px column for everything is readable and looks like every blog. Keep the

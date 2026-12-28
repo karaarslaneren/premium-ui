@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: sitenin gönderdiği e-postalar (`recipes.md`,
+  `assets/email.html`).** Sipariş, randevu, şifre e-postaları için sade iskelet,
+  açık ve koyu; konu satırı, resimsiz okunma ve yanıtlanabilir adres kuralları.
 - **Yeni tarif: fotoğraf yükleme (`recipes.md`, `assets/upload.js`).** Seçme,
   sürükleyip bırakma, yapıştırma, önizleme, kaldırma; form normal gönderilir.
   Reddedilen dosya nedeniyle birlikte söylenir.
