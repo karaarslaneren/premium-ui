@@ -52,6 +52,7 @@ Bundled files:
 - `assets/component-board.html` — the component board template: variants × states, light and dark (component scope).
 - `assets/stage.js`, `assets/stage-boot.js` — tested three.js harness for one still-life scene: soft shadows, sleeps when settled, sheds load, shoots its own fallback image. For `webgl.md` §2.
 - `assets/combobox.js` — tested type-to-find list on top of a native `<select>` (`component-craft.md`, "Choosing the control").
+- `assets/chart.js` — a line or bar chart without a library: round axis, gaps, unfinished period, direct labels, table view, arrow keys (`panel-patterns.md` §7).
 - `assets/reorder.js` — tested reordering of a list by drag, arrow keys or a "Sıra" select, for `interaction.md` §3.
 - `assets/filter.js`, `assets/upload.js` — tested behaviour for the filtered list and the photo upload in `recipes.md`.
 - `assets/before-after.html` — tested before/after slider for `recipes.md`.

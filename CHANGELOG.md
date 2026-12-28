@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni hazır parça: grafik (`assets/chart.js`).** Kütüphanesiz çizgi ve çubuk
+  grafik: yuvarlak eksen, eksik günde boşluk, bitmeyen gün ayrı, geçen dönemle
+  karşılaştırma, tablo görünümü, ok tuşlarıyla okuma.
 - **Yeni hazır parça: sıralama (`assets/reorder.js`).** Satırlar sürükleyerek,
   ok tuşlarıyla ya da sıra numarası seçerek taşınır; sonuç daha bırakmadan
   hesaplanabilir, `Esc` eski sırayı geri getirir.

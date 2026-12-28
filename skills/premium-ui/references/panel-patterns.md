@@ -132,7 +132,8 @@ a bank and a gym could both use it, keep looking.
 
 Title the chart with the answer ("İadeler 3 haftadır artıyor"). If a sentence
 or sorted table answers it, skip the chart. One main chart per screen, 240–360px
-tall; a sparkline only in rows where comparing shapes helps.
+tall; a sparkline only in rows where comparing shapes helps. No chart library in the
+project: `assets/chart.js` draws the line and the bar chart by the rules below.
 
 | Question | Form |
 | --- | --- |
@@ -157,7 +158,7 @@ tall; a sparkline only in rows where comparing shapes helps.
 - **Colour:** a series keeps its colour on every screen; status colours only
   for status; marks ≥ 3:1. Up isn't good: more returns is up *and* bad. Label
   lines directly; a legend only when labels collide.
-- **Partial data:** dash or hatch the unfinished period and leave it out of the
+- **Partial data:** hatch the unfinished bar, show an unfinished day on a line as an open dot, and leave it out of the
   change, or every morning looks like a collapse. Missing readings are gaps,
   not zeros. Under ~4 points, show the numbers.
 - **Accessible:** a `<figure>` with the takeaway in text and a "Tablo olarak
