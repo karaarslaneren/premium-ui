@@ -129,6 +129,35 @@ page became 963 in a test):
 }
 ```
 
+## Filtered list (shop, catalogue, listings)
+
+Every option says how many it would leave, and an empty result says which choice to drop. The
+form is a plain GET: without JavaScript the server filters and the button submits.
+
+```html
+<form id="flt" action="/urunler">
+  <fieldset><legend>Tür</legend>
+    <label><input type="checkbox" name="tur" value="masa"> Masa <span></span></label>
+    …</fieldset>
+  <fieldset><legend>Ağaç</legend> … name="agac" … </fieldset>
+  <button>Uygula</button>
+</form>
+<p id="sum" role="status"></p>
+<ul id="list"><li data-tur="masa" data-agac="mese"><a href="/urun/1">Altı kişilik masa</a></li> … </ul>
+```
+
+The behaviour is `assets/filter.js` (counts, URL, Back, empty result). "Or" inside a group, "and"
+between groups; each option's number respects the other groups' choices.
+
+- An option that leaves nothing is dimmed (`.none`), not removed or disabled: options that vanish
+  make people doubt what they saw. `[hidden] { display: none !important }`, or a grid beats it.
+- No animation on the list: people click three filters in a row. Keep the list's top where it is.
+- Phone: the form in a bottom sheet (`mobile.md`); its button counts live: "14 ürünü göster".
+- Thousands of items: the same behaviour from the server, with the counts from there too.
+- Order the groups by what decides a purchase here (size, then wood, then price), not A to Z.
+- Check: Back undoes one filter; the link opened elsewhere shows the same list; the numbers
+  of the ticked options in a group add up to the list.
+
 ## Toast with undo
 
 `toast('Sipariş #4821 arşivlendi', { action: 'Geri al', onAction: restore })`.

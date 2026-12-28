@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: filtrelenen liste (`recipes.md`, `assets/filter.js`).** Dükkân
+  ve katalog için: her seçeneğin yanında kaç ürün kalacağı, bağlantıda saklanan
+  seçimler, boş sonuçta hangi seçimin kaldırılacağını söyleyen düğme.
 - **Yeni tarif: giriş ekranı (`recipes.md`).** Şifre yöneticisiyle çalışan tek
   sütun form, şifreyi göster/gizle, yanlış şifre ve kilitlenme, oturum bitince
   aynı sayfaya dönüş, tek alanlı doğrulama kodu.
