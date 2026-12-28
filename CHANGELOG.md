@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Yazı tipi gelince sayfa kaymasın (`check-fonts.py --fallback`).** Arial ya
+  da Times New Roman'ı seçilen yazı tipinin genişliğine ve satır yüksekliğine
+  ayarlayan `@font-face` kodunu yazar. Dört yazı tipinde toplam kayma 1.342
+  pikselden 225'e indi. Ağırlık, Türkçe metinle ölçülür.
+
 - **`probe.mjs`: kaydırınca boş kalan bölümler (`staysBlank`).** Giriş
   animasyonu hiç çalışmayan ya da gizleyen kuralı baskın çıkan bölümler
   sayfada boşluk bırakıyordu ve gözle aranıyordu. Artık masaüstü ve telefonda

@@ -262,9 +262,13 @@ browser:
    (shadcn, Flux, Vuetify) is pointed at the same tokens; otherwise its
    dialogs and menus keep the library's default face (stack files §1).
 5. **Fallback stack.** End every token with a close fallback and a
-   generic: `'Inter', ui-sans-serif, system-ui, sans-serif`. With
-   `next/font` (`adjustFontFallback`) or a `size-adjust` fallback
-   `@font-face`, the swap doesn't shift the layout.
+   generic, and scale that fallback to the web font so the text doesn't jump
+   when it arrives. `next/font` does it (`adjustFontFallback`); elsewhere
+   `python3 scripts/check-fonts.py --fallback "Unbounded:wght@700"` (add
+   `--serif` for a serif) prints the `@font-face` and the stack. Over 24
+   paragraphs in four faces the jump fell from 1.342 px to 225; wide and narrow
+   faces gain most. Android has no Arial: there the old jump stays, so also
+   `<link rel="preload">` the headline's file.
 6. **Count.** One family, or two (UI + display), plus a mono at most. A
    fourth face is almost always an accident (a library default, a
    copied snippet).

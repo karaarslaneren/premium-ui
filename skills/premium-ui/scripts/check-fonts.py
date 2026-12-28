@@ -3,6 +3,11 @@
 
 Usage:
     python3 check-fonts.py "Family One" "Family Two" [--chars "ğĞşŞıİçÇöÖüÜ"]
+    python3 check-fonts.py --fallback "Family One:wght@600" [--serif]
+
+--fallback prints an @font-face that makes Arial (Times New Roman with --serif)
+take the same room as the web font, so the text doesn't jump when it arrives.
+Pass the weight the text uses: bold runs wider. Needs fonttools and brotli.
 
 Downloads the family's CSS from fonts.googleapis.com, reads every font file's
 character map (needs `fonttools` and `brotli`), and prints one line per family:
@@ -93,6 +98,44 @@ def check(family, chars, TTFont):
     return f"{family}: {', '.join(problems) or 'OK'}", not problems
 
 
+# Average advance of SAMPLE in em, regular and bold, measured from the system files.
+SAMPLE = ("Siparişin nerede? Artık sen de biliyorsun. Kargo kodu 15 dakikada müşterinde, "
+          "ödeme ve iade tek ekranda. Çağrı bırak, şubeye uğramadan öğren.")
+SYSTEM = {"Arial": (0.4597, 0.4911), "Times New Roman": (0.4138, 0.4447)}
+
+
+def fallback(spec, TTFont):
+    """An @font-face whose local face is scaled to the web font's width and line box."""
+    family, _, axis = spec.partition(":")
+    weight = int((re.search(r"wght@(\d+)", axis) or [0, 400])[1])
+    css = get(f"https://fonts.googleapis.com/css2?family={urllib.parse.quote_plus(family)}:wght@{weight}").decode()
+    adv, head = {}, None
+    for m in FACE.finditer(css):
+        if not covers(m[2], SAMPLE):
+            continue
+        font = TTFont(io.BytesIO(get(m[1])))
+        if "fvar" in font:  # Google serves the whole axis: read the widths at this weight
+            from fontTools.varLib.instancer import instantiateVariableFont
+            font = instantiateVariableFont(font, {a.axisTag: weight if a.axisTag == "wght" else a.defaultValue for a in font["fvar"].axes})
+        cmap, upm = font.getBestCmap(), font["head"].unitsPerEm
+        adv.update({c: font["hmtx"][cmap[ord(c)]][0] / upm for c in set(SAMPLE) if ord(c) in cmap and c not in adv})
+        hhea, os2 = font["hhea"], font["OS/2"]
+        typo = os2.fsSelection & 128  # USE_TYPO_METRICS
+        head = [v / upm for v in ((os2.sTypoAscender, -os2.sTypoDescender, os2.sTypoLineGap) if typo else (hhea.ascent, -hhea.descent, hhea.lineGap))]
+    serif = "--serif" in sys.argv  # Google's CSS doesn't say
+    local = "Times New Roman" if serif else "Arial"
+    scale = sum(adv[c] for c in SAMPLE) / len(SAMPLE) / SYSTEM[local][weight >= 600]
+    names = f'local("{local} Bold"), local("{local.replace(" ", "")}-BoldMT")' if weight >= 600 else f'local("{local}"), local("{local.replace(" ", "")}MT")'
+    if serif and weight >= 600:
+        names = 'local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT")'
+    elif serif:
+        names = 'local("Times New Roman"), local("TimesNewRomanPSMT")'
+    a, d, g = (f"{v / scale * 100:.1f}%" for v in head)
+    return (f'@font-face {{ font-family: "{family} Fallback"; font-weight: {weight}; src: {names};\n'
+            f"  size-adjust: {scale * 100:.1f}%; ascent-override: {a}; descent-override: {d}; line-gap-override: {g}; }}\n"
+            f'/* font-family: "{family}", "{family} Fallback", {"serif" if serif else "sans-serif"}; */')
+
+
 def main(argv):
     chars = DEFAULT_CHARS
     if "--chars" in argv:
@@ -107,6 +150,17 @@ def main(argv):
     except ImportError:
         TTFont = None
         print("fonttools not installed: falling back to the latin-ext subset check")
+
+    if "--fallback" in argv:
+        if TTFont is None:
+            return 2
+        for spec in (a for a in argv if not a.startswith("--")):
+            try:
+                print(fallback(spec, TTFont))
+            except urllib.error.HTTPError:
+                print(f"{spec}: NOT FOUND (family name, or a weight it doesn't have)")
+                return 1
+        return 0
 
     with ThreadPoolExecutor(8) as pool:
         results = list(pool.map(lambda f: check(f, chars, TTFont), argv))
