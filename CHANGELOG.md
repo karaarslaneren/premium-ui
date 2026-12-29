@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **İşin başında fotoğraf istenir (`SKILL.md` adım 1).** Dört site sınamasının
+  dördünde en zayıf yan fotoğrafsızlıktı. Skill ilk mesajda telefonla çekilebilecek
+  üç fotoğraf ve iki soru istiyor, cevabı beklemeden işe başlıyor.
 - **Boş tarih alanı (`component-craft.md`):** Safari boş alanda bugünü gri yazıyor,
   seçilmiş sanılıyor. Artık "Gün seçin" yazdıran kod var. Ay alanı (`month`)
   Safari'de düz yazı kutusu; yerine iki seçim kutusu öneriliyor.

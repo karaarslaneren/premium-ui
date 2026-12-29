@@ -141,6 +141,18 @@ counts or "live" claims** — and that includes offers hidden in button copy:
 "Ücretsiz başla", "14 gün ücretsiz dene", "kredi kartı gerekmez", "%20
 indirim" only if the config or the user says so. Read them from config/DB, or leave them out.
 
+**A public page without photos? Ask in the first message, then go on without waiting.** In four of
+four test builds the missing photo was the weakest point, and nothing done later replaced it. Ask
+for things a phone can do today, named for this trade:
+
+> Beklemeden başlıyorum. Şunları gönderirseniz sayfa sizin olur: 1) iş yaparken elleriniz, yakından;
+> 2) dükkânın içi, sabah ışığında; 3) telefonu açan kişi. WhatsApp'tan "belge" olarak yollayın,
+> küçülmesin. Bir de: müşteri telefonda en çok ne soruyor, bu yıl ne ters gitti?
+
+Give each its place from the start, so a photo drops in without a new layout; until then drawings
+(`drawing.md`), never stock. Nobody there to answer: put the same list first in the report, and leave
+out what only the owner can know instead of filling it.
+
 Multiply the brief's numbers once: 15 returns × 3 hours is 45 hours of work, which two
 people can't do in a day. Such a gap changes the design; name it and state your assumption.
 
