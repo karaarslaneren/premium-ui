@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: hangi beden? (`recipes.md`).** İki ölçüden bedeni ve nedenini söyler;
+  iki yer farklı çıkarsa geniş olana göre, hiçbiri uymuyorsa ödemeden önce.
 - **Yeniden çizilen listede klavye yerini kaybetmez (`component-craft.md`).** Artıya
   basınca odak sayfa başına dönüyordu; `redraw` onu ve yazı imlecini yerinde tutar.
 - **Tariflerden çizilen on iki sayfa denetlendi.** Hata çıkmadı; ikisinde telefonda

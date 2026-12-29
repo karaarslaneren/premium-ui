@@ -401,6 +401,36 @@ function fits(p, m, serial) {
 - Say where the number is on the thing itself, with a drawing. Never strike through the word
   "Uymaz": it reads as "uyar".
 
+## Which size? (clothes, shoes, rings, work wear)
+
+The most common reason a parcel comes back. A size table behind a link leaves the work to the reader; two fields answer.
+
+```js
+// sizes, small to large: [{ name: 'S', gogus: [88, 92], bel: [72, 76] }], body measures in cm; you: { gogus: 94, bel: 75 }, any of them may be missing
+function sizeFor(you, sizes, { loose = false } = {}) {
+  const asked = Object.keys(you).filter((k) => you[k] > 0 && sizes[0][k]); if (!asked.length) return null;
+  const at = asked.map((k) => { const v = you[k]; let i = sizes.findIndex((s) => v <= s[k][1]); // the first one it goes into
+    if (i < 0) return { k, i: sizes.length, state: 'over' }; if (v < sizes[0][k][0]) return { k, i: 0, state: 'under' };
+    return { k, i, state: v < sizes[i][k][0] ? 'between' : 'in' }; });
+  const most = at.reduce((a, b) => (b.i > a.i ? b : a)); // the widest place decides: it can be taken in, never let out
+  if (most.state === 'over') return { size: null, why: most.k, others: [] };
+  const i = Math.min(most.i + (loose ? 1 : 0), sizes.length - 1), others = at.filter((x) => x.i < most.i).map((x) => ({ k: x.k, size: sizes[x.i].name }));
+  return { size: sizes[i].name, why: most.k, state: most.state, tighter: most.state === 'between' ? sizes[most.i - 1].name : null, others };
+}
+```
+
+- **The answer in words, with its reason:** "M size uyar." Two places disagree: "L alın: beliniz L, göğsünüz M; göğsü biraz bol
+  durur." `between`: "M dar, L bol durur", and which one the shop would take. `under` / nothing fits: said plainly, before they pay.
+- **The drawing shows what is measured.** Body measures on a body, with the tape where it lies; never on the shirt. The
+  table says which of the two it holds, "vücut ölçüsü" or "ürün ölçüsü": mixing them up is four sizes wrong.
+- No tape at home is normal. Offer the second way: a shirt that fits, laid flat, measured from armpit to armpit and doubled
+  (that is the product's measure, compare it with the product's table). Shoes: the foot on paper against a wall, in the evening.
+- Height and weight alone don't give a size; don't sell a guess as a measurement.
+- What others kept is worth more than the table, once it is counted: "M alan 11 kişiden 9'u bedeninde kaldı, 2'si büyüttü"
+  (from the returns, "Sending something back"). Never invented.
+- The table stays open below with the row marked; the numbers typed are remembered for the next product on this phone.
+- The size chosen here is chosen in the basket too. If it is sold out: say so here, with the waiting list.
+
 ## How much do I need? (paint, tiles, parquet, fabric)
 
 The question asked most across the counter, and the reason people phone instead of buying. The page takes the measures
