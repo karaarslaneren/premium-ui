@@ -25,7 +25,7 @@ is a report: fold it into another one or cut it. Then pick the overview's shape:
 | Where did money or stock go? | **Ledger**: dated rows, running balance, totals that reconcile | nobody reconciles |
 | What happens when, who is free? | **Schedule**: time axis, resources as lanes, "now" line | duration has no meaning |
 | Will what I promised hold? | **Commitments as lanes** (§8b): each promise's chain up to its deadline | promises never depend on each other |
-| Where is it? | **Map + list**, selection synced | place doesn't change the decision |
+| Where is it? | **Map + list** (§8f), selection synced | place doesn't change the decision |
 | How far along is each? | **Pipeline**: stages with counts and age in stage | no fixed stages |
 | Are we on track? | **One hero metric**: figure, target, its drivers | nobody can move the number |
 | Is each new price right? | **Rule + preview** (§8d) | one price changes |
@@ -351,6 +351,40 @@ The arithmetic, in whole kuruş: `assets/price-change.js`.
   dokunma" (default) or "Rafta yoklar, sıfırla".
 
 The arithmetic: `assets/count.js`.
+
+## 8f. Map + list
+
+The list decides, the map says where. The list is ordered by urgency and does every job alone; the
+pin carries the row's number, so the eye goes across without a click.
+
+- **Pins never cover each other.** Drop one per record and the late job sits under two calm ones.
+  Merge by the pin's *box*, not by distance: "×12" is wider than "3". A merged pin changes shape and
+  takes the worst state inside it.
+
+```js
+// pts in screen px, sorted: the selected one, then the late ones. Run again after every zoom and resize.
+function groupPins(pts, w = 44, h = 32) { // the widest pin's size + a gap
+  const out = [];
+  for (const p of pts) {
+    const g = out.find((g) => Math.abs(g.x - p.x) < w && Math.abs(g.y - p.y) < h);
+    if (g) g.of.push(p); else out.push({ x: p.x, y: p.y, of: [p] });
+  }
+  return out;
+}
+```
+
+- **Selected is a ring, not another fill,** or choosing a late job hides that it is late. What it would
+  cover joins it ("18 +1").
+- **What left the frame is said:** "6 iş haritanın dışında (1 geç) · Hepsini göster". Without it a
+  zoomed map looks like a finished day.
+- Row click: centre the map only when the pin is outside or at the edge. Pin click: scroll the
+  row into view (`block: 'nearest'`). A group zooms in; same address never comes apart, so there
+  each click takes the next one in it.
+- Pins stay out of the Tab order (`tabindex="-1"`) since the rows do the same. Zoom has
+  buttons, 44px.
+- Phone: map on top, 40svh, sticky; rows get `scroll-margin-top` of that height. Where the page scrolls past
+  a map, one finger must scroll the page: `cooperativeGestures: true` (MapLibre), `gestureHandling: 'cooperative'` (Google).
+- Check: pins plus "dışında" equals the list's count at every zoom.
 
 ## 9. Finding things
 

@@ -35,6 +35,10 @@
 
 ### Ayrıntılar
 
+- **Yeni panel kalıbı: harita ve liste (`panel-patterns.md` §8f).** İğneler birbirini
+  örtmez, birleşen iğne içindeki en acil işi gösterir, seçim "geç" rengini silmez,
+  harita dışında kalan iş sayıyla yazılır. 24 işlik kurgusal bir panelde denendi;
+  gerçek harita kütüphanesiyle ve gerçek telefonda henüz denenmedi.
 - **Kaydırdıkça ilerleyen anlatım (`motion-catalog.md`)** artık taslak değil,
   çalışan kod; sahnenin sonunda boş ekran çıkmıyor. Chrome'da ve Safari'nin
   motorunda sınandı.

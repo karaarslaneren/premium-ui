@@ -18,7 +18,7 @@ SETS = {
                 'the answer changes with the day or hour: interaction 6 · booking, contact: recipes Booking Contact WhatsApp "After sending", component-craft "Form flow" · '
                 "call or buy bar: mobile 4 · other pieces: recipes · before showing: human-look 2, visual-critique 1 2, high-end \"Level check\", mobile \"Level check\""),
     "panel": (["panel-patterns 1 2 3 4 6", "panel-shapes 1", "direction-finding 1 2a", "copy 6 7", "mobile 1"],
-              "tables: panel-patterns 8 · schedule: 8b · charts: 7 · finding: 9 · settings: 11 · live data and undo: 12 · phone: mobile 4 5 6 · before showing: panel-patterns 15 \"Level check\""),
+              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · finding: 9 · settings: 11 · live data and undo: 12 · phone: mobile 4 5 6 · before showing: panel-patterns 15 \"Level check\""),
     "redesign": (["redesign 1 2 3 3b 4"], "a rebuild also needs the set of its kind: landing, panel or shop"),
 }
 SETS["shop"] = (SETS["landing"][0] + ['recipes "Filtered list" "Does it fit"'], SETS["landing"][1] + ' · product page: high-end "Lessons" (Shops), mobile 4 · checkout: component-craft "Form flow" · after the order: recipes "After sending"')

@@ -1,6 +1,7 @@
 // Cases of tools/test-assets.mjs that came from a hostile review (Dec 2026): namesakes, resets, right to left, Turkish ids, two recipes on one page.
 import { readFileSync } from 'node:fs';
 const craft = readFileSync(new URL('../skills/premium-ui/references/component-craft.md', import.meta.url), 'utf8');
+const pins = readFileSync(new URL('../skills/premium-ui/references/panel-patterns.md', import.meta.url), 'utf8').match(/function groupPins[\s\S]*?\n}/)[0];
 export default ({ doc, asset, recipe, sleep }) => {
 const opt = (...a) => a.map(([v, t, x = '']) => `<option value="${v}" ${x}>${t}</option>`).join('');
 const px = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'/%3E";
@@ -80,4 +81,14 @@ return {
   run: async ({ b, is }) => { await b.run('toast("Silindi", { action: "Geri al", onAction() {}, ms: 100 }); document.querySelector(".toast button").focus(); document.querySelector(".toast").dispatchEvent(new PointerEvent("pointerenter")); document.querySelector(".toast").dispatchEvent(new PointerEvent("pointerleave"))'); await sleep(1900); is('stays while its button has focus', await b.run('document.querySelectorAll(".toast").length'), 1); } },
 'recipe tabs: rtl and in a form': { page: () => doc(`<form onsubmit="window.sent=1;return false" dir="rtl">${recipe('Tabs').html.replace('</button></div>', '</button><button type="button" role="tab" id="t-son" aria-controls="son">Son</button></div><section role="tabpanel" id="son">x</section>')}</form>`),
   run: async ({ b, key, is }) => { await b.run('document.querySelector("#t-yaz").click()'); is('a tab inside a form does not send it', await b.run('window.sent || 0'), 0); await b.run('document.querySelector("#t-kis").click(); document.querySelector("#t-kis").focus()'); await key('ArrowLeft'); is('right to left: left arrow goes to the tab on the left', await b.run('document.activeElement.id'), 't-yaz'); await b.run('document.querySelector("#t-kis").focus()'); } },
+'map: pins never cover each other': { page: () => doc('', `${pins}
+  let covered = 0, lost = 0, first = 0;
+  for (let n = 0; n < 500; n++) {
+    const pts = Array.from({ length: 40 }, (_, id) => ({ id, x: Math.random() * 390, y: Math.random() * 340 })), out = groupPins(pts);
+    out.forEach((a, i) => out.forEach((c, j) => { if (i < j && Math.abs(a.x - c.x) < 44 && Math.abs(a.y - c.y) < 32) covered++; }));
+    if (new Set(out.flatMap((g) => g.of.map((p) => p.id))).size !== 40) lost++;
+    if (out[0].of[0].id !== 0) first++;
+  }
+  window.R = [covered, lost, first].join();`),
+  run: async ({ b, is }) => { is('500 random maps: none covered, none lost, the first in line leads its group', await b.run('R'), '0,0,0'); } },
 }; };
