@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni panel kalıbı: aynı müşteri iki kez (`panel-patterns.md` §8i).** Ad, telefon ve
+  vergi numarasından tanır, nedenini söyler, birleştirme geri alınabilir.
 - **Duvardaki ekran uyumaz, gece hata sayfasında kalmaz (`panel-patterns.md` §15c).** Ekranı
   açık tutan ve gece yalnızca sunucu cevap verince yenilenen kod. Safari her
   yenilemeden sonra dokunuş ister; iPad'de uyku cihaz ayarından da kapatılır.

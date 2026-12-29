@@ -472,6 +472,39 @@ const jobState = ({ runs, every, usual }, now) => {
 - **Phone:** name and strip on one line, the sentence under it (five jobs a screen; label–value cards: one).
 - Check: stop one job for two periods; the headline count must rise.
 
+## 8i. The same customer twice
+
+Every list that was typed by hand has them: "Yılmaz İnşaat Ltd. Şti." and "YILMAZ INSAAT". The debt sits on one card, the
+new order on the other, and nobody sees it.
+
+```js
+const plain = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/[ıi̇]/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+const phone = (s) => { const d = String(s ?? '').replace(/\D/g, '').replace(/^(00)?90(?=\d{10}$)|^0(?=\d{10}$)/, ''); return d.length === 10 ? d : ''; }; // 0532…, +90 532…, 532… are one number
+// How sure is it that two records are one customer? 'same' may be offered for merging, 'maybe' only shown side by side
+function alike(a, b) {
+  const words = (r) => plain(r.name).split(' ').filter((w) => !/^(ltd|sti|as|a|s|san|tic|ve|limited|sirketi|anonim|bay|bayan|bey|hanim)$/.test(w)), [x, y] = [words(a), words(b)];
+  const shared = x.filter((w) => y.includes(w)).length, name = shared && shared === Math.min(x.length, y.length) ? (x.length === y.length ? 2 : 1) : 0; // 2: the same words, 1: one has a word more
+  const tel = phone(a.phone) && phone(a.phone) === phone(b.phone), mail = a.mail && plain(a.mail) === plain(b.mail), tax = a.tax && b.tax ? (a.tax === b.tax ? 1 : -1) : 0;
+  if (tax === -1) return null; // two tax numbers are two customers, whatever the name says
+  if (tax === 1) return { sure: 'same', why: 'Vergi numarası aynı' };
+  if ((tel || mail) && name) return { sure: 'same', why: tel ? 'Telefon ve ad aynı' : 'E-posta ve ad aynı' };
+  if (tel || mail) return { sure: 'maybe', why: tel ? 'Telefon aynı, ad farklı' : 'E-posta aynı, ad farklı' }; // a family, or a firm and its owner
+  return name === 2 && x.length > 1 ? { sure: 'maybe', why: 'Ad aynı, telefon farklı' } : null;
+}
+```
+
+- **Best before it happens:** while a new customer is typed, the phone number finds the old card ("Bu numara Yılmaz
+  İnşaat'ta kayıtlı, onu aç"). It never blocks: two people share a phone.
+- One pair at a time, the reason as the title ("Telefon ve ad aynı"), the surest first. No percentages.
+- **Only what really differs is a choice.** One number written in two ways is one line. What both can keep, both keep: two
+  addresses, two phones. Empty against filled: the filled one. Mostly the name alone is left to choose.
+- Above the button what will be true: "14 iş emri ve ₺8.400 borç tek kartta. Eski numarayla arayınca da bulunur."
+- "Aynı kişi değil" is remembered; the pair never comes back.
+- It can be taken apart again for a while, so both originals are kept, and the merge stands in the history (§12). Invoices that
+  were issued keep the name they were issued with.
+- `maybe` is only shown side by side, never merged in bulk: father and son, a firm and its owner.
+- On a phone the row's name stands above its two values, or "yok" says nothing.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

@@ -20,7 +20,7 @@ SETS = {
                 "call or buy bar: mobile 4 · other pieces: recipes · before showing: human-look 2, visual-critique 1 2, high-end \"Level check\", mobile \"Level check\""),
     "panel": (["panel-patterns 1 2 3 4 6 10 12", "panel-shapes 1", "direction-finding 1", "craft-baseline 1",
                'type-library "How to choose" "Wiring"', "copy 6 7", "mobile 4"],
-              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · the owner's month in one page: 7b · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · roles: 13 · giving permissions: 13b · a new customer's first day: 15a · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 \"Level check\""),
+              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · the owner's month in one page: 7b · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · the same customer twice: 8i · roles: 13 · giving permissions: 13b · a new customer's first day: 15a · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 \"Level check\""),
     "redesign": (["redesign 1 2 3 3b 4"], "a rebuild also needs the set of its kind: landing, panel or shop"),
 }
 SETS["shop"] = (SETS["landing"][0] + ['recipes "Filtered list" "Does it fit"'], SETS["landing"][1] + ' · product page: high-end "Lessons" (Shops), mobile 4 · basket: recipes Basket · checkout: component-craft "Form flow" · after the order: recipes "After sending"')
@@ -40,7 +40,7 @@ def sections(name):
 
 
 # Words of a Turkish brief whose section speaks English: brief word → word in the heading (a pattern).
-SAME = dict(p.split(":") for p in ("miktar:how.much litre:how.much metraj:how.much hesap:how.much|calculator bekle:waiting dolu:waiting kontenjan:waiting stokta:waiting yol:way.there harita:map rapor:the.month ozet:the.month ciro:the.month katman:taken.apart kesit:taken.apart kiyas:side.by karsilastir:side.by boyut:real.size boy:real.size olcu:real.size kurulum:.*first.day bos:states kapali:takes tatil:takes usta:opening kasiyer:permission personel:permission cizili:higher gri:accessib okun:accessib kontrast:accessib tablet:counting|tablet "
+SAME = dict(p.split(":") for p in ("mukerrer:twice birlestir:twice cift:twice miktar:how.much litre:how.much metraj:how.much hesap:how.much|calculator bekle:waiting dolu:waiting kontenjan:waiting stokta:waiting yol:way.there harita:map rapor:the.month ozet:the.month ciro:the.month katman:taken.apart kesit:taken.apart kiyas:side.by karsilastir:side.by boyut:real.size boy:real.size olcu:real.size kurulum:.*first.day bos:states kapali:takes tatil:takes usta:opening kasiyer:permission personel:permission cizili:higher gri:accessib okun:accessib kontrast:accessib tablet:counting|tablet "
     "eski:higher degisim:back kargo:basket|siparisim teklif:quote arama:search onay:approv stok:stock yazdir:print koyu:dark indirim:price fiyat:pric tablo:table grafik:chart "
     "form:form takvim:schedule randevu:booking ayar:setting bildirim:notif yorum:say hata:save sekme:tabs filtre:filter urun:shop eposta:e-mail mail:e-mail "
     "iletisim:contact adres:contact saat:open galeri:gallery video:video font:type renk:colour hareket:motion telefon:phone mobil:mobile kurs:course "
