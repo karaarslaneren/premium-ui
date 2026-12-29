@@ -40,6 +40,10 @@
 
 ### Ayrıntılar
 
+- **Duvardaki ekran uyumaz, gece hata sayfasında kalmaz (`panel-patterns.md` §15c).** Ekranı
+  açık tutan ve gece yalnızca sunucu cevap verince yenilenen kod. Safari her
+  yenilemeden sonra dokunuş ister; iPad'de uyku cihaz ayarından da kapatılır.
+  Chrome'da ve Safari'nin motorunda sınandı, gerçek tablette denenmedi.
 - **Yeni tarif: ne kadar lazım? (`recipes.md`).** Boya, fayans, parke: oda ölçüsünden
   raftaki kutu sayısına ve fiyata; en ucuz karışımı bulur, artanı söyler.
 - **Denetim para, ölçü, tarih ve sokak eklerini de okur.** "₺48.600'e", "120 m²'den",

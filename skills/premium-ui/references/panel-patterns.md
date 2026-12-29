@@ -758,7 +758,22 @@ setInterval(() => { const old = Date.now() - last > 120e3; document.body.toggleA
 - A row is what, for whom, by when. The time left counts, and lateness changes the row's shape as well as
   its colour (a filled bar, "3 dk geç"): one man in twelve doesn't see red against green.
 - **A frozen screen lies.** Show the clock, and after two minutes without news say so across the
-  screen. Reload itself every night, and come back by itself after a power cut.
+  screen. Come back by itself after a power cut.
+- **It must not fall asleep or die at night.** The first lines below hold the screen awake, the rest load the
+  new version at 04:00. Chrome takes the lock on load; Safari refuses until the page is touched, and again after
+  every reload, so on an iPad the device's own setting (sleep: never) is the real answer and this the spare. Do
+  both anywhere: a low battery can refuse it too. Needs https. The same lock suits a recipe or a count sheet
+  read with full hands, never an ordinary page.
+
+```js
+let lock; const awake = async () => { if (!document.hidden && (!lock || lock.released)) lock = await navigator.wakeLock?.request('screen').catch(() => {}); };
+for (const e of ['visibilitychange', 'click']) document.addEventListener(e, awake); awake(); // the browser drops the lock whenever the tab is hidden
+const night = new Date(); night.setHours(28, 0, 0, 0); // 04:00 tomorrow
+setTimeout(async function again() { // reload only once the server answers: offline, reload() ends on the browser's own error page
+  try { if ((await fetch(location.href, { cache: 'no-store', redirect: 'error' })).ok) return location.reload(); } catch {}
+  setTimeout(again, 60e3); }, night - Date.now());
+```
+
 - Waiting rooms: number or first name with an initial, never the reason for the visit or a full name.
 - New work makes one short sound, chosen with the people who hear it all day.
 - Dark ground in a dim room, light by a window. Move the layout by a few pixels every hour on OLED.
