@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: site içi arama (`recipes.md`).** Türkçe harfsiz, yarım, bir harfi
+  yanlış ya da ekli yazılan sözü bulur; parçanın adı yerine arızayı yazan da bulur.
 - **Yeni tarif: sepet (`recipes.md`).** Sepette beklerken fiyatı değişen, azalan ya
   da tükenen ürünü ödemeden önce cümleyle söyler; kargo dahil toplam baştan görünür.
 - **%400 yakınlaştırılmış pencere (`probe.mjs` `zoom400`, `mobile.md` §10).** Yakınlaştırınca

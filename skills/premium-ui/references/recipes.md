@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Basket · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -228,6 +228,39 @@ between groups; each option's number respects the other groups' choices.
 - Order the groups by what decides a purchase here (size, then wood, then price), not A to Z.
 - Check: Back undoes one filter; the link opened elsewhere shows the same list; the numbers
   of the ticked options in a group add up to the list.
+
+## Search on the site
+
+From about thirty things to find. People type the way they talk: without Turkish marks, half a word, one
+letter wrong, the fault instead of the part. Up to a few thousand entries this runs in the page.
+
+```js
+// entries: [{ title, url, more: 'words people use for it, spaces between', kind: 'Ürün' }]
+const bare = (t) => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\d]+/gu, ' ').trim();
+const near = (a, b) => { // one letter wrong, missing, extra, or two swapped
+  if (Math.abs(a.length - b.length) > 1) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+};
+function search(entries, text, max = 20) {
+  const asked = bare(text).split(' ').filter(Boolean); if (!asked.length) return [];
+  const worth = (word, w) => (w === word ? 4 : w.startsWith(word) ? 3 : w.length > 3 && word.startsWith(w) ? 2 /* sandalyeler */ : word.length > 3 && near(word, w.slice(0, word.length + 1)) ? 1 : word.length > 3 && (near(word, w) || near(word, w.slice(0, word.length))) ? 1 : 0);
+  return entries.map((e) => {
+    const title = bare(e.title).split(' '), more = bare(e.more ?? '').split(' ');
+    const points = asked.map((q) => Math.max(...title.map((w) => worth(q, w) * 3), ...more.map((w) => worth(q, w)))); // every word must be found somewhere
+    return [e, Math.min(...points) ? points.reduce((a, b) => a + b) : 0];
+  }).filter(([, p]) => p).sort((a, b) => b[1] - a[1]).slice(0, max).map(([e]) => e);
+}
+```
+
+- A visible field where people look for it (shops, long lists), not only a magnifier. `type="search"`, a real
+  form with `action="/ara"`, so Enter gives a page with an address that can be shared.
+- While typing, after two letters, at most eight rows, each with what tells it apart (picture, price, kind).
+  Arrow keys and Enter: `assets/palette.js` has the behaviour.
+- **`more` is the work:** the words customers use on the phone ("su boşaltmıyor" on the pump, "kına" beside
+  "gelin başı"). Collect them from the searches that found nothing; read that list every month.
+- Nothing found: repeat what was typed, offer the nearest three and a person ("Bulamadıysanız arayın").
+  Never only "Sonuç yok".
+- A corrected word is said: "“sandalya” yerine “sandalye” gösteriliyor".
 
 ## Does it fit mine? (spare parts, toner, tyres, cases)
 
