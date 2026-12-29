@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -776,6 +776,36 @@ function openText(hours, closed = [], now = new Date()) {
 - "Yol tarifi al" links to the maps app. An embedded map is heavy and sets cookies:
   load it on a tap, or draw the block with two landmarks.
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").
+
+## A new site people can find
+
+For a site with a street address. (Keeping the place of an old site: `redesign.md` §3b.) What a search
+engine reads comes from the same settings as the page, or the two will disagree one day.
+
+```js
+// hours and closed exactly as in "Contact": { 1: ['09:00', '18:30'], …, 6: ['09:00', '02:00'] }, ['2027-01-01']
+function businessData({ type = 'LocalBusiness', name, url, phone, street, district, city, postcode, image, hours, closed = [] }) {
+  const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], same = {}; // the names must be English
+  for (const [d, h] of Object.entries(hours)) (same[h.join()] ||= []).push(DAY[d]);
+  const data = { '@context': 'https://schema.org', '@type': type, name, url, telephone: phone, image,
+    address: { '@type': 'PostalAddress', streetAddress: street, addressLocality: district, addressRegion: city, postalCode: postcode, addressCountry: 'TR' },
+    openingHoursSpecification: [
+      ...Object.entries(same).map(([h, dayOfWeek]) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek, opens: h.split(',')[0], closes: h.split(',')[1] })), // 18:00-02:00 stays one entry
+      ...closed.map((d) => ({ '@type': 'OpeningHoursSpecification', opens: '00:00', closes: '00:00', validFrom: d, validThrough: d }))] };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}<\/script>`; // printed by the server
+}
+```
+
+- `type`: the narrowest that is true (`AutoRepair`, `Bakery`, `Dentist`, `VeterinaryCare`). Open all day and
+  night is `['00:00', '23:59']`. Nothing in it that the page doesn't show, no stars you gave yourself.
+- **Title:** the work, the place, the name, in the words customers use ("Akü ve marş tamiri, Bornova | …"), ≤ 60
+  characters, different on every page. The h1 may be the odd fact; then the title carries the plain words.
+- One page per thing people look for, only if it has its own facts (price, duration, photos). Ten district
+  pages with the name swapped are spam.
+- The Google business profile brings more calls to a small shop than the site does *(judgement)*: ask whether it
+  exists and who holds it. Same name, phone and hours in both places.
+- Going live: remove `noindex`, one host with https, `sitemap.xml`, Search Console, then the first check after
+  a week. Test the block with Google's Rich Results Test.
 
 ## Page not found, and other dead ends
 

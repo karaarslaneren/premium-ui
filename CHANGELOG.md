@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: aramada bulunan site (`recipes.md`).** İşletme bilgisi, sayfadaki
+  çalışma saatleriyle aynı kaynaktan üretilir; başlık ve yayın adımları.
 - **Link paylaşılınca görünen kart (`share.mjs`, `recipes.md`).** Skill'le yapılan
   beş sayfanın beşinde de yoktu. Komut resmi sayfadan çeker, etiketleri yazar;
   `verify.js` `shareCard` eksikse uyarır.
