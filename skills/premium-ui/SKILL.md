@@ -14,7 +14,8 @@ the first line of code (10–34 KB), and names the ones to open later, at their 
 
 ```bash
 python3 scripts/guide.py landing          # or: panel, shop, redesign (first, for any existing screen)
-python3 scripts/guide.py panel-patterns   # one guide's sections; then: guide.py panel-patterns 8b 12
+python3 scripts/guide.py panel-patterns   # any guide below by its file name: its sections; then: guide.py panel-patterns 8b 12
+python3 scripts/guide.py recipes Pricing  # or by words of the heading
 ```
 
 Where a step below names a guide or a `§`, read that section the same way, once. Without Python:
@@ -96,8 +97,8 @@ Decide what was asked, and do only that:
 
 | Request | Scope | Path |
 | --- | --- | --- |
-| "landing", "tanıtım sayfası" | whole page(s) | steps 0–7 |
-| an existing page or panel: "yeniden tasarla", "toparla", "polish", "daha profesyonel" | depth decided by looking | `redesign.md` §1 first (rebuild / polish / sound), record the keeps (§3), then steps 0–7 or only the fixes |
+| "site lazım", "landing", "tanıtım sayfası" | whole page(s) | steps 0–7 |
+| an existing page or panel: "yeniden tasarla", "toparla", "polish", "daha profesyonel" | depth decided by looking | `redesign.md` §1 first (rebuild / polish / sound), record the keeps (§3), then a rebuild takes steps 0–7 with its board; restyle, polish and sound get no board, only the fixes |
 | "panel", "dashboard" | app screens | steps 0–7, `panel-patterns.md` |
 | "mağaza", "e-ticaret", ürün ya da arama sayfası, katalog | shop screens | steps 0–7; `high-end.md` "Shops: …" (`grep -n Shops`), `recipes.md` "Filtered list" and "Does it fit mine?", `mobile.md` §4 (buy bar) |
 | "şu bölüm", "hero'yu" | one section | skip the board unless no direction exists; build that section only |
@@ -264,7 +265,8 @@ dependency. Build the signature moment from its three-frame storyboard.
 and 375, and in dark. Look at its screenshots too. Tab through the section once. Try interactive
 pieces with real drags and clicks: setting `.value` in JS can pass while a real drag fails.
 
-**Before showing the result,** once, in the background:
+**Before showing the result,** once, in the background (one section, piece or component: 1, 2 and 4 on its
+page are enough):
 
 1. `node scripts/probe.mjs <url> [more urls]` (1–3 minutes a URL; `--panel` for app screens): every
    condition, the Tab walk, text over pictures, print, no JavaScript. One URL per screen or state. It sees
