@@ -1,11 +1,15 @@
 // Does verify.js still see what it should, and stay quiet where it should? One small page per case.
+//   ENGINE=webkit node tools/test-verify.mjs     the same in Safari's engine, on a Mac
 //   node tools/test-verify.mjs [word]      a few seconds; exit code 1 when a case changes
 // Every false alarm or missed fault that was fixed gets a case here: [check, what, html, text one item must contain, or null for silence].
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
-import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
+import { sleep } from '../skills/premium-ui/scripts/cdp.mjs';
+// Safari's engine picks the unreadable address and shows no picture; and it reports a link on a clamped line at another place.
+const otherwise = new Set(['a broken srcset does not stop the audit', 'a link after the cut']);
+const safari = process.env.ENGINE === 'webkit', { browser } = await import(safari ? '../skills/premium-ui/scripts/webkit.mjs' : '../skills/premium-ui/scripts/cdp.mjs');
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui', 'scripts', 'verify.js'), 'utf8'), only = process.argv[2] || '';
 const dark = '<style>section{position:relative;padding:40px}.on{position:absolute;inset:0;background:#112;pointer-events:none}p{position:relative}</style>';
@@ -88,8 +92,9 @@ const cases = [
 let bad = 0, n = 0; const b = await browser(1280, 800);
 try {
   for (const [check, what, html, want, attr = ''] of cases) {
-    if (!`${check} ${what}`.includes(only)) continue; n++;
-    await b.send('Page.setDocumentContent', { frameId: (await b.send('Page.getFrameTree')).frameTree.frame.id, html: `<!doctype html><html lang="tr" ${attr}><head><meta charset="utf-8"><title>Durum</title></head><body style="font:16px system-ui;background:#fff">${html}</body></html>` }); await sleep(30);
+    if (!`${check} ${what}`.includes(only) || (safari && otherwise.has(what))) continue; n++;
+    const page = `<!doctype html><html lang="tr" ${attr}><head><meta charset="utf-8"><title>Durum</title></head><body style="font:16px system-ui;background:#fff">${html}</body></html>`;
+    if (safari) await b.run(`document.open(); document.write(${JSON.stringify(page)}); document.close()`); else await b.send('Page.setDocumentContent', { frameId: (await b.send('Page.getFrameTree')).frameTree.frame.id, html: page }); await sleep(30);
     const r = await b.run(`eval(${JSON.stringify(src)})`), c = r?.checks?.[check], items = c && c.status !== 'pass' ? c.items : [];
     const ok = c && (want === null ? !items.length : items.some((i) => want.split('|').some((w) => i.includes(w))));
     if (!ok) { bad++; console.log(`FAIL ${check}: ${what}\n     got ${c ? JSON.stringify(items) : r?.error || 'no such check'}, want ${want ?? 'silence'}`); }

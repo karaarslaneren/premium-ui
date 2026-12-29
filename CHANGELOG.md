@@ -42,7 +42,8 @@
   `probe/` gibi klasörler projenin köküne açılıyordu.
 - **Safari'nin motorunda deneme: `scripts/webkit.mjs`.** Mac'te hiçbir şey kurmadan
   sayfayı WebKit'te açar, görüntüsünü alır, denetler. `ENGINE=webkit` ile parça
-  testleri de orada çalışır; ilk koşuda 203 kontrol geçti.
+  testleri de orada çalışır; ilk koşuda 203 kontrol geçti. Sayfa denetiminin 76
+  durumundan 74'ü de orada aynı sonucu verdi.
 - **Tam ekran telefon menüsü (`mobile.md` §6) düzeltildi:** telefon yan çevrilince
   ilk bağlantılara ulaşılamıyordu. Sayan rakam, yol boyunca giden nokta, imleçten
   kaçan kutular ve menünün açılış yönü de artık sınanıyor.
