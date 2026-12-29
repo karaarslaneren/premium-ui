@@ -19,7 +19,8 @@ FILES = {p.name for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.part
 
 FINDS = {"iptal": "Changing or cancelling", "randevu": "Booking", "yorum": "What customers say", "eski fiyat": "price that was higher", "yetki": "permissions", "sepet": "Basket", "teklif": "A quote",
          "arama": "Search on the site", "onay": "Approvals", "stok sayımı": "Counting stock", "yazdır": "Print", "koyu tema": "Dark mode", "ŞİFRE": "Sign in", "kargo nerede": "Siparişim nerede", "grafik": "Charts",
-         "eleman": "job opening", "bayram": "takes itself down", "KARGO UCRETI": "Basket", "whatsapp": "WhatsApp", "excel": "Excel", "harita": "Map", "fotoğraf yükleme": "Photo upload", "cancel": "cancelling"}
+         "eleman": "job opening", "bayram": "takes itself down", "KARGO UCRETI": "Basket", "whatsapp": "WhatsApp", "excel": "Excel", "harita": "Map", "fotoğraf yükleme": "Photo upload", "cancel": "cancelling", "iade": "Sending something back",
+         "sayım": "Counting stock", "kapalıyız": "takes itself down", "usta": "job opening", "kasiyer": "permissions", "çizili": "price that was higher", "okunmuyor": "Accessibility", "gri": "Accessibility", "tablet": "Counting stock"}
 
 
 def line(text, pos):

@@ -40,7 +40,8 @@ def sections(name):
 
 
 # Words of a Turkish brief whose section speaks English: brief word → word in the heading (a pattern).
-SAME = dict(p.split(":") for p in ("eski:higher kargo:basket|siparisim teklif:quote arama:search onay:approv stok:stock yazdir:print koyu:dark indirim:price fiyat:pric tablo:table grafik:chart "
+SAME = dict(p.split(":") for p in ("kapali:takes tatil:takes usta:opening kasiyer:permission personel:permission cizili:higher gri:accessib okun:accessib kontrast:accessib tablet:counting|tablet "
+    "eski:higher degisim:back kargo:basket|siparisim teklif:quote arama:search onay:approv stok:stock yazdir:print koyu:dark indirim:price fiyat:pric tablo:table grafik:chart "
     "form:form takvim:schedule randevu:booking ayar:setting bildirim:notif yorum:say hata:save sekme:tab filtre:filter urun:shop eposta:e-mail mail:e-mail "
     "iletisim:contact adres:contact saat:open galeri:gallery video:video font:type renk:colour hareket:motion telefon:phone mobil:mobile kurs:course "
     "yayin:launch canli:launch google:find 404:found sifre:sign giris:sign rol:roles yetki:permission sayim:counting liste:list klavye:keyboard sohbet:chat").split())

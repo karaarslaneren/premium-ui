@@ -336,7 +336,7 @@ customer waits.
 
 The arithmetic, in whole kuruş: `assets/price-change.js`.
 
-## 8e. Counting stock on a phone
+## 8e. Counting stock on a phone or tablet
 
 - One product at a time: name, one large field, "Hiç yok", "Kaydet, sıradaki"; the shelf's list
   below. **Not counted and zero are different**: "sayılmadı" is never 0.

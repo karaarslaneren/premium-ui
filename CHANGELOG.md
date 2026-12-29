@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: iade ve değişim (`recipes.md`).** Üç soruluk ekran; indirimli
+  siparişte geri verilecek para, kaç parçada dönerse dönsün ödenene eşit çıkar.
 - **Rehberlerde arama: `guide.py find iptal`.** Müşterinin Türkçe kelimesiyle doğru
   bölümü bulur; önceden yalnızca İngilizce başlıkla bulunuyordu.
 - **Yeni tarif: iş ilanı (`recipes.md`).** Saat, ücret, yol ve zor yanı ilk ekranda;

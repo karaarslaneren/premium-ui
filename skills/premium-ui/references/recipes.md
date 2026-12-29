@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A job opening ("Eleman arıyoruz") · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · Sending something back · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A job opening ("Eleman arıyoruz") · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -927,6 +927,38 @@ function whereIsIt(steps, at, due, now = new Date()) {
 - What can still be changed says until when: "Adresi bugün 16:00'ya kadar değiştirebilirsiniz."
 - `noindex`. The address of the page can't be guessed, and it shows only the first name and the district: links get forwarded.
 - A message at each real change with this link; none for steps nobody waits for.
+
+## Sending something back ("iade", "değişim")
+
+People look for this page before they buy, too: a shop that explains it plainly looks safe. It opens from the
+order itself, not from a form that asks for the order number again.
+
+```js
+// order: { delivered: '2026-12-20' | null, paid (kuruş, for the goods, after discounts), lines: [{ id, qty, price, back: 0, final?: 'reason' }] }; days: what the shop grants, never under the law
+function returnable(order, days, now = new Date()) {
+  if (!order.delivered) return { state: 'coming', lines: [] };
+  const day = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(d), last = new Date(Date.parse(order.delivered) + days * 864e5).toISOString().slice(0, 10);
+  if (day(now) > last) return { state: 'over', last, lines: [] };
+  return { state: 'open', last, lines: order.lines.map((l) => ({ id: l.id, max: l.final ? 0 : l.qty - (l.back ?? 0), why: l.final ?? (l.qty === (l.back ?? 0) ? 'Zaten iade edildi' : '') })) };
+}
+// pick: { id: how many }. A discount is spread over the lines; however many parcels it comes back in, the refunds add up to what was paid
+function refund(order, pick) {
+  const all = order.lines.reduce((t, l) => t + l.qty * l.price, 0), back = (extra) => order.lines.reduce((t, l) => t + ((l.back ?? 0) + (extra[l.id] ?? 0)) * l.price, 0);
+  return Math.round(order.paid * back(pick) / all) - Math.round(order.paid * back({}) / all);
+}
+```
+
+- **One screen, three questions:** which ones (picture, name, how many), why (five short reasons in the customer's
+  words: "Küçük geldi", "Kırık çıktı", "Vazgeçtim"), money or exchange. No "please describe in detail".
+- "Kırık çıktı" asks for a photo and changes the answer: nothing to pay, a new one goes out now. "Küçük geldi" offers
+  the next size, with its stock, before the refund.
+- Before they send it: how much comes back, to which card, when, and who pays the parcel. The amount is `refund`, not
+  the price on the shelf: with a discount they differ, and that is the quarrel.
+- The last day is a date ("3 Ocak Pazar akşamına kadar"). What can't come back says why beside it, and said so before it was bought.
+- Then: the parcel code large, where to drop it, what to put in the box; the same steps as "Siparişim nerede?" going
+  the other way ("Bize ulaştı, 2 Ocak", "Paranız yatırıldı, 4 Ocak").
+- The shop's side: a list by reason. Eight times "Küçük geldi" on one shoe is a line to add to its size table.
+- Periods, exceptions and the cost of the parcel are the law's and the shop's: ask, don't write them from memory.
 
 ## E-mail the site sends
 

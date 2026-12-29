@@ -47,7 +47,7 @@ Where a step below names a guide or a `§`, read that section the same way, once
 **Panels, components, phone**
 - `references/panel-patterns.md` — before any panel work. `references/panel-shapes.md` — drawing a ledger, pipeline or monitor.
 - `references/component-craft.md` — one component family; also form flow, choosing the control, overlays.
-- `references/recipes.md` — tested page pieces: pricing, QR menu and price list, booking and cancelling it, accordion, tabs, sign-in, a save that fails, site search, does this part fit, basket, quote, WhatsApp hand-over, the page after sending, order status, the card of a shared link, being found in search, launch day, site menu with sub-menus, filtered list, photo upload, Excel import, adding from the phone (drafts), change history, toast,
+- `references/recipes.md` — tested page pieces: pricing, QR menu and price list, booking and cancelling it, accordion, tabs, sign-in, a save that fails, site search, does this part fit, basket, quote, WhatsApp hand-over, the page after sending, order status, returns, the card of a shared link, being found in search, launch day, site menu with sub-menus, filtered list, photo upload, Excel import, adding from the phone (drafts), change history, toast,
   consent bar, holiday notice, chat, e-mails the site sends, article, contact, languages, jobs done, customer reviews, crossed-out prices, job opening, before/after, error pages, gallery. Before writing one by hand; open one section.
 - `references/mobile.md` — the phone version of any page or panel.
 - `references/craft-baseline.md` — scales, accessibility, performance, states. `references/pitfalls.md` — before shipping.
