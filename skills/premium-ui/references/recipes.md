@@ -1358,6 +1358,23 @@ In this order; each line has bitten somebody.
 
 The day after: open it once more on a phone, read the log for 404s.
 
+## Must it be accessible by law? ("erişilebilirlik genelgesi", "engelli", "erişilebilirlik logosu")
+
+In Turkey, for some owners, yes. Presidential Circular 2025/10 (Resmî Gazete, 21 June 2025; it names no start, we count from there):
+
+| Who | Ready within |
+| --- | --- |
+| Public bodies, municipalities and their companies, universities, professional chambers; banks, private hospitals, private schools and courses with a ministry (MEB) permit, passenger transport, Group A travel agencies, telecoms over 200,000 subscribers | 1 year: June 2026, already past |
+| Anyone selling online under Law 6563; no lower size is named | 2 years: June 2027 |
+
+- The measure is the Ministry of Family's checklist at level A, with WCAG 2.2. AA (`craft-baseline.md` §2) stays this skill's own bar.
+- Judged by a tool, by hand (forms, errors, keyboard, films) *and* by disabled users. A floating "accessibility menu" passes none of these for you.
+- Out of scope by the ministry's directive: embedded maps **if** the address and way are also written, live
+  broadcasts (14 days if the recording stays up), films recorded before the circular.
+- The Erişilebilirlik Logosu is granted by the ministry, for 2 years. Never draw it, or "WCAG uyumlu", on a site nobody assessed.
+- In the report, one line: which row the owner seems to be in, what was checked, what wasn't (no screen-reader user tried it). The circular names no
+  penalty; whether they are covered is their lawyer's answer, not yours.
+
 ## Page not found, and other dead ends
 
 People arrive from an old link, a printed code or a typo. The page has one job: get them to

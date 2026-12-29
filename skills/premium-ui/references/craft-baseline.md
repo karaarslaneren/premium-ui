@@ -218,6 +218,11 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
 - **Diagrams and live demos**: one visually hidden sentence says what it
   shows ("Sipariş pazaryerinden depoya üç adımda geçer"); looping mock UIs
   are `aria-hidden` with that sentence in their place.
+- **Films with speech** need captions (WCAG 1.2.2), also for whoever watches with the sound off: `<track kind="captions"
+  srclang="tr" label="Türkçe" src="tanitim.vtt" default>`, saved as UTF-8. Automatic ones get names and prices wrong: read them
+  once. What is only *shown* (the address, the last step) is also a sentence beside the film. `verify.js` `videoCaptions`; a YouTube embed: check by hand.
+- **Not asked twice** (3.3.7): what was typed earlier in the same job is filled in or offered ("Teslimatla aynı").
+  **Help stays put** (3.2.6): phone, WhatsApp or chat in the same order on every page that has it.
 - **Images**: meaningful ones have alt text, decorative ones `alt=""`.
   **Headings**: one `<h1>` per page, levels in order.
 - **Room for text**: readers may widen line, letter and word spacing (WCAG

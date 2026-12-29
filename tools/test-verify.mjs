@@ -123,6 +123,9 @@ const cases = [
   ['jumpLinks', 'a target in a closed panel', '<style>header{position:fixed;inset:0 0 auto;height:80px;background:#fff}section{height:900px}</style><header><a href="#fiyat">Fiyatlar</a></header><section>Giriş</section><section id="fiyat" hidden><h2>Fiyatlar</h2></section><section>Son</section>', null],
   ['optionValues', 'words without value', '<select name="bolge" aria-label="Bölge"><option>Güney</option><option>Kuzey</option></select>', 'bolge'],
   ['optionValues', 'values, numbers, nothing sent, not translated', '<select name="a" aria-label="A"><option value="">Seçin</option><option value="g">Güney</option></select><select name="b" aria-label="B"><option>10</option><option>20</option></select><select aria-label="C"><option>Güney</option></select><select name="d" translate="no" aria-label="D"><option>Güney</option></select>', null],
+  ['videoCaptions', 'a film with sound and no captions', '<video controls src="/tanitim.mp4"></video>', 'tanitim.mp4'],
+  ['videoCaptions', 'a chapter list is no caption', '<video controls src="/tanitim.mp4"><track kind="chapters" src="data:text/vtt,WEBVTT"></video>', 'tanitim.mp4'],
+  ['videoCaptions', 'captions, a muted film, a moving picture', '<video controls src="/a.mp4"><track kind="captions" srclang="tr" src="data:text/vtt,WEBVTT"></video><video controls muted src="/b.mp4"></video><video autoplay loop muted playsinline src="/c.mp4"></video>', null],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);

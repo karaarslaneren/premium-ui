@@ -581,6 +581,10 @@
     // An option without value sends its text: the visitor's browser translates the page, and the server gets "South" for "Güney".
     const loose = [...document.querySelectorAll('select[name]')].filter((s) => !s.closest('[translate="no"]')).flatMap((s) => { const o = [...s.options].filter((x) => !x.hasAttribute('value') && /\p{L}{3}/u.test(x.text)); return o.length ? [`select "${s.name}": ${o.slice(0, 3).map((x) => x.text.trim().slice(0, 24)).join(', ')}`] : []; });
     add('optionValues', loose.length ? 'warn' : 'pass', loose, 'write value="…" on each: without it the text is sent, translated if the browser translated the page');
+    // --- films people start themselves, with sound and no captions (WCAG 1.2.2). A muted clip is a picture; an embedded player can't be read from here
+    const spoken = [...document.querySelectorAll('video[controls]')].filter((v) => !v.muted && !v.defaultMuted && ![...v.textTracks].some((t) => /captions|subtitles/.test(t.kind)))
+      .map((v) => `${sel(v)} ${(v.currentSrc || v.src || v.querySelector('source')?.src || '').split(/[?#]/)[0].split('/').pop().slice(0, 40)}`.trim());
+    add('videoCaptions', spoken.length ? 'warn' : 'pass', spoken, 'add <track kind="captions" srclang="tr" label="Türkçe" src="….vtt" default>; no sound in it: muted; captions burned into the picture: a waiver (craft-baseline.md §2)');
     add('shareCard', card.length ? 'warn' : 'pass', card, 'recipes.md "When the link is shared"');
   }
 

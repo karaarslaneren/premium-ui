@@ -40,6 +40,10 @@
 
 ### Ayrıntılar
 
+- **Site yasal olarak erişilebilir olmak zorunda mı? (`recipes.md`).** 2025/10 sayılı genelge
+  Resmî Gazete'den okundu: kim, ne zamana kadar, neye göre. İnternetten satış için son ay Haziran 2027.
+- **Yeni denetim: altyazısız film (`videoCaptions`).** Sesli ve oynat düğmeli filmde altyazı
+  yoksa uyarır; sessiz kısa görüntülerde susar. Gömülü YouTube'u göremez.
 - **Testler sınandı.** Bugünkü kodlar 91 yerinden bilerek bozuldu, testler 75'ini
   yakaladı; önemli boşluklar kapatıldı ve metre çevirmede bir yuvarlama hatası bulundu.
 - **Yeni tarif: renk ve boy seçimi (`recipes.md`).** Yapılmayan seçenek saklanmaz;
