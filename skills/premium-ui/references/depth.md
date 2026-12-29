@@ -158,3 +158,47 @@ its range, and the next step below its start.
 .scene { position: relative; }
 @supports (animation-timeline: view()) { @media screen and (prefers-reduced-motion: no-preference) { .mark { position: absolute; top: calc((100% - 100svh) * .95); } } }
 ```
+
+## 8. Taken apart, layer by layer
+
+For what is bought by its inside: a floor, insulation, a mattress, window glass, a roof, a sandwich panel. It comes together
+as one block and opens while it is scrolled. A drawing with two dozen lines of CSS; the 3D tier (`webgl.md`) only for turned or curved things.
+
+```js
+// layers from top to bottom: { name, note, mm, top, left, right (colours), face?: SVG drawn on a 100 × 100 square, laid flat on the top }
+function stack(layers, { scale = .45, gap = 46, size = 1.12 } = {}) { // scale: px per mm, one for all, or the drawing lies about thickness
+  const W = 86.6 * size, H = 50 * size, x = W + 4; let y = 6, out = '';
+  const parts = layers.map((l, i) => { const t = Math.max(1.5, l.mm * scale), at = y; y += t; return { l, i, t, at }; });
+  for (const { l, i, t, at } of [...parts].reverse()) out += `<g class="layer" style="--i:${i}"><path fill="${l.left}" d="M${x - W} ${at + H}l${W} ${H}v${t}l${-W} ${-H}z"/><path fill="${l.right}" d="M${x} ${at + 2 * H}l${W} ${-H}v${t}l${-W} ${H}z"/>`
+    + `<g transform="matrix(${.866 * size} ${.5 * size} ${-.866 * size} ${.5 * size} ${x} ${at})"><path fill="${l.top}" d="M0 0h100v100H0z"/>${l.face ?? ''}</g>`
+    + `<g class="tag"><path d="M${x + W + 2} ${at + H + t / 2}h14" stroke="currentColor"/><text x="${x + W + 21}" y="${at + H + t / 2 - 2}"><tspan class="name">${l.name}</tspan><tspan x="${x + W + 21}" dy="1.25em">${l.note}</tspan></text></g></g>`;
+  return `<svg class="stack" viewBox="0 0 343 ${Math.ceil(y + 2 * H + gap * (layers.length - 1) + 6)}" style="--gap:${gap}px" role="img" aria-label="${layers.map((l) => `${l.name}, ${l.note}`).join('; ')}">${out}</svg>`;
+}
+```
+```css
+@property --open { syntax: '<number>'; inherits: true; initial-value: 1; } /* 1 = apart: what stands there without scroll timelines, on paper, with less motion */
+.stack { display: block; width: 100%; max-width: 520px; overflow: visible; }
+.stack .layer { transform: translateY(calc(var(--open) * var(--i) * var(--gap))); }
+.stack .tag { opacity: clamp(0, var(--open) * 4 - 3, 1); } /* names come once there is room for them */
+.stack text { font: 14px/1 system-ui; fill: currentColor; } .stack .name { font-weight: 650; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .stack { animation: apart linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
+} }
+@keyframes apart { from { --open: 0; } to { --open: 1; } }
+```
+
+```js
+document.querySelector('#kat').innerHTML = stack([
+  { name: 'Meşe parke', note: '14 mm', mm: 14, top: '#b9773f', left: '#8f5829', right: '#a3672f', face: '<path d="M0 33h100M0 66h100" stroke="#7d4a22"/>' },
+  { name: 'Şap', note: '50 mm, ısıyı tutar', mm: 50, top: '#c9c4b9', left: '#98938a', right: '#b0aba1' },
+]);
+```
+
+- **One scale for every thickness.** A 2 mm layer stays a hair line; if it matters, the note says so. Draw it fat and the
+  buyer who knows the trade stops believing the rest. The sum in the headline is the sum of the layers ("22 santim").
+- `face` is what makes it this product: planks, a heating pipe, springs, the weave. Without it these are coloured tiles.
+- Light from one side: `top` lightest, `right` between, `left` darkest, in the material's own colour.
+- The note says what the layer does for them ("ısıyı tutar"), not its trade name. Four to seven layers.
+- It stands open without scrolling: on the first screen, on paper, with less motion, in a browser without scroll
+  timelines. So nothing is lost there, and nobody waits for it.
+- Two products side by side, both open: the cheaper one simply lacks two layers. That explains the price without a word.

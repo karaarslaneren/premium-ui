@@ -34,7 +34,7 @@ only when the answer lies between the stops.
 
 | Visitor asks | Scene | Ship |
 | --- | --- | --- |
-| What is inside, why does it cost more? | cutaway; the slider changes the layer that matters | stills |
+| What is inside, why does it cost more? | cutaway; the slider changes the layer that matters | stills; flat layers need no 3D: `depth.md` §8 |
 | How big is it? | the product beside a thing everyone has held, which never changes | stills |
 | Matt or gloss? | same colour, same light, only the finish differs; the light moves | live |
 | How does it go together? (not built yet) | parts in the real order, along the real axis | stills per step |

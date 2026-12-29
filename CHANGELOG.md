@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni derinlik kalıbı: katmanlarına ayrılan çizim (`depth.md` §8).** Zemin, yatak
+  ya da yalıtım kaydırınca açılır; kütüphane istemez, kalınlıklar tek ölçekte.
 - **Tarif listesi sadeleşti.** Ana dosyada 41 tarif müşterinin sırasına göre altı
   gruba ayrıldı; tarif dosyasının başındaki ikinci liste kalktı.
 - **Yeni tarif: ürün karşılaştırma (`recipes.md`).** Kırk satırlık tablo yerine önce
