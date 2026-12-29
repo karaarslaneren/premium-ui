@@ -72,6 +72,7 @@ Scripts (Node 22+ and Chrome for the `.mjs` ones):
 - `scripts/guide.py` — prints only the guide sections a job needs.
 - `scripts/verify.js` — the page audit, pasted into the page (step 6).
 - `scripts/probe.mjs` — that audit in every condition at once: sizes, dark, reduced motion, Tab walk, hover, print, no JavaScript.
+- `scripts/webkit.mjs` — on a Mac: the same page in Safari's engine, two pictures and the audit (with `webkit.swift`, installs nothing). Before shipping.
 - `scripts/scenes.mjs` — screenshots while scrolling, for pinned pages; `--contrast` measures text over pictures.
 - `scripts/compare.mjs` — are two directions really different? Before showing a board.
 - `scripts/check-fonts.py` — do the faces have Turkish letters? Before a face goes on a board. `--fallback` stops the text jump,

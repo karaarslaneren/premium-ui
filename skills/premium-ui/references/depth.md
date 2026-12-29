@@ -23,8 +23,8 @@ differently from B". No ending, no parallax: use a still picture.
 - Check: the first, middle and last stills say three different things, no layer edge
   enters the screen, no text sits on a moving picture without its own ground.
 
-Support and `@supports` pattern: `motion-engine.md` §5. All code here ran in Chrome
-only; test `position: fixed` inside `clip-path` on a real iPhone.
+Support and `@supports` pattern: `motion-engine.md` §5. §1, §4–7 ran in
+Chrome and in Safari's engine on a Mac; test `position: fixed` inside `clip-path` (§2) on a real iPhone.
 
 ## 1. Speeds from distances
 

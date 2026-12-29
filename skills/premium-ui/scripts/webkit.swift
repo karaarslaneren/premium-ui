@@ -1,0 +1,49 @@
+// The Mac's own WebKit (Safari's engine) as a small server for webkit.mjs: one JSON command per line in, one JSON answer per line out.
+import Cocoa
+import WebKit
+
+final class Page: NSObject, WKNavigationDelegate {
+  let view: WKWebView, window: NSWindow; var waiting: Int?
+  init(_ size: NSRect) {
+    let c = WKWebViewConfiguration(); c.websiteDataStore = .nonPersistent() // no cookies, no history: nothing of the user's Safari
+    view = WKWebView(frame: size, configuration: c)
+    window = NSWindow(contentRect: size, styleMask: [.borderless], backing: .buffered, defer: false)
+    super.init(); view.navigationDelegate = self; window.contentView = view; window.ignoresMouseEvents = true
+    window.setFrameOrigin(NSPoint(x: -20000, y: -20000)); window.orderBack(nil)
+    let still = Selector(("_setWindowOcclusionDetectionEnabled:")) // or WebKit stops timers and animations of a window nobody sees
+    if view.responds(to: still) { typealias F = @convention(c) (AnyObject, Selector, Bool) -> Void; unsafeBitCast(view.method(for: still), to: F.self)(view, still, false) }
+  }
+  func answer(_ id: Int, _ key: String, _ value: Any) {
+    if let d = try? JSONSerialization.data(withJSONObject: ["id": id, key: value]) { FileHandle.standardOutput.write(d + Data([10])) }
+  }
+  func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if let i = waiting { waiting = nil; answer(i, "value", "null") } }
+  func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { if let i = waiting { waiting = nil; answer(i, "error", e.localizedDescription) } }
+  func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { self.webView(w, didFail: n, withError: e) }
+  func take(_ m: [String: Any]) {
+    let id = m["id"] as! Int
+    if let u = m["go"] as? String, let url = URL(string: u) {
+      waiting = id
+      if url.isFileURL { view.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent()) } else { view.load(URLRequest(url: url)) }
+    } else if let js = m["run"] as? String {
+      view.callAsyncJavaScript("const v = await (0, eval)(src); return JSON.stringify(v === undefined ? null : v)", arguments: ["src": js], in: nil, in: .page) { r in
+        switch r {
+        case .success(let v): self.answer(id, "value", v as? String ?? "null")
+        case .failure(let e): self.answer(id, "error", "\((e as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? e.localizedDescription)")
+        } }
+    } else if let s = m["size"] as? [Double] {
+      window.setContentSize(NSSize(width: s[0], height: s[1])); view.setFrameSize(NSSize(width: s[0], height: s[1])); answer(id, "value", "null")
+    } else if m["shot"] != nil {
+      view.takeSnapshot(with: nil) { img, e in
+        if let t = img?.tiffRepresentation, let p = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) { self.answer(id, "value", "\"\(p.base64EncodedString())\"") } else { self.answer(id, "error", "no picture") } }
+    } else { answer(id, "error", "unknown command") }
+  }
+}
+
+let a = CommandLine.arguments, app = NSApplication.shared
+app.setActivationPolicy(.prohibited) // no Dock icon, never in front
+let page = Page(NSRect(x: 0, y: 0, width: Double(a[1])!, height: Double(a[2])!))
+Thread.detachNewThread {
+  while let l = readLine() { if let m = try? JSONSerialization.jsonObject(with: Data(l.utf8)) as? [String: Any] { DispatchQueue.main.async { page.take(m) } } }
+  exit(0) // the script that started this has gone
+}
+app.run()

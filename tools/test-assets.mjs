@@ -1,13 +1,15 @@
 // Drives every ready-made piece in skills/premium-ui/assets in headless Chrome with real keys, pointer and files.
 //   node tools/test-assets.mjs            all of them, ~10 s
 //   node tools/test-assets.mjs chart      only the ones whose name contains "chart"
+//   ENGINE=webkit node tools/test-assets.mjs     the same in Safari's engine, on a Mac (what needs real keys or a pointer is left out)
 // Run it after changing an asset, verify.js or cdp.mjs. Exit code 1 when something fails.
 import cases from './asset-cases.mjs';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
+import { sleep } from '../skills/premium-ui/scripts/cdp.mjs';
+const { browser } = await import(process.env.ENGINE === 'webkit' ? '../skills/premium-ui/scripts/webkit.mjs' : '../skills/premium-ui/scripts/cdp.mjs');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui'), asset = (n) => readFileSync(join(root, 'assets', n), 'utf8');
 const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
@@ -369,6 +371,7 @@ const lanes = Math.max(2, Math.min(5, Math.floor(cpus().length / 2))), queue = [
 await Promise.all(Array.from({ length: lanes }, async () => {
   while (queue.length) {
     const [name, t] = queue.shift();
+    if (t.needs && process.env.ENGINE === 'webkit') { console.log(`${name}\n  skipped: WebKit loads no modules from data: addresses; open a real page with webkit.mjs`); continue; }
     if (t.needs && !(await fetch(t.needs, { method: 'HEAD', signal: AbortSignal.timeout(6000) }).then((r) => r.ok, () => false))) { console.log(`${name}\n  skipped: ${new URL(t.needs).host} not reachable`); continue; }
     const b = await browser(...(t.wide ? [1280, 800] : [375, 640])), out = [], is = (what, got, want) => { const ok = got === want; if (!ok) bad++; out.push(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`); };
     try {
@@ -379,7 +382,7 @@ await Promise.all(Array.from({ length: lanes }, async () => {
       const files = async (sel, ...names) => { const { result } = await b.send('Runtime.evaluate', { expression: `document.querySelector('${sel}')` }); await b.send('DOM.setFileInputFiles', { files: names.map((n) => join(dir, n)), objectId: result.objectId }); await sleep(120); };
       await t.run?.({ b, key, type, mouse, files, is });
       if (t.audit) { const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r?.checks || { missing: { status: 'fail' } }).filter(([, c]) => c.status === 'fail').map(([k]) => k).join(), ''); }
-    } catch (e) { is('ran to the end', String(e.message || e), ''); } finally { b.close(); }
+    } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs real keys or pointer: by hand'); else is('ran to the end', String(e.message || e), ''); } finally { b.close(); }
     console.log(`${name}\n${out.join('\n')}`);
   }
 }));

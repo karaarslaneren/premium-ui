@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+// Look at a page in Safari's engine, on a Mac: the WebKit that comes with the system. Nothing is installed and Safari itself isn't opened.
+//   node webkit.mjs <url or file> [--out DIR]     pictures at 1440 and 375, and what verify.js finds there but Chrome users wouldn't
+// Needs swiftc (Xcode or its command line tools). First run compiles for a few seconds. Same call names as cdp.mjs, but no
+// real mouse, touch or keys: hover, drag, Tab and the on-screen keyboard still need a hand on a real iPhone.
+import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { createInterface } from 'node:readline';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url)), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const available = () => { if (process.platform !== 'darwin') return false; try { execFileSync('xcrun', ['--find', 'swiftc'], { stdio: 'ignore' }); return true; } catch { return false; } };
+const program = () => { // compiled once per version of the source
+  const src = join(HERE, 'webkit.swift'), dir = join(tmpdir(), 'premium-ui-webkit'), bin = join(dir, createHash('sha1').update(readFileSync(src)).digest('hex').slice(0, 12));
+  if (!existsSync(bin)) { mkdirSync(dir, { recursive: true }); execFileSync('xcrun', ['swiftc', '-O', '-suppress-warnings', '-o', bin, src]); }
+  return bin;
+};
+export const browser = async (width, height) => {
+  const p = spawn(program(), [width, height].map(String), { stdio: ['pipe', 'pipe', 'ignore'] }), open = new Map(); let id = 0;
+  createInterface({ input: p.stdout }).on('line', (l) => { const m = JSON.parse(l), q = open.get(m.id); open.delete(m.id); if (!q) return; if ('error' in m) q.no(new Error(m.error)); else q.ok(JSON.parse(m.value)); });
+  p.on('exit', () => open.forEach((q) => q.no(new Error('WebKit closed'))));
+  const ask = (m) => new Promise((ok, no) => { const i = ++id, late = setTimeout(() => { open.delete(i); no(new Error('no answer in 40 s')); }, 40000); open.set(i, { ok: (v) => { clearTimeout(late); ok(v); }, no: (e) => { clearTimeout(late); no(e); } }); p.stdin.write(`${JSON.stringify({ id: i, ...m })}\n`); });
+  const run = (js) => ask({ run: js }).catch((e) => { if (/WebKit closed|no answer/.test(e.message)) throw e; return undefined; }); // like cdp.mjs: a script error is undefined
+  return {
+    run, go: async (url, wait = 300) => { await ask({ go: url }); await sleep(wait); }, size: (w, h) => ask({ size: [w, h] }), shot: async () => Buffer.from(await ask({ shot: 1 }), 'base64'),
+    settle: async (max = 15000) => { const end = Date.now() + max; let last = '', same = 0; while (Date.now() < end) { const now = await run('document.readyState + document.documentElement.outerHTML.length + document.fonts.status'); same = now === last && /^complete.*loaded$/.test(now) ? same + 1 : 0; last = now; if (same > 3) return true; await sleep(200); } return false; },
+    scroll: (y) => run(`scrollTo(0, ${y})`), send: async (m) => { throw new Error(`not possible in webkit.mjs: ${m}`); }, close: () => { p.stdin.end(); p.kill(); },
+  };
+};
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2), o = args.indexOf('--out'), out = o < 0 ? 'webkit' : args.splice(o, 2)[1];
+  if (!args[0]) { console.error('node webkit.mjs <url or file> [--out DIR]'); process.exit(2); }
+  if (!available()) { console.error('needs a Mac with swiftc: xcode-select --install, or test on a real iPhone'); process.exit(2); }
+  const url = /^(https?|file):/.test(args[0]) ? args[0] : pathToFileURL(resolve(args[0])).href, verify = readFileSync(join(HERE, 'verify.js'), 'utf8'), report = {};
+  mkdirSync(out, { recursive: true });
+  for (const [w, h] of [[1440, 900], [375, 812]]) {
+    const b = await browser(w, h);
+    try {
+      await b.go(url, 500); await b.settle(); const r = await b.run(`eval(${JSON.stringify(verify)})`), pick = (s) => Object.fromEntries(Object.entries(r?.checks || {}).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items]));
+      const lost = await b.run("[...document.fonts].filter((f) => f.status === 'error').map((f) => `${f.family} ${f.weight}`)");
+      report[w] = r?.checks ? { fail: pick('fail'), warn: Object.keys(pick('warn')), ...(lost?.length && { 'fonts that did not load': lost }) } : { error: r?.error || 'the page could not be read' };
+      writeFileSync(join(out, `${w}.png`), await b.shot());
+    } catch (e) { report[w] = { error: e.message }; } finally { b.close(); }
+  }
+  console.log(JSON.stringify({ ...report, pictures: out }, null, 1)); process.exit(Object.values(report).some((r) => r.error || Object.keys(r.fail || {}).length) ? 1 : 0);
+}
