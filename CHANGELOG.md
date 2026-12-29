@@ -35,12 +35,16 @@
 
 ### Ayrıntılar
 
+- **Az okumayla baştan sona denendi:** yeni bir ajan bir site yaptı. Eksik çıkan iki
+  bölüm başlangıç okumasına eklendi; telefonda taşan randevu günleri, "No: 14" ile
+  alttaki "Saatler" başlığını birleştiren Türkçe denetimi ve değişen yazıları tek
+  tek sayan JavaScript'siz görünüm denetimi düzeltildi.
 - **Kısaltınca aynı görünen adlar (`verify.js` `cutAlike`).** "… cıvata M8 x 40" ile
   "… M8 x 50" üç noktayla kesilince ekranda aynı satır oluyordu; denetim artık bunları
   listeler. "Adları sondan kes" kuralı değişti: iki satır, ayrı sütun ya da kısalmayan
   son parça (`panel-patterns.md` §8, kodu orada).
 - **Daha az okuma: `scripts/guide.py`.** `landing`, `panel`, `shop` ya da
-  `redesign` yazınca işe başlamadan gereken bölümleri tek seferde basar (10-25
+  `redesign` yazınca işe başlamadan gereken bölümleri tek seferde basar (10-31
   KB); kalanların hangi adımda açılacağını söyler.
 - **Duvardaki ekran (`panel-patterns.md` §15c):** mutfak, atölye, bekleme odası.
   Yazı boyu bakanın uzaklığından hesaplanır; bağlantı kopunca ekran bunu söyler.

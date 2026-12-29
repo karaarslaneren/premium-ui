@@ -10,7 +10,7 @@ that feel deliberate, and motion that **explains the product**. A reader should
 understand what the product does by watching the page move.
 
 Reference files: don't open them whole (350 KB). One command prints the sections a job needs before
-the first line of code (10–25 KB), and names the ones to open later, at their step:
+the first line of code (10–31 KB), and names the ones to open later, at their step:
 
 ```bash
 python3 scripts/guide.py landing          # or: panel, shop, redesign (first, for any existing screen)

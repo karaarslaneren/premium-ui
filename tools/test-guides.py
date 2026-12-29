@@ -50,8 +50,8 @@ def main():
     for name in ("landing", "panel", "shop", "redesign"):
         r = subprocess.run([sys.executable, "-B", str(reader), name], capture_output=True, text=True)
         size = len(r.stdout.encode()) // 1024
-        if r.returncode or not 5 <= size <= 28:
-            broken.append(f"guide.py {name}: {r.stderr.strip()[:160] or f'{size} KB, meant to be 5-28'}")
+        if r.returncode or not 5 <= size <= 33:
+            broken.append(f"guide.py {name}: {r.stderr.strip()[:160] or f'{size} KB, meant to be 5-33'}")
     with ThreadPoolExecutor(8) as pool:
         broken += [b for b in pool.map(js, scripts) if b]
     print("\n".join(broken) or f"all good: {len(GUIDES)} guides, {len(scripts)} js blocks")

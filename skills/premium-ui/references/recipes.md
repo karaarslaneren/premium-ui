@@ -26,7 +26,7 @@ submit and "Saat, 14:30, radio" for screen readers come free.
 </fieldset>
 <fieldset class="slots"><legend>Saat</legend><label><input type="radio" name="saat" value="14:30"><span>14:30</span></label> …</fieldset>
 <style>
-  .days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(92px, 1fr); gap: 8px; overflow-x: auto; padding: 4px; margin-inline: -4px; } /* room for the focus ring */
+  .days { min-width: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 8px; overflow-x: auto; padding: 4px; margin-inline: -4px; } /* min-width: a fieldset won't shrink without it; padding: room for the focus ring */
   .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
   .days legend, .slots legend, .slots p { grid-column: 1 / -1; }
   .days label, .slots label { position: relative; }

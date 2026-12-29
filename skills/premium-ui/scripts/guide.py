@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print only the guide sections a job needs.
 
-    python3 guide.py landing | panel | shop | redesign    what to read before the first line of code, in one go (~10-25 KB)
+    python3 guide.py landing | panel | shop | redesign    what to read before the first line of code, in one go (~10-31 KB)
     python3 guide.py panel-patterns                       that guide's sections with their sizes
     python3 guide.py panel-patterns 8b 12                 two sections of it
     python3 guide.py recipes "Sign in"                    a section by the words in its heading
@@ -12,8 +12,11 @@ from pathlib import Path
 
 GUIDES = Path(__file__).resolve().parent.parent / "references"
 SETS = {
-    "landing": (["direction-finding 1 2 2a 4 5", "high-end 1 1b", "copy 2 3", "mobile 1 3", "human-look 1"],
-                "board: proposal-board · no photos: drawing 1 2 3 · something to operate: interaction 1 2 · building a piece: recipes · before showing: human-look, visual-critique"),
+    "landing": (["direction-finding 1 2 2a 4 5", "high-end 1 1b", "copy 2 3", "mobile 1 3", "human-look 1",
+                 'type-library "How to choose" "Wiring"', "visual-critique 2b"],
+                "board: proposal-board · colours and scales: craft-baseline 1 · no photos: drawing 1 2 3 · something to operate: interaction 1 2 · "
+                'the answer changes with the day or hour: interaction 6 · booking, contact: recipes Booking Contact "After sending", component-craft "Form flow" · '
+                "call or buy bar: mobile 4 · other pieces: recipes · before showing: human-look 2, visual-critique 1 2, high-end \"Level check\", mobile \"Level check\""),
     "panel": (["panel-patterns 1 2 3 4 6", "panel-shapes 1", "direction-finding 1 2a", "copy 6 7", "mobile 1"],
               "tables: panel-patterns 8 · schedule: 8b · charts: 7 · finding: 9 · settings: 11 · live data and undo: 12 · phone: mobile 4 5 6 · before showing: panel-patterns 15 \"Level check\""),
     "redesign": (["redesign 1 2 3 3b 4"], "a rebuild also needs the set of its kind: landing, panel or shop"),

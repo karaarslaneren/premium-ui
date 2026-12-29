@@ -74,7 +74,7 @@ const open = async (w, h, { dark, reduced, noJs, forced } = {}) => {
 const TEXT = `(() => { const seen = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { const t = w.currentNode.textContent.trim().replace(/\\s+/g, ' '), e = w.currentNode.parentElement;
     if (t.length < 3 || e.closest('script, style, noscript, template, [aria-hidden="true"]')) continue;
-    if (e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 1) seen.push(t.slice(0, 60)); }
+    if (e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().height > 1) { seen.push(t.slice(0, 60)); const at = window.__PUI_AT ||= new Map(); at.set(e, (at.get(e) || new Set()).add(t.slice(0, 60))); } }
   return seen; })()`;
 const LOOK = `(() => { const c = (e) => { const s = getComputedStyle(e); return s.backgroundColor + s.color; }; return [document.documentElement, document.body, ...document.querySelectorAll('main, section, header, h1, p')].slice(0, 40).map(c).join('|'); })()`;
 
@@ -408,6 +408,10 @@ const texts = async (noJs) => {
     if (!noJs) { // collect along the way: reveals, story steps
       const H = Math.min(await b.run('document.documentElement.scrollHeight'), 30000);
       for (let y = 0; y < H; y += 700) { await b.scroll(y); await sleep(250); (await b.run(TEXT)).forEach((t) => seen.add(t)); }
+      // One element that said four or more things (a counter, a caption that follows the scroll) is one finding, not many.
+      await sleep(400); (await b.run(TEXT)).forEach((t) => seen.add(t));
+      const turns = await b.run(`[...(window.__PUI_AT || [])].filter(([, s]) => s.size > 3).map(([e, s]) => ({ all: [...s], last: e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60) }))`);
+      seen.turns = turns.map(({ all, last }) => { all.forEach((t) => t !== last && seen.delete(t)); seen.add(last); return { n: all.length, last }; });
     } else writeFileSync(join(out, 'no-js.png'), await b.shot());
     return seen;
   } finally { b.close(); }
@@ -466,7 +470,7 @@ else {
   const digits = (t) => t.replace(/[\d.,:₺%]+/g, '#'); // counters and clocks differ between two loads
   const plain = new Set([...res.noJs].map(digits));
   const lost = [...res.js].filter((t) => !plain.has(digits(t)));
-  report.noJs = { textWithJs: res.js.size, missingWithoutJs: lost.length, examples: lost.slice(0, 12) };
+  report.noJs = { textWithJs: res.js.size, missingWithoutJs: lost.length, examples: lost.slice(0, 12), ...(res.js.turns.length && { changingText: res.js.turns.slice(0, 6).map(({ n, last }) => `${n} texts in one place; without JavaScript its last one ${plain.has(digits(last)) ? 'is there' : 'is missing'}: "${last}"`) }) };
 }
 console.log(JSON.stringify(report, null, 2));
 process.exitCode = Object.values(res).some((r) => r?.error || Object.keys(r?.fail || {}).length) || res.hover?.length || res.hoverDark?.length || res.blank?.length || res.blankPhone?.length || res.tab.issues?.length ? 1 : 0;
