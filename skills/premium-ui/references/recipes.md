@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -1026,6 +1026,32 @@ export function nearest(path, pages, max = 3) {
 ```
 
 - Check: a mistyped, an old and a nonsense address; `curl -I` shows 404, not 200.
+
+## Jobs done (repair, building, workshop, studio)
+
+A gallery without words says "photos exist". A visitor looks for one thing: a job like mine, what it cost,
+how long it took, what went wrong. Twelve jobs told that way beat two hundred pictures.
+
+```js
+// jobs: [{ title, kind: 'Balkon camı', district: 'Bornova', days: 2, price: 48600, done: '2026-11', … }]; want: what the visitor picked, all optional
+function like(jobs, want = {}, max = 3) {
+  const far = (a, b) => Math.abs(Math.log(a / b)), score = (j) => (want.kind && j.kind === want.kind ? 8 : 0) + (want.district && j.district === want.district ? 3 : 0) + (want.price && j.price ? Math.max(0, 4 - 4 * far(j.price, want.price)) : 0);
+  return jobs.map((j) => [score(j), j]).filter(([s]) => s > 0 || !Object.values(want).some(Boolean)).sort((a, b) => b[0] - a[0] || (b[1].done > a[1].done ? 1 : -1)).slice(0, max).map(([, j]) => j);
+}
+```
+
+- **One job, five lines:** what was asked, what was found on the spot, what was done, how long, what it cost (or from-to).
+  "Pencere değişecekti; duvar nem almış çıktı, önce onu kuruttuk. 5 gün, ₺62.000."
+- **The one that went wrong** and how it was put right convinces more than a perfect one. Ask for it.
+- Title with the place and the thing ("Karşıyaka, 1974 yapımı apartman, 9 balkon"), not "Proje 14". No name of
+  the customer without their yes; the district is enough.
+- Pictures: the state before, one detail of the work, the result from where the owner stands. Same light, same place.
+- On a service page the three most similar jobs (`like`), not the three newest. "Benimki de böyle" sends the
+  question with that job's name in it (WhatsApp recipe).
+- A number only from the list itself: "Bornova'da 41 iş" counts them. When the last one is a year old, leave
+  the dates out or add the new ones first.
+- **The owner adds a job from the phone in two minutes,** standing at the job: three photos, five short fields. If
+  that is hard the page dies in spring. Build that form before the page.
 
 ## Before and after
 

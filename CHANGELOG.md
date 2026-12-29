@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: yapılan işler (`recipes.md`).** Altyazısız galeri yerine beş satırlık
+  iş hikâyesi; ziyaretçiye en yenisini değil kendi işine en benzeyeni gösterir.
 - **Yeni tarif: kendini kaldıran duyuru (`recipes.md`).** Bayram ya da kesinti
   duyurusunun ilk ve son günü baştan yazılır; günü geçince görünmez.
 - **İpucu balonu (`component-craft.md`).** Yalnızca simgesi olan düğmenin adı fareyle de klavyeyle de
