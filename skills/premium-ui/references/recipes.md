@@ -5,6 +5,8 @@ phone width and without extra libraries. Take the behaviour; the look comes from
 the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent`,
 `--ring`, `--ease`).
 
+The code is tested; the advice around it is judgement from building such pages, except where a source or a count is named.
+
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 The file is long, read only the section you need: `python3 scripts/guide.py recipes` lists them,
 `guide.py find iptal` finds one by a word of the brief, `guide.py recipes "Sign in"` prints it.
@@ -149,14 +151,14 @@ function line(people, free, now = new Date(), hold = 3) { // hold: hours an offe
 }
 ```
 
-- **Another date first,** above the form: "24 Ocak Pazar, 3 yer var". Most would rather have a sure place than wait. It stays on the waiting page too.
+- **Another date first,** above the form: "24 Ocak Pazar, 3 yer var". A sure place is worth more to many than a wait. It stays on the waiting page too.
 - What the chance is, from the shop's own record ("Geçen üç derste ikişer kişi vazgeçti"), or nothing. Never "Son 2 yer!".
 - Asking: how many, a phone number, and the button says the place in the line ("Sıraya yaz, 3. olursunuz"). No payment, no account.
 - Waiting: the number, how one is told, how long one has to answer, and the day it ends either way: "15 Ocak akşamına kadar
   açılmazsa onu da yazarız". Then write it.
 - **The offer names an hour,** "bugün 17:40'a kadar sizin", the price, one button to take it and one to pass it on. Messages go out
   only between 09:00 and 21:00. An answer after the hour: say who has it now, and offer the line again.
-- One at a time, in order. Writing to everybody at once is quicker for the shop and makes four of five angry.
+- One at a time, in order. Writing to everybody at once is quicker for the shop, but with one place and five messages four come for nothing.
 - Same thing for a product that is sold out: there no order is needed when enough comes in; say how many come and when.
 - The shop's side: the line beside the course, "Elle yer ver" with a reason, and what the line tells: twelve waiting is a second course.
 
@@ -403,7 +405,7 @@ function fits(p, m, serial) {
 
 ## Which size? (clothes, shoes, rings, work wear)
 
-The most common reason a parcel comes back. A size table behind a link leaves the work to the reader; two fields answer.
+A parcel that comes back because it didn't fit costs both sides. A size table behind a link leaves the work to the reader; two fields answer.
 
 ```js
 // sizes, small to large: [{ name: 'S', gogus: [88, 92], bel: [72, 76] }], body measures in cm; you: { gogus: 94, bel: 75 }, any of them may be missing
@@ -433,7 +435,7 @@ function sizeFor(you, sizes, { loose = false } = {}) {
 
 ## How much do I need? (paint, tiles, parquet, fabric)
 
-The question asked most across the counter, and the reason people phone instead of buying. The page takes the measures
+Asked across the counter every day; without an answer on the page people phone, or go elsewhere. The page takes the measures
 of the room and answers in packs, with the price.
 
 ```js
@@ -565,7 +567,7 @@ const left = (until, now = new Date()) => Math.round((Date.parse(until) - Date.p
   without, and the list's heading says so ("Fiyatlar KDV hariç").
 - Options can be ticked and the total follows. On paper the ones not taken say "seçilmedi". The recommended one is ticked beforehand only if it is needed.
 - Lines in the customer's words ("Balkon kapısı, 2 adet, montaj dahil"), the code small behind it.
-- **"Dahil değil" is the most useful list:** scaffolding, painting after, electricity. It prevents the quarrel.
+- **"Dahil değil" is the list to write first:** scaffolding, painting after, electricity. It prevents the quarrel.
 - Accepting is one step: name, a tick, "Kabul et, ₺48.600" (short: on a phone it shares
   the bar with the question). Afterwards the page says when and who, for
   both sides, and what happens next. Whether that is binding is a question for their lawyer.
@@ -1014,7 +1016,7 @@ function ics({ id, title, start, end, place, note }) { // start: new Date('2026-
 
 ## When the link is shared
 
-For a small firm the link travels on WhatsApp more than through search, and a bare address looks like
+A small firm's link is passed on in WhatsApp, and there a bare address looks like
 spam. The card is a design of its own: 1200 × 630, seen about 300 px wide.
 
 `node scripts/share.mjs <url>` shoots it from the page (class `share` on `<html>`, so CSS can compose it),
@@ -1038,7 +1040,7 @@ html.share :is(header nav, .cta, footer, .bar) { display: none; } html.share h1 
 
 ## "Siparişim nerede?"
 
-The most frequent call to a shop, a workshop, a tailor, a laboratory. The page behind the link in the
+A call well known to every shop, a workshop, a tailor, a laboratory. The page behind the link in the
 message answers it without a sign-in, in one sentence: where it is, when it comes, what to do if not.
 
 ```js
@@ -1067,7 +1069,7 @@ function whereIsIt(steps, at, due, now = new Date()) {
 
 ## Sending something back ("iade", "değişim")
 
-People look for this page before they buy, too: a shop that explains it plainly looks safe. It opens from the
+It is read before buying too: a shop that explains it plainly looks safe. It opens from the
 order itself, not from a form that asks for the order number again.
 
 ```js
@@ -1371,7 +1373,7 @@ function like(jobs, want = {}, max = 3) {
 
 - **One job, five lines:** what was asked, what was found on the spot, what was done, how long, what it cost (or from-to).
   "Pencere değişecekti; duvar nem almış çıktı, önce onu kuruttuk. 5 gün, ₺62.000."
-- **The one that went wrong** and how it was put right convinces more than a perfect one. Ask for it.
+- **The one that went wrong** and how it was put right makes the others believable. Ask for it.
 - Title with the place and the thing ("Karşıyaka, 1974 yapımı apartman, 9 balkon"), not "Proje 14". No name of
   the customer without their yes; the district is enough.
 - Pictures: the state before, one detail of the work, the result from where the owner stands. Same light, same place.
@@ -1422,7 +1424,7 @@ function priceBefore(changes, start) { // the lowest price of the ten days befor
 
 - One real sentence with a name, a job and a date beats a wall: "Kapı üç günde takıldı, eşik için bir daha geldiler.
   Sevgi A., Nilüfer, kasım". Leave their wording and their spelling.
-- The three-star one with your answer under it convinces most. Link to all of them; a filter by stars includes the low ones.
+- The three-star one with your answer under it makes the good ones believable. Link to all of them; a filter by stars includes the low ones.
 - **Words first, the count after.** Under about a hundred the spread is a sentence (`spread`: "16 kişi 5, 4 kişi 4, 1 kişi 3
   yıldız verdi"). Five bars for 21 reviews look borrowed from a marketplace, and on a phone they push the words half a
   screen down. Bars pay off in a shop where each one filters the list.

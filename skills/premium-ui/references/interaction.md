@@ -115,8 +115,8 @@ window.Date = class extends Real { constructor(...a) { a.length ? super(...a) : 
 
 ## 7. The thing at its real size
 
-For what is worn, held or laid: earrings, cups, tiles, fabric, screws, a phone case. "24 × 38 mm" says nothing to most
-people. A bank card has the same width everywhere, so two lines moved to its edges tell how large a millimetre is here.
+For what is worn, held or laid: earrings, cups, tiles, fabric, screws, a phone case. "24 × 38 mm" is hard to
+picture. A bank card has the same width everywhere, so two lines moved to its edges tell how large a millimetre is here.
 
 ```html
 <section class="true-size" style="--mm: 6px">

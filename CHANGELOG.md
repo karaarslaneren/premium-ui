@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Kanıt ve yargı ayrıldı (`recipes.md`).** Kaynağı olmayan "en sık", "çoğu kişi"
+  gibi cümleler yumuşatıldı; dosyanın başı hangisinin sınandığını söylüyor.
 - **Yeni tarif: hangi beden? (`recipes.md`).** İki ölçüden bedeni ve nedenini söyler;
   iki yer farklı çıkarsa geniş olana göre, hiçbiri uymuyorsa ödemeden önce.
 - **Yeniden çizilen listede klavye yerini kaybetmez (`component-craft.md`).** Artıya
