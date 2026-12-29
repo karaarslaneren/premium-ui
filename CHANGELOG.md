@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Ek yardımcısı daha çok şey çeker (`copy.md` §7).** Para, ölçü, gün, ay, sokak ve
+  semt: "₺48.600'ya", "45 cm'ye", "15 Ocak'a", "Çınar Caddesi'nde".
 - **Yeni tarif: bekleme listesi (`recipes.md`).** Dolu ders ya da masa için sıra: önce
   boş gün önerilir, açılan yer saatiyle ayrılır, gece süre işlemez.
 - **Yeni denetim: sayfa içi bağlantılar (`jumpLinks`).** Menüden basınca hiçbir yere

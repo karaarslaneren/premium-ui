@@ -426,7 +426,7 @@ function compare(items, facts) {
 .compare .best::after { content: " ✓" / " daha iyi"; }
 ```
 
-- **The answer stands above the table:** "Eviniz 120 m²'den küçükse Kestane 24 yeter, ₺7.600 cebinizde kalır." One sentence per
+- **The answer stands above the table:** "Eviniz 120 metrekareden küçükse Kestane 24 yeter, ₺7.600 cebinizde kalır." One sentence per
   product, each with a case in which it is the right one. No case for it: it doesn't belong in the comparison, or in the shop.
 - **Only what differs,** the rest closed under "Aynı olan 3 özellik". The order is the buyer's (does it fit, how long is it
   covered, how loud), not the data sheet's.

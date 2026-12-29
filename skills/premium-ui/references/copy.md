@@ -129,15 +129,21 @@ sipariş yok. Mağazanı bağlayınca burada görünür."
 
   ```js
   // ek(14, 'de') → "14'te" · ek('10:40', 'de') → "10:40'ta" · ek('07:00', 'den') → "07:00'den" · ek(1250, 'e') → "1250'ye"
+  // ek('₺48.600', 'e') → "₺48.600'ya" · ek('15 Ocak', 'e') → "15 Ocak'a" · ek('Terzi Sokağı', 'de', true) → "Terzi Sokağı'nda"
   const SOZ = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], ON = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
   const son = (n) => (n === 0 ? 'sıfır' : n % 10 ? SOZ[n % 10] : n % 100 ? ON[(n % 100) / 10] : n % 1000 ? 'yüz' : n % 1e6 ? 'bin' : n % 1e9 ? 'milyon' : 'milyar'); // the last word said aloud
-  function ek(value, hal) { // hal: de, den, e, i, in. Numbers, hours, "%20"; anything else comes back without an ending
-    const s = String(value), t = s.match(/^(\d{1,2})[:.](\d{2})$/), n = s.replace(/^[%\-−]+|[.\s]/g, '').split(','); // 1,5: the part after the comma is said last
-    if (!t && n.some((x) => !/^\d+$/.test(x))) return s;
-    const w = son(t ? +t[2] || +t[1] : +n.at(-1));
-    const v = [...w].filter((c) => 'aeıioöuü'.includes(c)).at(-1), open = 'aıou'.includes(v) ? 'a' : 'e', close = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[v];
-    const vowel = v === w.at(-1), d = 'çfhkpsşt'.includes(w.at(-1)) ? 't' : 'd';
-    return `${s}'${{ de: d + open, den: d + open + 'n', e: (vowel ? 'y' : '') + open, i: (vowel ? 'y' : '') + close, in: (vowel ? 'n' : '') + close + 'n' }[hal]}`;
+  // Units are read out in full (cm: santimetre), TL letter by letter, ₺ as lira
+  const OKU = { '₺': 'lira', TL: 'tele', m: 'metre', cm: 'santimetre', mm: 'milimetre', km: 'kilometre', 'm²': 'metrekare', 'm³': 'metreküp', kg: 'kilogram', g: 'gram', lt: 'litre', L: 'litre', dk: 'dakika', sn: 'saniye', kW: 'kilovat', kWh: 'kilovatsaat', GB: 'gigabayt', MB: 'megabayt', '°C': 'derece' };
+  const TAKVIM = /(^|\s)(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık|Pazartesi|Salı|Çarşamba|Perşembe|Cuma|Cumartesi|Pazar)$/;
+  function ek(value, hal, yer = false) { // hal: de, den, e, i, in. yer: true for a street, district or city, never for a person. What it can't read comes back without an ending
+    const s = String(value).trim(), t = s.match(/^(\d{1,2})[:.](\d{2})$/), unit = s.startsWith('₺') ? '₺' : s.match(/^[\d.,\s–-]+\s?(\D+)$/)?.[1], n = s.replace(/^[%\-−]+|[.\s]/g, '').split(','); // 1,5: the part after the comma is said last
+    let w = OKU[unit]; if (!w && (yer || TAKVIM.test(s))) w = s.toLocaleLowerCase('tr').split(/\s/).at(-1);
+    if (!w) { if (!t && n.some((x) => !/^\d+$/.test(x))) return s; w = son(t ? +t[2] || +t[1] : +n.at(-1)); }
+    const v = [...w].filter((c) => 'aeıioöuü'.includes(c)).at(-1); if (!v) return s;
+    const open = 'aıou'.includes(v) ? 'a' : 'e', close = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[v];
+    const its = yer && /(oğlu|adası|hisarı|kapısı|caddesi|sokağı|bulvarı|mahallesi|meydanı|çarşısı|sitesi|yolu)$/.test(w); // Çınar Caddesi'nde, Beyoğlu'na: "of" names take an n
+    const vowel = 'aeıioöuü'.includes(w.at(-1)), d = its ? 'nd' : 'çfhkpsşt'.includes(w.at(-1)) ? 't' : 'd', y = its ? 'n' : vowel ? 'y' : '';
+    return `${s}${/[²³]$/.test(s) ? '' : "'"}${{ de: d + open, den: d + open + 'n', e: y + open, i: y + close, in: (vowel ? 'n' : '') + close + 'n' }[hal]}`; // m²den: no apostrophe after a raised figure (TDK)
   }
   ```
 
