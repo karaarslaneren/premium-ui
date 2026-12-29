@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: iş ilanı (`recipes.md`).** Saat, ücret, yol ve zor yanı ilk ekranda;
+  bir dakikalık başvuru, CV istemez; süresi dolunca arama motorundan da çekilir.
 - **Yeni tarif: alt menülü site menüsü (`recipes.md`, `assets/site-menu.js`).** Üzerine gelince açılan
   menüler çoğu kez ardından tıklanınca kapanır; bu açık kalır. Çubuktan geçerken açılmaz, çapraz giden
   fare paneli kaybetmez, Tab çıkınca kapanır. Chrome'da sınandı; Safari'nin motorunda yalnızca

@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A job opening ("Eleman arıyoruz") · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -1072,6 +1072,33 @@ function openText(hours, closed = [], now = new Date()) {
 - "Yol tarifi al" links to the maps app. An embedded map is heavy and sets cookies:
   load it on a tap, or draw the block with two landmarks.
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").
+
+## "Eleman arıyoruz": a job opening
+
+"Dinamik ekibimize katılın" says nothing, and the good ones already have a job: they compare hours, pay and
+the way there. One page per job, read on a phone in a break.
+
+```js
+// one record feeds the page, the badge in the menu and what search engines read
+const job = { title: 'Tezgâhtar', firm: 'Örnek Fırın', street: 'Örnek Sokak 7', town: 'Nilüfer', city: 'Bursa', posted: '2026-12-20', until: '2027-01-15', pay: [32000, 36000], part: false, text: 'Sabah tezgâhı açar, kasaya bakar.' };
+const jobOpen = (j, now = new Date()) => { const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(now); return j.posted <= day && day <= j.until; };
+const jobData = (j) => ({ '@context': 'https://schema.org', '@type': 'JobPosting', title: j.title, description: `<p>${j.text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>`, datePosted: j.posted, validThrough: `${j.until}T23:59:59+03:00`,
+  employmentType: j.part ? 'PART_TIME' : 'FULL_TIME', hiringOrganization: { '@type': 'Organization', name: j.firm },
+  jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: j.street, addressLocality: j.town, addressRegion: j.city, addressCountry: 'TR' } },
+  ...(j.pay && { baseSalary: { '@type': 'MonetaryAmount', currency: 'TRY', value: { '@type': 'QuantitativeValue', minValue: j.pay[0], maxValue: j.pay[1], unitText: 'MONTH' } } }) });
+const old = document.querySelector('#is-ilani'); if (old) old.remove();
+if (jobOpen(job)) document.head.append(Object.assign(document.createElement('script'), { type: 'application/ld+json', id: 'is-ilani', textContent: JSON.stringify(jobData(job)) }));
+```
+
+- **First screen, five facts:** hours and days off, net pay (a range is fine), where and how to get there at that hour,
+  when it starts, food / insurance / travel. The pay on the page and in the data are the same. Pay the owner won't print: say when it is told ("İlk görüşmede"), never "tatmin edici".
+- A normal day in four lines, the hard part included: "05:30'da başlar. Yazın tezgâhın arkası sıcak olur."
+- What is really needed and what is taught, apart. Five "must"s for a shop job send away the one who would have been right.
+- Applying in a minute: name, phone, when to call, one question of the trade ("Daha önce kasa kullandınız mı?").
+  No CV upload demanded, no account. A WhatsApp button beside it.
+- Never ask: age, marriage, children, faith, a photo, identity number. The KVKK line says who reads it and when it is deleted.
+- Afterwards: "Cuma gününe kadar arıyoruz; olmazsa da yazarız." Then do it. The panel keeps a date beside each name.
+- Closed: the page says so and since when, the badge goes, the data above goes too. Not a permanent "Kariyer" page with nothing on it.
 
 ## A new site people can find
 
