@@ -78,6 +78,7 @@ hedefler:
 | [Claude Code](https://claude.com/claude-code) | Evet | Skill'i çalıştırır |
 | Python 3.8+ | Önerilir | Hafıza, font kontrolü ve ekran görüntüsü script'leri (yalnızca standart kütüphane) |
 | Google Chrome, Chromium, Edge veya Brave | İsteğe bağlı | Tarayıcı aracı olmayan ortamlarda ekran görüntüsü (`snapshot.py`) |
+| `chrome-headless-shell` | İsteğe bağlı | Kuruluysa Chrome yerine kullanılır; Mac'te Dock'ta simge çıkarmaz: `npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer` |
 | `fonttools` ve `brotli` | İsteğe bağlı | Font dosyalarında Türkçe karakterlerin kesin kontrolü |
 
 İsteğe bağlı Python paketleri:

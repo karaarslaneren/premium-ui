@@ -33,8 +33,12 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# chrome-headless-shell comes first: the full Chrome flashes an icon in the macOS Dock (see cdp.mjs).
+SHELLS = sorted(Path.home().glob(".cache/puppeteer/chrome-headless-shell/*/*/chrome-headless-shell"),
+                key=lambda p: [int(n) for n in re.findall(r"\d+", p.parts[-3].split("-")[-1])], reverse=True)
 CANDIDATES = [
     os.environ.get("CHROME", ""),
+    *map(str, SHELLS),
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",

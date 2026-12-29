@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Dock'ta Chrome simgesi belirmiyor (`cdp.mjs`, `snapshot.py`).** Normal Chrome görünmez açılsa
+  da macOS Dock'unda simge gösteriyor. Kuruluysa önce `chrome-headless-shell` kullanılır, yoksa
+  eskisi gibi Chrome; `CHROME=/yol` ikisinden de önce gelir.
 - **Yeni tarif: fiyat teklifi (`recipes.md`).** PDF yerine telefonda okunan, seçenek
   işaretlenebilen, kabul edilebilen, tek A4'e basılan sayfa.
 - **Yeni tarif: "Siparişim nerede?" (`recipes.md`).** Sipariş, tamir ya da provanın

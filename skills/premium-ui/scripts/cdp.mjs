@@ -1,8 +1,8 @@
 // Shared by scenes.mjs, story.mjs and probe.mjs: headless Chrome over the DevTools protocol,
 // a minimal PNG decoder, and the pixel contrast measurement. No dependencies (Node 22+).
 import { spawn, execSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 
@@ -16,7 +16,12 @@ export const outDir = (dir) => {
   return dir;
 };
 
-const chromePath = () => [process.env.CHROME,
+// chrome-headless-shell comes first: the full Chrome flashes an icon in the macOS Dock at every start, even headless.
+// Newest version in the folder `npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer` fills.
+const shells = () => { const root = join(homedir(), '.cache', 'puppeteer', 'chrome-headless-shell'); try {
+  return readdirSync(root).sort((a, b) => b.split('-').pop().localeCompare(a.split('-').pop(), 'en', { numeric: true }))
+    .flatMap((v) => readdirSync(join(root, v)).map((d) => join(root, v, d, 'chrome-headless-shell'))); } catch { return []; } };
+const chromePath = () => [process.env.CHROME, ...shells(),
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
@@ -32,7 +37,8 @@ export const browser = async (width, height) => {
   const chrome = chromePath();
   if (!chrome) { console.error('No Chrome/Chromium/Edge found; set CHROME=/path/to/browser'); process.exit(2); }
   const dir = mkdtempSync(join(tmpdir(), 'pui-'));
-  const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--disable-component-update', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+  const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--disable-component-update', '--allow-file-access-from-files',
+    ...(process.platform === 'darwin' && chrome.endsWith('chrome-headless-shell') ? ['--use-angle=metal'] : []), 'about:blank'], { stdio: 'ignore' });
   // A script that crashes or calls process.exit() must leave neither its browser running nor its profile (~10 MB) on disk.
   // Chrome's helpers may write for a moment after it dies, so the removal is tried again, blocking: exit handlers can't await.
   const wipe = () => { for (let i = 0; i < 12 && existsSync(dir); i++) { try { rmSync(dir, { recursive: true, force: true }); } catch {} if (existsSync(dir)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 80); } };
