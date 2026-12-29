@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **`SKILL.md` adım 6** kısaldı ve sıraya girdi: her bölümden sonra yapılacaklar ile
+  göstermeden önce yapılacak yedi iş ayrı ayrı yazıyor.
 - **Yeni panel kalıbı: kendi kendine çalışan işler (`panel-patterns.md` §8h).** Senkron,
   aktarma, fatura, yedek: her iş tek satır, sorunlu olan üstte. Hiç başlamayan, bitmeyen
   ve boş gelen iş de sayılır; bunlar hata vermediği için gözden kaçar. Üç gerçek çalışma

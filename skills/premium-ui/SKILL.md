@@ -260,56 +260,34 @@ dependency. Build the signature moment from its three-frame storyboard.
 
 ### 6. Verify in a real browser — always
 
-After each section: load it in the browser at desktop (1440×900) and mobile
-(375×812). Before showing the result, run `node scripts/probe.mjs <url>` once
-(1–3 minutes: in the background, output to a file; progress goes to stderr; several
-URLs in one call, one per screen or state; `--panel` for app screens):
-it covers the first bullet in every condition, the Tab walk and the no-JS
-check. It sees only what is open on load: photograph every dialog and sheet on a phone yourself. It judges nothing visual; a chart with missing bars passes it, so look
-at the screenshots too. Check:
+**After each section** (under 15 s): `node scripts/probe.mjs <url> --quick` runs `verify.js` at 1440
+and 375, and in dark. Look at its screenshots too. Tab through the section once. Try interactive
+pieces with real drags and clicks: setting `.value` in JS can pass while a real drag fails.
 
-- After each section: `node scripts/probe.mjs <url> --quick` (under 15 s) runs
-  `scripts/verify.js` at both sizes and in dark. Without Node, paste the file into the
-  browser tool's JavaScript runner after animations settle; it is ~100 KB, so don't
-  read it for any other reason. It checks
-  horizontal overflow, hit areas, text contrast, focus styles, infinite
-  animations / missing reduced-motion support, animated layout properties,
-  image alt/size, lazy hero images, font-display, document basics and the
-  countable AI tells (`ai*`: eyebrows, dash separators, wrapping CTAs, nav
-  height, hero length, scroll cues/badges, first screen, words per screen,
-  unverifiable proof, emoji as icons, gradient headline text; `visual-critique.md` §2b) and the page shape (cards in
-  cards, grid tracks that can't shrink, `overflow-x: hidden`), plus forms,
-  controls without a name or out of the keyboard's reach, tables, equal stat tiles, chart names, Turkish capitals and copy, fixed
-  bars and phone basics.
-  Fix every `fail`; fix every `warn`, or answer it with a waiver in
-  `.premium-ui/waivers.json` (`redesign.md` §5) — never silently; `unverified` means a
-  cross-origin stylesheet hid the rules from the script, so check that item by
-  hand. The tab must be in front (a hidden tab returns an `error`). If the
-  browser can emulate `prefers-reduced-motion`, run it once more with it on —
-  infinite loops must be 0.
-- Text over a photo, gradient or video is skipped by `contrast`; `probe.mjs`
-  reads the pixels behind it (`overPictures`; alone: `node scripts/scenes.mjs
-  <url> --contrast`). Without Node, zoom into the screenshot and judge by eye, and say which.
-- Redesign of an existing screen: run `inventory.js` against the before
-  record (`redesign.md` §3); every `fail` is restored or reported. If the
-  user wants to show the change, `story.mjs` makes the before → after video
-  (§6): capture the before screen before the first edit.
-- Press Tab through the new section once: focus is visible and in order.
-- Screenshots after animations settle (reveals are mid-transition right after
-  scroll — wait or force the revealed class before judging), then the
-  visual critique in `visual-critique.md`: look at them and answer its six
-  questions. Without a browser tool, `scripts/snapshot.py` takes the
-  screenshots and runs `verify.js` for local HTML.
-- Interactive pieces with **real pointer drags/clicks**, not only by setting
-  values in JS (a JS `.value =` can pass while a real drag fails).
-- Light and dark mode for panels.
-- **The last pass** (`human-look.md`), on the finished page: the owner's odd facts in,
-  everything a competitor could keep out. `aiWhole` must not warn.
-- Score the level check that fits: `high-end.md` for pages,
-  `panel-patterns.md` for panels, `mobile.md` for the phone version. Under
-  12/16, fix the lowest rows before showing it; report the score in one line.
-- Run the project's tests; add tests for any new logic (calculators, plan
-  matching, dashboard queries scoped to the tenant/user).
+**Before showing the result,** once, in the background:
+
+1. `node scripts/probe.mjs <url> [more urls]` (1–3 minutes a URL; `--panel` for app screens): every
+   condition, the Tab walk, text over pictures, print, no JavaScript. One URL per screen or state. It sees
+   only what is open on load: photograph every dialog and sheet on a phone yourself.
+2. On a Mac `node scripts/webkit.mjs <url>`: the same page in Safari's engine.
+3. A redesign: the comparison with the before record (`redesign.md` §3). If a before → after video is
+   wanted, the before screen is captured ahead of the first edit (§6).
+4. Your own eyes: the screenshots and the seven questions of `visual-critique.md`. The tools judge nothing
+   visual; a chart with missing bars passes them. Judge after animations have settled.
+5. **The last pass** (`human-look.md`): the owner's odd facts in, everything a competitor could keep out.
+   `aiWhole` must not warn.
+6. The level check that fits: `high-end.md`, `panel-patterns.md` or `mobile.md`. Under 12/16, fix the
+   lowest rows first; report the score in one line.
+7. The project's own tests, and new ones for new logic (calculators, plan matching, queries scoped to the
+   tenant or user).
+
+Fix every `fail`. Fix every `warn`, or answer it with a waiver in `.premium-ui/waivers.json`
+(`redesign.md` §5), never silently. `unverified`: a stylesheet from another host hid its rules; check that
+item by hand.
+
+Without Node: paste `verify.js` into the browser tool's JavaScript runner after animations settle, at both
+sizes, with the tab in front (~100 KB: don't read it for any other reason). Without a browser tool:
+`scripts/snapshot.py` for local HTML.
 
 Report what you checked and what you could not (e.g. "no local user to log in").
 
