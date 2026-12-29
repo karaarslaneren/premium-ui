@@ -562,6 +562,41 @@ Sort every event by what it asks, before drawing a bell:
   selection.
 - View each screen once as the least privileged role: no gaps or empty menus.
 
+## 13b. The screen where permissions are given
+
+Sixty checkboxes named after routes ("orders.update") get ticked until it works, and then everyone can do
+everything. The owner asks one thing: "Ayşe neyi görür, neyi değiştirebilir?"
+
+- **Start from the person, in a sentence,** not from a matrix: "Siparişleri düzenler, fiyatları görür. Kasayı ve
+  personeli görmez." It is made from the settings, so it can't drift from them.
+- One line per area of the business (5-9), three steps each as radios: Görmez, Görür, Düzenler. What is dangerous
+  stands apart with its own switch: para iadesi, silme, dışa aktarma, yetki verme.
+- Roles are starting points with the shop's names (Kasa, Depo, Muhasebe). A person who differs from theirs shows it:
+  "Depo, 1 fark: fiyatları da görür".
+- **"Ayşe gibi gör"** opens the panel as they see it, read-only, with a bar that says so.
+- Saving says what changes, as a sentence: "Ayşe artık fiyatları değiştirebilecek." It works at the next request, not after they sign in again.
+- An invitation is a row in the same list: who, which role, "3 gün önce gönderildi", Yeniden gönder, Geri al.
+- Someone leaves: "Erişimi kapat", not delete. Their name stays on the records, their open work gets a new owner on the same screen.
+- Last seen beside each name; whoever hasn't come for 90 days is worth a question.
+
+```js
+const STEPS = ['görmez', 'görür', 'düzenler'];
+function sentence(can, areas) { // can: { orders: 2, prices: 1 }; areas: { orders: 'siparişleri', … }; anything not set is 0
+  const list = (names) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ve ${names.at(-1)}`;
+  const parts = [2, 1, 0].map((step) => [step, Object.keys(areas).filter((a) => (can[a] ?? 0) === step).map((a) => areas[a])]).filter(([, names]) => names.length);
+  if (parts.length === 1) return parts[0][0] ? `Her şeyi ${STEPS[parts[0][0]]}.` : 'Hiçbir şey görmez.'; // "her şeyi görmez" would mean: sees some
+  return parts.map(([step, names]) => { const s = `${list(names)} ${STEPS[step]}.`; return s[0].toLocaleUpperCase('tr') + s.slice(1); }).join(' ');
+}
+function refuse(people, me, id, next) { // next: { owner?, off?, can? }. The reason, or null. The server asks the same
+  const who = people.find((p) => p.id === id), mine = people.find((p) => p.id === me), owners = people.filter((p) => p.owner && !p.off);
+  if (who.owner && !who.off && owners.length === 1 && (next.owner === false || next.off)) return 'Tek yönetici bu kişi. Önce başka birini yönetici yapın.';
+  if (id === me && next.off) return 'Kendi erişiminizi kapatamazsınız.';
+  if (!mine.owner && who.owner) return 'Yöneticinin yetkisini yalnızca bir yönetici değiştirir.';
+  if (!mine.owner && (next.owner || Object.entries(next.can ?? {}).some(([a, s]) => s > (mine.can?.[a] ?? 0)))) return 'Sizde olmayan bir yetkiyi veremezsiniz.';
+  return null;
+}
+```
+
 ## 14. Dark mode has its own ladder
 
 Don't invert the light theme. Build steps from `direction-finding.md` §2b: page
