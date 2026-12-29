@@ -52,6 +52,19 @@ def main():
         size = len(r.stdout.encode()) // 1024
         if r.returncode or not 5 <= size <= 35:
             broken.append(f"guide.py {name}: {r.stderr.strip()[:160] or f'{size} KB, meant to be 5-35'}")
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(reader.parent))
+    import guide  # and the sections it names for later, "tables: panel-patterns 8 · schedule: 8b"
+    names = {q.stem for q in guide.GUIDES.rglob("*.md")}
+    for kind, (_, later) in guide.SETS.items():
+        current = None
+        for w in re.findall(r'"[^"]+"|[\w-]+', re.sub(r"\([^)]*\)|(?:^|(?<=· ))[^:·]+:", " ", later)):
+            if w in names:
+                current = w
+            elif current and (w[0] == '"' or re.fullmatch(r"\d+[a-z]?", w) or (current == "recipes" and w[0].isupper())):
+                word = w.strip('"')
+                if not any(h.startswith(word + ".") if word[0].isdigit() else word.lower() in h.lower() for h, _ in guide.sections(current)):
+                    broken.append(f"guide.py {kind}, later: {current} has no {w}")
     with ThreadPoolExecutor(8) as pool:
         broken += [b for b in pool.map(js, scripts) if b]
     print("\n".join(broken) or f"all good: {len(GUIDES)} guides, {len(scripts)} js blocks")
