@@ -17,6 +17,10 @@ TEXT = {p: p.read_text(encoding="utf-8") for p in GUIDES}
 HEADS = {p.name: set(re.findall(r"^#{2,3} (\d+[a-z]?)\.?\s", t, re.M)) for p, t in TEXT.items()}
 FILES = {p.name for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts}
 
+FINDS = {"iptal": "Changing or cancelling", "randevu": "Booking", "yorum": "What customers say", "eski fiyat": "price that was higher", "yetki": "permissions", "sepet": "Basket", "teklif": "A quote",
+         "arama": "Search on the site", "onay": "Approvals", "stok sayımı": "Counting stock", "yazdır": "Print", "koyu tema": "Dark mode", "ŞİFRE": "Sign in", "kargo nerede": "Siparişim nerede", "grafik": "Charts",
+         "eleman": "job opening", "bayram": "takes itself down", "KARGO UCRETI": "Basket", "whatsapp": "WhatsApp", "excel": "Excel", "harita": "Map", "fotoğraf yükleme": "Photo upload", "cancel": "cancelling"}
+
 
 def line(text, pos):
     return text.count("\n", 0, pos) + 1
@@ -57,7 +61,12 @@ def main():
             broken.append(f"guide.py {name}: {r.stderr.strip()[:160] or f'{size} KB, meant to be 5-35'}")
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(reader.parent))
-    import guide  # and the sections it names for later, "tables: panel-patterns 8 · schedule: 8b"
+    import guide
+    for q, want in FINDS.items():  # the words of a brief lead to the section, within the first three
+        got = [h for _, _, h, _, _ in guide.find([q], 3)]
+        if not any(want in h for h in got):
+            broken.append(f"guide.py find {q}: no '{want}' in {got}")
+    # and the sections it names for later, "tables: panel-patterns 8 · schedule: 8b"
     names = {q.stem for q in guide.GUIDES.rglob("*.md")}
     for kind, (_, later) in guide.SETS.items():
         current = None

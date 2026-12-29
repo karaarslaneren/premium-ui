@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Rehberlerde arama: `guide.py find iptal`.** Müşterinin Türkçe kelimesiyle doğru
+  bölümü bulur; önceden yalnızca İngilizce başlıkla bulunuyordu.
 - **Yeni tarif: iş ilanı (`recipes.md`).** Saat, ücret, yol ve zor yanı ilk ekranda;
   bir dakikalık başvuru, CV istemez; süresi dolunca arama motorundan da çekilir.
 - **Yeni tarif: alt menülü site menüsü (`recipes.md`, `assets/site-menu.js`).** Üzerine gelince açılan

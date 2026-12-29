@@ -5,6 +5,7 @@
     python3 guide.py panel-patterns                       that guide's sections with their sizes
     python3 guide.py panel-patterns 8b 12                 two sections of it
     python3 guide.py recipes "Sign in"                    a section by the words in its heading
+    python3 guide.py find iptal randevu                   which sections speak of it, in the brief's own words
 """
 import re
 import sys
@@ -19,7 +20,7 @@ SETS = {
                 "call or buy bar: mobile 4 · other pieces: recipes · before showing: human-look 2, visual-critique 1 2, high-end \"Level check\", mobile \"Level check\""),
     "panel": (["panel-patterns 1 2 3 4 6 10 12", "panel-shapes 1", "direction-finding 1", "craft-baseline 1",
                'type-library "How to choose" "Wiring"', "copy 6 7", "mobile 4"],
-              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · roles: 13 · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 \"Level check\""),
+              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · roles: 13 · giving permissions: 13b · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 \"Level check\""),
     "redesign": (["redesign 1 2 3 3b 4"], "a rebuild also needs the set of its kind: landing, panel or shop"),
 }
 SETS["shop"] = (SETS["landing"][0] + ['recipes "Filtered list" "Does it fit"'], SETS["landing"][1] + ' · product page: high-end "Lessons" (Shops), mobile 4 · basket: recipes Basket · checkout: component-craft "Form flow" · after the order: recipes "After sending"')
@@ -38,13 +39,48 @@ def sections(name):
     return parts
 
 
+# Words of a Turkish brief whose section speaks English: brief word → word in the heading (a pattern).
+SAME = dict(p.split(":") for p in ("eski:higher kargo:basket|siparisim teklif:quote arama:search onay:approv stok:stock yazdir:print koyu:dark indirim:price fiyat:pric tablo:table grafik:chart "
+    "form:form takvim:schedule randevu:booking ayar:setting bildirim:notif yorum:say hata:save sekme:tab filtre:filter urun:shop eposta:e-mail mail:e-mail "
+    "iletisim:contact adres:contact saat:open galeri:gallery video:video font:type renk:colour hareket:motion telefon:phone mobil:mobile kurs:course "
+    "yayin:launch canli:launch google:find 404:found sifre:sign giris:sign rol:roles yetki:permission sayim:counting liste:list klavye:keyboard sohbet:chat").split())
+
+
+def fold(s):  # "İptal", "IPTAL" and "iptal" are one word, and so are "kargo ücreti" and "kargo ucreti"
+    return s.translate(str.maketrans("İIıŞşĞğÜüÖöÇç", "iiissgguuoocc")).lower()
+
+
+def find(words, limit=6):
+    """Sections by the words of the brief: heading and quoted copy count most, then how many of the words, then how often."""
+    want = []
+    for w in map(fold, " ".join(words).split()):
+        if len(w) > 1:
+            want.append((re.compile(r"(?<!\w)" + re.escape(w)), next((re.compile(rf"(?<!\w)(?:{en})") for tr, en in SAME.items() if w.startswith(tr)), None)))
+    found = []
+    for path in GUIDES.rglob("*.md"):
+        if path.stem == "learning":  # how to extend the skill, not how to design
+            continue
+        for head, text in sections(path.stem)[1:]:
+            title, lines = fold(head), text.splitlines()
+            body = fold(text)
+            hits, named = [len(w.findall(body)) for w, _ in want], [bool(w.search(title) or en and en.search(title)) for w, en in want]
+            if not any(hits) and not any(named):
+                continue
+            quoted = fold(" ".join(re.findall(r'"([^"\n]+)"', text)))
+            score = sum((12 if t else 0) + (3 if w.search(quoted) else 0) + (4 if n else 0) + min(n, 5) for (w, _), n, t in zip(want, hits, named))
+            line = next((l.strip() for l in lines[1:] if any(w.search(fold(l)) for w, _ in want)), next((l.strip() for l in lines[1:] if l.strip()), ""))
+            found.append((score, path.stem, head, len(text.encode()), line[:110]))
+    return sorted(found, key=lambda f: (-f[0], f[3]))[:limit]
+
+
 def pick(name, wanted):
     parts, out = sections(name), []
     for w in wanted:
         by_number = re.fullmatch(r"§?(\d+[a-z]?)\.?", w)
         hit = [p for p in parts if (p[0].startswith(by_number[1] + ".") if by_number else w.lower() in p[0].lower())]
         if not hit:
-            sys.exit(f"{name} has no section {w}. It has: {' | '.join(h for h, _ in parts[1:])}")
+            near = "".join(f'\n  {g} "{h}"' for _, g, h, _, _ in find([w], 4))
+            sys.exit((f"{name} has no section {w}. The word stands in:{near}\n" if near else f"{name} has no section {w}. ") + f"{name} has: {' | '.join(h for h, _ in parts[1:])}")
         out += [p for p in hit if p not in out]
     return "".join(f"<!-- {name}.md -->\n{text.rstrip()}\n\n" for _, text in out)
 
@@ -52,6 +88,9 @@ def pick(name, wanted):
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
+    elif argv[0] == "find" and argv[1:]:
+        rows = find(argv[1:])
+        print("\n".join(f'{g} "{h}"  {n} B\n    {line}' for _, g, h, n, line in rows) or "nothing: try another word, Turkish or English")
     elif argv[0] in SETS and len(argv) == 1:
         jobs, later = SETS[argv[0]]
         split = [re.findall(r'"[^"]+"|\S+', j) for j in jobs]
