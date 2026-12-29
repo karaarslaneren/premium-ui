@@ -60,7 +60,8 @@
 - **Araçların çıktısı artık `.premium-ui/` altında** ve git'e girmiyor. Önceden
   `probe/` gibi klasörler projenin köküne açılıyordu.
 - **Safari'nin motorunda deneme: `scripts/webkit.mjs`.** Mac'te hiçbir şey kurmadan
-  sayfayı WebKit'te açar, açık ve koyu temada görüntüsünü alır, denetler. `ENGINE=webkit` ile parça
+  sayfayı WebKit'te açar, açık ve koyu temada görüntüsünü alır, denetler, gelmeyen
+  yazı tipini adıyla söyler. `ENGINE=webkit` ile parça
   testleri de orada çalışır; ilk koşuda 203 kontrol geçti. Sayfa denetiminin 76
   durumundan 74'ü de orada aynı sonucu verdi.
 - **Tam ekran telefon menüsü (`mobile.md` §6) düzeltildi:** telefon yan çevrilince

@@ -269,7 +269,7 @@ browser:
    `--serif` for a serif) prints the `@font-face` and the stack. Over 24
    paragraphs in four faces the jump fell from 1.342 px to 225; wide and narrow
    faces gain most. Android has no Arial: there the old jump stays, so also
-   `<link rel="preload">` the headline's file.
+   `<link rel="preload">` the headline's file. Not in a page sent as a file: opened from disk, Safari then drops the face.
 6. **Count.** One family, or two (UI + display), plus a mono at most. A
    fourth face is almost always an accident (a library default, a
    copied snippet).

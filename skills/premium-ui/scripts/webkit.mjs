@@ -42,9 +42,13 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     const b = await browser(w, h);
     try {
       await b.go(url, 500); await b.settle(); const r = await b.run(`eval(${JSON.stringify(verify)})`), pick = (s) => Object.fromEntries(Object.entries(r?.checks || {}).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items]));
-      const lost = await b.run("[...document.fonts].filter((f) => f.status === 'error').map((f) => `${f.family} ${f.weight}`)");
+      // A face named first in the CSS, with plain letters to draw, and none of its files for those letters arrived. WebKit may call it "unloaded", not "error".
+      const lost = await b.run(`(() => { const name = (f) => f.replace(/["']/g, '').trim(), files = [...document.fonts].filter((f) => /^U\\+0(-|,|$)|^U\\+0+-/i.test(f.unicodeRange)), out = new Set();
+        const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { if (!/[a-z]/i.test(w.currentNode.data) || !w.currentNode.parentElement.checkVisibility()) continue;
+          const first = name(getComputedStyle(w.currentNode.parentElement).fontFamily.split(',')[0]), own = files.filter((f) => name(f.family) === first); if (own.length && !own.some((f) => f.status === 'loaded')) out.add(first); }
+        return [...out]; })()`);
       report[w] = r?.checks ? { fail: pick('fail'), warn: Object.keys(pick('warn')), ...(pick('warn').smallTargets && { smallTargets: pick('warn').smallTargets }), // controls Safari draws smaller than Chrome
-        ...(lost?.length && { 'fonts that did not load': lost }) } : { error: r?.error || 'the page could not be read' };
+        ...(lost?.length && { 'fonts that did not load': url.startsWith('file:') ? lost.map((f) => `${f} (opened as a file: a font preload does this in Safari, pitfalls.md; from a server it may be fine)`) : lost }) } : { error: r?.error || 'the page could not be read' };
       writeFileSync(join(out, `${w}.png`), await b.shot());
       const look = "[document.documentElement, document.body, ...document.querySelectorAll('main, header, h1, p')].slice(0, 20).map((e) => getComputedStyle(e).backgroundColor + getComputedStyle(e).color).join()", light = await b.run(look); // follows the system's dark setting?
       await b.dark(true); await sleep(500);

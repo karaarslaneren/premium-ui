@@ -123,7 +123,9 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('turns round without a jump', `${await b.run('high') <= mid + 900} ${await now()}`, 'true 100');
     } },
   'guide: packet': { page: () => doc('<svg id="s" viewBox="0 0 200 50" width="200"><path id="p" d="M10 25H190" fill="none"/></svg>', `${code('motion-catalog', 'SVG flow')[0]}\nwindow.packet = packet;`),
-    run: async ({ b, is }) => { await b.run('window.end = 0; packet(s, p, "red", false, 300).then(() => { end = 1; }); 0'); await sleep(150); is('on its way', await b.run('(() => { const x = +s.querySelector("circle").getAttribute("cx"); return x > 10 && x < 190; })()'), true); await sleep(450); is('arrives and is gone', await b.run('end + " " + s.querySelectorAll("circle").length'), '1 0'); } },
+    run: async ({ b, is }) => { // the way is recorded inside the page: a busy computer would look too late
+      const [way, left] = await b.run('(async () => { const xs = []; new MutationObserver(() => { const c = s.querySelector("circle"); if (c?.hasAttribute("cx")) xs.push(+c.getAttribute("cx")); }).observe(s, { subtree: true, childList: true, attributes: true }); await packet(s, p, "red", false, 300); return [xs, s.querySelectorAll("circle").length]; })()');
+      is('goes along the path, never back', way.length > 1 && way.every((x, i) => x >= 10 && x <= 190 && (!i || x >= way[i - 1] - .01)), true); is('arrives and is gone', left, 0); } },
   'guide: pointer field': { page: () => doc(`<div id="k" style="position:relative;display:grid;grid-template-columns:repeat(5,50px);gap:10px">${'<i data-field-item style="height:50px;background:#ccc"></i>'.repeat(15)}</div>`, `${code('motion-engine', '10.').find((c) => /spring/.test(c))}\n${code('motion-catalog', 'Pointer field')[0]}\npointerField(k);`),
     run: async ({ b, mouse, is }) => {
       const far = (i) => b.run(`(() => { const m = new DOMMatrix(getComputedStyle(k.children[${i}]).transform); return Math.hypot(m.e, m.f); })()`);
