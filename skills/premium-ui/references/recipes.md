@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -733,6 +733,35 @@ html.share :is(header nav, .cta, footer, .bar) { display: none; } html.share h1 
 - Chats keep the first card they saw. After a change give the picture a new file name.
 - Check: send the link to yourself on a phone before launch. Icon for the tab: an SVG drawn for 16 px, one
   shape in the direction's colour, not the shrunken logo.
+
+## "Siparişim nerede?"
+
+The most frequent call to a shop, a workshop, a tailor, a laboratory. The page behind the link in the
+message answers it without a sign-in, in one sentence: where it is, when it comes, what to do if not.
+
+```js
+// steps in order: [{ key: 'hazir', done: 'Hazırlandı', now: 'Hazırlanıyor' }, …]; at: { hazir: '2026-12-29T10:20+03:00' } the ones that happened; due: 'YYYY-MM-DD'
+const gun = new Intl.DateTimeFormat('tr', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'Europe/Istanbul' }), iso = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(d);
+function whereIsIt(steps, at, due, now = new Date()) {
+  const last = steps.findLastIndex((s) => at[s.key]), over = last === steps.length - 1;
+  const days = Math.round((Date.parse(due) - Date.parse(iso(now))) / 864e5), when = days === 0 ? 'bugün' : days === 1 ? 'yarın' : gun.format(new Date(`${due}T12:00:00+03:00`));
+  return {
+    title: over ? `${steps[last].done}: ${gun.format(new Date(at[steps[last].key]))}` : days < 0 ? `Gecikti, ${-days} gün oldu` : `${steps[last + 1].now}, ${when} elinizde`,
+    late: !over && days < 0, // then a person writes the reason and the new day; never a new guess by itself
+    steps: steps.map((s, i) => ({ text: i <= last ? s.done : i === last + 1 ? s.now : s.done, state: i <= last ? 'done' : i === last + 1 ? 'now' : 'next', at: at[s.key] })), // a skipped step counts as done
+  };
+}
+```
+
+- **The title is the answer,** not "Sipariş #4821 detayı". Below it the steps with their times, vertical, the
+  current one larger; then what is in it, the address, and one person to call.
+- The customer's words: "Kargoya verildi", not "Transfer merkezinde işlem gördü". Three to five steps.
+- Give the day, not "3-5 iş günü". If you can't know it yet, say what it depends on ("Parça gelince
+  arıyoruz, en geç cuma").
+- **Late is said first by you,** with the reason and the new day, before the customer opens the page.
+- What can still be changed says until when: "Adresi bugün 16:00'ya kadar değiştirebilirsiniz."
+- The address of the page can't be guessed, and it shows only the first name and the district: links get forwarded.
+- A message at each real change with this link; none for steps nobody waits for.
 
 ## E-mail the site sends
 

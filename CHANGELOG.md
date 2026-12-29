@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: "Siparişim nerede?" (`recipes.md`).** Sipariş, tamir ya da provanın
+  durumunu tek cümleyle söyleyen sayfa; gecikince bunu saklamaz.
 - **Yeni tarif: site içi arama (`recipes.md`).** Türkçe harfsiz, yarım, bir harfi
   yanlış ya da ekli yazılan sözü bulur; parçanın adı yerine arızayı yazan da bulur.
 - **Yeni tarif: sepet (`recipes.md`).** Sepette beklerken fiyatı değişen, azalan ya
