@@ -96,6 +96,50 @@ const draw = (item) => `<svg class="part" viewBox="0 0 200 200" aria-hidden="tru
 - Two items that look the same in the drawing but aren't: put the deciding number on it.
 - Compare look-alikes side by side at **one** scale. Say once on the page that these are drawings to size.
 
+## 3c. The way there: a sketch map (kroki)
+
+An embedded map shows a pin among three hundred others, weighs more than the page and sets cookies. The drawing on the back
+of a Turkish business card shows what a person would say on the phone: the metro, the bakery, the green door.
+
+```js
+// A sketch map: streets as lines through points, places beside them. Units are metres from a corner you choose; y grows southwards.
+function sketch({ width, height, streets, marks, here, walk }) {
+  const line = (p) => 'M' + p.map(([x, y]) => `${x} ${y}`).join('L'), u = width / 343; // u: one screen pixel on a 375 phone, in metres
+  const text = (t, x, y, cls = '', anchor = 'start') => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${14 * u}">${t}</text>`;
+  const roads = streets.map((s) => `<path class="edge" d="${line(s.path)}" stroke-width="${s.wide + 3 * u}"/>`).join('') + streets.map((s) => `<path class="road" d="${line(s.path)}" stroke-width="${s.wide}"/>`).join('');
+  const names = streets.filter((s) => s.name).map((s, i) => `<path id="yol-${i}" d="${line(s.label ?? s.path)}" fill="none"/><text class="street" font-size="${13 * u}" dy=".35em"><textPath href="#yol-${i}" startOffset="${s.at ?? 50}%" text-anchor="middle">${s.name}</textPath></text>`).join('');
+  const places = marks.map((m) => `<g class="mark" transform="translate(${m.x} ${m.y})"><g transform="scale(${u})">${m.draw}</g></g>${text(m.name, m.x + (m.dx ?? 0) * u, m.y + (m.dy ?? 26) * u, 'place', m.anchor ?? 'middle')}`).join('');
+  return `<svg class="sketch" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="kroki-tarif">${roads}${names}<path class="walk" d="${line(walk.path)}" stroke-width="${3.5 * u}" stroke-dasharray="${7 * u} ${6 * u}"/>${places}<g transform="translate(${here.x} ${here.y}) scale(${u})"><path class="pin" d="M0 0L-13 -22A15 15 0 1 1 13 -22z"/></g>${text(here.name, here.x + (here.dx ?? 0) * u, here.y + (here.dy ?? 20) * u, 'here', here.anchor ?? 'middle')}</svg>`;
+}
+const metres = (path) => path.slice(1).reduce((t, [x, y], i) => t + Math.hypot(x - path[i][0], y - path[i][1]), 0);
+const onFoot = (path) => Math.max(1, Math.round(metres(path) / 75)); // minutes at a calm 75 m a minute
+const turns = (path) => path.slice(2).map(([x, y], i) => { // what the words must say, in order: 'sağ', 'sol', or '' for a bend that is no turn
+  const [a, b] = [path[i], path[i + 1]], u = [b[0] - a[0], b[1] - a[1]], v = [x - b[0], y - b[1]], angle = Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]) * 180 / Math.PI;
+  return Math.abs(angle) < 35 ? '' : angle > 0 ? 'sağ' : 'sol'; }).filter(Boolean);
+```
+```css
+.sketch { display: block; width: 100%; max-width: 520px; }
+.sketch path { stroke-linejoin: round; stroke-linecap: round; } .sketch .edge { stroke: var(--line); fill: none; } .sketch .road { stroke: var(--surface); fill: none; }
+.sketch .walk { stroke: var(--accent); fill: none; } .sketch .pin { fill: var(--accent); }
+.sketch text { fill: var(--ink); } .sketch .street { fill: var(--muted); } .sketch .here { font-weight: 700; }
+```
+
+```js
+const way = [[60, 330], [60, 215], [190, 215], [190, 95]]; // metres
+document.querySelector('#kroki').innerHTML = sketch({ width: 300, height: 360, walk: { path: way },
+  streets: [{ name: 'Çınar Caddesi', path: [[-10, 215], [310, 215]], wide: 20, at: 82 }, { path: [[60, 370], [60, -10]], wide: 14 }, { path: [[190, 215], [190, -10]], wide: 12 }],
+  marks: [{ name: 'Fırın', x: 88, y: 188, dy: -22, draw: '<path d="M-15 8a15 11 0 0 1 30 0z" fill="#c58a3a"/>' }], here: { name: 'Atölye', x: 204, y: 95, dx: 20, dy: -10, anchor: 'start' } });
+```
+
+- **The words come from the path,** not from memory: `turns(way)` gives right and left, `onFoot(way)` the minutes. The first
+  draft of this example said "sola" and "dört dakika"; the path said right, and five.
+- The directions stand beside it as text (`id="kroki-tarif"`, the drawing's name for screen readers), then "Yol tarifi" to the maps app.
+- Start where people arrive: the stop, the car park, the square. Two to four landmarks that will still be there in five years, each a
+  small drawing of its own; only streets that are walked or crossed.
+- Distances may be bent a little so that it fits, turns and sides never. Corners are taken from a real map, in metres.
+- North needn't be up: the way in leads upwards, as one walks it. Then no compass.
+- Check: give it to somebody who has never been there, and ask on which side the door is.
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

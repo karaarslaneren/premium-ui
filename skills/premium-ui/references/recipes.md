@@ -1145,7 +1145,7 @@ function openText(hours, closed = [], now = new Date()) {
 - The address in words people use ("saat kulesinin karşısı") before the postal one,
   as text that can be copied; the phone as `tel:`.
 - "Yol tarifi al" links to the maps app. An embedded map is heavy and sets cookies:
-  load it on a tap, or draw the block with two landmarks.
+  load it on a tap, or draw the way with two landmarks (`drawing.md` §3c, kroki).
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").
 
 ## "Eleman arıyoruz": a job opening

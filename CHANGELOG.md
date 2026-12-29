@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni çizim: yol krokisi (`drawing.md` §3c).** Gömülü harita yerine metro, fırın ve
+  kapı; sağ, sol ve dakika çizilen yoldan hesaplanır. Çerez ve harita servisi istemez.
 - **Yeni panel kalıbı: iş sahibinin ay özeti (`panel-patterns.md` §7b).** Telefonda tek
   sayfa: ay nasıl geçti, neden, yarın ne yapmalı. Yarım ay, aynı günlerle kıyaslanır.
 - **Yeni derinlik kalıbı: katmanlarına ayrılan çizim (`depth.md` §8).** Zemin, yatak
