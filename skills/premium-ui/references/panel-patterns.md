@@ -49,7 +49,7 @@ can't reach. Inspect a rendered element (`outerHTML`) first. These are rungs
 | Sidebar, 240–280px | 7+ destinations |
 | Icon rail, 56–64px, labelled | the work needs width: schedule, map, editor |
 | Top bar | ≤ 6 destinations, wide tables, occasional users |
-| No nav, only "back" | one-task devices: kiosk, scanner, kitchen |
+| No nav, only "back" | one-task devices: kiosk, scanner, kitchen (a screen on the wall: §15c) |
 
 - How frame meets content (hairline, tonal step, edge to edge, raised sheet)
   follows the direction's material. The floating sheet with big radii costs
@@ -508,6 +508,34 @@ invoice can be its own route.
   print only the loaded rows: load all first, or offer a PDF.
 - Print the list's name, filter and time: paper can't be refreshed.
 - `probe.mjs` `print` lists what gets cut; then look at the print preview.
+
+## 15c. A screen on the wall (kitchen, workshop, waiting room)
+
+Read from metres away, by people with full hands, with nobody touching it. Not the panel enlarged.
+
+**The distance sets the type.** Capitals need about 22 minutes of arc: 6,4 mm for every metre. Then 1rem
+is the smallest text allowed, and the room follows: a 43" screen at 5 m holds eight lines. With a header,
+one large row and "ve 6 sipariş daha", that is five jobs, not twelve. More needs a bigger screen.
+
+```js
+// /duvar?metre=5&inc=43 — farthest reader, and the diagonal of a 16:9 screen
+const q = new URLSearchParams(location.search), mm = (+q.get('inc') || 43) * 25.4 * .8716 / innerWidth; // one CSS px in mm
+document.documentElement.style.fontSize = `${((+q.get('metre') || 5) * 6.4 / mm / .7).toFixed(1)}px`;  // capitals are ~.7 of the size
+let last = Date.now(); const fresh = () => { last = Date.now(); }; // call after every good answer
+setInterval(() => { const old = Date.now() - last > 120e3; document.body.toggleAttribute('data-old', old);
+  if (old) document.getElementById('durum').textContent = `Bağlantı yok. ${new Date(last).toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' })} hali`; }, 5000);
+```
+
+- **One question per screen:** "Sırada ne var?" The next one first and larger. What
+  doesn't fit is a number ("ve 6 sipariş daha"), never a scroll, a carousel or a second page.
+- A row is what, for whom, by when. The time left counts, and lateness changes the row's shape as well as
+  its colour (a filled bar, "3 dk geç"): one man in twelve doesn't see red against green.
+- **A frozen screen lies.** Show the clock, and after two minutes without news say so across the
+  screen. Reload itself every night, and come back by itself after a power cut.
+- Waiting rooms: number or first name with an initial, never the reason for the visit or a full name.
+- New work makes one short sound, chosen with the people who hear it all day.
+- Dark ground in a dim room, light by a window. Move the layout by a few pixels every hour on OLED.
+- Check on the spot: stand at the farthest place and read the last row aloud.
 
 ## 16. Keyboard
 

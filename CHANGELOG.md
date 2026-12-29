@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Duvardaki ekran (`panel-patterns.md` §15c):** mutfak, atölye, bekleme odası.
+  Yazı boyu bakanın uzaklığından hesaplanır; bağlantı kopunca ekran bunu söyler.
 - **Yenilemede Google'daki yer korunuyor (`redesign.md` §3b).** Adres, sayfa başlığı,
   açıklama, yapısal veri ve eski harf kodlaması için kurallar; `inventory.js` bunları
   önce/sonra karşılaştırır, eski adreslere tek tek bakar, süresi geçmiş belge ve
