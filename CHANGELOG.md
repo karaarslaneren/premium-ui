@@ -40,6 +40,9 @@
 
 ### Ayrıntılar
 
+- **Tarayıcının doldurduğu alanlar (`component-craft.md`).** Chrome kendi doldurduğu kutuyu açık
+  maviye boyuyor, koyu formda göze batıyordu; rehberde artık bunu örten ve odak halkasını koruyan
+  kod var. Chrome'da gerçek doldurmayla denendi, Safari ve Firefox'ta denenmedi.
 - **Yeni tarif: yapılan işler (`recipes.md`).** Altyazısız galeri yerine beş satırlık
   iş hikâyesi; ziyaretçiye en yenisini değil kendi işine en benzeyeni gösterir.
 - **Yeni tarif: kendini kaldıran duyuru (`recipes.md`).** Bayram ya da kesinti
