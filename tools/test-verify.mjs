@@ -104,6 +104,8 @@ const cases = [
   ['tabOrder', 'cards that wrap, the last one short', '<div style="display:flex;flex-wrap:wrap;width:320px;align-items:center"><a href="/0" style="width:100px;height:90px">Kart 0</a><a href="/1" style="width:100px;height:40px">Kart 1</a><a href="/2" style="width:100px;height:120px">Kart 2</a><a href="/3" style="width:100px;height:60px">Kart 3</a></div>', null],
   ['tabOrder', 'right to left, in its own order', '<div dir="rtl"><div style="display:flex"><a href="/a">Devam et</a><a href="/b">Geri dön</a></div></div>', null],
   ['tabOrder', 'a closing cross in the corner', '<div style="display:flex;position:relative"><a href="/a" style="margin-left:80px">Aç</a><button style="position:absolute;left:0;top:0">Kapat</button></div>', null],
+  ['optionValues', 'words without value', '<select name="bolge" aria-label="Bölge"><option>Güney</option><option>Kuzey</option></select>', 'bolge'],
+  ['optionValues', 'values, numbers, nothing sent, not translated', '<select name="a" aria-label="A"><option value="">Seçin</option><option value="g">Güney</option></select><select name="b" aria-label="B"><option>10</option><option>20</option></select><select aria-label="C"><option>Güney</option></select><select name="d" translate="no" aria-label="D"><option>Güney</option></select>', null],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);

@@ -37,6 +37,10 @@
 
 - **Yeni tarif: "Siparişim nerede?" (`recipes.md`).** Sipariş, tamir ya da provanın
   durumunu tek cümleyle söyleyen sayfa; gecikince bunu saklamaz.
+- **Tarayıcı sayfayı çevirince (`recipes.md`, `react-next.md`, `verify.js` `optionValues`).** Çeviri
+  taklit edilip denendi: `value` yazılmamış seçenek sunucuya çevrilmiş gidiyor ve kaydet çubuğu
+  boşuna uyarıyor; React'te sayı eski kalıyor ya da bileşen kayboluyordu. Denetim bu seçenekleri
+  söyler. Chrome'un kendi çevirisiyle denenmedi.
 - **Yeni tarif: site içi arama (`recipes.md`).** Türkçe harfsiz, yarım, bir harfi
   yanlış ya da ekli yazılan sözü bulur; parçanın adı yerine arızayı yazan da bulur.
 - **Yeni tarif: sepet (`recipes.md`).** Sepette beklerken fiyatı değişen, azalan ya

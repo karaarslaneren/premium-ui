@@ -92,4 +92,5 @@ the old one back. `filter.js` and `upload.js` look for fixed ids: take their log
 | "Text content does not match server-rendered HTML" | Time/locale-dependent text on first render | Stable first render, adjust in an effect |
 | Reveals stop after client navigation | Observer created once at module scope | Create/disconnect per component in an effect |
 | Hero invisible until JS loads / blank on slow 3G | Motion `initial={{ opacity: 0 }}` is serialised into the server HTML | Transform-only `initial` on the first screen, mount-gated `<Reveal>` below the fold (`motion-engine.md` §8) |
+| Visitor's browser translated the page: a count stays old, or the component vanishes (`removeChild` … `NotFoundError`) | Translation swaps text nodes for `<font>`; React still holds the old node | Text that changes or comes and goes gets its own element: `<span>{n}</span> <span>ürün</span>`, `{low && <span>Son ürünler</span>}` |
 | Theme change ignored | Edited a component class while it reads `var(--primary)` | Change the variable |

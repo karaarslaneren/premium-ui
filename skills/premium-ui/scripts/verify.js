@@ -577,6 +577,9 @@
     for (const [re, what] of [[/lorem ipsum|dolor sit amet/i, 'filler text'], [/(?<!\d)(?:\+?90\s?|0)?\(?\d{3}\)?(?:\s000\s\d\d\s?\d\d|0000000)(?!\d)|(?<!\d)0?\s?5\d\d\s?123\s?45\s?67(?!\d)/, 'sample phone number'], [/örnek veri|sample data|buraya (metin|başlık|yazı)|(başlık|metin) gelecek/i, 'a note about sample content'], [/\S+@(ornek|örnek|example|test|domain|site|firma)\.(com|com\.tr|org|net)\b/i, 'sample e-mail'], [/CANLI-ADRES|\{\{\s*[\w.$]+\s*\}\}|\bundefined\b|\[object Object\]/, 'a value nobody filled in']]) { const m = said.match(re); if (m) left.push(`${what}: "${m[0].trim().slice(0, 40)}"`); }
     const dev = reach.filter((h) => /^https?:\/\/(localhost|127\.|192\.168\.|[^/]*\.(test|local)(?=[:/]|$)|(www\.)?example\.(com|org))|CANLI-ADRES/i.test(h)); if (dev.length) left.push(`links to an address visitors can't reach: ${dev.slice(0, 3).join(', ').slice(0, 120)}`);
     add('sampleData', left.length ? 'warn' : 'pass', left, 'replace before launch (recipes.md "Launch day"); in a draft say so on the page and in the reply');
+    // An option without value sends its text: the visitor's browser translates the page, and the server gets "South" for "Güney".
+    const loose = [...document.querySelectorAll('select[name]')].filter((s) => !s.closest('[translate="no"]')).flatMap((s) => { const o = [...s.options].filter((x) => !x.hasAttribute('value') && /\p{L}{3}/u.test(x.text)); return o.length ? [`select "${s.name}": ${o.slice(0, 3).map((x) => x.text.trim().slice(0, 24)).join(', ')}`] : []; });
+    add('optionValues', loose.length ? 'warn' : 'pass', loose, 'write value="…" on each: without it the text is sent, translated if the browser translated the page');
     add('shareCard', card.length ? 'warn' : 'pass', card, 'recipes.md "When the link is shared"');
   }
 
