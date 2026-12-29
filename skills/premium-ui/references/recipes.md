@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -425,6 +425,44 @@ function story(log, fields, gap = 10 * 60e3) { // newest first; one person's edi
 - Deleted records keep theirs: that is when people ask. Never write passwords, card or full identity
   numbers into it, and show it only to roles that may see the fields.
 - Times are absolute here ("28 Ara 16:40"); "2 gün önce" can't be compared with a receipt.
+
+## The owner adds it from the phone
+
+A new job, today's menu, a car for sale: entered standing up, one hand free, between two calls. If it takes
+longer than two minutes the site stops being updated, and no design survives that.
+
+```html
+<form id="yeni" data-draft="is"> … <p id="taslak" role="status"></p><button>Yayınla</button></form>
+```
+```js
+function draft(form, note) { // what was typed survives a call, a locked phone, a closed tab. Not for passwords, card or health data.
+  const key = `taslak:${form.dataset.draft}`, old = 7 * 864e5, skip = (el) => !el.name || /^(password|file|hidden|submit|button)$/.test(el.type) || /cc-|one-time/.test(el.autocomplete);
+  const fields = () => [...form.elements].filter((el) => !skip(el)), box = (el) => /^(checkbox|radio)$/.test(el.type);
+  let timer; const forget = () => { clearTimeout(timer); try { localStorage.removeItem(key); } catch {} };
+  try {
+    const was = JSON.parse(localStorage.getItem(key));
+    if (was && Date.now() - was.at < old) {
+      for (const el of fields()) { const v = was.values[el.name]; if (v) { if (box(el)) el.checked = v.includes(el.value); else el.value = v[0]; } }
+      note.textContent = `${new Date(was.at).toLocaleString('tr', { weekday: 'long', hour: '2-digit', minute: '2-digit' })} yazdığınız yerden devam ediyorsunuz. `;
+      note.append(Object.assign(document.createElement('button'), { type: 'button', textContent: 'Baştan başla', onclick: () => { form.reset(); } }));
+    }
+  } catch {} // a private window, or an old shape of the form: start empty
+  form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => {
+    const values = {}; for (const el of fields()) { values[el.name] ??= []; if (!box(el) || el.checked) values[el.name].push(el.value); }
+    try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), values })); } catch {} }, 400); });
+  form.addEventListener('reset', () => { forget(); note.textContent = ''; });
+  return { forget }; // call it when the server says yes, not on submit
+}
+```
+
+- **Photo first:** the button opens the camera or the gallery (`assets/upload.js`), then four or five fields, most of
+  them a tap (kind, district from the last ones used). The rest can come later at a desk.
+- Every default is the last answer: same district, same price unit, today.
+- Speaking is typing: a plain `<textarea>`, so the keyboard's microphone works.
+- "Yayınla" shows the page as a visitor sees it, with "Geri al". No preview step before it.
+- What is missing is asked afterwards, one at a time ("Bu işin süresi yazılmamış, kaç gün sürdü?").
+- Sending with a bad line: "When a save doesn't go through". Photos are shrunk on the phone first.
+- Check it at the place where it happens: outside, in the sun, with a working hand.
 
 ## Bring a list in from Excel
 

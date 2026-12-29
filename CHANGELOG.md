@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: sahibi telefondan ekler (`recipes.md`).** İki dakikalık giriş formu;
+  araya telefon girse de yazılan taslakta durur, kaldığı yerden sürer.
 - **Tarayıcının doldurduğu alanlar (`component-craft.md`).** Chrome kendi doldurduğu kutuyu açık
   maviye boyuyor, koyu formda göze batıyordu; rehberde artık bunu örten ve odak halkasını koruyan
   kod var. Chrome'da gerçek doldurmayla denendi, Safari ve Firefox'ta denenmedi.
