@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -44,12 +44,43 @@ submit and "Saat, 14:30, radio" for screen readers come free.
   button, and the phone number.
 - The button repeats the choice: "30 Aralık 14:30'a al". If someone took the slot
   meanwhile, keep the form and show the nearest free times.
+- Over 12 free times: show the first one and the full and half hours, the rest behind "Aradaki saatler, 19 tane daha".
 - Far dates: a "Başka gün" field (`type="date"` with `min` / `max`) after the strip.
 
 **Hotel nights and rental days** (first day → last day): `assets/date-range.js` on two native date
 fields. One calendar, two clicks; a taken night can still be the morning of leaving; the reason is
 said when a range isn't possible ("14 Oca dolu, aralık onu geçemez."). Show the total beside it from
 the `range` event ("2 gece, ₺6.400"), and nearby free dates when the wanted ones are taken.
+
+## A course or a tour: fixed dates, few places
+
+One radio group of dates, one of people. Every date says its places left; full dates stay in the list with the reason. Changing the date must
+not silently change the group.
+
+```html
+<form id="kurs" data-fiyat="4200">
+  <fieldset><legend>Hangi hafta sonu?</legend>
+    <label><input type="radio" name="tarih" value="2027-01-02" data-bos="0" disabled> 2-3 Ocak, dolu</label>
+    <label><input type="radio" name="tarih" value="2027-01-09" data-bos="1" checked> 9-10 Ocak, 1 yer</label> …</fieldset>
+  <fieldset><legend>Kaç kişisiniz?</legend><label><input type="radio" name="kisi" value="1" checked> 1</label> …</fieldset>
+  <p id="yer" role="status"></p><p>Toplam <b id="toplam">₺4.200</b></p><button>Yer ayırın</button>
+</form>
+<script type="module">
+  const kurs = document.getElementById('kurs');
+  function say() {
+    const free = +kurs.querySelector('[name=tarih]:checked').dataset.bos, people = [...kurs.querySelectorAll('[name=kisi]')], before = +kurs.elements.kisi.value;
+    people.forEach((r) => { r.disabled = +r.value > free; });
+    if (before > free) people.findLast((r) => !r.disabled).checked = true;
+    const n = +kurs.elements.kisi.value;
+    document.getElementById('yer').textContent = before > free ? `Bu tarihte ${free} yer var, kişi sayısını ${n} yaptık.` : '';
+    document.getElementById('toplam').textContent = '₺' + (n * kurs.dataset.fiyat).toLocaleString('tr');
+  }
+  kurs.addEventListener('change', say); say();
+</script>
+```
+
+Beside the button: what holds the place (deposit, by when), what is included, and what happens if
+too few people come. The server counts the places again.
 
 ## Accordion (SSS, details)
 
@@ -197,6 +228,38 @@ between groups; each option's number respects the other groups' choices.
 - Order the groups by what decides a purchase here (size, then wood, then price), not A to Z.
 - Check: Back undoes one filter; the link opened elsewhere shows the same list; the numbers
   of the ticked options in a group add up to the list.
+
+## Does it fit mine? (spare parts, toner, tyres, cases)
+
+The visitor owns a thing and has its number. Ask for it once, keep it (URL and `localStorage`),
+and let every list, product page and basket answer. First ask the client for the model → part
+list: without it no design prevents returns.
+
+- **Four answers, each with its reason:** Uyar · Uymaz ("Boy farklı. NV 7120: 1195 mm. Bu parça:
+  1270 mm.") · Seri numarasına bağlı · Bilmiyoruz. Never turn the last two into a yes.
+- **Store what decides, not only pairs:** each part has a slot and one deciding value, each machine
+  the value it needs per slot. The reason then writes itself:
+
+```js
+// m.slots.pompa = 'p8', or changed in production: [[1726, 'p3'], [null, 'p8']] (last year-week made, value)
+function fits(p, m, serial) {
+  if (!m) return 'sor'; let need = m.slots[p.slot]; if (!need) return 'uymaz';
+  if (Array.isArray(need)) {
+    if (!serial) return need.some(([, v]) => v === p.spec) ? 'bagli' : 'uymaz';
+    need = need.find(([until]) => until === null || +serial <= until)[1];
+  }
+  return need === p.spec ? 'uyar' : 'uymaz';
+}
+```
+
+- **Results:** the heading is the answer ("NV 7120 için “pompa”: 2 parça uyuyor"). Fitting ones first,
+  then "Biri uyuyor, hangisi?" with one serial-number field, the rest folded, with reasons.
+- **Product page:** the answer stands between name and price. If it doesn't fit, the main button goes
+  to the one that does. On a phone the picture is ≤ 180 px tall, or the answer falls below the fold.
+- **One search field takes three things:** a model, a part number, a word or fault ("su
+  boşaltmıyor"). `assets/combobox.js` with `data-search="kod"` finds "NV 7120" for "nv712O".
+- Say where the number is on the thing itself, with a drawing. Never strike through the word
+  "Uymaz": it reads as "uyar".
 
 ## Photo upload
 

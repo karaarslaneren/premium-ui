@@ -2,6 +2,8 @@
 // and works without JavaScript. Rules: references/component-craft.md, "Choosing the control". Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
 // Style .cb, .cb input, .cb ul, .cb li, [aria-selected=true] (the row the arrows are on), .cb li[data-now] (the chosen one).
 const fold = (t) => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '');
+// Model numbers (data-search="kod"): spaces and dashes don't count, O = 0, I = L = 1, as people misread a type plate.
+const code = (t) => fold(t).replace(/[^a-z0-9]/g, '').replace(/o/g, '0').replace(/[il]/g, '1');
 export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {
   if (select.nextElementSibling?.matches('.cb')) return select.nextElementSibling.querySelector('input'); // set up already (React's development mode runs effects twice)
   const id = select.id || `cb${Math.random().toString(36).slice(2, 8)}`, box = document.createElement('div'), list = document.createElement('ul');
@@ -25,7 +27,8 @@ export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {
     const q = all ? '' : fold(input.value.trim());
     // Names that start with the text come first, then words that do, then the rest.
     const rank = (k) => (k.startsWith(q) ? 0 : k.includes(` ${q}`) ? 1 : 2);
-    const found = options.filter(({ key }) => key.includes(q)); if (q) found.sort((a, b) => rank(a.key) - rank(b.key));
+    const c = select.dataset.search === 'kod' ? code(q) : '';
+    const found = options.filter(({ key }) => key.includes(q) || (c.length > 1 && code(key).includes(c))); if (q) found.sort((a, b) => rank(a.key) - rank(b.key));
     rows = found.slice(0, max);
     list.replaceChildren(...rows.map(({ o, text }, i) => { const li = document.createElement('li'); li.id = `${list.id}-${i}`; li.setAttribute('role', 'option'); li.textContent = text; if (o.selected) li.dataset.now = ''; return li; }));
     if (!rows.length) { const li = document.createElement('li'); li.textContent = none; li.setAttribute('role', 'presentation'); list.append(li); }

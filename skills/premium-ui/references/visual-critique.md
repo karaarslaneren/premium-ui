@@ -59,7 +59,7 @@ section:
 
 ## 2b. Three critics (landing pages and boards)
 
-After the six questions, read the same screenshots three more times, each
+After the seven questions, read the same screenshots three more times, each
 time as one person, and write their single harshest note:
 
 - **Art director:** Does it have a point of view? Is there one idea,
@@ -85,7 +85,7 @@ means look at it, not that it is wrong).
 
 | Where | Limit |
 | --- | --- |
-| First screen | headline, one sentence and the primary action visible at 1280×800 and 1440×900 (`aiFold`); ≤ 4 text elements, headline ≤ 2 lines (3 for long Turkish words), sub-text ≤ 20 words (`aiHero`); nav one line, ≤ 80px (`aiNav`) |
+| First screen | headline, one sentence and the primary action visible at 1280×800 and 1440×900 (`aiFold`); ≤ 4 text elements, headline ≤ 2 lines (3 for long Turkish words), sub-text ≤ 20 words (`aiHero`); nav ≤ 120px, its links on one line (`aiNav`) |
 | Floating layers | one at most besides the nav: promo bar, cookie banner, popup or chat launcher |
 | Copy | ~80 words a screen (`aiWordBudget`), more is a table or a list; no em/en dash as separator, ≤ 1 middle dot a line (`aiDashSeparators`, `aiDotChains`) |
 | Eyebrows | at most one per three scenes (`aiEyebrows`); numbered only for a real sequence, then it is an `<ol>` (`aiNumberedEyebrows`) |
@@ -95,6 +95,10 @@ means look at it, not that it is wrong).
 | Layout, by eye | ≤ 2 image + text zigzag rows in a row; no "split header" (big headline left, small paragraph floating right); mini product UI is a real component with real data, not grey bars |
 | Boxes | no framed card in a framed card (`cardInCard`): space first, then a surface step, a hairline only inside a table |
 | Panels | `panel-patterns.md` §1 and §3 instead: no equal stat tiles, one main region, every change says what it compares to |
+
+`aiFold`, `aiNav` and `aiWordBudget` are our own targets: good established sites miss them often (7, 5
+and 9 of 19). Don't thin out a dense, useful block to pass; the page that is thin everywhere is the
+machine-made one.
 
 For a build in a real browser, also scroll once at 4× CPU slowdown and
 read `verify.js` → `performance`.

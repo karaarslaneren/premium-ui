@@ -49,7 +49,7 @@ if (urls.length > 1) { // one screen or state after the other, each in its own f
   const all = {}, rest = args.filter((a, i) => !urls.includes(a) && a !== '--out' && args[i - 1] !== '--out');
   for (const [i, u] of urls.entries()) {
     console.error(`-- ${u}`);
-    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), u, ...rest, '--out', join(out, String(i + 1))], { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1e8 });
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), u, ...rest, '--out', join(out, String(i + 1))], { stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1e8, timeout: 300000 });
     try { all[u] = JSON.parse(r.stdout); } catch { all[u] = { error: `no report (exit ${r.status ?? r.signal})` }; }
     process.exitCode ||= r.status ?? 1;
   }

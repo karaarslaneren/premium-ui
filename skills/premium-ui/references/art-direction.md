@@ -80,6 +80,11 @@ better than photos):
   are made (engraving, halftone, technical drawing, woven grid): rules and tested
   functions in `drawing.md`. A simple outline icon of the object is clip-art.
 
+- **Things for sale are not illustrated away.** A drawing may show size, shape and colour, at one
+  scale, and says that it is a drawing; whatever the text claims (half unglazed, a flaw) is visible
+  in it. The real picture is one tap away ("Fotoğrafını isteyin"). One drawing recoloured six
+  times is a placeholder.
+
 Placeholders that must remain are honest and well-proportioned: the right
 ratio, the grade colour, a small label ("Fotoğraf: depo, 16:9").
 

@@ -20,9 +20,10 @@ sentence the same length. Do this pass on every finished page, after `visual-cri
    long one; the caps in `copy.md` hold elsewhere.
 7. **Give every link a real destination,** and link out: the map, the price list, the register
    entry, the news item, one message link per kind of request. A one-page shop may have few: don't
-   pad. End on a fact still needed (address, delivery day, who answers), not on
+   pad. End on a fact still needed (the full street address, not the district; delivery day, who answers), not on
    "Bugün başlayın".
-8. **Delete whatever a competitor could keep unchanged.**
+8. **Delete whatever a competitor could keep unchanged.** Label + headline + sentence + two buttons is
+   everyone's first screen: drop at least one part, or let the picture be the first screen.
 
 Don't add tilt, noise, uneven gaps or typos to look human. That is a costume, and it shows.
 
@@ -43,13 +44,15 @@ Don't add tilt, noise, uneven gaps or typos to look human. That is a costume, an
 | Moulded quote ("Yıllardır aradığımız…") | 18 | 0 | only words a named person gave |
 | "Üç adım…", "Three moves." | 17 | 1 | name what they are |
 | Picture area (median) | 0 % | 30 % | real photos, or one data drawing carrying a scene |
+| Cards that are only words, no picture, no link (second sample: 42 / 18) | 26 | 1 | a photo, a price or a page behind each; otherwise a plain list |
+| Filled + outlined button pair on the first screen (same sample) | 28 | 1 | one action; the second is a text link, or goes |
 
 **One of these is taste; three together is the look.** `verify.js` counts them at desktop width
 (`aiWhole`) and warns from three. The rule caught about three quarters of the generated pages and
 none of the established ones.
 
 **Not tells, whatever you read:** equal section padding (established sites are *more* uniform),
-one alignment edge, one accent, equal cards, a dark page. Don't break good order to look human.
+one alignment edge, one accent, equal cards that open or show something, a dark page. Don't break good order to look human.
 
 **The first metaphor is everyone's.** Given one brief, 31 of 81 pages used the same card-and-slip
 words. Strike the first three nouns that come to mind, unless one carries the number the customer

@@ -1,11 +1,11 @@
 // Filtered list with live counts, URL state and a way out of an empty result.
 // Markup and rules: references/recipes.md, "Filtered list". Load as a module or deferred.
-// Each <li> carries one value per group: data-tur="masa" data-agac="mese". Change the Turkish strings to the site's own.
+// Each <li> carries its values per group, several with a space between: data-tur="masa" data-model="nv7120 tr814". Change the Turkish strings to the site's own.
 const flt = document.getElementById('flt'), sum = document.getElementById('sum');
 const items = [...document.querySelectorAll('#list > li')], boxes = [...flt.querySelectorAll('input')];
 const groups = [...new Set(boxes.map((b) => b.name))], label = (b) => b.parentElement.firstElementChild.nextSibling.textContent.trim();
 const chosen = () => Object.fromEntries(groups.map((g) => [g, boxes.filter((b) => b.name === g && b.checked).map((b) => b.value)]));
-const hits = (c) => items.filter((li) => groups.every((g) => !c[g].length || c[g].includes(li.dataset[g]))); // "or" inside a group, "and" between groups
+const hits = (c) => items.filter((li) => groups.every((g) => !c[g].length || (li.dataset[g] || '').split(' ').some((v) => c[g].includes(v)))); // "or" inside a group, "and" between groups
 function draw() {
   const c = chosen(), left = hits(c);
   items.forEach((li) => { li.hidden = !left.includes(li); });

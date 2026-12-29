@@ -49,7 +49,7 @@ awk -v s='8b.' '/^## /{p=index($0,"## " s)==1} p' references/panel-patterns.md
 **Panels, components, phone**
 - `references/panel-patterns.md` — before any panel work. `references/panel-shapes.md` — drawing a ledger, pipeline or monitor.
 - `references/component-craft.md` — one component family; also form flow, choosing the control, overlays.
-- `references/recipes.md` — tested page pieces: pricing, QR menu and price list, booking, accordion, tabs, sign-in, a save that fails, the page after sending, filtered list, photo upload, Excel import, toast,
+- `references/recipes.md` — tested page pieces: pricing, QR menu and price list, booking, accordion, tabs, sign-in, a save that fails, does this part fit, the page after sending, filtered list, photo upload, Excel import, toast,
   consent bar, chat, e-mails the site sends, article, contact, languages, before/after, error pages, gallery. Before writing one by hand; open one section.
 - `references/mobile.md` — the phone version of any page or panel.
 - `references/craft-baseline.md` — scales, accessibility, performance, states. `references/pitfalls.md` — before shipping.
@@ -101,6 +101,7 @@ Decide what was asked, and do only that:
 | "landing", "tanıtım sayfası" | whole page(s) | steps 0–7 |
 | an existing page or panel: "yeniden tasarla", "toparla", "polish", "daha profesyonel" | depth decided by looking | `redesign.md` §1 first (rebuild / polish / sound), record the keeps (§3), then steps 0–7 or only the fixes |
 | "panel", "dashboard" | app screens | steps 0–7, `panel-patterns.md` |
+| "mağaza", "e-ticaret", ürün ya da arama sayfası, katalog | shop screens | steps 0–7; `high-end.md` "Shops: …" (`grep -n Shops`), `recipes.md` "Filtered list" and "Does it fit mine?", `mobile.md` §4 (buy bar) |
 | "şu bölüm", "hero'yu" | one section | skip the board unless no direction exists; build that section only |
 | "yapay zekâ yapmış gibi", "her yerde gördüğüm gibi" | a finished page | `human-look.md` and `visual-critique.md` §2b first; if it needs another composition, `redesign.md` |
 | one page piece: randevu, giriş, checkout, filtre, e-posta, dil seçimi, grafik | that piece, every state | no board: the section in `recipes.md` (checkout and forms: `component-craft.md` "Form flow"; chart, table: `panel-patterns.md` §7–8) plus the ready-made file, in the project's existing look |

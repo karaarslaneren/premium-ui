@@ -558,7 +558,8 @@
     if (!document.documentElement.lang) items.push('<html> has no lang');
     if (!document.querySelector('meta[name=viewport]')) items.push('no viewport meta');
     if (!document.title.trim()) items.push('empty <title>');
-    if (document.querySelectorAll('h1').length !== 1) items.push(`${document.querySelectorAll('h1').length} <h1> elements`);
+    const h1s = [...document.querySelectorAll('h1')].filter((h) => h.checkVisibility?.() !== false).length; // a second state of the page may wait hidden
+    if (h1s !== 1) items.push(`${h1s} <h1> elements`);
     add('document', items.length ? 'warn' : 'pass', items);
   }
 
@@ -684,11 +685,15 @@
         while (bar !== nav && !live.every((a) => bar.contains(a))) bar = bar.parentElement;
       }
       const h = Math.round(bar.getBoundingClientRect().height);
-      if (h > 80 && h < innerHeight * 0.5) navItems.push(`${sel(nav)} is ${h}px tall (> 80)`);
-      const tops = live.map((a) => Math.round(a.getBoundingClientRect().top));
-      if (desktop && h < innerHeight * 0.5 && tops.length && Math.max(...tops) - Math.min(...tops) > 24) navItems.push('nav items sit on more than one line');
+      if (h > 120 && h < innerHeight * 0.5) navItems.push(`${sel(nav)} is ${h}px tall (> 120)`);
+      // One list of links breaking over two lines is a wrap; a logo row above a link row is not.
+      const lists = new Map();
+      for (const a of live) { const r = a.getBoundingClientRect(), home = a.parentElement.tagName === 'LI' ? a.parentElement.parentElement : a.parentElement;
+        if (textOf(a) && r.width > 1 && r.bottom > bar.getBoundingClientRect().top && r.top < bar.getBoundingClientRect().bottom) lists.set(home, [...(lists.get(home) || []), r]); }
+      const broken = [...lists].find(([home, r]) => r.length > 2 && !/column/.test(getComputedStyle(home).flexDirection) && r.some((q, i) => i && q.top >= r[i - 1].bottom - 2 && q.left < r[i - 1].left));
+      if (desktop && h < innerHeight * 0.5 && broken) navItems.push(`the links of ${sel(broken[0])} break onto a second line`);
     }
-    add('aiNav', navItems.length ? 'warn' : 'pass', navItems, rail ? 'side rail: not measured' : nav ? 'nav ≤ 80px, one line' : 'no header/nav at the top found');
+    add('aiNav', navItems.length ? 'warn' : 'pass', navItems, rail ? 'side rail: not measured' : nav ? 'nav ≤ 120px, its links on one line' : 'no header/nav at the top found');
 
     // Hero: headline lines, sub-text length, text elements in the first screen.
     const h1 = document.querySelector('h1');
@@ -856,7 +861,7 @@
       const pair = heads.find((h) => { const x = h.split(/(?<=[.!?])\s+/); return x.length === 2 && x.every((y) => wordsOf(y).length <= 5); });
       if (pair) tells.push(`"${pair.slice(0, 50)}": two clipped halves`);
       const last = heads.length >= 3 ? heads.at(-1) : '';
-      if (/^(start|begin|give|plant|open your|make room|bring|build your|go on)\b|\b(first|one) (note|line|card|step|day|notebook|order|visit)\b/i.test(last) || /^(hemen |bugün )?(başla|ilk )|ilk (adım|randevu|sipariş|gün)|başlayalım|tanışalım|sizi bekliyor|bir (adım|tık|mesaj) uzağ/.test(low(last))) tells.push(`ends on a slogan ("${last.slice(0, 40)}"): end on a fact still needed (address, delivery day, who answers)`);
+      if (/^(start|begin|give|plant|open your|make room|bring|build your|go on)\b|\b(first|one) (note|line|card|step|day|notebook|order|visit)\b/i.test(last) || /^(hemen |bugün )?(başla|ilk )|ilk (adım|randevu|sipariş|gün)|başlayalım|tanışalım|sizi bekliyor|bir (adım|tık|mesaj) uza[ğk]/.test(low(last))) tells.push(`ends on a slogan ("${last.slice(0, 40)}"): end on a fact still needed (address, delivery day, who answers)`);
       // Ground colour and face.
       const under = {};
       for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) { let e = document.elementFromPoint(vw * (x + 0.5) / 9, innerHeight * (y + 0.5) / 9); while (e && rgba(getComputedStyle(e).backgroundColor).a < 0.5) e = e.parentElement; const c = e ? getComputedStyle(e).backgroundColor : 'rgb(255, 255, 255)'; under[c] = (under[c] || 0) + 1; }
@@ -874,6 +879,27 @@
        .map((e) => e.getBoundingClientRect()).map((q) => q.width * q.height).filter((q) => q > 8000).reduce((x, y) => x + y, 0) / (vw * document.documentElement.scrollHeight);
       const drawn = [...document.querySelectorAll('svg[role=img], figure svg')].some((e) => visible(e) && e.getBoundingClientRect().width > vw * 0.5 && e.querySelectorAll('text').length >= 6);
       if (screens >= 2 && area < 0.03 && !drawn) tells.push(`${(area * 100).toFixed(1)} % of the page is picture: ask for photos, or let one data drawing carry a scene`);
+      // Structure: cards that are only words, the filled + outlined pair, gradients where a photo belongs.
+      const box = (e) => e.getBoundingClientRect(), css = (e) => getComputedStyle(e);
+      const pinned = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) if (css(p).position === 'fixed') return true; return false; };
+      const free = (e) => shown(e) && outside(e) && !e.closest('table, form') && !pinned(e); // banners and popups are fixed
+      const pictured = (e) => [e, ...e.querySelectorAll('*')].some((x) => box(x).width >= 80 && (/^(img|video|canvas|picture|iframe)$/i.test(x.tagName) || (/^svg$/i.test(x.tagName) && box(x).width >= 100) || /url\(/.test(css(x).backgroundImage)));
+      const every = [...document.querySelectorAll('body *')].filter((e) => !e.closest('svg'));
+      const mute = every.filter((p) => {
+        if (p.children.length < 3 || p.children.length > 12 || p.closest('header, table, form, nav, footer')) return false;
+        const kids = [...p.children].filter(visible), q = kids.map(box);
+        if (kids.length < 3 || q[0].width < 140 || q[0].height < 70 || q.filter((r) => Math.abs(r.top - q[0].top) < 4 && Math.abs(r.width - q[0].width) < 6).length < 3) return false;
+        return free(p) && kids.every((k) => { const n = wordsOf(textOf(k)).length; return n >= 2 && n <= 40 && !k.matches('a, button') && !k.querySelector('a[href], button, input, select') && !pictured(k); });
+      });
+      if (mute.length) tells.push(`${mute.length} card row${mute.length > 1 ? 's' : ''} of words only (${sel(mute[0])}): no picture, no link, nothing to open. Give each a photo, a price list or a page, or write them as a list`);
+      const painted = (e) => rgba(css(e).backgroundColor).a > 0.05 || css(e).backgroundImage !== 'none';
+      const acts = every.filter((e) => e.matches('a, button') && free(e) && textOf(e) && textOf(e).length < 40 && box(e).width >= 80 && box(e).top + scrollY > 60 && box(e).top + scrollY < innerHeight);
+      const twin = acts.filter((e) => painted(e) && box(e).height >= 34).flatMap((x) => acts.filter((y) => { const p = box(x), q = box(y); return y !== x && Math.abs(p.top + p.height / 2 - q.top - q.height / 2) < 10 && q.left >= p.right - 2 && q.left - p.right < 48 && css(x).backgroundColor !== css(y).backgroundColor; }).map((y) => [x, y]))[0];
+      if (twin) tells.push(`"${textOf(twin[0])}" + "${textOf(twin[1])}": the filled and outlined pair under the headline. Keep one action; the other is a text link or goes`);
+      const pics = [...document.querySelectorAll('img, video, canvas')].filter((e) => visible(e) && box(e).width > 80).map(box);
+      const stand = every.filter((e) => { const i = css(e).backgroundImage, q = box(e);
+        return /gradient/.test(i) && !/url\(/.test(i) && q.width >= 200 && q.height >= 150 && q.width * q.height < vw * innerHeight * 0.9 && free(e) && wordsOf(textOf(e)).length < 8 && !pictured(e) && !pics.some((p) => p.left < q.right && p.right > q.left && p.top < q.bottom && p.bottom > q.top); });
+      if (stand.length) tells.push(`${stand.length} gradient box${stand.length > 1 ? 'es' : ''} where a picture belongs (${sel(stand[0])}): a real photo, or no box`);
       // Copy.
       const sent = [...document.querySelectorAll('p, li, dd, blockquote, figcaption')].filter((e) => shown(e) && outside(e) && !e.querySelector('p, li')).map(textOf).filter((t) => wordsOf(t).length >= 5).flatMap((t) => t.split(/(?<=[.!?…])\s+/)).map((t) => wordsOf(t).length).filter(Boolean);
       if (sent.length >= 12 && spread(sent) < 0.45 && Math.max(...sent) < 20) tells.push(`${sent.length} sentences, all short and alike: let one explain a cause`);
@@ -1048,7 +1074,8 @@
 
     // The generic dashboard: four or more equal tiles, each a short label and one figure.
     const tiles = [];
-    for (const p of document.querySelectorAll('main *, body > div *, [role=main] *')) {
+    for (const p of document.querySelectorAll('body *')) {
+      if (p.children.length < 4) continue;
       const kids = [...p.children].filter(visible);
       if (kids.length < 4 || kids.length > 8 || p.closest('table, nav, header, footer, svg')) continue;
       const rs = kids.map((k) => k.getBoundingClientRect());

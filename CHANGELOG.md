@@ -25,6 +25,14 @@
 
 ### Ayrıntılar
 
+- **Yapay zekâ görünümü denetimi güçlendi (`aiWhole`).** 42 üretilmiş ve 18
+  gerçek sayfada sayılan üç yeni işaret: yalnızca yazıdan oluşan kart sırası,
+  ilk ekranda dolu + çerçeveli düğme çifti, resim yerine renk geçişli kutu.
+  `aiNav` iyi sitelerde boşuna uyarmıyor artık.
+- **Yeni tarifler (`recipes.md`):** "Benim makineme uyar mı?" (yedek parça, toner,
+  lastik) ve kurs ya da tur için tarih, kişi ve boş yer seçimi. `combobox.js`
+  model numarasını boşluksuz ve O/0 karışık yazınca da bulur.
+- **`probe.mjs` bittikten sonra saatlerce açık kalabiliyordu;** düzeltildi.
 - **Hazır kodlarda 26 hata düzeltildi,** her biri testle birlikte
   (`tools/asset-cases.mjs`). En önemlileri: aramalı listede aynı adlı iki
   müşteriden yanlışı kaydediliyordu; gece yarısından sonra kapanan yer bütün

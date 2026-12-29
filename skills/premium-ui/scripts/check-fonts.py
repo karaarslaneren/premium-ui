@@ -28,6 +28,7 @@ that a latin-ext subset exists, which is weaker: some fonts ship latin-ext but
 still lack İ.
 """
 import io
+import time
 import re
 import sys
 import urllib.error
@@ -50,6 +51,7 @@ def get(url):
         except OSError:
             if last:
                 raise
+            time.sleep(1.5)
 
 
 # ₺ drawn as another currency, seen by eye

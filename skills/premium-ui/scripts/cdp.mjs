@@ -72,7 +72,7 @@ export const browser = async (width, height) => {
     shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.
     scroll: (y) => run(`(async()=>{const a=scrollY,b=${y};for(let i=1;i<=12;i++){scrollTo(0,a+(b-a)*i/12);await new Promise(r=>setTimeout(r,40));}})()`),
-    close: () => { ws.onclose = null; try { ws.close(); } catch {} proc.kill(); },
+    close: () => { ws.onclose = null; try { ws.close(); } catch {} proc.kill('SIGKILL'); }, // a busy Chrome may ignore a polite request and hold the script open for an hour
   };
 };
 

@@ -69,7 +69,8 @@ fires still needs `&shy;` or new copy. Flex and grid children also need
 
 **Fluid sizes must survive zoom.** Pure `vw` doesn't grow when the visitor
 zooms. Mix in rem, keep max ≤ 2.5 × min, test at 200 %:
-`clamp(2rem, 1.4rem + 2.8vw, 4rem)`.
+`clamp(2rem, 1.4rem + 2.8vw, 4rem)`. Cap it by the longest word, or a reader with larger browser
+text gets it cut off: `min(clamp(…), calc((100vw - 40px) / (.6 * 12)))`, 12 = its letters.
 
 - Body 16–17 px, secondary ≥ 14; one side margin (16–20 px) for the page.
   A display/body jump of 2–2.5× is enough.
