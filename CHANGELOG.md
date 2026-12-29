@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Panelde ayrıntı alanı (`panel-patterns.md` §10):** boş kalan yana, kararın neye
+  bakılarak verileceği konur (son alımlar, önceki fiyat).
 - **Yeni panel kalıbı: onay zinciri (`panel-patterns.md` §8g, `approval.js`).** Talep
   kimde, ne zamandır; izindekinin vekili, geri gönderme, limit bölme uyarısı, toplu
   onay. Kimse kendi talebini onaylayamaz; en üsttekininki işaretlenir.

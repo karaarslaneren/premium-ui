@@ -430,6 +430,11 @@ oldest on top: "Sizde 5 talep", "Haluk Tan 2 talep". Code, tested: `assets/appro
 | Split | working through many: inbox, review | list 320–400px; from 1100px |
 | Page | many sections, long edits | full |
 
+- **The detail fills its pane.** Cap the width of sentences (~65 characters), not of the pane: a test
+  panel stopped at 680 px and left the last 240 of 1440 empty. The free side holds what the decision is
+  checked against (the last three purchases, the price before, the customer's open jobs), beside the
+  facts and not under them. Nothing to check against: give the width to the list. Under 1100px it
+  goes below.
 - Drawer and split details have their own URL and previous/next.
 - On return, restore scroll and mark the row just left. In a queue, finishing
   an item opens the next and reports the last ("#4821 kargoya verildi. Geri al").
