@@ -40,6 +40,10 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: alt menülü site menüsü (`recipes.md`, `assets/site-menu.js`).** Üzerine gelince açılan
+  menüler çoğu kez ardından tıklanınca kapanır; bu açık kalır. Çubuktan geçerken açılmaz, çapraz giden
+  fare paneli kaybetmez, Tab çıkınca kapanır. Chrome'da sınandı; Safari'nin motorunda yalnızca
+  sayfa açıldı, fare ve klavye denenmedi.
 - **Baştan sona sınama: marangoz sitesi.** Yeni bir ajan yalnızca bu dosyalarla üç
   sayfa yaptı. Düzeltilenler: ev müşterisinin teklifinde toplam artık satırları
   kuruşuna tutuyor; `probe.mjs` CSS'i gelmeyen sayfayı bir kez daha açıyor, yine

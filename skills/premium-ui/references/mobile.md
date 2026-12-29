@@ -162,7 +162,7 @@ before it leaves the page: `assets/back-closes.js` does it for any `<dialog>` an
 keeps the history clean (`backCloses(menu)`).
 
 **Full-screen menu.** A native dialog: focus trap, `Esc` and focus back on the
-button come free. Hide `.open` where the wide nav shows. The word "Menü" beats
+button come free. Hide `.open` where the wide nav shows (its sub-menus: `recipes.md` "Site menu"). The word "Menü" beats
 three lines.
 
 ```html

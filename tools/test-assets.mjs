@@ -240,6 +240,20 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('says what changed', r[0].join(' '), 'Sabun: 2 tane kaldı, 3 yerine 2 yazdık. Havlu: ₺400 idi, ₺450,50 oldu. Lif tükendi, toplama katılmadı.'); is('delivery, and how far to free', JSON.stringify(r[1]), '{"goods":72100,"ship":4990,"total":77090,"toFree":7900}');
       is('free at exactly the limit, nothing for an empty basket, no line lost', `${r[2].ship} ${r[3].total} ${r[4]}`, '0 0 4');
     } },
+  'site-menu.js (recipe: site menu)': { wide: true, page: () => { const x = recipe('Site menu'), second = x.html.match(/<li><button[\s\S]*?<\/ul><\/li>/)[0].replaceAll('m-egitim', 'm-iki').replace('Eğitimler', 'Kurumlar').replaceAll('/egitimler', '#iki'); return doc(x.html.replace('<li><a href="/iletisim"', `${second}<li><a id="son" href="/iletisim"`), asset('site-menu.js'), `${x.css}:root{--surface:#fff}`); },
+    run: async ({ b, key, mouse, is }) => {
+      const at = (sel) => b.run(`(() => { const r = document.querySelector('${sel}').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`), up = () => b.run('[...document.querySelectorAll("[popover]:popover-open")].map((p) => p.id).join()');
+      const move = async (sel, wait) => { const [x, y] = await at(sel); await b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); await sleep(wait); }, press = async (sel) => { const p = await at(sel); await mouse('mousePressed', ...p); await mouse('mouseReleased', ...p); await sleep(80); };
+      const one = '[popovertarget=m-egitim]', two = '[popovertarget=m-iki]';
+      await move(one, 30); await move('#son', 250); is('crossing the bar opens nothing', await up(), ''); await move(one, 260); is('resting opens', await up(), 'm-egitim');
+      is('the panel hangs under its word', await b.run(`(() => { const p = document.getElementById('m-egitim').getBoundingClientRect(), w = document.querySelector('${one}').getBoundingClientRect(); return Math.abs(p.left - w.left) < 2 && p.top - w.bottom >= 0 && p.top - w.bottom < 8; })()`), true);
+      await press(one); is('a click after hover keeps it', await up(), 'm-egitim'); await move('#son', 400); is('and it stays when the mouse leaves', await up(), 'm-egitim'); await press(one); is('the next click closes', await up(), '');
+      await move('#son', 300); await move(one, 260); await move(two, 60); await move('#m-egitim li:last-child a', 350); is('a slanted path over the neighbour keeps it', await up(), 'm-egitim'); await move(two, 260); is('one at a time', await up(), 'm-iki'); await move('#son', 400); is('leaving closes', await up(), '');
+      await b.run(`document.querySelector('${one}').focus(); document.activeElement.click()`);
+      is('a click without a pointer opens, as Enter does', await up(), 'm-egitim'); await key('Tab'); is('Tab goes into the panel', await b.run('!!document.activeElement.closest("#m-egitim")'), true); await key('Escape'); is('Esc closes, focus returns', `${await up()}${await b.run('document.activeElement.textContent')}`, 'Eğitimler');
+      await b.run(`document.querySelector('${one}').click()`); for (let i = 0; i < 3; i++) await key('Tab'); is('Tab past the end closes', `${await up()}${await b.run('document.activeElement.textContent')}`, 'Kurumlar');
+      await press(two); await press('#m-iki a'); is('a link on the same page closes', await up(), '');
+    } },
   'recipe: search': { page: () => doc('', `${recipe('Search on the site').js}\nObject.assign(window, { search, bare });`),
     run: async ({ b, is }) => {
       const find = (q) => b.run(`search([{ title: 'Meşe sandalye' }, { title: 'Ceviz masa' }, { title: 'Tahliye pompası', more: 'su boşaltmıyor çamaşır makinesi' }, { title: 'İğne oyası' }, { title: 'Masa örtüsü' }, { title: 'Işıklı ayna', more: 'masa üstü' }], ${JSON.stringify(q)}).map((e) => e.title).join(' | ')`);

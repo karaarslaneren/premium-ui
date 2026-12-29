@@ -267,6 +267,35 @@ between groups; each option's number respects the other groups' choices.
 - Check: Back undoes one filter; the link opened elsewhere shows the same list; the numbers
   of the ticked options in a group add up to the list.
 
+## Site menu with sub-menus (wide screens)
+
+Up to seven pages: plain links, no sub-menu. The top word only opens, so it is a `<button>`; the group's
+own page is the first link inside. One level, at most twelve links, each with the fact that decides (hours,
+price, for whom). Never `role="menu"`: that promises arrow keys. The phone gets `mobile.md` §6.
+
+```html
+<nav class="site" aria-label="Ana menü"><ul>
+  <li><button type="button" popovertarget="m-egitim">Eğitimler</button>
+    <ul id="m-egitim" popover>
+      <li><a href="/egitimler">Tüm eğitimler <small>42 program</small></a></li>
+      <li><a href="/egitimler/ilkyardim">İlk yardım <small>16 saat, sınavlı</small></a></li>
+    </ul></li>
+  <li><a href="/iletisim">İletişim</a></li>
+</ul></nav>
+```
+```css
+.site ul { list-style: none; margin: 0; padding: 0; } .site > ul { display: flex; gap: 4px; }
+.site :is(a, button) { display: block; min-height: 44px; padding: 10px 14px; border: 0; background: none; color: inherit; font: inherit; text-decoration: none; }
+.site button::after { content: "" / ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border: solid; border-width: 0 1.5px 1.5px 0; rotate: 45deg; }
+.site li:has([aria-current]) > button { text-decoration: underline; text-underline-offset: 6px; }
+.site [popover] { inset: auto; margin: 4px 0; width: max-content; max-width: min(36ch, 100vw - 32px); max-height: 80dvh; padding: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  position-area: block-end span-inline-end; position-try-fallbacks: flip-inline; }
+.site small { display: block; color: var(--muted); }
+```
+`popover` gives click, Esc, outside click and one open at a time; `assets/site-menu.js` adds hover and closing
+on Tab-out. Its waits are for the hand: 120 ms so crossing the bar opens nothing, 250 ms so a slanted path
+to the panel doesn't lose it. Check with a real mouse: rest on the word, then click it. It must stay open; a plain toggle shuts it.
+
 ## Search on the site
 
 From about thirty things to find. People type the way they talk: without Turkish marks, half a word, one
