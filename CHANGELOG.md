@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **İpucu balonu (`component-craft.md`).** Yalnızca simgesi olan düğmenin adı fareyle de klavyeyle de
+  görünür; açık menüyü kapatmaz, Esc önce onu kapatır. Yeni `popover="hint"` ile, testi de var.
 - **Dock'ta Chrome simgesi belirmiyor (`cdp.mjs`, `snapshot.py`).** Normal Chrome görünmez açılsa
   da macOS Dock'unda simge gösteriyor. Kuruluysa önce `chrome-headless-shell` kullanılır, yoksa
   eskisi gibi Chrome; `CHROME=/yol` ikisinden de önce gelir.
