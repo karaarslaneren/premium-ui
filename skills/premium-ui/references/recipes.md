@@ -59,11 +59,13 @@ Someone who can't come and can't say so easily simply doesn't come. The page beh
 
 ```html
 <main id="randevu" data-start="2026-12-30T14:30:00+03:00" data-hours="24">
-  <h1>30 Aralık Çarşamba 14:30</h1> <p>Saç kesimi, Elif Hanım. ₺650.</p>
+  <p>Örnek Kuaför</p> <h1>30 Aralık Çarşamba <span class="saat">14:30</span></h1> <p>Saç kesimi, Elif Hanım. ₺650.</p>
+  <p>Örnek Sokak 7, Karşıyaka. <a href="https://maps.google.com/?q=…">Yol tarifi</a></p>
   <p id="sonan"></p>
   <div id="acik"><a class="button" href="/randevu/7f3a/degistir">Başka saate al</a>
     <form method="post" action="/randevu/7f3a/iptal"><button>Randevuyu iptal et</button></form></div>
-  <p id="gec" hidden>Bu saatten sonra değişiklik telefonla: <a href="tel:+902320000000">0232 000 00 00</a></p>
+  <p id="gec" hidden>Değişiklik artık telefonla. <a class="button" href="tel:+902320000000">Ara: 0232 000 00 00</a></p>
+  <p id="gecti" hidden><a class="button" href="/randevu">Yeni randevu al</a></p>
 </main>
 ```
 ```js
@@ -73,10 +75,12 @@ function changeUntil(start, hours, now = new Date()) { // start with its offset 
   return { state: now >= begin ? 'past' : now > until ? 'late' : 'open', text };
 }
 const page = document.querySelector('#randevu'), { state, text } = changeUntil(page.dataset.start, page.dataset.hours);
-page.querySelector('#acik').hidden = state !== 'open'; page.querySelector('#gec').hidden = state !== 'late';
+page.querySelector('#acik').hidden = state !== 'open'; page.querySelector('#gec').hidden = state !== 'late'; page.querySelector('#gecti').hidden = state !== 'past';
 page.querySelector('#sonan').textContent = { open: `Ücretsiz değişiklik için son an: ${text}.`, late: 'Randevunuza az kaldı.', past: 'Bu randevunun saati geçti.' }[state];
 ```
 
+- Whose page it is comes first: the link is opened days later from a list of messages. On the day itself it is opened
+  for the address, so that stands there in all three states. The hour and a phone number never break over two lines (`white-space: nowrap`).
 - **Opening the link changes nothing.** Mail scanners and chat previews open links by themselves: a link that
   cancels at once cancels for them. The page shows, a button (`method="post"`) does it.
 - Moving comes first and larger, cancelling second and quiet, but never hidden, no "Emin misiniz?" chain, no

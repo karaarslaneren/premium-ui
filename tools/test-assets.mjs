@@ -305,10 +305,10 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
     } },
   'recipe: change a booking': { page: () => { const x = recipe('Changing or cancelling'); return doc(x.html, `${x.js}\nwindow.until = changeUntil; window.again = (start) => { randevu.dataset.start = start; ${x.js.slice(x.js.indexOf('const page'))} };`); },
     run: async ({ b, is }) => {
-      const at = (now) => b.run(`until('2026-12-30T14:30:00+03:00', 24, new Date('${now}')).state`), shows = async (h) => { await b.run(`again(new Date(Date.now() + ${h} * 36e5).toISOString())`); return b.run('[!acik.hidden, !gec.hidden].join()'); };
+      const at = (now) => b.run(`until('2026-12-30T14:30:00+03:00', 24, new Date('${now}')).state`), shows = async (h) => { await b.run(`again(new Date(Date.now() + ${h} * 36e5).toISOString())`); return b.run('[!acik.hidden, !gec.hidden, !gecti.hidden].join()'); };
       is('open until the very minute, then late, then past', [await at('2026-12-29T14:30:00+03:00'), await at('2026-12-29T14:30:01+03:00'), await at('2026-12-30T14:30:00+03:00')].join(), 'open,late,past');
       is('the last moment as a day and an hour, on the shop\'s clock', await b.run(`until('2026-12-30T14:30:00+03:00', 24).text`), '29 Aralık Salı 14:30'); is('across the new year', await b.run(`until('2027-01-01T09:00:00+03:00', 24).text`), '31 Aralık Perşembe 09:00');
-      is('in time: the buttons', await shows(30), 'true,false'); is('late: the phone', await shows(3), 'false,true'); is('past: neither', await shows(-3), 'false,false'); is('cancelling is a post, never a link', await b.run('document.querySelector("form[action$=iptal]").method + document.querySelectorAll("a[href$=iptal]").length'), 'post0');
+      is('in time: the buttons', await shows(30), 'true,false,false'); is('late: the phone', await shows(3), 'false,true,false'); is('past: a new one', await shows(-3), 'false,false,true'); is('cancelling is a post, never a link', await b.run('document.querySelector("form[action$=iptal]").method + document.querySelectorAll("a[href$=iptal]").length'), 'post0');
     } },
   'recipe: reviews': { page: () => doc('', `${recipe('What customers say').js}\nwindow.say = whatTheySay; window.before = priceBefore;`),
     run: async ({ b, is }) => {
