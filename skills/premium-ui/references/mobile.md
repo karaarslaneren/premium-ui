@@ -268,6 +268,11 @@ at a time, inputs near its top.
 
 - Landscape phone (`(orientation: landscape) and (max-height: 500px)`): no
   pins, slim header, sticky bars go static.
+- Phone browsers may enlarge text on their own in blocks as wide as the screen, without
+  redoing the layout; turned sideways, a paragraph can outgrow the heading scale beside it. Put
+  `html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }` in the base CSS unless a
+  reset already has it (Tailwind's does). The prefixed line is the one iPhones read. Chrome's
+  phone emulation doesn't show the problem: turn a real iPhone.
 - 600–900 px is its own layout: two columns, sheets become centred dialogs.
 - An unfolded foldable is nearly square and resizes live: container queries
   (`panel-patterns.md` §2), state kept on resize, no text or buttons across the middle.
