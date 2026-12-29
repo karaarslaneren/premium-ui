@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: randevuyu değiştirme ve iptal (`recipes.md`).** Onay mesajındaki
+  bağlantının açtığı sayfa. Bağlantıyı açmak iptal etmez, son an saatiyle yazılır.
 - **Fotoğraf telefondan çıkmadan küçülür (`recipes.md` "Photo upload").** 2000
   piksele iner, yönü düzelir, çekildiği yerin bilgisi silinir.
 - **Yeni tarif: sahibi telefondan ekler (`recipes.md`).** İki dakikalık giriş formu;

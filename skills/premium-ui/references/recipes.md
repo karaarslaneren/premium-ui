@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -51,6 +51,44 @@ submit and "Saat, 14:30, radio" for screen readers come free.
 fields. One calendar, two clicks; a taken night can still be the morning of leaving; the reason is
 said when a range isn't possible ("14 Oca dolu, aralık onu geçemez."). Show the total beside it from
 the `range` event ("2 gece, ₺6.400"), and nearby free dates when the wanted ones are taken.
+
+## Changing or cancelling a booking (the link in the message)
+
+Someone who can't come and can't say so easily simply doesn't come. The page behind "Saati değiştir" and
+"İptal et" opens from the confirmation, without a password, and answers in one screen.
+
+```html
+<main id="randevu" data-start="2026-12-30T14:30:00+03:00" data-hours="24">
+  <h1>30 Aralık Çarşamba 14:30</h1> <p>Saç kesimi, Elif Hanım. ₺650.</p>
+  <p id="sonan"></p>
+  <div id="acik"><a class="button" href="/randevu/7f3a/degistir">Başka saate al</a>
+    <form method="post" action="/randevu/7f3a/iptal"><button>Randevuyu iptal et</button></form></div>
+  <p id="gec" hidden>Bu saatten sonra değişiklik telefonla: <a href="tel:+902320000000">0232 000 00 00</a></p>
+</main>
+```
+```js
+function changeUntil(start, hours, now = new Date()) { // start with its offset (+03:00); the server decides again when the form arrives
+  const begin = new Date(start), until = new Date(begin - hours * 36e5);
+  const text = new Intl.DateTimeFormat('tr', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'long', hour: '2-digit', minute: '2-digit' }).format(until);
+  return { state: now >= begin ? 'past' : now > until ? 'late' : 'open', text };
+}
+const page = document.querySelector('#randevu'), { state, text } = changeUntil(page.dataset.start, page.dataset.hours);
+page.querySelector('#acik').hidden = state !== 'open'; page.querySelector('#gec').hidden = state !== 'late';
+page.querySelector('#sonan').textContent = { open: `Ücretsiz değişiklik için son an: ${text}.`, late: 'Randevunuza az kaldı.', past: 'Bu randevunun saati geçti.' }[state];
+```
+
+- **Opening the link changes nothing.** Mail scanners and chat previews open links by themselves: a link that
+  cancels at once cancels for them. The page shows, a button (`method="post"`) does it.
+- Moving comes first and larger, cancelling second and quiet, but never hidden, no "Emin misiniz?" chain, no
+  reason required. A reason may be asked afterwards, as an option.
+- The new time is taken before the old one is given back: a full day must not cost them the one they had.
+- The last moment is a date and an hour, not "24 saat öncesine kadar". The same sentence stands in the confirmation
+  and beside the booking button. What it costs after that is said before they press.
+- Too late: the phone number, not a dead button. Past, or already cancelled: say so, and offer a new booking.
+- After cancelling: what happened, whether money comes back and when, "Yeni randevu al". The place returns to the
+  list at once, and the shop hears about it where it looks (panel, message).
+- The address holds a long random key, not the booking number; the page shows no phone number or address of the customer.
+- Check: open the link twice, press cancel twice, open it after the time has passed.
 
 ## A course or a tour: fixed dates, few places
 
