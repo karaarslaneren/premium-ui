@@ -75,6 +75,12 @@ const cases = [
   ['cutAlike', 'the size stays in a fixed tail', `${cut}<style>li{display:flex;width:180px}.c{flex:0 1 auto;min-width:0}</style><ul>${[40, 50].map((n) => `<li><span class="c">Paslanmaz çelik imbus cıvata</span><span>&nbsp;M8 x ${n}</span></li>`).join('')}</ul>`, null],
   ['cutAlike', 'cut, but still different', `${cut}<p class="c">Ayşe Yılmaz, Bahçelievler şubesi</p><p class="c">Mehmet Kaya, Bahçelievler şubesi</p>`, null],
   ['cutAlike', 'the same record listed twice', `${cut}<p class="c">Paslanmaz çelik imbus cıvata M8</p><p class="c">Paslanmaz çelik imbus cıvata M8</p>`, null],
+  ['clampBroken', 'a clamp stretched by its grid row', `${cut}<div style="display:grid;grid-template-columns:140px 140px"><p class="l">Ekşi mayalı köy ekmeği taş fırında odun ateşiyle pişer ve bir hafta bayatlamadan kalır</p><div style="height:140px"></div></div>`, 'goes on under'],
+  ['clampBroken', 'padding under the clamp', `${cut}<p class="l" style="padding-bottom:20px">Ekşi mayalı köy ekmeği taş fırında odun ateşiyle pişer ve bir hafta bayatlamadan kalır</p>`, 'goes on under'],
+  ['clampBroken', 'a link after the cut', `${cut}<p class="l">Ekşi mayalı köy ekmeği taş fırında odun ateşiyle pişer ve bir hafta bayatlamadan kalır <a href="/a">Alerjenler</a></p>`, 'still takes Tab'],
+  ['clampBroken', 'the clamp inside the padded, stretched box, the link after it', `${cut}<div style="display:grid;grid-template-columns:140px 140px"><div style="padding:20px 0"><p class="l">Ekşi mayalı köy ekmeği taş fırında odun ateşiyle pişer ve bir hafta bayatlamadan kalır</p><a href="/a">Alerjenler</a></div><div style="height:140px"></div></div>`, null],
+  ['clampBroken', 'mixed sizes and a bold word on one line', `${cut}<p class="l"><b style="font-size:20px">Köy</b> ekmeği <small>taş</small> fırında <b>odun</b> ateşiyle pişer ve bir hafta kalır</p>`, null],
+  ['clampBroken', 'short text in a stretched clamp', `${cut}<div style="display:grid;grid-template-columns:140px 140px"><p class="l">Köy ekmeği</p><div style="height:140px"></div></div>`, null],
   ['stickyStuck', 'no edge to stick to', '<nav style="position:sticky;height:50px">Menü</nav><div style="height:3000px"></div>', 'no top'],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];

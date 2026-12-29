@@ -48,6 +48,11 @@
   "… M8 x 50" üç noktayla kesilince ekranda aynı satır oluyordu; denetim artık bunları
   listeler. "Adları sondan kes" kuralı değişti: iki satır, ayrı sütun ya da kısalmayan
   son parça (`panel-patterns.md` §8, kodu orada).
+- **İki satırda kesilen metin (`verify.js` `clampBroken`).** Kart satır boyunca
+  uzayınca ya da alt boşluk alınca yazı "…"dan sonra devam ediyordu; kesilen yerdeki
+  bağlantıya Tab ile gelince de metnin başı kayboluyordu. Denetim ikisini de bulur;
+  doğru kurulum `craft-baseline.md` §2'de. Gerçek sayfalardaki 160 kısaltılmış metinde
+  yanlış alarm vermedi (Chrome).
 - **Daha az okuma: `scripts/guide.py`.** `landing`, `panel`, `shop` ya da
   `redesign` yazınca işe başlamadan gereken bölümleri tek seferde basar (10-31
   KB); kalanların hangi adımda açılacağını söyler.

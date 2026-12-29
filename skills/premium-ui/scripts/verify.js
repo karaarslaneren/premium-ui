@@ -21,7 +21,7 @@
 // numbers in tables, equal stat tiles (`aiStatTiles`), unnamed charts, text
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
-// read the same (`cutAlike`), fixed bars eating a phone screen, color-scheme.
+// read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), fixed bars eating a phone screen, color-scheme.
 //
 // Optional inputs, set before this file runs (prepend the line):
 //   window.__PUI_WAIVERS = [{ check, match?, page?, reason }]  — the project's
@@ -1216,6 +1216,25 @@
     }
     const alike = [...cutNames.values()].filter((c) => c.fulls.size > 1);
     add('cutAlike', alike.length ? 'warn' : 'pass', alike.map(({ el, seen, fulls }) => `${sel(el)}: ${fulls.size} different texts all read "${seen.slice(-40)}…"`), 'keep the part that differs in view: a second line, or a fixed tail (panel-patterns.md §8)');
+
+    // Line clamp that leaks: a stretched or padded box shows the lines after the "…"; a control cut away still takes Tab.
+    const leaks = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(el), max = parseInt(cs.webkitLineClamp, 10);
+      if (!max || !/box|flow-root/.test(cs.display) || cs.overflowY === 'visible' || el.scrollTop || !shown(el)) continue;
+      const q = el.getBoundingClientRect(), floor = q.bottom - parseFloat(cs.borderBottomWidth), range = document.createRange(), rows = [];
+      range.selectNodeContents(el);
+      for (const r of [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1).sort((x, y) => x.top - y.top)) {
+        const row = rows.at(-1); // two pieces of one line share most of their height
+        if (row && r.top < row.top + row.height / 2) continue;
+        rows.push(r);
+      }
+      const extra = rows[max];
+      if (extra && floor - extra.top > extra.height * 0.35) leaks.push(`${sel(el)}: text goes on under the "…" of line ${max} (${el.clientHeight}px box)`);
+      const lost = [...el.querySelectorAll('a[href], button, input, [tabindex="0"]')].find((c) => { const r = c.getBoundingClientRect(); return r.height && r.top >= floor - 2; });
+      if (lost) leaks.push(`${sel(el)}: ${sel(lost)} is cut away but still takes Tab, which scrolls the text off its first line`);
+    }
+    add('clampBroken', leaks.length ? 'warn' : 'pass', uniq(leaks), 'clamp a bare inner element: padding, stretch and links belong to the box around it (craft-baseline.md §2, "Room for text")');
 
     // Fixed bars on a phone: how much of the screen is left to read.
     if (vw <= 480) {

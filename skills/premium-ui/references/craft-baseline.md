@@ -222,6 +222,18 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   fixed width. `probe.mjs` lists what is already cut (`textCut`) and what gets
   cut or spills out when spacing widens (`textSpacing`). Shorten on purpose with
   `text-overflow: ellipsis`, so the reader sees that something is missing.
+- **Cutting after two lines** (`-webkit-line-clamp`, all browsers) only hides what falls outside
+  the box. Padding below, or a grid row that stretches the box, shows the third line under the "…";
+  a link in the cut part still takes Tab and scrolls the first line away. So the clamp sits on a
+  bare inner element; padding, stretch and links go on the box around it (`verify.js` `clampBroken`):
+
+  ```html
+  <article class="card"><p class="two">Uzun açıklama…</p><a href="/urun/12">Alerjenler</a></article>
+  <style>
+    .card { padding: 20px; }   /* the row stretches this one */
+    .two { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  </style>
+  ```
 - **The reader's text size**: a larger default font in the browser reaches only
   `rem`, `em` and media queries in them; `px` text stays small. Never set the root
   in px (`html { font-size: 16px }` switches the setting off for the whole
