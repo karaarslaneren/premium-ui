@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Yeni yapay zekâ izi (`aiWhole`):** art arda üç bölüm aynı açılıyor, solda
+  çıplak başlık, altında yalnızca yazı. 28 üretilmiş sayfanın 15'inde, 19 gerçek
+  sitenin birinde var.
 - **Az okumayla baştan sona denendi:** yeni bir ajan bir site yaptı. Eksik çıkan iki
   bölüm başlangıç okumasına eklendi; telefonda taşan randevu günleri, "No: 14" ile
   alttaki "Saatler" başlığını birleştiren Türkçe denetimi ve değişen yazıları tek

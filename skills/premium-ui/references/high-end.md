@@ -37,6 +37,9 @@ thing. Write the plan before any code, one line per scene:
 
 `scene | the visitor's question it answers | composition | what moves | real data used`
 
+Fill the composition column with where the heading stands and what is beside it ("heading right, map
+left"). Two test builds skipped it, and both ended with heading left, text below, three times running.
+
 - Every scene answers a question a visitor really has, in the order they
   have it (What is this? Is it for me? Where / how does it work? What does
   it cost? How do I start?). A scene with no question is cut.

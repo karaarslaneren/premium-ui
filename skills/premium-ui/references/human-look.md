@@ -46,6 +46,7 @@ Don't add tilt, noise, uneven gaps or typos to look human. That is a costume, an
 | "Üç adım…", "Three moves." | 17 | 1 | name what they are |
 | Picture area (median) | 0 % | 30 % | real photos, or one data drawing carrying a scene |
 | Cards that are only words, no picture, no link (second sample: 42 / 18) | 26 | 1 | a photo, a price or a page behind each; otherwise a plain list |
+| Three sections running open alike: bare heading left, only text below (pages with 4+ headings: 28 / 19) | 15 | 1 | another composition for every second scene (`high-end.md` §1) |
 | Filled + outlined button pair on the first screen (same sample) | 28 | 1 | one action; the second is a text link, or goes |
 
 **One of these is taste; three together is the look.** `verify.js` counts them at desktop width

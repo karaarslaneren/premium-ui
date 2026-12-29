@@ -886,6 +886,12 @@
       const free = (e) => shown(e) && outside(e) && !e.closest('table, form') && !pinned(e); // banners and popups are fixed
       const pictured = (e) => [e, ...e.querySelectorAll('*')].some((x) => box(x).width >= 80 && (/^(img|video|canvas|picture|iframe)$/i.test(x.tagName) || (/^svg$/i.test(x.tagName) && box(x).width >= 100) || /url\(/.test(css(x).backgroundImage)));
       const every = [...document.querySelectorAll('body *')].filter((e) => !e.closest('svg'));
+      // How each section opens: a bare heading on the left with only text under it, three times running.
+      const tops = [...document.querySelectorAll('h1, h2')].filter((e) => shown(e) && outside(e) && !e.closest('dialog, [role=dialog]') && parseFloat(css(e).fontSize) >= 22), art = [...document.querySelectorAll('img, video, svg, canvas, iframe')].filter((e) => visible(e) && box(e).width > 120).map(box);
+      const bare = tops.map((h, i) => { const g = document.createRange(); g.selectNodeContents(h); const q = g.getBoundingClientRect(), next = tops[i + 1] ? box(tops[i + 1]).top : q.bottom + 700;
+        return Math.abs((q.left + q.right) / 2 - vw / 2) >= vw * 0.04 && q.left < vw * 0.35 && !art.some((m) => (m.height > 120 && m.top < q.bottom + 60 && m.bottom > q.top - 20) || (m.top >= q.bottom - 10 && m.top < next)); });
+      let row = 0, longest = 0; bare.forEach((x) => { row = x ? row + 1 : 0; longest = Math.max(longest, row); });
+      if (tops.length >= 4 && longest >= 3 && longest * 2 >= tops.length) tells.push(`${longest} sections in a row open alike: heading on the left, nothing beside it, only text below. Change the composition of every second one (high-end.md §1)`);
       const mute = every.filter((p) => {
         if (p.children.length < 3 || p.children.length > 12 || p.closest('header, table, form, nav, footer')) return false;
         const kids = [...p.children].filter(visible), q = kids.map(box);

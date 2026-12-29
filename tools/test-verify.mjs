@@ -47,7 +47,7 @@ const cases = [
   ['aiNav', 'a logo row above a link row', `<header><a href="/">Logo</a><div style="height:30px"></div><nav>${['Menü', 'Yerimiz', 'Rezervasyon'].map((t) => `<a href="/${t}">${t}</a> `).join('')}</nav></header>`, null],
   ['aiNav', 'links that break onto a second line', `<header><nav style="width:460px">${['Hakkımızda', 'Çalışma alanları', 'Rezervasyon', 'İletişim'].map((t) => `<a href="/${t}" style="display:inline-block;width:150px;line-height:40px">${t}</a> `).join('')}</nav></header>`, 'second line'],
   ['document', 'a second state of the page waits hidden', '<meta name="viewport" content="width=device-width"><h1>Bir</h1><h1 hidden>İki</h1>', null],
-  ['aiWhole', 'a page with every default', wholePage(true), 'slogan'], ['aiWhole', 'the same length, said by somebody', wholePage(false), null],
+  ['aiWhole', 'a page with every default', wholePage(true), 'slogan'], ['aiWhole', 'four sections that open alike', wholePage(true), '4 sections in a row open alike'], ['aiWhole', 'the same length, said by somebody', wholePage(false), null],
   ['imageQuality', 'a small file drawn large', `<img alt="" src="${png(300, 200)}" style="width:900px;height:600px">`, '300 px wide file drawn at 900 px'],
   ['imageQuality', 'a small file filling a banner', `<img alt="" src="${png(300, 200)}" style="width:600px;height:100px;object-fit:cover">`, 'blurry'],
   ['imageQuality', 'squashed', `<img alt="" src="${png(300, 200)}" style="width:200px;height:200px">`, 'squashed'],
