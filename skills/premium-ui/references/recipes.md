@@ -345,7 +345,7 @@ function quote(lines, { discount = 0 } = {}) {
   const taken = lines.filter((l) => !l.option || l.on), base = {};
   for (const l of taken) base[l.vat] = (base[l.vat] ?? 0) + Math.round(l.qty * l.price); // qty may be 12,5 m
   let net = 0, vat = 0; const before = Object.values(base).reduce((a, b) => a + b, 0), rates = [];
-  for (const [rate, sum] of Object.entries(base)) { // one rounding per rate, as on the invoice: rounding line by line drifts
+  for (const [rate, sum] of Object.entries(base)) { // one rounding per rate, not per line; ask how their invoicing program rounds, the two must match
     const part = Math.round(sum * (100 - discount) / 100), tax = Math.round(part * rate / 100); net += part; vat += tax; rates.push({ rate: +rate, net: part, tax });
   }
   return { before, off: before - net, net, vat, total: net + vat, rates };
@@ -355,10 +355,13 @@ const left = (until, now = new Date()) => Math.round((Date.parse(until) - Date.p
 
 - **Order:** what they get in one sentence, the total with VAT, until when it holds; then the lines, what is *not*
   included, the timetable, the payment steps, who made it (name, face, phone).
-- Options can be ticked and the total follows. The recommended one is ticked beforehand only if it is needed.
+- One kind of price: for a household every line includes VAT, like the total. For a firm the lines may be
+  without, and the list's heading says so ("Fiyatlar KDV hariç").
+- Options can be ticked and the total follows. On paper the ones not taken say "seçilmedi". The recommended one is ticked beforehand only if it is needed.
 - Lines in the customer's words ("Balkon kapısı, 2 adet, montaj dahil"), the code small behind it.
 - **"Dahil değil" is the most useful list:** scaffolding, painting after, electricity. It prevents the quarrel.
-- Accepting is one step: name, a tick, "₺48.600 teklifi kabul ediyorum". Afterwards the page says when and who, for
+- Accepting is one step: name, a tick, "Kabul et, ₺48.600" (short: on a phone it shares
+  the bar with the question). Afterwards the page says when and who, for
   both sides, and what happens next. Whether that is binding is a question for their lawyer.
 - "Bir şey sormak istiyorum" beside it, tied to a line. A question is not a no.
 - Changed after sending: a new version with the difference said ("Cam 4 mm yerine 6 mm, +₺2.400"); the old link leads
