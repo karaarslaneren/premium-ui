@@ -220,7 +220,20 @@ right with `tabular-nums` and equal decimals; headers aligned like their cells.
 A left-aligned column after a right-aligned one needs ≥ 24px between them, or
 "38 kg Merkez" reads as one value.
 5–8 by default, others in a column picker; a column with one repeated value
-becomes a filter. Truncate names at the end, codes in the middle (`TR48…7731`).
+becomes a filter.
+
+**Long names.** Look at real records before choosing where to cut: product, file and
+branch names often differ only at the *end* ("… cıvata M8 x 40" / "… M8 x 50"), so an end
+cut prints the same row twice and the wrong one gets picked. In order: let the name take two
+lines; move the differing part to its own column; or keep it as a tail that never shrinks.
+Codes are cut in the middle (`TR48…7731`). A `title` tooltip doesn't count: no touch, no
+keyboard. `verify.js` lists names that read alike once cut (`cutAlike`); it needs real-length data.
+
+```css
+.name { display: flex; min-width: 0; white-space: pre; } /* <span class="name"><span>Paslanmaz imbus cıvata</span><span> M8 x 40</span></span> */
+.name > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.name > :last-child { flex: none; } /* short: the size, the year, the file ending */
+```
 
 **Sticky.** Header beyond one screen, identity column when it scrolls sideways.
 An `overflow-x: auto` wrapper silently breaks a page-sticky header (it now

@@ -20,7 +20,8 @@
 // types and borders, controls with no name or out of the keyboard's reach,
 // numbers in tables, equal stat tiles (`aiStatTiles`), unnamed charts, text
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
-// transformed parent, sticky parts that never stick (`stickyStuck`), fixed bars eating a phone screen, color-scheme.
+// transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
+// read the same (`cutAlike`), fixed bars eating a phone screen, color-scheme.
 //
 // Optional inputs, set before this file runs (prepend the line):
 //   window.__PUI_WAIVERS = [{ check, match?, page?, reason }]  — the project's
@@ -1185,6 +1186,30 @@
       if (end < h * 0.7 && ![...el.querySelectorAll('*')].some((c) => getComputedStyle(c).position === 'sticky')) loose.push(`${sel(el)}: stretched to the whole row (${Math.round(h)}px for ${Math.round(end)}px of content), add align-self: start`);
     }
     add('stickyStuck', loose.length ? 'warn' : 'pass', uniq(loose), 'sticky that never sticks: overflow: clip instead of hidden on the ancestor, align-self: start in a grid or flex row');
+
+    // Shortened names that read the same: the "…" took the part that tells two records apart.
+    const cutNames = new Map();
+    for (const el of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(el), lines = cs.webkitLineClamp !== 'none';
+      if (!(lines ? el.scrollHeight > el.clientHeight + 1 : cs.textOverflow === 'ellipsis' && cs.overflowX !== 'visible' && el.scrollWidth > el.clientWidth + 1) || !shown(el)) continue;
+      const full = el.textContent.trim().replace(/\s+/g, ' '), q = el.getBoundingClientRect(), range = document.createRange();
+      if (full.length > 400) continue;
+      const end = q.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) - (lines ? 0 : parseFloat(cs.fontSize) * 0.8), low = q.bottom - parseFloat(cs.paddingBottom) + 1;
+      let seen = '';
+      const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walk.nextNode());) for (let i = 0; i < n.length; i++) {
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        const c = range.getBoundingClientRect();
+        if (c.width && (lines ? c.bottom <= low : c.right <= end)) seen += n.data[i];
+      }
+      seen = seen.trim().replace(/\s+/g, ' ');
+      if (seen.length < 3) continue;
+      const key = `${el.tagName}.${el.className}|${seen}`;
+      if (!cutNames.has(key)) cutNames.set(key, { el, seen, fulls: new Set() });
+      cutNames.get(key).fulls.add(full);
+    }
+    const alike = [...cutNames.values()].filter((c) => c.fulls.size > 1);
+    add('cutAlike', alike.length ? 'warn' : 'pass', alike.map(({ el, seen, fulls }) => `${sel(el)}: ${fulls.size} different texts all read "${seen.slice(-40)}…"`), 'keep the part that differs in view: a second line, or a fixed tail (panel-patterns.md §8)');
 
     // Fixed bars on a phone: how much of the screen is left to read.
     if (vw <= 480) {

@@ -35,6 +35,10 @@
 
 ### Ayrıntılar
 
+- **Kısaltınca aynı görünen adlar (`verify.js` `cutAlike`).** "… cıvata M8 x 40" ile
+  "… M8 x 50" üç noktayla kesilince ekranda aynı satır oluyordu; denetim artık bunları
+  listeler. "Adları sondan kes" kuralı değişti: iki satır, ayrı sütun ya da kısalmayan
+  son parça (`panel-patterns.md` §8, kodu orada).
 - **Daha az okuma: `scripts/guide.py`.** `landing`, `panel`, `shop` ya da
   `redesign` yazınca işe başlamadan gereken bölümleri tek seferde basar (10-25
   KB); kalanların hangi adımda açılacağını söyler.

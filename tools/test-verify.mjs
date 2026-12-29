@@ -9,6 +9,7 @@ import { browser, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui', 'scripts', 'verify.js'), 'utf8'), only = process.argv[2] || '';
 const dark = '<style>section{position:relative;padding:40px}.on{position:absolute;inset:0;background:#112;pointer-events:none}p{position:relative}</style>';
+const cut = '<style>.c{width:140px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.l{width:140px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}</style>';
 const options = [1, 2, 3, 4, 5].map((n) => `<option>${n}</option>`).join('');
 const png = (w, h) => { const c = Buffer.alloc(13); c.writeUInt32BE(w); c.writeUInt32BE(h, 4); c[8] = 8; const part = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), n = Buffer.alloc(4), k = Buffer.alloc(4); n.writeUInt32BE(d.length); k.writeUInt32BE(crc32(b)); return Buffer.concat([n, b, k]); }; return `data:image/png;base64,${Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), part('IHDR', c), part('IDAT', deflateSync(Buffer.alloc((w + 1) * h, 128))), part('IEND', Buffer.alloc(0))]).toString('base64')}`; };
 // Four screens of landing page: as a model writes it, or as an owner would.
@@ -69,6 +70,11 @@ const cases = [
   ['stickyStuck', 'the same column with align-self: start', '<div style="display:grid;grid-template-columns:200px 1fr"><aside style="position:sticky;top:0;align-self:start"><p>Süzgeç</p></aside><div style="height:3000px"></div></div>', null],
   ['stickyStuck', 'a table header in a sideways scroller', '<div style="overflow-x:auto"><table><thead><tr><th style="position:sticky;top:0">Ad</th></tr></thead><tbody><tr><td style="height:3000px">Ürün</td></tr></tbody></table></div>', 'held by'],
   ['stickyStuck', 'a first column in a sideways scroller', '<div style="overflow-x:auto"><table><tr><th style="position:sticky;left:0">Ad</th><td style="height:3000px">Ürün</td></tr></table></div>', null],
+  ['cutAlike', 'two bolts, one name on screen', `${cut}<ul><li class="c">Paslanmaz çelik imbus cıvata M8 x 40 mm</li><li class="c">Paslanmaz çelik imbus cıvata M8 x 50 mm</li></ul>`, '2 different texts'],
+  ['cutAlike', 'the same after two lines', `${cut}<p class="l">Paslanmaz çelik imbus cıvata, silindir başlı, M8 x 40 mm</p><p class="l">Paslanmaz çelik imbus cıvata, silindir başlı, M8 x 50 mm</p>`, '2 different texts'],
+  ['cutAlike', 'the size stays in a fixed tail', `${cut}<style>li{display:flex;width:180px}.c{flex:0 1 auto;min-width:0}</style><ul>${[40, 50].map((n) => `<li><span class="c">Paslanmaz çelik imbus cıvata</span><span>&nbsp;M8 x ${n}</span></li>`).join('')}</ul>`, null],
+  ['cutAlike', 'cut, but still different', `${cut}<p class="c">Ayşe Yılmaz, Bahçelievler şubesi</p><p class="c">Mehmet Kaya, Bahçelievler şubesi</p>`, null],
+  ['cutAlike', 'the same record listed twice', `${cut}<p class="c">Paslanmaz çelik imbus cıvata M8</p><p class="c">Paslanmaz çelik imbus cıvata M8</p>`, null],
   ['stickyStuck', 'no edge to stick to', '<nav style="position:sticky;height:50px">Menü</nav><div style="height:3000px"></div>', 'no top'],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
