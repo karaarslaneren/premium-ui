@@ -77,6 +77,14 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('every way to write a number', await b.run("['0555 000 00 00', '+90 (555) 000 00 00', '0090 555 000 00 00', '555 000 00 00', '905550000000', '+49 30 1234567', '444 0 123', ''].map((n) => waLink(n, ['a']).split('?')[0].slice(14)).join(' ')"), '905550000000 905550000000 905550000000 905550000000 905550000000 49301234567  ');
       await b.run('arac.value = "Şahin & 1998"; document.getElementById("wa").requestSubmit()'); is('answers in the message, marks and line breaks intact', await b.run('new URL(went).searchParams.get("text")'), 'Merhaba, siteden yazıyorum.\nAraç ve yılı: Şahin & 1998\nHangi gün: Bugün');
     } },
+  'copy.md: ek()': { page: () => { const g = readFileSync(join(root, 'references', 'copy.md'), 'utf8'); return doc('', `${g.slice(g.indexOf('const SOZ')).split('```')[0]}\nwindow.ek = ek;`); },
+    run: async ({ b, is }) => {
+      const all = (hal, list) => b.run(`${JSON.stringify(list)}.map((n) => ek(n, '${hal}')).join(' ')`);
+      is('-de', await all('de', [0, 1, 3, 4, 5, 6, 9, 10, 20, 30, 40, 60, 70, 90, 100, 1000, 2026, '1.000.000']), "0'da 1'de 3'te 4'te 5'te 6'da 9'da 10'da 20'de 30'da 40'ta 60'ta 70'te 90'da 100'de 1000'de 2026'da 1.000.000'da");
+      is('hours', await all('den', ['07:00', '10:40', '00:00', '9.30', '13:05']), "07:00'den 10:40'tan 00:00'dan 9.30'dan 13:05'ten");
+      is('-e, -i, -in', [await all('e', [2, 6, 9, 1250]), await all('i', [2, 3, 6, 10, '%20']), await all('in', [4, 6, 7, 2027])].join(' | '), "2'ye 6'ya 9'a 1250'ye | 2'yi 3'ü 6'yı 10'u %20'yi | 4'ün 6'nın 7'nin 2027'nin");
+      is('decimals, and no ending for a name', await all('de', ['1,5', '12,40', 'Ayşe', '', '3 kg']), "1,5'te 12,40'ta Ayşe  3 kg");
+    } },
   'panel-patterns.md: wall': { page: () => { const g = readFileSync(join(root, 'references', 'panel-patterns.md'), 'utf8'), p = g.slice(g.indexOf('## 15c.')); return doc('<p id="durum"></p>', `{ const now = Date.now; let add = 0; Date.now = () => now() + add; window.later = () => { add = 180e3; }; const every = setInterval; window.setInterval = (f) => every(f, 30); }\n${p.match(/```js\n([\s\S]*?)```/)[1]}`); },
     run: async ({ b, is }) => { is('32 mm capitals at 5 m', await b.run("Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * .7 * 43 * 25.4 * .8716 / innerWidth)"), 32); is('quiet while fresh', await b.run('durum.textContent'), ''); await b.run('later()'); await sleep(120); is('says that it is old', await b.run('/^Bağlantı yok\\. \\d\\d:\\d\\d hali$/.test(durum.textContent) && document.body.hasAttribute("data-old")'), true); } },
   'drawing.md: catalogue': { page: () => { const g = readFileSync(join(root, 'references', 'drawing.md'), 'utf8'), p = g.slice(g.indexOf('## 3b.')); return doc('', `${p.match(/```js\n([\s\S]*?)```/)[1]}\nwindow.draw = draw;`); },

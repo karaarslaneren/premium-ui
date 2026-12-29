@@ -30,6 +30,7 @@ const cases = [
   ['aiDashSeparators', 'dash as decoration', '<p>Hızlı – güvenli – kolay</p>', 'Hızlı'],
   ['aiDashSeparators', 'a range of dates, hours, prices', '<p>6 Oca – 9 Oca</p><p>09:00 – 18:00</p><p>₺400 – ₺600</p>', null],
   ['turkishEndings', "10:40'da", "<p>10:40'da saydık</p>", "10:40'ta"], ['turkishEndings', "3'de", "<p>3'de açılır</p>", "3'te"], ['turkishEndings', '1.250’e', '<p>1.250’e çıktı</p>', "1.250'ye"],
+  ['turkishEndings', 'decimals are read by their last part', "<p>Oran 1,5'te kaldı, 12,40'ta durdu, %20'yi geçti.</p>", null],
   ['turkishEndings', 'right endings, codes and other suffixes', "<p>10:40'ta, 13:20'de, 2026'da, 40'tan, 9'a, RK-2046'de, 5'li, A4'e, 90'lar</p>", null],
   ['turkishCopy', 'plural after a number', '<p>3 fotoğraflar</p>', 'singular'], ['turkishCopy', 'Lütfen … giriniz', '<p>Lütfen adınızı giriniz</p>', 'giriniz'], ['turkishCopy', 'a number, then a heading below it', '<p>Sokak No: 14</p><h3>Saatler</h3>', null], ['turkishCopy', 'dolar is not a plural', '<p>500 dolar, 24 saatlik destek</p>', null],
   ['aiCopyMoulds', 'a headline any hotel could use', '<h1>Konforun Buluşma Noktası</h1>', 'buluşma noktası'], ['aiCopyMoulds', 'English capitals on a Turkish page', '<h1>TIMELESS ELEGANCE</h1>', 'timeless elegance'], ['aiCopyMoulds', 'a fact', '<h1>14 ekmek kaldı</h1>', null],

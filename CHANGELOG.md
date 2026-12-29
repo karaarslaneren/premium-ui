@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Türkçe ek işlevi (`copy.md` §7) düzeltildi ve testi yazıldı:** "1,5'te" ve
+  "%20'yi" doğru; sayı olmayan değere uydurma ek getirmiyor.
 - **Yeni tarif: WhatsApp'a geçiş (`recipes.md`).** Cevaplar mesaja yazılı açılır;
   numara her yazılışta doğru çevrilir, gönderilmemiş mesaja "alındı" denmez.
 - **Yeni yapay zekâ izi (`aiWhole`):** art arda üç bölüm aynı açılıyor, solda
