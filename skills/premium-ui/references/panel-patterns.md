@@ -96,6 +96,13 @@ Firefox 110, Safari 16):
 - Strong colour is for exceptions, spent in one place: under ~0,5 % of pixels on a
   normal day, ~2 % on a bad one (`panel-shapes.md` §1).
 
+- **Filled buttons are counted too.** One on the screen, two at most: the step due now. An action
+  repeated in every row ("Öde", "Randevu") is outlined or a text link, and turns solid only on the
+  row whose turn it is. Five filled ones in view (a clinic day screen built with this guide) and none
+  is the main one. By eye, not measured on many panels.
+- **Count the accent's jobs:** frame, button, "içeride" state, selected row, link. Over three, take
+  one away: states get a shape or a word, the frame goes to ink.
+
 | Density | Text | Row | Rows at 1440×900 | For |
 | --- | --- | --- | --- | --- |
 | Compact | 13/18 | 32–36px | ~20 | experts, all day, mouse and keyboard |

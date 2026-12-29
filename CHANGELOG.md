@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **Panelde dolu düğme sayısı (`panel-patterns.md` §3):** ekranda bir, en çok iki;
+  satırlarda tekrar eden işlem çerçeveli kalır. Vurgu rengi en çok üç işe yarar.
 - **Yeni denetim: `verify.js` `stickyStuck`.** Kaydırınca yerinde kalması gereken
   ama kalmayan başlık, yan sütun ve tablo başlığını bulur, nedenini söyler: üst
   kutu taşanı kesiyor, sütun satır boyunca uzamış ya da `top` yazılmamış. 12
