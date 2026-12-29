@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni panel kalıbı: iş sahibinin ay özeti (`panel-patterns.md` §7b).** Telefonda tek
+  sayfa: ay nasıl geçti, neden, yarın ne yapmalı. Yarım ay, aynı günlerle kıyaslanır.
 - **Yeni derinlik kalıbı: katmanlarına ayrılan çizim (`depth.md` §8).** Zemin, yatak
   ya da yalıtım kaydırınca açılır; kütüphane istemez, kalınlıklar tek ölçekte.
 - **Tarif listesi sadeleşti.** Ana dosyada 41 tarif müşterinin sırasına göre altı

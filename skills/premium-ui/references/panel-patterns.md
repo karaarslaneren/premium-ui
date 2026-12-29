@@ -212,6 +212,41 @@ project: `assets/chart.js` draws the line and the bar chart by the rules below.
 
 Unusual data: UI UX Pro Max `--domain chart` (path in `type-library.md`).
 
+## 7b. The month, read on a phone
+
+The owner doesn't open the dashboard. One page, by link or mail on a fixed day, answers three things in this order: how was
+it, why, what do I do tomorrow. It fits one and a half screens; everything on it opens the rows behind it.
+
+```js
+// The month so far against the same days of the last one: { now: [from, to], was: [from, to] }, both days included
+function sameDays(today) {
+  const [y, m, d] = today.split('-').map(Number), iso = (yy, mm, dd) => new Date(Date.UTC(yy, mm - 1, dd)).toISOString().slice(0, 10), length = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+  const last = length(y, m - 1), whole = d === length(y, m); // a finished month against a whole one; 30 March against all of February
+  return { now: [iso(y, m, 1), today], was: [iso(y, m - 1, 1), iso(y, m - 1, whole ? last : Math.min(d, last))] };
+}
+// now, was: { part: amount }. What moved the total, largest first, until most of it is told
+function because(now, was, { flat = .03, most = .7 } = {}) {
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0), total = sum(now), before = sum(was), diff = total - before;
+  if (!before) return { total, before, diff, state: 'first', parts: [] };
+  const moved = [...new Set([...Object.keys(now), ...Object.keys(was)])].map((k) => ({ part: k, diff: (now[k] ?? 0) - (was[k] ?? 0) })).filter((p) => p.diff).sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+  if (Math.abs(diff) < before * flat) return { total, before, diff, state: 'same', parts: moved.filter((p) => Math.abs(p.diff) >= before * flat) }; // the same total can hide two large moves
+  const same = moved.filter((p) => Math.sign(p.diff) === Math.sign(diff)), parts = []; let told = 0;
+  for (const p of same) { if (told >= Math.abs(diff) * most) break; parts.push(p); told += Math.abs(p.diff); }
+  return { total, before, diff, state: diff > 0 ? 'up' : 'down', parts, against: moved.find((p) => Math.sign(p.diff) !== Math.sign(diff) && Math.abs(p.diff) >= before * flat) ?? null };
+}
+```
+
+- **The headline is the answer with its reason:** "₺387.000 iş yaptınız, ₺84.000 daha az. Mutfak düştü, kapı bir kısmını
+  kapattı." Built from `parts` and `against`; "neredeyse hepsi mutfaktan" would be wrong here, kitchens fell by more than the total.
+- Under it which days: "1-29 Aralık, geçen ayın aynı 29 günüyle". Where the days can't match (30 March against
+  February) both lengths are said. A holiday that moved (Ramazan, Kurban) is named, not corrected in silence.
+- **Few, large jobs: count them.** "4 iş yerine 2 iş" is the news, a percentage isn't. One kitchen more or less isn't a trend;
+  put the last three months or the same month last year beside it before anyone worries.
+- `state: 'same'` says "Geçen ayla aynı" and still names two large moves that cancelled each other out.
+- Two bars at most. No cards, no gauge, no arrows in red and green: less isn't always bad (returns, waste).
+- **Tomorrow:** two or three rows with a name and an amount, the ones that get worse by waiting. Nothing to do: say that.
+- No sentence a rule can't prove. "Müşteriler fiyatı yüksek buldu" is a guess, and has no place here.
+
 ## 8. Tables are the product
 
 Without a table library, `assets/table.js` gives a real `<table>` the sorting and the
