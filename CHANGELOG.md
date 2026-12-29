@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Link paylaşılınca görünen kart (`share.mjs`, `recipes.md`).** Skill'le yapılan
+  beş sayfanın beşinde de yoktu. Komut resmi sayfadan çeker, etiketleri yazar;
+  `verify.js` `shareCard` eksikse uyarır.
 - **`SKILL.md` adım 6** kısaldı ve sıraya girdi: her bölümden sonra yapılacaklar ile
   göstermeden önce yapılacak yedi iş ayrı ayrı yazıyor. Küçük bir modelle
   okuma sınaması yapıldı, takıldığı dört yer netleştirildi.

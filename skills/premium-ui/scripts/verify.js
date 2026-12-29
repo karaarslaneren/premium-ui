@@ -563,6 +563,16 @@
     const h1s = [...document.querySelectorAll('h1')].filter((h) => h.checkVisibility?.() !== false).length; // a second state of the page may wait hidden
     if (h1s !== 1) items.push(`${h1s} <h1> elements`);
     add('document', items.length ? 'warn' : 'pass', items);
+    // What a chat shows when somebody sends the link. App screens and pages kept out of search have no need for it.
+    const tag = (n) => document.querySelector(`meta[property="${n}"], meta[name="${n}"]`)?.content?.trim() || '', card = [];
+    if (!app && !document.documentElement.hasAttribute('data-board') && !/noindex/i.test(tag('robots'))) {
+      if (!tag('og:image')) card.push('no og:image: the link arrives in WhatsApp without a picture (scripts/share.mjs makes one)');
+      else if (!/^https?:\/\//.test(tag('og:image'))) card.push(`og:image "${tag('og:image').slice(0, 60)}" is not a full https address`);
+      if (!tag('og:title')) card.push('no og:title');
+      if (!tag('og:description') && !tag('description')) card.push('no description');
+      if (!document.querySelector('link[rel~="icon" i]')) card.push('no icon for the browser tab');
+    }
+    add('shareCard', card.length ? 'warn' : 'pass', card, 'recipes.md "When the link is shared"');
   }
 
   // 8. Countable AI tells (visual-critique.md §2b). Heuristic, warn only: a

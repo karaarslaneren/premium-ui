@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -639,6 +639,30 @@ function ics({ id, title, start, end, place, note }) { // start: new Date('2026-
   takip edin", no confetti over the address.
 - Payment not yet confirmed is its own state: "Ödemeniz bankada bekliyor", never the success page.
 - Conversion counting only behind consent, and once per order, not per refresh.
+
+## When the link is shared
+
+For a small firm the link travels on WhatsApp more than through search, and a bare address looks like
+spam. The card is a design of its own: 1200 × 630, seen about 300 px wide.
+
+`node scripts/share.mjs <url>` shoots it from the page (class `share` on `<html>`, so CSS can compose it),
+keeps it small enough, and prints the tags for `<head>`. Look at `og-small.jpg`, not at the big one.
+
+```css
+html.share :is(header nav, .cta, footer, .bar) { display: none; } html.share h1 { font-size: 96px; }  /* one line of words, one picture */
+```
+
+- One fact and the thing itself: the headline, the drawing or photo, the name. No button, no menu, no
+  address list: nobody can press or read them there. Text under 56 px is lost.
+- **A page people send on its own has its own card:** a flat ("3+1, 118 m², ₺7,4 milyon"), a course date, a
+  product. The server fills title and picture; one card for the whole site says nothing.
+- `og:title` is a sentence to a person, up to ~60 characters; `og:description` answers the next question
+  (price, day, district).
+- The picture's address is absolute (https) and open without a sign-in; JPEG or PNG, not SVG. WhatsApp's
+  own page asks for under 600 KB, others report trouble over 300.
+- Chats keep the first card they saw. After a change give the picture a new file name.
+- Check: send the link to yourself on a phone before launch. Icon for the tab: an SVG drawn for 16 px, one
+  shape in the direction's colour, not the shrunken logo.
 
 ## E-mail the site sends
 

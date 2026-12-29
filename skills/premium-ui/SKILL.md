@@ -46,7 +46,7 @@ Where a step below names a guide or a `§`, read that section the same way, once
 **Panels, components, phone**
 - `references/panel-patterns.md` — before any panel work. `references/panel-shapes.md` — drawing a ledger, pipeline or monitor.
 - `references/component-craft.md` — one component family; also form flow, choosing the control, overlays.
-- `references/recipes.md` — tested page pieces: pricing, QR menu and price list, booking, accordion, tabs, sign-in, a save that fails, does this part fit, WhatsApp hand-over, the page after sending, filtered list, photo upload, Excel import, change history, toast,
+- `references/recipes.md` — tested page pieces: pricing, QR menu and price list, booking, accordion, tabs, sign-in, a save that fails, does this part fit, WhatsApp hand-over, the page after sending, the card of a shared link, filtered list, photo upload, Excel import, change history, toast,
   consent bar, chat, e-mails the site sends, article, contact, languages, before/after, error pages, gallery. Before writing one by hand; open one section.
 - `references/mobile.md` — the phone version of any page or panel.
 - `references/craft-baseline.md` — scales, accessibility, performance, states. `references/pitfalls.md` — before shipping.
@@ -74,6 +74,7 @@ Scripts (Node 22+ and Chrome for the `.mjs` ones):
 - `scripts/verify.js` — the page audit, pasted into the page (step 6).
 - `scripts/probe.mjs` — that audit in every condition at once: sizes, dark, reduced motion, Tab walk, hover, print, no JavaScript.
 - `scripts/webkit.mjs` — on a Mac: the same page in Safari's engine, two pictures and the audit (with `webkit.swift`, installs nothing). Before shipping.
+- `scripts/share.mjs` — the picture and tags for when the link is sent on WhatsApp. Every public page needs one.
 - `scripts/scenes.mjs` — screenshots while scrolling, for pinned pages; `--contrast` measures text over pictures.
 - `scripts/compare.mjs` — are two directions really different? Before showing a board.
 - `scripts/check-fonts.py` — do the faces have Turkish letters? Before a face goes on a board. `--fallback` stops the text jump,
