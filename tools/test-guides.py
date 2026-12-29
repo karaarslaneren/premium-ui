@@ -45,6 +45,9 @@ def main():
             if name not in FILES and name not in MADE_LATER:
                 broken.append(f"{path.name}:{line(text, m.start())}: no file {name}")
     index = TEXT[SKILL / "SKILL.md"]
+    about = re.search(r"^description: (.*)$", index, re.M)[1]
+    if len(about) > 1024:  # longer ones are refused when the skill is uploaded
+        broken.append(f"SKILL.md: the description has {len(about)} characters, 1024 at most")
     broken += [f"SKILL.md doesn't mention {p.name}" for d in ("references", "assets", "scripts") for p in sorted((SKILL / d).iterdir()) if p.is_file() and p.name not in index]
     reader = SKILL / "scripts" / "guide.py"  # its lists name sections by number and words: a renamed heading breaks them
     for name in ("landing", "panel", "shop", "redesign"):
