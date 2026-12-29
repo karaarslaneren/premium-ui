@@ -25,6 +25,12 @@
 
 ### Ayrıntılar
 
+- **Yenilemede Google'daki yer korunuyor (`redesign.md` §3b).** Adres, sayfa başlığı,
+  açıklama, yapısal veri ve eski harf kodlaması için kurallar; `inventory.js` bunları
+  önce/sonra karşılaştırır, eski adreslere tek tek bakar, süresi geçmiş belge ve
+  tarihleri "sahibine sorun" diye listeler. Testi: `tools/test-inventory.mjs`.
+- **Fotoğrafsız katalog (`drawing.md` §3b):** her tür için bir çizim işlevi; ürün
+  kendi ölçüsünden çizilir, 35 mm ile 50 mm gerçekten farklı görünür.
 - **Yeni tarif: "Bunu kim değiştirdi?" (`recipes.md`).** Kaydın geçmişini cümleyle
   anlatır ("Fiyat: ₺400 → ₺450"), arka arkaya düzeltmeleri tek satırda toplar.
 - **Panelde dolu düğme sayısı (`panel-patterns.md` §3):** ekranda bir, en çok iki;

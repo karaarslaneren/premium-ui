@@ -38,7 +38,7 @@ a screen the user's customers already know has a cost the user pays.
 Whatever the depth, carry these over as they are:
 
 - Every fact, name, price, date, limit and quote on the page. If copy is
-  rewritten, list each changed line as before → after in the reply.
+  rewritten, list each changed line as before → after in the reply. Facts the calendar has overtaken: §3b.
 - A chart without values: take the ratios from the marks, index the highest to 100, say so
   on the chart, and ask for the data. Never fill in plausible numbers.
 - Every link, form, field, binding (`wire:model`, `v-model`, `x-model`,
@@ -81,6 +81,44 @@ bindings, and facts (numbers and table cells). Reworded sentences it can't judge
 Add `.premium-ui/before/` to the project's `.gitignore` unless the user
 wants the record committed. `.premium-ui/waivers.json` (§5) is meant to be
 committed.
+
+## 3b. A public page: keep its place in search
+
+"Google'daki yerimizi kaybetmeyelim" is a condition, not a wish. Read from Google's own documentation
+(developers.google.com/search/docs, 29 Dec 2026; page names in brackets). Rankings can't be promised;
+what the engine reads can be kept, and shown.
+
+- **Addresses stay,** file names and capitals included, PDFs and `#anchors` too: customers have them in
+  messages. A new address needs a reason. If one must change: a server-side 301 or 308, old → its own
+  successor in one hop, kept at least a year; never everything to the home page. Links, canonical and
+  sitemap then name the new address. [site-move-with-url-changes, 301-redirects]
+- **Titles and h1 that name the trade and the place stay as they are.** Here this beats the odd-fact h1
+  (`human-look.md` step 2): the fact goes in the line below. Rewrite what is empty, the same on several
+  pages, or names an old year. [title-link]
+- **Text:** a service that had its own heading and sentences keeps them. Behind an accordion is fine;
+  loaded after a tap, or missing on the phone, is not. [mobile-sites-mobile-first-indexing]
+- **Structured data:** carry over every type; add only what the visitor can see and what is still true.
+  No FAQ markup for the result's sake: it is no longer shown. [sd-policies, faqpage]
+- **Canonical:** the live host, absolute. Host unknown (www? https?): leave it out and ask; a guess is
+  worse than none. No `noindex` or test host left over from staging. [consolidate-duplicate-urls]
+- `meta keywords` and the footer's list of search phrases may go; say the towns served in one sentence.
+- **Old encoding** (windows-1254, iso-8859-9): the new page is UTF-8, but the old PHP behind a form still
+  expects the old bytes and mails "GÃ¼neÅŸ". Until it changes: `<form accept-charset="windows-1254">`. An
+  `<option>` without `value` sends its text, so don't reword it. `curl -I` the live page: a charset
+  in the header beats the one in the page.
+
+**Facts the calendar has overtaken** (expired certificate, "20 yıllık" beside 1996, last year's prices, a
+campaign that ended): §2 says carry facts over, but not as if they were current. Print the date with its
+state ("Süresi doldu"), prefer wording that can't age ("1996'dan beri"), never guess the new value, and put
+the list first in the reply: what depends on it is the owner's decision (does the service still have its permit?).
+
+**Prove it.** The §3 record holds `seo`: title, description, canonical, headings, structured data, the words
+people find the page by, and dates that are over. In the after run also set `window.__PUI_ADDRESSES` to the old
+addresses (sitemap, Search Console → Pages, the server's log, links in the before records). Report `seo` line
+by line: kept, changed on purpose, lost.
+
+**Going live:** Search Console access before the switch, with a month of queries and pages saved; the new
+sitemap sent after it; the 404 report looked at weekly for a month.
 
 ## 4. The order of passes
 

@@ -69,6 +69,33 @@ const motif = ['..a..', '.aba.', 'ab.ba', '.aba.', '..a..'], ink = { '.': '#f1e7
 weave(ctx, { cols: 60, rows: 24, cell: 14 * devicePixelRatio, shape: 'knit', color: (i, j) => ink[motif[j % 5][i % 5]] });
 ```
 
+## 3b. A catalogue without photos: one function per kind
+
+Seventy parts, tiles, mouldings or bottles: don't draw seventy pictures or reuse one icon. Write one
+function per *kind*, fed by the item's own numbers, so 60 mm and 72 mm look different because they are.
+
+```js
+const f = (n) => +n.toFixed(1), ring = (cy, r, c) => `<circle class="${c}" cx="100" cy="${cy}" r="${f(r)}"/>`;
+const dim = (w, y, t) => `<path class="o" d="M${f(100 - w / 2)} ${y - 5}v10M${f(100 + w / 2)} ${y - 5}v10M${f(100 - w / 2)} ${y}h${f(w)}"/><text x="100" y="${y + 17}">${t}</text>`;
+const kinds = { // real mm × one factor per kind: items of a kind compare, the drawing fills its box
+  bearing: ({ inner, outer }) => { const R = outer, r = inner, m = (R + r) / 2, ball = (R - r) * .24, n = Math.floor(2.5 * m / ball); // drawn at 2:1, so mm = radius
+    const balls = Array.from({ length: n }, (_, i) => `<circle class="dark" cx="${f(100 + m * Math.cos(i / n * 6.283))}" cy="${f(86 + m * Math.sin(i / n * 6.283))}" r="${f(ball)}"/>`).join('');
+    return ring(86, R, 'body') + ring(86, R - (R - r) * .2, 'hole') + balls + ring(86, r + (R - r) * .2, 'body') + ring(86, r, 'hole') + dim(inner * 2, 176, `iç ${inner} mm`); },
+  wheel: ({ d }) => ring(86, d * 1.4, 'dark') + ring(86, d * 1.4 - 9, 'body') + ring(86, 8, 'hole') + dim(d * 2.8, 176, `${d} mm`),
+};
+const draw = (item) => `<svg class="part" viewBox="0 0 200 200" aria-hidden="true">${kinds[item.kind](item)}</svg>`; // the name stands beside it
+```
+```css
+.part { --state: #d9dedb; stroke: currentColor; stroke-width: 2; }        /* thick outline, thin dimension: about 2:1 */
+.part .body { fill: var(--state); } .part .hole { fill: Canvas; } .part .dark { fill: currentColor; stroke: none; }
+.part .o { fill: none; stroke-width: 1; } .part text { font: 13px system-ui; fill: currentColor; stroke: none; text-anchor: middle; }
+.fits .part { --state: #9bd3ae; }                                         /* one variable colours the whole family */
+```
+
+- Draw the detail that decides (the number of holes, the groove count), and leave out the rest.
+- Two items that look the same in the drawing but aren't: put the deciding number on it.
+- Compare look-alikes side by side at **one** scale. Say once on the page that these are drawings to size.
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

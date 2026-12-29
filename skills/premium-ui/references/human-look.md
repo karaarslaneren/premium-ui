@@ -12,6 +12,7 @@ sentence the same length. Do this pass on every finished page, after `visual-cri
 2. **Put the most surprising fact in the h1.** "Ağaçtan şişeye altı saat." could be any oil;
    "1.180 litre çıktı bu yıl" is one farm in one year. When the fact has conditions, the h1 points
    at the picture ("Bu delik iki günlük iş.") and the line below carries them.
+   On a redesign, an h1 that names the trade and the place stays; the fact goes below it (`redesign.md` §3b).
 3. **Read the headings as a list.** At most half are finished sentences with a full stop. One is a
    plain label ("Elimizde kalanlar"), one a question customers really ask ("Dolapta donar mı?").
 4. **Replace one trio of cards** with the owner's own record: the stock, the days, the batches.

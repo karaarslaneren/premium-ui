@@ -313,6 +313,7 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 - `verify.js`'i değiştirince `node tools/test-verify.mjs`: bulması gerekenleri
   buluyor, susması gereken yerde susuyor mu bakar. Düzeltilen her yanlış alarm
   için buraya bir örnek ekleyin.
+- `inventory.js`'i değiştirince `node tools/test-inventory.mjs`.
 - Hazır parçaları (`assets/`), `verify.js`'i ya da `cdp.mjs`'i değiştirince
   `node tools/test-assets.mjs` çalıştırın: hepsini gerçek tarayıcıda, tuş ve
   fareyle birkaç saniyede sınar. Rehberleri değiştirince `python3 tools/test-guides.py`:
