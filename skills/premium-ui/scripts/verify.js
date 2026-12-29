@@ -22,7 +22,7 @@
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
 // read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), Tab running against the eye (`tabOrder`),
-// fixed bars eating a phone screen, color-scheme.
+// text against the screen edge (`textAtEdge`), fixed bars eating a phone screen, color-scheme.
 //
 // Optional inputs, set before this file runs (prepend the line):
 //   window.__PUI_WAIVERS = [{ check, match?, page?, reason }]  — the project's
@@ -1285,6 +1285,24 @@
       const sum = outer.reduce((n, [, q]) => n + q.height, 0);
       add('phoneChrome', sum > innerHeight * 0.22 ? 'warn' : 'pass', sum > innerHeight * 0.22 ? outer.map(([e, q]) => `${sel(e)} ${Math.round(q.height)}px`) : [], `fixed bars take ${Math.round(sum / innerHeight * 100)}% of the screen; keep them under ~20%`);
     }
+
+    // Text against the screen edge: usually a section's `padding: 48px 0` that wiped the side padding of the wrapper class on the same element.
+    const flush = new Map(), walkText = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const wider = (el) => { for (let p = el; p && p !== document.body; p = parentOf(p)) if (p.getBoundingClientRect().width > vw + 1 || (p.scrollWidth > p.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(p).overflowX))) return true; return false; }; // marquee, swipe strip, wide table
+    while (walkText.nextNode()) {
+      const node = walkText.currentNode, el = node.parentElement;
+      if (!/[\p{L}\p{N}]{2}/u.test(node.textContent) || !shown(el) || el.closest('svg, option, script, style, noscript') || srOnly(el)) continue;
+      if (parseFloat(getComputedStyle(el).fontSize) > Math.max(56, vw * 0.1)) continue; // a word that bleeds on purpose
+      const range = document.createRange(); range.selectNodeContents(node);
+      const rows = [...range.getClientRects()].filter((q) => q.width > 1 && q.height > 1 && q.bottom + scrollY > 0); // a skip link waits above the page
+      if (!rows.length) continue;
+      const left = Math.min(...rows.map((q) => q.left)), right = vw - Math.max(...rows.map((q) => q.right));
+      if (left < -1 || right < -1 || Math.min(left, right) >= 6 || wider(el)) continue; // past the edge: horizontalOverflow's job
+      const part = el.closest('section, header, footer, nav, aside, article, form, dialog, table') || el, had = flush.get(part);
+      if (!had || Math.min(left, right) < had.gap) flush.set(part, { el, gap: Math.min(left, right), side: left <= right ? 'left' : 'right' });
+    }
+    const edges = [...flush].map(([part, f]) => `${sel(f.el)}: ${Math.max(0, Math.round(f.gap))}px from the ${f.side} edge${part === f.el ? '' : ` (in ${part.tagName.toLowerCase()}${part.id ? `#${part.id}` : part.classList[0] ? `.${part.classList[0]}` : ''})`}`);
+    add('textAtEdge', edges.length ? 'warn' : 'pass', uniq(edges), 'text keeps 16px or more from the screen edge; sections set padding-block, only the wrapper sets padding-inline (pitfalls.md)');
 
     // Viewport meta and long words (mobile.md §3–4).
     const phone = [], vp = document.querySelector('meta[name=viewport]')?.content || '';

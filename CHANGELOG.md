@@ -40,6 +40,10 @@
 
 ### Ayrıntılar
 
+- **Yeni denetim: ekranın kenarına yapışan yazı (`verify.js` `textAtEdge`).** Bir bölümün
+  `padding: 48px 0` satırı, aynı kutudaki yan boşluğu da siler; geniş ekranda belli olmaz,
+  telefonda yazı kenara değer. Denetim hangi bölüm olduğunu söyler; kayan şeritte ve bilerek
+  taşan dev yazıda susar. Nedeni ve çözümü `pitfalls.md`'de.
 - **Yeni tarif: iade ve değişim (`recipes.md`).** Üç soruluk ekran; indirimli
   siparişte geri verilecek para, kaç parçada dönerse dönsün ödenene eşit çıkar.
 - **Rehberlerde arama: `guide.py find iptal`.** Müşterinin Türkçe kelimesiyle doğru
