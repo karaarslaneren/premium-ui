@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -806,6 +806,24 @@ function businessData({ type = 'LocalBusiness', name, url, phone, street, distri
   exists and who holds it. Same name, phone and hours in both places.
 - Going live: remove `noindex`, one host with https, `sitemap.xml`, Search Console, then the first check after
   a week. Test the block with Google's Rich Results Test.
+
+## Launch day
+
+In this order; each line has bitten somebody.
+
+1. **Nothing invented is left.** `verify.js` `sampleData` names sample phones, "örnek veri" notes, unfilled
+   values and links to a developer's machine. By eye: names, prices, dates, people in the photos. Photo slots
+   that never got a photo go.
+2. **Every way to reach the shop, once, for real,** from a phone on mobile data: the call, WhatsApp, the form
+   (does the mail arrive, not in spam, with ş and ğ intact?), directions, a booking and its cancellation.
+3. One address: https, with or without www, the other one redirects. `noindex` and the test password are gone.
+4. The link sent to yourself shows its card ("When the link is shared"); title and business data are in
+   ("A new site people can find"). An old site: its addresses answer (`redesign.md` §3b).
+5. Consent bar only if something needs it; the KVKK text names the real company.
+6. The owner can change the hours, a price and a photo without you. Try it with them.
+7. A backup exists and somebody gets a message when the site is down.
+
+The day after: open it once more on a phone, read the log for 404s.
 
 ## Page not found, and other dead ends
 

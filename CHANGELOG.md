@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Yayın günü (`recipes.md`, `verify.js` `sampleData`).** Sayfada kalan örnek
+  telefon, doldurulmamış değer ve geliştiriciye giden bağlantıyı adıyla söyler;
+  tarif yayından önceki yedi işi sırayla yazar.
 - **Kâğıtta kaybolan çubuklar ve noktalar (`probe.mjs` `print`, `panel-patterns.md` §15b).**
   Yalnızca zemin rengiyle çizilen grafik çubuğu ve durum noktası yazdırınca yok oluyordu.
   Denetim artık bunları sayar, rehberde çözümü var. Chrome'un PDF çıktısında önce/sonra
