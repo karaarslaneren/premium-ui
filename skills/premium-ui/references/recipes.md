@@ -1131,6 +1131,8 @@ if (jobOpen(job)) document.head.append(Object.assign(document.createElement('scr
 
 - **First screen, five facts:** hours and days off, net pay (a range is fine), where and how to get there at that hour,
   when it starts, food / insurance / travel. The pay on the page and in the data are the same. Pay the owner won't print: say when it is told ("İlk görüşmede"), never "tatmin edici".
+  Right under them, still on the first screen of a phone, "Başvurun, bir dakika" (jumps to the form) with the last day beside it.
+- Read the dates together: "5 Ocak'ta başlar" while applications run until 15 Ocak tells them the place is taken.
 - A normal day in four lines, the hard part included: "05:30'da başlar. Yazın tezgâhın arkası sıcak olur."
 - What is really needed and what is taught, apart. Five "must"s for a shop job send away the one who would have been right.
 - Applying in a minute: name, phone, when to call, one question of the trade ("Daha önce kasa kullandınız mı?").
