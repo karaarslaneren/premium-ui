@@ -19,7 +19,7 @@ SETS = {
                 "call or buy bar: mobile 4 · other pieces: recipes · before showing: human-look 2, visual-critique 1 2, high-end \"Level check\", mobile \"Level check\""),
     "panel": (["panel-patterns 1 2 3 4 6 10 12", "panel-shapes 1", "direction-finding 1", "craft-baseline 1",
                'type-library "How to choose" "Wiring"', "copy 6 7", "mobile 4"],
-              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · finding: 9 · settings: 11 · approvals: 8g · roles: 13 · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 \"Level check\""),
+              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · roles: 13 · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 \"Level check\""),
     "redesign": (["redesign 1 2 3 3b 4"], "a rebuild also needs the set of its kind: landing, panel or shop"),
 }
 SETS["shop"] = (SETS["landing"][0] + ['recipes "Filtered list" "Does it fit"'], SETS["landing"][1] + ' · product page: high-end "Lessons" (Shops), mobile 4 · checkout: component-craft "Form flow" · after the order: recipes "After sending"')

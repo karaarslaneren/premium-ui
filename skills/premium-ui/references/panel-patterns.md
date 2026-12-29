@@ -30,6 +30,7 @@ is a report: fold it into another one or cut it. Then pick the overview's shape:
 | Are we on track? | **One hero metric**: figure, target, its drivers | nobody can move the number |
 | Is each new price right? | **Rule + preview** (§8d) | one price changes |
 | Who has it, since when? | **Chain** (§8g) | one person decides |
+| Did it run by itself? | **Job rows** (§8h) | a person starts each one |
 | Does the shelf match the record? | **Count** (§8e) | nothing is stored |
 | What do I set up first? | **Setup path**: steps ticked from real state | setup is done; it then disappears |
 
@@ -406,6 +407,35 @@ oldest on top: "Sizde 5 talep", "Haluk Tan 2 talep". Code, tested: `assets/appro
   carries count and sum; undo covers all, and names those it couldn't.
 - **Approve what was seen:** send the version; if it changed, show it again. The button says the amount.
 - **Phone:** both buttons in the bottom bar. "Hatırlat" may open WhatsApp with the request's link.
+
+## 8h. Jobs that run by themselves (sync, import, invoices, backup)
+
+A log of runs hides the answer: in three live ones success was as loud as failure and no duration
+said what is usual. **One row per job, not per run**, trouble first; the log is one click behind.
+
+- **Lead with what it means for the data:** "Stoklar 09:44'te kaldı", then cause and the button that fixes it.
+- **Silent faults count too:** never started, still running, finished with 0 records. None of them
+  raises an error, so compute them from the plan. `running` with `fails` > 0 is still trouble:
+
+```js
+// runs newest first: { start, end, ok, count }; every, usual (the median run) and now in ms
+const jobState = ({ runs, every, usual }, now) => {
+  const [last] = runs, done = runs.filter((r) => r.end), good = done.findIndex((r) => r.ok);
+  const fails = good < 0 ? done.length : good, since = done[good]?.end ?? null, before = done.slice(1, 6);
+  const is = !last ? 'never'
+    : !last.end ? (now - last.start > 3 * usual ? 'stuck' : 'running')
+    : now - last.start > every + 3 * usual ? 'missed' // nothing failed, because nothing ran
+    : fails ? 'failing'
+    : last.count === 0 && before.length > 2 && before.every((r) => r.count > 0) ? 'empty' : 'ok';
+  return { is, fails, since }; // since: data last right
+};
+```
+
+- **Last ~15 runs as a strip** ending at now: height = duration ÷ usual (capped), failed = filled alarm
+  colour, 0 records = outline, missed = a dash. Healthy ones stay grey.
+- **"Tekrar dene" must not do it twice.** Invoices, messages: show what did go out, then send the rest.
+- **Phone:** name and strip on one line, the sentence under it (five jobs a screen; label–value cards: one).
+- Check: stop one job for two periods; the headline count must rise.
 
 ## 9. Finding things
 

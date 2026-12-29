@@ -35,6 +35,10 @@
 
 ### Ayrıntılar
 
+- **Yeni panel kalıbı: kendi kendine çalışan işler (`panel-patterns.md` §8h).** Senkron,
+  aktarma, fatura, yedek: her iş tek satır, sorunlu olan üstte. Hiç başlamayan, bitmeyen
+  ve boş gelen iş de sayılır; bunlar hata vermediği için gözden kaçar. Üç gerçek çalışma
+  listesi ölçülerek yazıldı, altı işlik kurgusal bir panelde denendi.
 - **İşin başında fotoğraf istenir (`SKILL.md` adım 1).** Dört site sınamasının
   dördünde en zayıf yan fotoğrafsızlıktı. Skill ilk mesajda telefonla çekilebilecek
   üç fotoğraf ve iki soru istiyor, cevabı beklemeden işe başlıyor. Yeri baştan
