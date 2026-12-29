@@ -105,7 +105,9 @@ document.querySelectorAll('.slot img').forEach((img) => {
 });
 ```
 
-Write the file names and what each shows into the reply: that is the client's list. Before launch remove the
+Write the file names, what each shows and its shape ("usta.jpg, dikey 4:5") into the reply: that is the client's list.
+A note like "Fotoğraf yerine çizim" goes with the last drawing: `body:not(:has(.slot svg:not([hidden]))) .cizim-not { display: none }`.
+No slot for a person: a door in place of the owner means nothing, leave the place out until the picture is there. Before launch remove the
 slots that never got one, or their failed requests stay in the log.
 
 Placeholders that must remain are honest and well-proportioned: the right

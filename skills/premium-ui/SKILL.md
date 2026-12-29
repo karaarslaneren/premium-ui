@@ -153,8 +153,9 @@ for things a phone can do today, named for this trade:
 > küçülmesin. Bir de: müşteri telefonda en çok ne soruyor, bu yıl ne ters gitti?
 
 Give each its place from the start (`art-direction.md` §3, `.slot`): the drawing stands there until the
-photo file arrives, never stock. Nobody there to answer: put the same list first in the report, and leave
-out what only the owner can know instead of filling it.
+photo file arrives, never stock. The first message only asks; the file names follow with the first draft. Nobody there to answer: put the same list first in the report, and leave
+out what only the owner can know instead of filling it. A page that can't work without numbers (a calculator):
+invent few, keep them in one settings file, print "Taslak: fiyatlar örnek veri" on every page, set `noindex`.
 
 Multiply the brief's numbers once: 15 returns × 3 hours is 45 hours of work, which two
 people can't do in a day. Such a gap changes the design; name it and state your assumption.
@@ -285,7 +286,7 @@ page are enough):
 7. The project's own tests, and new ones for new logic (calculators, plan matching, queries scoped to the
    tenant or user).
 
-Fix every `fail`. Fix every `warn`, or answer it with a waiver in `.premium-ui/waivers.json`
+Fix every `fail`. Fix every `warn`, or answer it with a waiver in `.premium-ui/waivers.json`, which the probe reads by itself
 (`redesign.md` §5), never silently. `unverified`: a stylesheet from another host hid its rules; check that
 item by hand.
 

@@ -378,22 +378,24 @@ A PDF on WhatsApp is read by pinching, can't be answered, and nobody knows if it
 its own shows the same on a phone, lets them choose and accept, and still prints to one sheet of A4.
 
 ```js
-// lines: [{ text, qty, price (kuruş, without VAT), vat: 20, option?: true, on?: true }]; discount: percent on everything chosen
-function quote(lines, { discount = 0 } = {}) {
+// lines: [{ text, qty, price (kuruş), vat: 20, option?: true, on?: true }]; discount: percent on everything chosen
+function quote(lines, { discount = 0, gross = false } = {}) { // gross: the prices are what a household pays, VAT inside
   const taken = lines.filter((l) => !l.option || l.on), base = {};
   for (const l of taken) base[l.vat] = (base[l.vat] ?? 0) + Math.round(l.qty * l.price); // qty may be 12,5 m
   let net = 0, vat = 0; const before = Object.values(base).reduce((a, b) => a + b, 0), rates = [];
   for (const [rate, sum] of Object.entries(base)) { // one rounding per rate, not per line; ask how their invoicing program rounds, the two must match
-    const part = Math.round(sum * (100 - discount) / 100), tax = Math.round(part * rate / 100); net += part; vat += tax; rates.push({ rate: +rate, net: part, tax });
+    const part = Math.round(sum * (100 - discount) / 100), bare = gross ? Math.round(part * 100 / (100 + +rate)) : part, tax = gross ? part - bare : Math.round(part * rate / 100);
+    net += bare; vat += tax; rates.push({ rate: +rate, net: bare, tax });
   }
-  return { before, off: before - net, net, vat, total: net + vat, rates };
+  return { before, off: before - (gross ? net + vat : net), net, vat, total: net + vat, rates };
 }
 const left = (until, now = new Date()) => Math.round((Date.parse(until) - Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(now))) / 864e5); // days; 0 = the last day, below 0 = over
 ```
 
 - **Order:** what they get in one sentence, the total with VAT, until when it holds; then the lines, what is *not*
   included, the timetable, the payment steps, who made it (name, face, phone).
-- One kind of price: for a household every line includes VAT, like the total. For a firm the lines may be
+- One kind of price: for a household every line includes VAT, like the total: store them so and call
+  `quote(lines, { gross: true })`. VAT added to stored net prices ends a kuruş or two off the lines. For a firm the lines may be
   without, and the list's heading says so ("Fiyatlar KDV hariç").
 - Options can be ticked and the total follows. On paper the ones not taken say "seçilmedi". The recommended one is ticked beforehand only if it is needed.
 - Lines in the customer's words ("Balkon kapısı, 2 adet, montaj dahil"), the code small behind it.
@@ -405,7 +407,9 @@ const left = (until, now = new Date()) => Math.round((Date.parse(until) - Date.p
 - Changed after sending: a new version with the difference said ("Cam 4 mm yerine 6 mm, +₺2.400"); the old link leads
   to it. An accepted one never changes.
 - Over: the page stays, the prices are marked old, one button asks for a fresh one.
-- `noindex`, an address that can't be guessed. The maker sees "açıldı, dün 21:40"; say so on the page.
+- **Without a server** (a static site): accepting opens WhatsApp with number, version, total and options written, and
+  the page says nothing is accepted until it is sent. Leave out "açıldı" and the stored date.
+- `noindex`, `<html data-app>` (it is a document, not a landing page), an address that can't be guessed. The maker sees "açıldı, dün 21:40"; say so on the page.
 
 ## Photo upload
 
@@ -1079,7 +1083,8 @@ In this order; each line has bitten somebody.
    that never got a photo go.
 2. **Every way to reach the shop, once, for real,** from a phone on mobile data: the call, WhatsApp, the form
    (does the mail arrive, not in spam, with ş and ğ intact?), directions, a booking and its cancellation.
-3. One address: https, with or without www, the other one redirects. `noindex` and the test password are gone.
+3. One address: https, with or without www, the other one redirects. `noindex` is gone from the public pages
+   (quotes and order pages keep it), and so is the test password.
 4. The link sent to yourself shows its card ("When the link is shared"); title and business data are in
    ("A new site people can find"). An old site: its addresses answer (`redesign.md` §3b).
 5. Consent bar only if something needs it; the KVKK text names the real company.
@@ -1140,12 +1145,14 @@ function like(jobs, want = {}, max = 3) {
 - Title with the place and the thing ("Karşıyaka, 1974 yapımı apartman, 9 balkon"), not "Proje 14". No name of
   the customer without their yes; the district is enough.
 - Pictures: the state before, one detail of the work, the result from where the owner stands. Same light, same place.
-- On a service page the three most similar jobs (`like`), not the three newest. "Benimki de böyle" sends the
+- On a service page the three most similar jobs (`like`), not the three newest; the one that went wrong has a place
+  of its own, it isn't offered as "yours". "Benimki de böyle" sends the
   question with that job's name in it (WhatsApp recipe).
 - A number only from the list itself: "Bornova'da 41 iş" counts them. When the last one is a year old, leave
   the dates out or add the new ones first.
 - **The owner adds a job from the phone in two minutes,** standing at the job: three photos, five short fields. If
-  that is hard the page dies in spring. Build that form before the page.
+  that is hard the page dies in spring. With a server, build that form before the page ("The owner adds it from the
+  phone"). Without one, the hand-over says who adds jobs, and how.
 
 ## Before and after
 

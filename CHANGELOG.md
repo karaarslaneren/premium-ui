@@ -40,6 +40,10 @@
 
 ### Ayrıntılar
 
+- **Baştan sona sınama: marangoz sitesi.** Yeni bir ajan yalnızca bu dosyalarla üç
+  sayfa yaptı. Düzeltilenler: ev müşterisinin teklifinde toplam artık satırları
+  kuruşuna tutuyor; `probe.mjs` CSS'i gelmeyen sayfayı bir kez daha açıyor, yine
+  gelmezse söylüyor; muafiyet dosyasını kendisi buluyor.
 - **Yeni panel kalıbı: yetki verilen ekran (`panel-patterns.md` §13b).** Altmış
   kutucuk yerine kişi başına bir cümle; son yöneticinin yetkisi alınamaz.
 - **Yeni tarif: müşteri yorumları ve üstü çizili fiyat (`recipes.md`).** Uydurma

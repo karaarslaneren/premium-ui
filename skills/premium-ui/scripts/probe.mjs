@@ -3,7 +3,7 @@
 // Loads the page in several conditions at once and reports only what is wrong.
 //
 //   node probe.mjs <url> --quick      while building: verify.js at 1440 and 375 (and dark), under 15 s
-//   node probe.mjs <url> [more urls] [--panel] [--out DIR] [--wait 2500] [--waivers .premium-ui/waivers.json]
+//   node probe.mjs <url> [more urls] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
 //   Give one URL per screen or state (hash and query count); --panel: an app screen, landing-page rules off.
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
@@ -33,7 +33,7 @@
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -46,7 +46,7 @@ const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel
 if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
 const out = opt('out', '.premium-ui/probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
-const waivers = opt('waivers') ? JSON.parse(readFileSync(opt('waivers'), 'utf8')) : [];
+const waivers = (() => { const f = opt('waivers', existsSync('.premium-ui/waivers.json') && '.premium-ui/waivers.json'); return f ? JSON.parse(readFileSync(f, 'utf8')) : []; })();
 outDir(out);
 if (urls.length > 1) { // one screen or state after the other, each in its own folder: { url: report }
   const all = {}, rest = args.filter((a, i) => !urls.includes(a) && a !== '--out' && args[i - 1] !== '--out');
@@ -59,7 +59,11 @@ if (urls.length > 1) { // one screen or state after the other, each in its own f
   writeFileSync(1, JSON.stringify(all, null, 2) + '\n'); process.exit(); // written whole before leaving, also into a pipe
 }
 
-const open = async (w, h, { dark, reduced, noJs, forced, zoomed } = {}) => {
+const open = async (w, h, media) => { // a small dev server drops connections when many arrive at once: once more, or the report describes a page without its CSS
+  const b = await arrive(w, h, media); if (!b.lost.length) return b;
+  b.close(); await sleep(800); return arrive(w, h, media);
+};
+const arrive = async (w, h, { dark, reduced, noJs, forced, zoomed } = {}) => {
   const b = await browser(w, h);
   if (zoomed) await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); // a narrow desktop window, not a phone
   await b.send('Emulation.setEmulatedMedia', { features: [
@@ -142,6 +146,7 @@ const audit = async (name, w, h, media) => {
     const broke = [...new Set(b.errors)].slice(0, 6);
     if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)', ...(broke.length && { scriptErrors: broke }) };
     const wrong = broke.filter((x) => !x.startsWith('picture ')), missing = broke.filter((x) => x.startsWith('picture '));
+    if (b.lost.length) r.checks.notLoaded = { status: 'fail', items: [...new Set(b.lost)].slice(0, 6) }; // twice: the other results may be about a half page
     if (wrong.length) r.checks.scriptErrors = { status: 'fail', items: wrong };
     if (missing.length) r.checks.missingPictures = { status: 'warn', items: missing }; // a slot still waiting for its photo, or a wrong path
     const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
@@ -199,6 +204,8 @@ const tab = async (w, h, media) => {
       if (id && !issues.has(`${id}: covered by another layer while focused`)) under.add(id);
     }
     if (under.size) issues.add(`${[...under].slice(0, 3).join(', ')}${under.size > 3 ? ` and ${under.size - 3} more` : ''}: covered by another layer when reached with Shift+Tab (scroll-margin, craft-baseline.md §2)`);
+    const links = steps.length ? 0 : await b.run(`[...document.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select, textarea')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length`);
+    if (links) issues.add(`the Tab walk reached none of ${links} links and controls: run it again, or something swallows the Tab key`);
     return { stops: steps.length, issues: [...issues] };
   } finally { b.close(); }
 };
