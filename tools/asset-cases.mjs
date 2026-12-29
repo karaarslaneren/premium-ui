@@ -1,8 +1,15 @@
 // Cases of tools/test-assets.mjs that came from a hostile review (Dec 2026): namesakes, resets, right to left, Turkish ids, two recipes on one page.
+import { readFileSync } from 'node:fs';
+const craft = readFileSync(new URL('../skills/premium-ui/references/component-craft.md', import.meta.url), 'utf8');
 export default ({ doc, asset, recipe, sleep }) => {
 const opt = (...a) => a.map(([v, t, x = '']) => `<option value="${v}" ${x}>${t}</option>`).join('');
 const px = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'/%3E";
 return {
+'form flow: the first press after a wrong field': { page: () => doc('<form id="form"><label for="mail">E-posta</label><input id="mail" type="email" style="display:block;height:44px"><p id="mail-err" style="margin:0"></p><label style="display:block;height:24px"><input type="checkbox" id="ok"> Fatura</label></form>', `const form = document.getElementById('form'), messageFor = () => 'Adreste @ işareti eksik.';\n${craft.slice(craft.indexOf('## Form flow')).match(/```js\n([\s\S]*?)```/)[1]}`),
+  run: async ({ b, type, mouse, is }) => { const at = () => b.run('(() => { const r = ok.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()'), now = () => b.run('[ok.checked, !!document.getElementById("mail-err").textContent].join()');
+    await b.run('mail.focus()'); await type('ayse.firma'); let p = await at(); await mouse('mousePressed', ...p); await sleep(60); await mouse('mouseReleased', ...p); await sleep(60); is('mouse: the checkbox is ticked and the message shows', await now(), 'true,true');
+    await b.run('ok.checked = false; mail.value = ""; mail.removeAttribute("aria-invalid"); document.getElementById("mail-err").textContent = ""; mail.focus()'); await type('ayse.firma'); p = await at();
+    await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p[0], y: p[1] }] }); await sleep(60); await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(400); is('touch: the same', await now(), 'true,true'); } },
 'combobox: same name twice': { page: () => doc(`<form><label for="m">Müşteri</label><select id="m" name="m" data-search>${opt(['', ''], ['1', 'Ayşe Yılmaz'], ['2', 'Ayşe Yılmaz'], ['3', 'Can'])}</select></form>`, asset('combobox.js')),
   run: async ({ b, key, type, is }) => { await b.run('m.focus()'); await type('ayse'); await key('ArrowDown'); await key('Enter'); const v = () => b.run('new FormData(document.forms[0]).get("m")'); is('second namesake picked', await v(), '2'); await key('Tab'); is('leaving the field keeps the picked namesake', await v(), '2'); } },
 'combobox: options replaced': { page: () => doc(`<form><label for="ilce">İlçe</label><select id="ilce" name="ilce" data-search>${opt(['', ''], ['1', 'Bornova'])}</select></form>`, asset('combobox.js')),

@@ -131,13 +131,22 @@ const check = (el) => {
   if (err) err.textContent = ok ? '' : messageFor(el);
   return ok;
 };
-form.addEventListener('focusout', (e) => { if (e.target.value) check(e.target); });
+let held = false;                              // is a finger or the mouse button down?
+for (const t of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(t, () => { held = t === 'pointerdown'; }, true);
+form.addEventListener('focusout', ({ target: el }) => {
+  const late = () => setTimeout(() => el.value && check(el));
+  if (held) addEventListener('pointerup', late, { once: true }); else late();
+});
 form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') check(e.target); });
 form.addEventListener('submit', (e) => {
   const bad = [...form.querySelectorAll('input, select, textarea')].filter((el) => !check(el));
   if (bad.length) { e.preventDefault(); bad[0].focus(); }
 });
 ```
+
+- **A message must not eat the press.** Leaving a field starts with pressing something else. If the
+  error appears at once, it pushes that button or checkbox from under the finger and the click never
+  happens. Hence the wait above. Check: type a wrong e-mail, then press the checkbox below it once.
 
 - **While sending:** spinner + "Kaydediliyor…", second press ignored with
   `aria-disabled` (native `disabled` can drop focus). On failure keep every value, passwords included, and put the
