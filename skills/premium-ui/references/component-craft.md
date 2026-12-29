@@ -300,6 +300,40 @@ document.querySelectorAll('.date').forEach((label) => {
   Behind an open modal the page is inert, so the toast has to live inside it
   (`recipes.md`, "Toast with undo").
 
+**Tooltip.** `title` never shows on keyboard focus. Mark the icon button `data-tip`; the text is its `aria-label`:
+
+```js
+const tip = document.createElement('div'), open = () => tip.matches(':popover-open');
+tip.className = 'tip'; tip.popover = 'hint'; tip.ariaHidden = 'true';
+let on, timer, shut = -1e4;
+const hide = () => { clearTimeout(timer); if (open()) { shut = performance.now(); tip.hidePopover(); } on = null; };
+const show = (b) => { hide(); if (!b.isConnected) return; on = b; tip.textContent = b.ariaLabel;
+  (b.closest('dialog') ?? document.body).append(tip); tip.showPopover({ source: b }); }; // inert outside an open dialog
+if (CSS.supports('position-area', 'block-end')) {
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch') return;
+    clearTimeout(timer); if (tip.contains(e.target)) return;
+    const b = e.target.closest('[data-tip]');
+    if (b && b !== on) timer = setTimeout(show, open() || performance.now() - shut < 300 ? 0 : 400, b);
+    else if (!b) timer = setTimeout(hide, 150);
+  });
+  document.documentElement.addEventListener('pointerleave', hide);
+  document.addEventListener('focusin', (e) => { if (e.target.matches('[data-tip]:focus-visible')) show(e.target); });
+  document.addEventListener('focusout', hide); document.addEventListener('pointerdown', hide);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tip.popover !== 'hint') hide(); });
+}
+```
+```css
+.tip { inset: auto; margin: 6px; border: 0; padding: 4px 8px; width: max-content; max-width: 28ch; font-size: 13px;
+  background: var(--ink); color: var(--surface); position-area: block-start; position-try-fallbacks: flip-block; }
+[data-tip] > * { pointer-events: none; }
+```
+
+- `hint` leaves an open menu open, and Esc takes the tip before the dialog under it. Chrome 151, Firefox 153,
+  Safari 27.3; older ones treat it as `manual`, so there Esc closes both.
+- Touch has no hover: on a phone the word stands by the icon. A `disabled` button gets no focus:
+  write the reason next to it.
+
 ## Buttons, tables, cards (same method, short)
 
 - **Buttons:** primary / secondary / ghost / destructive / icon-only, told
