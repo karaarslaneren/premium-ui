@@ -415,6 +415,7 @@ The arithmetic: `assets/count.js`.
 - **Money is never un-written.** Undoing a payment adds a cancellation: the line stays, struck
   through, with its time ("11:20 iptal"), and the debt opens again. The card terminal's refund is a
   separate job; say so.
+- "Bunu kim değiştirdi?" is answered on the record: `recipes.md` "Who changed it?".
 - On an edit conflict show both values and who saved; never let the last save
   win silently.
 - Work over ~10s runs in the background with real progress.

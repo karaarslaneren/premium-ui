@@ -25,6 +25,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: "Bunu kim değiştirdi?" (`recipes.md`).** Kaydın geçmişini cümleyle
+  anlatır ("Fiyat: ₺400 → ₺450"), arka arkaya düzeltmeleri tek satırda toplar.
 - **Panelde dolu düğme sayısı (`panel-patterns.md` §3):** ekranda bir, en çok iki;
   satırlarda tekrar eden işlem çerçeveli kalır. Vurgu rengi en çok üç işe yarar.
 - **Yeni denetim: `verify.js` `stickyStuck`.** Kaydırınca yerinde kalması gereken

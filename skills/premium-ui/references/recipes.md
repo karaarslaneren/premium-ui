@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -284,6 +284,39 @@ The behaviour is `assets/upload.js`: pick, drop, paste, preview, remove, limits.
 - Upload while they fill the rest, with per-file progress and "Tekrar dene" on that file only.
 - Phone photos carry the place they were taken: strip EXIF on the server, and accept HEIC there.
 - Check: add two, then two more, remove one: the posted form holds exactly the three shown.
+
+## Who changed it? (history of a record)
+
+Asked when something is already wrong: a price, a cancelled appointment, a missing payment. So the
+history answers on the record itself, in sentences, not in a separate "Log kayıtları" table with
+JSON in it.
+
+```js
+// log: oldest first, only the fields that changed: { at: ms, who, before: { price: 400 }, after: { price: 450 } }
+// fields: { price: { label: 'Fiyat', show: (v) => '₺' + v.toLocaleString('tr') }, note: { label: 'Not', long: true } }
+function story(log, fields, gap = 10 * 60e3) { // newest first; one person's edits within ten minutes are one entry
+  const out = [];
+  for (const { at, who, before, after } of log) {
+    const last = out.at(-1);
+    if (last?.who === who && at - last.until <= gap) Object.assign(last, { until: at, before: { ...before, ...last.before }, after: { ...last.after, ...after } });
+    else out.push({ who, at, until: at, before, after });
+  }
+  return out.reverse().map((e) => ({ who: e.who, at: e.at, lines: Object.keys(e.after).map((k) => {
+    const { label, show = String, long } = fields[k] ?? { label: k }, text = (v) => (v == null || v === '' ? 'boş' : show(v)), a = text(e.before[k]), b = text(e.after[k]);
+    return a === b ? `${label} değiştirildi, sonra geri alındı` : long ? `${label} değişti` : `${label}: ${a} → ${b}`;
+  }) }));
+}
+```
+
+- **On the field that matters, without opening anything:** "₺450 · Elif, dün 16:40, ₺400 idi". The full
+  list sits at the end of the record, newest first; long texts open side by side.
+- **Name who really did it:** a person, the customer ("Müşteri, siteden"), or the machine ("Kargo
+  bağlantısı", "Toplu fiyat değişikliği, 15 ürün"). "Sistem" answers nothing.
+- One bulk change is one line on its own page, and a link from every record it touched.
+- "Bu haline döndür" is a new entry, not a deletion. Nobody can edit the history, the owner included.
+- Deleted records keep theirs: that is when people ask. Never write passwords, card or full identity
+  numbers into it, and show it only to roles that may see the fields.
+- Times are absolute here ("28 Ara 16:40"); "2 gün önce" can't be compared with a receipt.
 
 ## Bring a list in from Excel
 
