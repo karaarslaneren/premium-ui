@@ -322,6 +322,9 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
   line stays, greyed, with "Benzerleri" or "Gelince haber ver".
 - **The whole cost before the button:** goods, delivery, total. "₺120 daha alırsanız kargo bizden" once, under
   the total. The button carries the amount: "₺1.369,90 ile devam edin".
+- On a phone three lines already push the button off the screen: total and button in a bottom bar
+  (`mobile.md` §4). Basket and order pages carry `noindex` and `<html data-app>`, so the audit
+  doesn't ask them for a landing page's hero.
 - Quantity: − and + of 44 px around a number that can be typed. Down from 1 removes, with "Geri al".
 - Name, variant and picture lead back to the product; the variant can be changed here.
 - The same product again raises the quantity. Signing in joins the two baskets, it replaces neither.
@@ -646,7 +649,7 @@ the first ten minutes go on "Hangi ürün?", "Hangi gün?". Send them off with t
 ```html
 <form id="wa" data-wa="0555 000 00 00">
   <label for="arac">Araç ve yılı</label><input id="arac" name="arac" required>
-  <label for="gun">Hangi gün?</label><select id="gun" name="gun"><option>Bugün</option><option>Yarın</option></select>
+  <label for="gun">Hangi gün?</label><select id="gun" name="gun"><option value="Bugün">Bugün</option><option value="Yarın">Yarın</option></select>
   <button>WhatsApp’tan isteyin</button>
   <p id="wa-not">Mesaj hazır açılır, siz gönderince bize ulaşır. WhatsApp yoksa <a href="tel:+905550000000">0555 000 00 00</a>.</p>
 </form>
@@ -760,7 +763,7 @@ function whereIsIt(steps, at, due, now = new Date()) {
   arıyoruz, en geç cuma").
 - **Late is said first by you,** with the reason and the new day, before the customer opens the page.
 - What can still be changed says until when: "Adresi bugün 16:00'ya kadar değiştirebilirsiniz."
-- The address of the page can't be guessed, and it shows only the first name and the district: links get forwarded.
+- `noindex`. The address of the page can't be guessed, and it shows only the first name and the district: links get forwarded.
 - A message at each real change with this link; none for steps nobody waits for.
 
 ## E-mail the site sends
@@ -835,6 +838,10 @@ text narrow and let the rest use the screen:
 - **Right to left:** write `margin-inline`, `padding-inline`, `inset-inline`, `text-align: start` from
   the first day; then `dir="rtl"` turns the page. Arrows flip; logos, phone numbers and clocks don't.
 - The words are part of the design: headlines are rewritten per language, not translated.
+- **The browser translates the page too,** also a site with one language: it swaps each text for a
+  `<font>` element, in place. Three habits keep the page working: every `<option>` has a `value` (without
+  one the translated text is sent, `verify.js` `optionValues`); `translate="no"` on brand, product code, address and
+  anything to be copied; scripts write `el.textContent`, never a text node they kept (React: `stacks/react-next.md` §5).
 
 Check before any translation exists: run `scripts/stretch.js` in the page at 375 and 1440. It makes
 every text 35 % longer, mirrors the page and lists what sticks out or is cut; look at the screenshot
