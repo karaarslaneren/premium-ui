@@ -157,6 +157,10 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   .on-media:focus-visible { outline-color: #fff; box-shadow: 0 0 0 6px #000; }  /* two tones: one always shows */
   :target, :focus { scroll-margin-block: calc(var(--header) + 16px); }          /* sticky bars must not cover it */
   ```
+  Menu links to a section break without an error: the `id` was renamed, or written
+  `iletişim` in one place and `iletisim` in the other, and the press does nothing. Use
+  plain a–z ids. `verify.js` (`jumpLinks`) lists missing targets and headings that land under
+  the bar; for a section a script adds later, press the link yourself.
   A parent with `overflow: hidden` clips the ring: use a negative offset
   there. Tab through each section, then back with Shift+Tab: the browser counts
   a link under a sticky header as on screen and doesn't scroll to it. At the

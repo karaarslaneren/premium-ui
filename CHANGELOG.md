@@ -40,6 +40,9 @@
 
 ### Ayrıntılar
 
+- **Yeni denetim: sayfa içi bağlantılar (`jumpLinks`).** Menüden basınca hiçbir yere
+  gitmeyen bağlantıyı (`iletişim` / `iletisim` farkını da söyler) ve başlığı sabit üst
+  çubuğun altında kalan bölümü bulur.
 - **Yeni çizim: yol krokisi (`drawing.md` §3c).** Gömülü harita yerine metro, fırın ve
   kapı; sağ, sol ve dakika çizilen yoldan hesaplanır. Çerez ve harita servisi istemez.
 - **Yeni panel kalıbı: iş sahibinin ay özeti (`panel-patterns.md` §7b).** Telefonda tek

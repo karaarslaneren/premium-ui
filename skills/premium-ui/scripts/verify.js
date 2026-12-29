@@ -22,7 +22,8 @@
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
 // read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), Tab running against the eye (`tabOrder`),
-// text against the screen edge (`textAtEdge`), fixed bars eating a phone screen, color-scheme.
+// text against the screen edge (`textAtEdge`), links to a spot on the page that is missing or lands under the
+// bar (`jumpLinks`), fixed bars eating a phone screen, color-scheme.
 //
 // Optional inputs, set before this file runs (prepend the line):
 //   window.__PUI_WAIVERS = [{ check, match?, page?, reason }]  — the project's
@@ -1303,6 +1304,38 @@
     }
     const edges = [...flush].map(([part, f]) => `${sel(f.el)}: ${Math.max(0, Math.round(f.gap))}px from the ${f.side} edge${part === f.el ? '' : ` (in ${part.tagName.toLowerCase()}${part.id ? `#${part.id}` : part.classList[0] ? `.${part.classList[0]}` : ''})`}`);
     add('textAtEdge', edges.length ? 'warn' : 'pass', uniq(edges), 'text keeps 16px or more from the screen edge; sections set padding-block, only the wrapper sets padding-inline (pitfalls.md)');
+
+    // Links to a spot on this page: is the spot there, and does the bar on top cover its first line on arrival?
+    const jumps = [], spots = new Map(), here = location.href.split('#')[0];
+    for (const a of document.querySelectorAll('a[href*="#"]')) {
+      if (typeof a.href !== 'string' || a.href.split('#')[0] !== here || a.matches('[role=tab], [role=button], [aria-controls], [data-bs-toggle], [onclick]')) continue;
+      let id = a.hash.slice(1).split(':~:')[0]; try { id = decodeURIComponent(id); } catch {}
+      if (!id || /^top$/i.test(id) || /^[!/]/.test(id) || spots.has(id)) continue; // "#/…" is a router's address
+      const spot = document.getElementById(id) || document.getElementsByName(id)[0]; spots.set(id, spot);
+      if (spot) continue;
+      const plain = (t) => t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]/g, '');
+      const near = plain(id) && [...document.querySelectorAll('[id]')].find((e) => plain(e.id) === plain(id));
+      jumps.push(`${sel(a)}: nothing on the page has id="${id}"${near ? ` (there is "${near.id}")` : ''}`);
+    }
+    // A script that scrolls for the page brings its own offset, and margins on :target only count on a real jump.
+    let ownOffset = !!window.lenis || document.documentElement.classList.contains('lenis');
+    walkRules((r) => { if (/:target/.test(r.selectorText || '') && /scroll-margin/.test(r.cssText)) ownOffset = true; });
+    if (!ownOffset) for (const [id, spot] of [...spots].slice(0, 30)) {
+      if (!spot || !shown(spot) || /fixed|sticky/.test(getComputedStyle(spot).position)) continue;
+      const kept = []; for (let p = spot; p; p = p.parentElement) kept.push([p, p.scrollTop, p.scrollLeft]);
+      spot.scrollIntoView({ behavior: 'instant', block: 'start' });
+      const walk = document.createTreeWalker(spot, NodeFilter.SHOW_TEXT), range = document.createRange(); let n = walk.nextNode();
+      while (n && !(n.data.trim() && shown(n.parentElement) && !srOnly(n.parentElement))) n = walk.nextNode();
+      if (n) {
+        range.selectNodeContents(n); const q = range.getClientRects()[0];
+        let bar = q && q.top < innerHeight ? document.elementFromPoint(Math.min(q.left + Math.min(q.width, 40) / 2, vw - 1), Math.max(q.top + q.height / 2, 0)) : null;
+        while (bar && !/fixed|sticky/.test(getComputedStyle(bar).position)) bar = bar.parentElement;
+        const b = bar?.getBoundingClientRect();
+        if (bar && !bar.contains(spot) && !spot.contains(bar) && b.top <= 2 && b.height < innerHeight * 0.4) jumps.push(`#${id}: "${n.data.trim().slice(0, 30)}" lands under ${sel(bar)} (${Math.round(b.bottom)}px)`);
+      }
+      for (const [p, y, x] of kept) if (p.scrollTop !== y || p.scrollLeft !== x) p.scrollTo({ top: y, left: x, behavior: 'instant' });
+    }
+    add('jumpLinks', jumps.length ? 'warn' : 'pass', uniq(jumps), 'every #link needs its id on the page; html { scroll-padding-top } of the bar\'s height + 16px (craft-baseline.md §2)');
 
     // Viewport meta and long words (mobile.md §3–4).
     const phone = [], vp = document.querySelector('meta[name=viewport]')?.content || '';
