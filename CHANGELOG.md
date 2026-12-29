@@ -39,6 +39,7 @@
 - **Yapay zekâ görünümü denetimi güçlendi (`aiWhole`).** 42 üretilmiş ve 18
   gerçek sayfada sayılan üç yeni işaret: yalnızca yazıdan oluşan kart sırası,
   ilk ekranda dolu + çerçeveli düğme çifti, resim yerine renk geçişli kutu.
+  Resim oranı uyarısı artık çizimlerin sayılmadığını söylüyor.
   `aiNav` iyi sitelerde boşuna uyarmıyor artık.
 - **Yeni tarifler (`recipes.md`):** "Benim makineme uyar mı?" (yedek parça, toner,
   lastik) ve kurs ya da tur için tarih, kişi ve boş yer seçimi. `combobox.js`

@@ -878,7 +878,7 @@
       const area = [...document.querySelectorAll('img, video, canvas')].filter(visible) // an aria-hidden scene is still a picture
        .map((e) => e.getBoundingClientRect()).map((q) => q.width * q.height).filter((q) => q > 8000).reduce((x, y) => x + y, 0) / (vw * document.documentElement.scrollHeight);
       const drawn = [...document.querySelectorAll('svg[role=img], figure svg')].some((e) => visible(e) && e.getBoundingClientRect().width > vw * 0.5 && e.querySelectorAll('text').length >= 6);
-      if (screens >= 2 && area < 0.03 && !drawn) tells.push(`${(area * 100).toFixed(1)} % of the page is picture: ask for photos, or let one data drawing carry a scene`);
+      if (screens >= 2 && area < 0.03 && !drawn) tells.push(`${(area * 100).toFixed(1)} % of the page is photo or video (drawings are not counted: generated pages have large ones too): ask for photos, or let one labelled data drawing carry a scene`);
       // Structure: cards that are only words, the filled + outlined pair, gradients where a photo belongs.
       const box = (e) => e.getBoundingClientRect(), css = (e) => getComputedStyle(e);
       const pinned = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) if (css(p).position === 'fixed') return true; return false; };
