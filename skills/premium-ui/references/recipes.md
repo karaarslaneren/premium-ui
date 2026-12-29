@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -333,6 +333,38 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
 - Empty: the way back to where they were, not "Alışverişe başla".
 - The coupon field is a small link: an open box sends people off to search for a code.
 - The server computes the total again. What the page sends is ids and quantities, never prices.
+
+## A quote the customer can say yes to
+
+A PDF on WhatsApp is read by pinching, can't be answered, and nobody knows if it was opened. A page of
+its own shows the same on a phone, lets them choose and accept, and still prints to one sheet of A4.
+
+```js
+// lines: [{ text, qty, price (kuruş, without VAT), vat: 20, option?: true, on?: true }]; discount: percent on everything chosen
+function quote(lines, { discount = 0 } = {}) {
+  const taken = lines.filter((l) => !l.option || l.on), base = {};
+  for (const l of taken) base[l.vat] = (base[l.vat] ?? 0) + Math.round(l.qty * l.price); // qty may be 12,5 m
+  let net = 0, vat = 0; const before = Object.values(base).reduce((a, b) => a + b, 0), rates = [];
+  for (const [rate, sum] of Object.entries(base)) { // one rounding per rate, as on the invoice: rounding line by line drifts
+    const part = Math.round(sum * (100 - discount) / 100), tax = Math.round(part * rate / 100); net += part; vat += tax; rates.push({ rate: +rate, net: part, tax });
+  }
+  return { before, off: before - net, net, vat, total: net + vat, rates };
+}
+const left = (until, now = new Date()) => Math.round((Date.parse(until) - Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(now))) / 864e5); // days; 0 = the last day, below 0 = over
+```
+
+- **Order:** what they get in one sentence, the total with VAT, until when it holds; then the lines, what is *not*
+  included, the timetable, the payment steps, who made it (name, face, phone).
+- Options can be ticked and the total follows. The recommended one is ticked beforehand only if it is needed.
+- Lines in the customer's words ("Balkon kapısı, 2 adet, montaj dahil"), the code small behind it.
+- **"Dahil değil" is the most useful list:** scaffolding, painting after, electricity. It prevents the quarrel.
+- Accepting is one step: name, a tick, "₺48.600 teklifi kabul ediyorum". Afterwards the page says when and who, for
+  both sides, and what happens next. Whether that is binding is a question for their lawyer.
+- "Bir şey sormak istiyorum" beside it, tied to a line. A question is not a no.
+- Changed after sending: a new version with the difference said ("Cam 4 mm yerine 6 mm, +₺2.400"); the old link leads
+  to it. An accepted one never changes.
+- Over: the page stays, the prices are marked old, one button asks for a fresh one.
+- `noindex`, an address that can't be guessed. The maker sees "açıldı, dün 21:40"; say so on the page.
 
 ## Photo upload
 

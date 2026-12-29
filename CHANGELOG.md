@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: fiyat teklifi (`recipes.md`).** PDF yerine telefonda okunan, seçenek
+  işaretlenebilen, kabul edilebilen sayfa; KDV oran başına bir kez yuvarlanır.
 - **Yeni tarif: "Siparişim nerede?" (`recipes.md`).** Sipariş, tamir ya da provanın
   durumunu tek cümleyle söyleyen sayfa; gecikince bunu saklamaz.
 - **Tarayıcı sayfayı çevirince (`recipes.md`, `react-next.md`, `verify.js` `optionValues`).** Çeviri
