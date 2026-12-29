@@ -124,6 +124,42 @@ not silently change the group.
 Beside the button: what holds the place (deposit, by when), what is included, and what happens if
 too few people come. The server counts the places again.
 
+## Full: the waiting list
+
+"Kontenjan dolmuştur" ends the visit. Three pages carry it on: asking, waiting, the place is yours.
+
+```js
+const H = 36e5;
+function endOf(offered, hold) { // the clock runs from 09:00 to 21:00 in Istanbul (UTC+3, no summer time): nobody loses a place asleep
+  for (let t = Date.parse(offered), rest = hold * H; ;) { const day = (t + 3 * H) % (24 * H);
+    if (day < 9 * H) t += 9 * H - day; else if (day >= 21 * H) t += 33 * H - day; else { const room = 21 * H - day; if (rest <= room) return new Date(t + rest); t += room; rest -= room; } }
+}
+// people in the order they asked: { id, want: how many, offered?: ISO time, answer?: 'yes' | 'no' }; free: places open now. Run it on the server at every change and every few minutes
+function line(people, free, now = new Date(), hold = 3) { // hold: hours an offer stays theirs
+  let left = free; const out = [], ends = (p) => endOf(p.offered, hold);
+  for (const p of people) if (!p.answer && p.offered && ends(p) > now) left -= p.want; // places already offered are not free
+  let place = 0;
+  for (const p of people) {
+    if (p.answer) { out.push({ id: p.id, state: p.answer === 'yes' ? 'in' : 'out' }); continue; }
+    if (p.offered) { const until = ends(p); out.push(until > now ? { id: p.id, state: 'offered', until } : { id: p.id, state: 'missed' }); continue; }
+    if (p.want <= left) { left -= p.want; out.push({ id: p.id, state: 'offer now' }); } // two places wait for two: a single behind them may go first, and the page says so
+    else out.push({ id: p.id, state: 'waiting', place: ++place });
+  }
+  return out;
+}
+```
+
+- **Another date first,** above the form: "24 Ocak Pazar, 3 yer var". Most would rather have a sure place than wait. It stays on the waiting page too.
+- What the chance is, from the shop's own record ("Geçen üç derste ikişer kişi vazgeçti"), or nothing. Never "Son 2 yer!".
+- Asking: how many, a phone number, and the button says the place in the line ("Sıraya yaz, 3. olursunuz"). No payment, no account.
+- Waiting: the number, how one is told, how long one has to answer, and the day it ends either way: "15 Ocak akşamına kadar
+  açılmazsa onu da yazarız". Then write it.
+- **The offer names an hour,** "bugün 17:40'a kadar sizin", the price, one button to take it and one to pass it on. Messages go out
+  only between 09:00 and 21:00. An answer after the hour: say who has it now, and offer the line again.
+- One at a time, in order. Writing to everybody at once is quicker for the shop and makes four of five angry.
+- Same thing for a product that is sold out: there no order is needed when enough comes in; say how many come and when.
+- The shop's side: the line beside the course, "Elle yer ver" with a reason, and what the line tells: twelve waiting is a second course.
+
 ## Accordion (SSS, details)
 
 Use it for answers people pick from, never to hide what everyone needs (price,

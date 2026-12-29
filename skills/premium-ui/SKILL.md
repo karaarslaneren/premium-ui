@@ -49,7 +49,7 @@ Where a step below names a guide or a `§`, read that section the same way, once
 - `references/component-craft.md` — one component family; also form flow, choosing the control, overlays.
 - `references/recipes.md` — tested page pieces. Before writing one by hand: `guide.py find <word>`, then open that section.
   *Choosing:* pricing, QR menu, filtered list, site search, does it fit, comparing products. *Deciding:* booking and cancelling it,
-  courses, basket, quote, WhatsApp hand-over, sign-in, photo upload. *Afterwards:* the page after sending, order status, returns, site e-mails.
+  courses, waiting list, basket, quote, WhatsApp hand-over, sign-in, photo upload. *Afterwards:* the page after sending, order status, returns, site e-mails.
   *Trust:* jobs done, customer reviews and crossed-out prices, before/after, gallery, contact, job opening. *The owner's side:* adding from
   the phone (drafts), Excel import, change history, a save that fails, holiday notice. *Every site:* menu with sub-menus, accordion, tabs,
   toast, consent bar, chat, article, languages, error pages, the card of a shared link, being found, launch day.

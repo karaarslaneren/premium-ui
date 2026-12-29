@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: bekleme listesi (`recipes.md`).** Dolu ders ya da masa için sıra: önce
+  boş gün önerilir, açılan yer saatiyle ayrılır, gece süre işlemez.
 - **Yeni denetim: sayfa içi bağlantılar (`jumpLinks`).** Menüden basınca hiçbir yere
   gitmeyen bağlantıyı (`iletişim` / `iletisim` farkını da söyler) ve başlığı sabit üst
   çubuğun altında kalan bölümü bulur.
