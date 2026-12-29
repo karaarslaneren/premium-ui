@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: WhatsApp'a geçiş (`recipes.md`).** Cevaplar mesaja yazılı açılır;
+  numara her yazılışta doğru çevrilir, gönderilmemiş mesaja "alındı" denmez.
 - **Yeni yapay zekâ izi (`aiWhole`):** art arda üç bölüm aynı açılıyor, solda
   çıplak başlık, altında yalnızca yazı. 28 üretilmiş sayfanın 15'inde, 19 gerçek
   sitenin birinde var.

@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -564,6 +564,44 @@ never a wall in front of the page.
   a screen reader reads every fragment. Offer "Durdur".
 - Say who answers ("Asistan", a name) and how to reach a person. An unsent message
   stays in place with "Tekrar dene".
+
+## Hand over to WhatsApp
+
+For many small firms this is the real contact form. A bare "WhatsApp" bubble opens an empty chat and
+the first ten minutes go on "Hangi ürün?", "Hangi gün?". Send them off with the answers written.
+
+```html
+<form id="wa" data-wa="0555 000 00 00">
+  <label for="arac">Araç ve yılı</label><input id="arac" name="arac" required>
+  <label for="gun">Hangi gün?</label><select id="gun" name="gun"><option>Bugün</option><option>Yarın</option></select>
+  <button>WhatsApp’tan isteyin</button>
+  <p id="wa-not">Mesaj hazır açılır, siz gönderince bize ulaşır. WhatsApp yoksa <a href="tel:+905550000000">0555 000 00 00</a>.</p>
+</form>
+```
+```js
+function waLink(number, lines) { // digits with the country code: no +, no zeros in front; '' when it can't be a Turkish or an international number
+  let d = number.replace(/\D/g, '').replace(/^00/, ''); if (/^0[1-9]\d{9}$/.test(d)) d = `9${d}`; else if (/^[1-9]\d{9}$/.test(d) && !/^\s*(\+|00)/.test(number)) d = `90${d}`;
+  return /^[1-9]\d{9,14}$/.test(d) ? `https://wa.me/${d}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}` : '';
+}
+const wa = document.getElementById('wa');
+wa.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const answers = [...wa.elements].filter((el) => el.name && el.value.trim()).map((el) => `${el.labels[0].textContent.replace(/[?:]\s*$/, '')}: ${el.value.trim()}`);
+  location.href = waLink(wa.dataset.wa, ['Merhaba, siteden yazıyorum.', ...answers]); // same tab: a blocked pop-up loses the message
+});
+```
+
+- **Nothing has been sent yet.** No "Talebiniz alındı": the visitor still has to press send, and the
+  site never learns whether they did. Say so beside the button. If a request must not get lost, save it
+  with a normal form first and offer WhatsApp on the page after.
+- Three questions at most. A plain product page needs none: a ready link per product, with its name and code in the text.
+- The text travels in the address: no health details, identity or card numbers.
+- Say when somebody answers ("Hafta içi 08:30-18:30, yarım saat içinde"), and show the number as text for
+  those at a computer.
+- For "where are you", don't ask the browser for the location; say "Sohbette konumunuzu gönderin".
+- One labelled button where the question arises. A bubble that floats over prices and buttons is the
+  template's version; on a phone use the bar in `mobile.md` §4.
+- Check: send yourself the message from a phone; look at ş, ğ, & and the line breaks.
 
 ## After sending: the page that says it worked
 
