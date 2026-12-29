@@ -35,6 +35,11 @@
 
 ### Ayrıntılar
 
+- **Yeni denetim: `verify.js` `tabOrder`.** Kutuların yeri yalnızca CSS ile değişince
+  (`order`, `row-reverse`, ızgara yerleşimi) Tab tuşu geriye ya da yukarı atlıyordu;
+  denetim artık nereden nereye atladığını yazar. Chrome'da ve Safari'nin motorunda
+  sınandı; açılan 10 gerçek siteden üçünde uyardı; nedenine bakılan ikisinde sıra
+  gerçekten CSS ile değiştirilmişti. Kural `mobile.md` §1'de.
 - **Panelde ayrıntı alanı (`panel-patterns.md` §10):** boş kalan yana, kararın neye
   bakılarak verileceği konur (son alımlar, önceki fiyat).
 - **Yeni panel kalıbı: onay zinciri (`panel-patterns.md` §8g, `approval.js`).** Talep

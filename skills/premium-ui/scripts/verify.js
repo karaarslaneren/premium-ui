@@ -21,7 +21,8 @@
 // numbers in tables, equal stat tiles (`aiStatTiles`), unnamed charts, text
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
-// read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), fixed bars eating a phone screen, color-scheme.
+// read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), Tab running against the eye (`tabOrder`),
+// fixed bars eating a phone screen, color-scheme.
 //
 // Optional inputs, set before this file runs (prepend the line):
 //   window.__PUI_WAIVERS = [{ check, match?, page?, reason }]  — the project's
@@ -1235,6 +1236,28 @@
       if (lost) leaks.push(`${sel(el)}: ${sel(lost)} is cut away but still takes Tab, which scrolls the text off its first line`);
     }
     add('clampBroken', leaks.length ? 'warn' : 'pass', uniq(leaks), 'clamp a bare inner element: padding, stretch and links belong to the box around it (craft-baseline.md §2, "Room for text")');
+
+    // Tab against the eye: order, *-reverse or grid placement moved a part, the keyboard still follows the source.
+    const backwards = [], unwrap = (box) => [...box.children].flatMap((c) => (getComputedStyle(c).display === 'contents' ? unwrap(c) : [c]));
+    for (const box of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(box);
+      if (!/flex|grid/.test(cs.display) || box.childElementCount < 2 || box.childElementCount > 80 || !shown(box)) continue;
+      const parts = [];
+      for (const c of unwrap(box)) {
+        if (/absolute|fixed|sticky/.test(getComputedStyle(c).position)) continue; // closing crosses, bars
+        const stop = [c, ...c.querySelectorAll(CONTROL)].find((e) => e.matches(CONTROL) && e.getAttribute('tabindex') !== '-1' && !e.disabled && rendered(e));
+        if (stop) parts.push({ stop, r: c.getBoundingClientRect() });
+      }
+      find: for (let i = 1; i < parts.length; i++) for (let k = 0; k < i; k++) {
+        const a = parts[k].r, b = parts[i].r, share = (lo, hi, w) => Math.min(a[hi], b[hi]) - Math.max(a[lo], b[lo]) > Math.min(a[w], b[w]) / 2;
+        const up = b.bottom <= a.top + 1 && share('left', 'right', 'width');
+        const back = (cs.direction === 'rtl' ? b.left >= a.right - 1 : b.right <= a.left + 1) && share('top', 'bottom', 'height');
+        if (!up && !back) continue;
+        backwards.push(`${sel(box)}: Tab goes ${up ? 'up' : 'back'} from ${sel(parts[k].stop)} to ${sel(parts[i].stop)}`);
+        break find;
+      }
+    }
+    add('tabOrder', backwards.length ? 'warn' : 'pass', uniq(backwards), 'write the HTML in the order the eye reads; order, row-reverse and grid placement move only the picture (mobile.md §1)');
 
     // Fixed bars on a phone: how much of the screen is left to read.
     if (vw <= 480) {

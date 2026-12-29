@@ -87,6 +87,14 @@ const cases = [
   ['clampBroken', 'mixed sizes and a bold word on one line', `${cut}<p class="l"><b style="font-size:20px">Köy</b> ekmeği <small>taş</small> fırında <b>odun</b> ateşiyle pişer ve bir hafta kalır</p>`, null],
   ['clampBroken', 'short text in a stretched clamp', `${cut}<div style="display:grid;grid-template-columns:140px 140px"><p class="l">Köy ekmeği</p><div style="height:140px"></div></div>`, null],
   ['stickyStuck', 'no edge to stick to', '<nav style="position:sticky;height:50px">Menü</nav><div style="height:3000px"></div>', 'no top'],
+  ['tabOrder', 'buttons turned round with row-reverse', '<div style="display:flex;flex-direction:row-reverse"><a href="/a">Devam et</a><a href="/b">Geri dön</a></div>', 'Tab goes back'],
+  ['tabOrder', 'the same buttons in source order', '<div style="display:flex;justify-content:flex-end"><a href="/a">Devam et</a><a href="/b">Geri dön</a></div>', null],
+  ['tabOrder', 'a block lifted above another with order', '<div style="display:grid"><p><a href="/a">Fiyat</a></p><p style="order:-1"><a href="/b">Resimler</a></p></div>', 'Tab goes up'],
+  ['tabOrder', 'a lifted picture with nothing to press', '<div style="display:grid"><p><a href="/a">Fiyat</a></p><p style="order:-1">Resim</p></div>', null],
+  ['tabOrder', 'columns filled from top to bottom', '<div style="display:grid;grid-auto-flow:column;grid-template-rows:auto auto"><a href="/0">Bağlantı 0</a><a href="/1">Bağlantı 1</a><a href="/2">Bağlantı 2</a><a href="/3">Bağlantı 3</a></div>', null],
+  ['tabOrder', 'cards that wrap, the last one short', '<div style="display:flex;flex-wrap:wrap;width:320px;align-items:center"><a href="/0" style="width:100px;height:90px">Kart 0</a><a href="/1" style="width:100px;height:40px">Kart 1</a><a href="/2" style="width:100px;height:120px">Kart 2</a><a href="/3" style="width:100px;height:60px">Kart 3</a></div>', null],
+  ['tabOrder', 'right to left, in its own order', '<div dir="rtl"><div style="display:flex"><a href="/a">Devam et</a><a href="/b">Geri dön</a></div></div>', null],
+  ['tabOrder', 'a closing cross in the corner', '<div style="display:flex;position:relative"><a href="/a" style="margin-left:80px">Aç</a><button style="position:absolute;left:0;top:0">Kapat</button></div>', null],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);

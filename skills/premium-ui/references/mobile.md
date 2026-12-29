@@ -13,8 +13,12 @@ becomes`. A scene whose entry is "stacks" isn't designed yet.
 - **One proof per screen** gets the width; the rest goes below, behind a tap,
   or out. Cut what needed the side space (floating chips, second image,
   connector lines) and copy that repeats the visual.
-- **Reorder in the DOM**, not with `order`: focus and screen readers follow
-  the source. Usual order: claim → visual → proof → action.
+- **Reorder in the DOM**, not with `order`, `row-reverse` or grid placement, on any
+  screen size: focus and screen readers follow the source, so Tab jumps back or up
+  (`verify.js` `tabOrder`). If phone and desktop need different orders, write the
+  phone's and place only a part with nothing to press, such as the picture, elsewhere on
+  desktop. `reading-flow` fixes this in CSS, but only in Chrome and Edge (137+), so don't
+  rely on it. Usual order: claim → visual → proof → action.
 - **Crop, don't shrink.** A whole dashboard at 375 px is grey noise; show one
   card of it at real size, running off an edge.
 - A scene over two phone screens tall turns its repeated items into a strip,
