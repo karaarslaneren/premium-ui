@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -1160,6 +1160,46 @@ The code is `assets/before-after.html` (mouse, touch, arrow keys, focus ring).
 - The caption carries what the pictures can't: how long, how much, what was done.
 - Two or three good pairs beat a gallery. People and patients: only with written consent, and
   health has its own limits (`sectors/`).
+
+## What customers say, and a price that was higher
+
+Three cards with five stars and "Yıllardır aradığımız ekip" are read as invented, and often are. Never write a
+review, not even as sample text: until real ones exist the section isn't there.
+
+```js
+// reviews: [{ stars: 1-5, text, name, date: '2026-12-14', bought: true, reply? }]
+function whatTheySay(reviews, show = 3) { // counts everything, shows the newest: never picks the best
+  const all = reviews.filter((r) => r.bought).sort((a, b) => b.date.localeCompare(a.date)), n = all.length;
+  const by = [5, 4, 3, 2, 1].map((s) => ({ stars: s, count: all.filter((r) => r.stars === s).length }));
+  const avg = n ? Math.floor(all.reduce((t, r) => t + r.stars, 0) * 10 / n) / 10 : 0; // down: 4,96 isn't "5,0"
+  return { shown: all.slice(0, show), by, text: n ? `5 üzerinden ${avg.toLocaleString('tr', { minimumFractionDigits: 1 })}, ${n} değerlendirme` : '' };
+}
+// changes: [{ from: '2026-12-01', price: 90000 }], price in kuruş; start: the day the discount begins
+function priceBefore(changes, start) { // the lowest price of the ten days before it, not the highest ever asked
+  const first = new Date(Date.parse(start) - 10 * 864e5).toISOString().slice(0, 10), old = changes.filter((c) => c.from < start).sort((a, b) => a.from.localeCompare(b.from));
+  const live = old.filter((c, i) => c.from >= first || !old[i + 1] || old[i + 1].from > first); // what was already on at the start of those days counts too
+  return live.length ? Math.min(...live.map((c) => c.price)) : null; // null: no earlier price, nothing to cross out
+}
+```
+
+- One real sentence with a name, a job and a date beats a wall: "Kapı üç günde takıldı, eşik için bir daha geldiler.
+  Sevgi A., Nilüfer, kasım". Leave their wording and their spelling.
+- The three-star one with your answer under it convinces most. Link to all of them; a filter by stars includes the low ones.
+- No carousel that turns by itself, no quote marks as decoration, no stock faces beside names.
+- Few reviews: show them without an average. None: show the jobs done instead.
+
+**In Turkey** (Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği, as changed in Resmî Gazete 33297, in force since
+1 August 2026; read in December 2026, the owner's lawyer has the last word):
+- Only people who bought may review, and what can't be checked as bought isn't published or used in advertising (28/B).
+  Ask how that is checked before building a "Yorum yaz" form. The publishing rules stand beside the reviews or one link away.
+- Good and bad stay up alike, at least one year, in an order that doesn't steer: date or stars. A refused review: its writer is told at once.
+- Reviews brought from another platform must give the same picture as there. Five picked from a hundred don't.
+- A crossed-out price for goods is the lowest one of the ten days before the discount, on the same sales channel; for
+  services and fresh food, the price right before it (14). The function above is for goods.
+- A picture or a person made with AI that could sway a buyer is marked as such, clearly; a real person's AI copy may not
+  recommend anything (18, 27).
+
+Google shows no stars in search for a firm's reviews of itself on its own site: skip that markup.
 
 ## Photo gallery with a viewer
 

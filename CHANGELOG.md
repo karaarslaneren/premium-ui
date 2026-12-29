@@ -40,6 +40,9 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: müşteri yorumları ve üstü çizili fiyat (`recipes.md`).** Uydurma
+  övgü yok, en iyiler seçilmez; 1 Ağustos 2026'da değişen reklam kuralları
+  Resmî Gazete'den okundu: yorum, indirimde eski fiyat, yapay zekâ görseli.
 - **Yeni tarif: randevuyu değiştirme ve iptal (`recipes.md`).** Onay mesajındaki
   bağlantının açtığı sayfa. Bağlantıyı açmak iptal etmez, son an saatiyle yazılır.
 - **Fotoğraf telefondan çıkmadan küçülür (`recipes.md` "Photo upload").** 2000

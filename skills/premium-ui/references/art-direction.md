@@ -54,7 +54,8 @@ Enlarging them makes the whole page look cheap.
 
 ## 3. No photos? Write a shot list, then draw
 
-Never fill gaps with stock or generated people. Two things instead:
+Never fill gaps with stock or generated people. (In Turkey an AI picture or person that could sway a buyer
+must be marked: `recipes.md` "What customers say".) Two things instead:
 
 **A shot list in the reply**, so the user can get real photos:
 
