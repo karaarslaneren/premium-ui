@@ -98,7 +98,21 @@ Three colour swaps of one input are one variant. Vary on these axes:
   `autocomplete` (`email`, `tel`, `name`, `street-address`, `address-level1`
   = il, `address-level2` = ilçe, `postal-code`, `one-time-code`,
   `current-password`, `new-password`, `cc-number`, `cc-exp`, `cc-csc`).
-  Style `:autofill`, or the browser's tint breaks the palette.
+- **The filled-in look:** Chrome paints fields it filled pale blue with black text, `!important`, so
+  `background` and `color` lose; without `color-scheme: dark` that is a row of white boxes on a dark
+  form. Cover it from inside:
+
+  ```css
+  :is(input, select, textarea):is(:autofill, :-webkit-autofill) {
+    --fill: inset 0 0 0 100vmax var(--surface); box-shadow: var(--fill);
+    -webkit-text-fill-color: var(--ink); caret-color: var(--ink);
+  }
+  /* only if focus is a shadow: the rule above wipes it, so repeat it (an outline survives) */
+  :is(input, select, textarea):is(:autofill, :-webkit-autofill):focus-visible { box-shadow: var(--fill), 0 0 0 3px var(--accent); }
+  ```
+
+  A filled field's `input` event has no `inputType`, so code that reads it must allow for that.
+  Look once with a saved address in Chrome, light and dark.
 - `type="number"` only for small quantities. Card, TCKN, codes and money use
   `type="text"` + `inputmode="numeric"` / `"decimal"`: number fields drop
   leading zeros and mishandle "1.249,90".
