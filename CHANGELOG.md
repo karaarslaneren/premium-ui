@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Fotoğraf telefondan çıkmadan küçülür (`recipes.md` "Photo upload").** 2000
+  piksele iner, yönü düzelir, çekildiği yerin bilgisi silinir.
 - **Yeni tarif: sahibi telefondan ekler (`recipes.md`).** İki dakikalık giriş formu;
   araya telefon girse de yazılan taslakta durur, kaldığı yerden sürer.
 - **Tarayıcının doldurduğu alanlar (`component-craft.md`).** Chrome kendi doldurduğu kutuyu açık

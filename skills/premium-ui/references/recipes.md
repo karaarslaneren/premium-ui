@@ -393,6 +393,24 @@ The behaviour is `assets/upload.js`: pick, drop, paste, preview, remove, limits.
 - Phone photos carry the place they were taken: strip EXIF on the server, and accept HEIC there.
 - Check: add two, then two more, remove one: the posted form holds exactly the three shown.
 
+**Smaller before it leaves the phone:** twelve megapixels are 4-8 MB, five of them never arrive over a bad line.
+
+```js
+async function shrink(file, side = 2000, quality = .82) { // → a JPEG up to 2000 px, turned the right way up, without the place it was taken
+  if (!/^image\/|\.hei[cf]$/i.test(file.type || file.name) || /svg|gif/.test(file.type)) return file;
+  try {
+    const pic = await createImageBitmap(file), k = Math.min(1, side / Math.max(pic.width, pic.height)); // the camera's rotation is applied here
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(pic.width * k), height: Math.round(pic.height * k) }), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(pic, 0, 0, c.width, c.height); pic.close?.(); // a see-through PNG would turn black
+    const small = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', quality));
+    return small && (k < 1 || /jpe?g|hei[cf]/i.test(file.type || file.name) || small.size < file.size) /* a small photo carries its place too */ ? new File([small], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : file;
+  } catch { return file; } // HEIC outside Safari: send it as it is, the server converts
+}
+```
+
+One after the other, not all at once: a phone runs out of memory. In `assets/upload.js` call it where files are added.
+Work that needs the original (print, evidence, X-ray) skips this.
+
 ## Who changed it? (history of a record)
 
 Asked when something is already wrong: a price, a cancelled appointment, a missing payment. So the
@@ -461,7 +479,7 @@ function draft(form, note) { // what was typed survives a call, a locked phone, 
 - Speaking is typing: a plain `<textarea>`, so the keyboard's microphone works.
 - "Yayınla" shows the page as a visitor sees it, with "Geri al". No preview step before it.
 - What is missing is asked afterwards, one at a time ("Bu işin süresi yazılmamış, kaç gün sürdü?").
-- Sending with a bad line: "When a save doesn't go through". Photos are shrunk on the phone first.
+- Sending with a bad line: "When a save doesn't go through". Photos are shrunk on the phone first ("Photo upload").
 - Check it at the place where it happens: outside, in the sun, with a working hand.
 
 ## Bring a list in from Excel
