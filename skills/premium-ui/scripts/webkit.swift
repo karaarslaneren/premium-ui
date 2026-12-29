@@ -32,6 +32,8 @@ final class Page: NSObject, WKNavigationDelegate {
         } }
     } else if let s = m["size"] as? [Double] {
       window.setContentSize(NSSize(width: s[0], height: s[1])); view.setFrameSize(NSSize(width: s[0], height: s[1])); answer(id, "value", "null")
+    } else if let d = m["dark"] as? Bool {
+      window.appearance = NSAppearance(named: d ? .darkAqua : .aqua); answer(id, "value", "null")
     } else if m["shot"] != nil {
       view.takeSnapshot(with: nil) { img, e in
         if let t = img?.tiffRepresentation, let p = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) { self.answer(id, "value", "\"\(p.base64EncodedString())\"") } else { self.answer(id, "error", "no picture") } }

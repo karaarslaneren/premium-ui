@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Look at a page in Safari's engine, on a Mac: the WebKit that comes with the system. Nothing is installed and Safari itself isn't opened.
-//   node webkit.mjs <url or file> [--out DIR]     pictures at 1440 and 375, and what verify.js finds there but Chrome users wouldn't
+//   node webkit.mjs <url or file> [--out DIR]     pictures at 1440 and 375 (and in dark, if the page follows the system), and what verify.js finds there but Chrome users wouldn't
 // Needs swiftc (Xcode or its command line tools). First run compiles for a few seconds. Same call names as cdp.mjs, but no
 // real mouse, touch or keys: hover, drag, Tab and the on-screen keyboard still need a hand on a real iPhone.
 import { execFileSync, spawn } from 'node:child_process';
@@ -26,7 +26,7 @@ export const browser = async (width, height) => {
   const ask = (m) => new Promise((ok, no) => { const i = ++id, late = setTimeout(() => { open.delete(i); no(new Error('no answer in 40 s')); }, 40000); open.set(i, { ok: (v) => { clearTimeout(late); ok(v); }, no: (e) => { clearTimeout(late); no(e); } }); p.stdin.write(`${JSON.stringify({ id: i, ...m })}\n`); });
   const run = (js) => ask({ run: js }).catch((e) => { if (/WebKit closed|no answer/.test(e.message)) throw e; return undefined; }); // like cdp.mjs: a script error is undefined
   return {
-    run, go: async (url, wait = 300) => { await ask({ go: url }); await sleep(wait); }, size: (w, h) => ask({ size: [w, h] }), shot: async () => Buffer.from(await ask({ shot: 1 }), 'base64'),
+    run, go: async (url, wait = 300) => { await ask({ go: url }); await sleep(wait); }, size: (w, h) => ask({ size: [w, h] }), dark: (on) => ask({ dark: on }), shot: async () => Buffer.from(await ask({ shot: 1 }), 'base64'),
     settle: async (max = 15000) => { const end = Date.now() + max; let last = '', same = 0; while (Date.now() < end) { const now = await run('document.readyState + document.documentElement.outerHTML.length + document.fonts.status'); same = now === last && /^complete.*loaded$/.test(now) ? same + 1 : 0; last = now; if (same > 3) return true; await sleep(200); } return false; },
     scroll: (y) => run(`scrollTo(0, ${y})`), send: async (m) => { throw new Error(`not possible in webkit.mjs: ${m}`); }, close: () => { p.stdin.end(); p.kill(); },
   };
@@ -46,6 +46,9 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       report[w] = r?.checks ? { fail: pick('fail'), warn: Object.keys(pick('warn')), ...(pick('warn').smallTargets && { smallTargets: pick('warn').smallTargets }), // controls Safari draws smaller than Chrome
         ...(lost?.length && { 'fonts that did not load': lost }) } : { error: r?.error || 'the page could not be read' };
       writeFileSync(join(out, `${w}.png`), await b.shot());
+      const look = "[document.documentElement, document.body, ...document.querySelectorAll('main, header, h1, p')].slice(0, 20).map((e) => getComputedStyle(e).backgroundColor + getComputedStyle(e).color).join()", light = await b.run(look); // follows the system's dark setting?
+      await b.dark(true); await sleep(500);
+      if (await b.run(look) !== light) { const d = await b.run(`eval(${JSON.stringify(verify)})`), low = d?.checks?.contrast; writeFileSync(join(out, `${w}-dark.png`), await b.shot()); if (low?.status === 'fail') report[w].fail = { ...report[w].fail, 'contrast in dark': low.items }; }
     } catch (e) { report[w] = { error: e.message }; } finally { b.close(); }
   }
   console.log(JSON.stringify({ ...report, pictures: out }, null, 1)); process.exit(Object.values(report).some((r) => r.error || Object.keys(r.fail || {}).length) ? 1 : 0);
