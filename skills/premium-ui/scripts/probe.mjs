@@ -30,21 +30,21 @@
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
-import { browser, decodePng, pixelContrast, sleep } from './cdp.mjs';
+import { browser, decodePng, outDir, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel');
 if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
-const out = opt('out', 'probe'), wait = +opt('wait', 2500);
+const out = opt('out', '.premium-ui/probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
 const waivers = opt('waivers') ? JSON.parse(readFileSync(opt('waivers'), 'utf8')) : [];
-mkdirSync(out, { recursive: true });
+outDir(out);
 if (urls.length > 1) { // one screen or state after the other, each in its own folder: { url: report }
   const all = {}, rest = args.filter((a, i) => !urls.includes(a) && a !== '--out' && args[i - 1] !== '--out');
   for (const [i, u] of urls.entries()) {

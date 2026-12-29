@@ -5,15 +5,15 @@
 // A first screen that is one flat colour gets five more seconds; if it is still blank it is listed apart, not counted.
 // Read the sheet yourself: the counts are pattern matches (a "price" may be a loan amount). The addresses stay out of the project's
 // files and out of this skill (don't commit DIR): what travels is the pattern, never the site. Node 22+, Chrome.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { browser, decodePng, sleep } from './cdp.mjs';
+import { browser, decodePng, outDir, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const vals = new Set(args.flatMap((a, i) => (a.startsWith('--') ? [args[i + 1]] : []))), file = opt('file');
 const urls = [...new Set([...args.filter((a) => !a.startsWith('--') && !vals.has(a)), ...(file ? readFileSync(file, 'utf8').split(/\s+/) : [])].filter(Boolean).map((u) => (/^(https?|file):/.test(u) ? u : `https://${u}`)))];
 if (!urls.length) { console.error('usage: node neighbours.mjs <url> <url> … [--file urls.txt] [--out DIR] [--look "word|word"]'); process.exit(2); }
-const out = resolve(opt('out', '.premium-ui/neighbours')), look = opt('look', ''); mkdirSync(out, { recursive: true });
+const out = resolve(opt('out', '.premium-ui/neighbours')), look = opt('look', ''); outDir(out);
 
 const READ = `(() => { const vh = innerHeight, vw = innerWidth, body = document.body.innerText || '';
   const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.getBoundingClientRect().width > 1, first = (e) => { const r = e.getBoundingClientRect(); return seen(e) && r.top < vh && r.bottom > 0 && r.left < vw && r.right > 0; };

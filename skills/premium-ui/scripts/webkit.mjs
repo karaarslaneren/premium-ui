@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { outDir } from './cdp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const available = () => { if (process.platform !== 'darwin') return false; try { execFileSync('xcrun', ['--find', 'swiftc'], { stdio: 'ignore' }); return true; } catch { return false; } };
@@ -32,11 +33,11 @@ export const browser = async (width, height) => {
 };
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), o = args.indexOf('--out'), out = o < 0 ? 'webkit' : args.splice(o, 2)[1];
+  const args = process.argv.slice(2), o = args.indexOf('--out'), out = o < 0 ? '.premium-ui/webkit' : args.splice(o, 2)[1];
   if (!args[0]) { console.error('node webkit.mjs <url or file> [--out DIR]'); process.exit(2); }
   if (!available()) { console.error('needs a Mac with swiftc: xcode-select --install, or test on a real iPhone'); process.exit(2); }
   const url = /^(https?|file):/.test(args[0]) ? args[0] : pathToFileURL(resolve(args[0])).href, verify = readFileSync(join(HERE, 'verify.js'), 'utf8'), report = {};
-  mkdirSync(out, { recursive: true });
+  outDir(out);
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     const b = await browser(w, h);
     try {

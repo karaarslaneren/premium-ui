@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Araçların çıktısı artık `.premium-ui/` altında** ve git'e girmiyor. Önceden
+  `probe/` gibi klasörler projenin köküne açılıyordu.
 - **Safari'nin motorunda deneme: `scripts/webkit.mjs`.** Mac'te hiçbir şey kurmadan
   sayfayı WebKit'te açar, görüntüsünü alır, denetler. `ENGINE=webkit` ile parça
   testleri de orada çalışır; ilk koşuda 203 kontrol geçti.

@@ -14,16 +14,16 @@
 // not judge (image, gradient or video behind it), scrolls to each, reads the
 // pixels behind the letters from a screenshot and prints the measured ratios.
 // fail = the median background misses AA; warn = the darkest/lightest quarter does.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser, pixelContrast, sleep } from './cdp.mjs';
+import { browser, outDir, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 const url = args.find((a) => /^(https?|file):/.test(a));
 if (!url) { console.error('usage: node scenes.mjs <url> [--out DIR] [--width 1440] [--height 900] [--stops auto|y1,y2] | --contrast [--wait 3500]'); process.exit(2); }
-const out = opt('out', 'scenes'), w = +opt('width', 1440), h = +opt('height', 900), stops = opt('stops', 'auto');
+const out = opt('out', '.premium-ui/scenes'), w = +opt('width', 1440), h = +opt('height', 900), stops = opt('stops', 'auto');
 const contrast = args.includes('--contrast'), wait = +opt('wait', 3500);
 
 const b = await browser(w, h);
@@ -37,7 +37,7 @@ try {
     console.log(JSON.stringify({ probed, measured, fail, warn, unclear }, null, 2));
     process.exitCode = fail.length ? 1 : 0;
   } else {
-    mkdirSync(out, { recursive: true });
+    outDir(out);
     const H = await b.run('document.documentElement.scrollHeight');
     const ys = stops === 'auto' ? Array.from({ length: Math.ceil(H / h) }, (_, i) => Math.min(i * h, H - h)) : stops.split(',').map(Number);
     let n = 0;

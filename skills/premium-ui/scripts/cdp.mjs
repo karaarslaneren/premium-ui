@@ -1,13 +1,20 @@
 // Shared by scenes.mjs, story.mjs and probe.mjs: headless Chrome over the DevTools protocol,
 // a minimal PNG decoder, and the pixel contrast measurement. No dependencies (Node 22+).
 import { spawn, execSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const which = (c) => { try { return execSync(`command -v ${c}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
+
+// A folder for pictures and reports. Inside a project's .premium-ui it brings its own .gitignore, so nobody commits it by accident.
+export const outDir = (dir) => {
+  mkdirSync(dir, { recursive: true });
+  if (/(^|[\\/])\.premium-ui[\\/]/.test(dir) && !existsSync(join(dir, '.gitignore'))) writeFileSync(join(dir, '.gitignore'), '*\n');
+  return dir;
+};
 
 const chromePath = () => [process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
