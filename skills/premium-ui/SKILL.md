@@ -40,7 +40,7 @@ Where a step below names a guide or a `§`, read that section the same way, once
 **Motion and depth**
 - `references/motion-engine.md` — choosing the engine, choreography tokens, scroll timelines, page transitions, budget.
 - `references/motion-catalog.md` — single techniques with drop-in code.
-- `references/interaction.md` — what a page does when touched. Before a signature moment or any drag. Also a page
+- `references/interaction.md` — what a page does when touched. A product at its real size. Before a signature moment or any drag. Also a page
   whose first screen is today's answer (§6).
 - `references/depth.md` — before any parallax or pinned scene. `references/webgl.md` — the optional 3D tier.
 

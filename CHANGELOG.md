@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni etkileşim: ürün gerçek boyunda (`interaction.md` §7).** Küpe, fincan ya da
+  karo önce madeni paranın yanında; ekrana tutulan kartla milimetresi milimetresine.
 - **Yeni panel kalıbı: ilk gün (`panel-patterns.md` §15a).** On ekran sıfır ya da
   tanıtım balonu yerine ilk gerçek işe giden kısa yol; adımlar veriden işaretlenir.
 - **Panelde kaydın kendi sayfası (`panel-patterns.md` §10).** Durum, kimin sırası ve sıradaki iş

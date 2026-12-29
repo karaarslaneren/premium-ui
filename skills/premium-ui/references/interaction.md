@@ -112,3 +112,47 @@ who comes back finds another page. It needs no motion and no picture.
 const at = new Date('2026-12-31T23:59:30+03:00').getTime(), start = Date.now(), Real = Date;
 window.Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(Real.now() - start + at); } static now() { return Real.now() - start + at; } };
 ```
+
+## 7. The thing at its real size
+
+For what is worn, held or laid: earrings, cups, tiles, fabric, screws, a phone case. "24 × 38 mm" says nothing to most
+people. A bank card has the same width everywhere, so two lines moved to its edges tell how large a millimetre is here.
+
+```html
+<section class="true-size" style="--mm: 6px">
+  <div class="sizes">
+    <figure><svg data-mm="24 38" viewBox="0 0 24 38" role="img" aria-label="Damla küpe, 24'e 38 milimetre">…</svg><figcaption>Damla, 24 × 38 mm</figcaption></figure>
+    <figure><svg data-mm="26.15 26.15" viewBox="0 0 26.15 26.15" role="img" aria-label="Yanında 1 lira">…</svg><figcaption>1 lira</figcaption></figure></div>
+  <p class="state" role="status">Yaklaşık boyda.</p>
+  <details><summary>Gerçek boyunda görün</summary>
+    <form><p id="kart-not">Banka kartınızı ya da kimliğinizi dik tutup ekrana dayayın, iki çizgi kartın kenarlarına gelene kadar kaydırın. Sayfa kartı görmez.</p>
+      <div class="card" aria-hidden="true"></div>
+      <input type="range" min="2.5" max="9" step="0.02" aria-label="İki çizginin arası" aria-describedby="kart-not"> <button>Kart tam oturdu</button></form></details>
+</section>
+```
+```css
+.true-size [data-mm] { display: block; }
+.true-size .card { box-sizing: border-box; width: calc(53.98 * var(--mm)); height: 120px; margin-inline: auto; border: solid; border-width: 0 2px; } /* only the width counts: a whole card would push the button off the phone */
+```
+```js
+// Bank and identity cards are 53.98 mm wide everywhere (ISO/IEC 7810, ID-1). A CSS "mm" is not a millimetre on a screen.
+document.querySelectorAll('.true-size').forEach((box) => {
+  const tool = box.querySelector('details'), range = box.querySelector('input'), state = box.querySelector('.state'), guess = parseFloat(box.style.getPropertyValue('--mm'));
+  const here = () => [...[screen.width, screen.height].sort((a, b) => a - b), devicePixelRatio].join('x'); // another screen or another zoom: the old answer is wrong
+  const draw = (perMm) => box.style.setProperty('--mm', `${perMm}px`);
+  box.querySelectorAll('[data-mm]').forEach((el) => { const [w, h] = el.dataset.mm.split(' '); el.style.width = `calc(${w} * var(--mm))`; el.style.height = `calc(${h} * var(--mm))`; });
+  const read = () => { try { const s = JSON.parse(localStorage.getItem('gercek-boy')); return s?.on === here() ? s.perMm : null; } catch { return null; } };
+  const show = () => { const known = read(); draw(known ?? guess); range.value = known ?? guess; state.textContent = known ? 'Ekranınızda gerçek boyunda.' : 'Yaklaşık boyda.'; };
+  range.oninput = () => { draw(+range.value); state.textContent = 'Ayarlanıyor…'; };
+  box.querySelector('form').onsubmit = (e) => { e.preventDefault(); try { localStorage.setItem('gercek-boy', JSON.stringify({ perMm: +range.value, on: here() })); } catch {} show(); tool.open = false; box.scrollIntoView({ block: 'nearest' }); };
+  let was = here(); addEventListener('resize', () => { if (here() !== was) { was = here(); show(); } });
+  show();
+});
+```
+
+- **The product comes first, the tool second.** Unmatched it stands beside something from every pocket (a coin, measured
+  with a caliper) and says "Yaklaşık boyda". A page that asks for a card before showing anything is closed.
+- The picture is cut to the product's edges, or the size is a lie: 24 mm of earring plus white border shows 18.
+- Larger than the screen: don't shrink it silently. Show a real-size corner of it, and the whole beside a person or a door.
+- It doesn't say how a thing looks when worn; a photo on an ear does. The two belong together.
+- Check: match it, then hold a ruler to the glass. Zoom the page: it must say "Yaklaşık boyda" again.
