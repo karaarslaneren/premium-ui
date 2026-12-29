@@ -137,7 +137,9 @@ const audit = async (name, w, h, media) => {
     const r = await b.run(`window.__PUI_PANEL = ${panel}; window.__PUI_WAIVERS = ${JSON.stringify(waivers)}; eval(${JSON.stringify(verify)})`);
     const broke = [...new Set(b.errors)].slice(0, 6);
     if (!r?.checks) return { name, look, error: r?.error || 'verify.js returned nothing (page still loading? raise --wait)', ...(broke.length && { scriptErrors: broke }) };
-    if (broke.length) r.checks.scriptErrors = { status: 'fail', items: broke };
+    const wrong = broke.filter((x) => !x.startsWith('picture ')), missing = broke.filter((x) => x.startsWith('picture '));
+    if (wrong.length) r.checks.scriptErrors = { status: 'fail', items: wrong };
+    if (missing.length) r.checks.missingPictures = { status: 'warn', items: missing }; // a slot still waiting for its photo, or a wrong path
     const pick = (s) => Object.fromEntries(Object.entries(r.checks).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items.length ? c.items : c.note]));
     if (media?.reduced) { const still = await movesReduced(b, h); if (still.length) r.checks.movesReduced = { status: 'fail', items: still }; }
     return { name, look, ...(name === 'desktop' && r.checks.aiWhole ? { whole: { status: r.checks.aiWhole.status, tells: r.checks.aiWhole.items } } : {}), ...(by ? { switchedWith: by } : {}), ...(b.settled ? {} : { stillLoading: 'content was still arriving after 20 s: these results may describe a half-loaded page' }), fail: pick('fail'), warn: pick('warn'), unverified: pick('unverified') };

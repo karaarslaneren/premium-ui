@@ -85,6 +85,28 @@ better than photos):
   in it. The real picture is one tap away ("Fotoğrafını isteyin"). One drawing recoloured six
   times is a placeholder.
 
+**A place that waits for the photo.** The drawing stands in the photo's frame; the day `usta.jpg` lands in
+the folder it takes over, with nobody touching the page:
+
+```html
+<figure class="slot" style="aspect-ratio: 4 / 5">
+  <svg viewBox="0 0 400 500" role="img" aria-label="Şarj dinamosu, kesit"><!-- the drawing --></svg>
+  <img src="/foto/usta.jpg" alt="Halil Usta tezgâhta marş motoru söküyor" width="1200" height="1500" hidden>
+</figure>
+```
+```css
+.slot { position: relative; margin: 0; overflow: clip; } .slot > * { position: absolute; inset: 0; width: 100%; height: 100%; } .slot img { object-fit: cover; }
+```
+```js
+document.querySelectorAll('.slot img').forEach((img) => {
+  const show = () => { if (!img.naturalWidth) return; img.hidden = false; img.previousElementSibling.setAttribute('hidden', ''); }; // no photo yet: the drawing stays, no broken-picture sign
+  if (img.complete) show(); else img.addEventListener('load', show);
+});
+```
+
+Write the file names and what each shows into the reply: that is the client's list. Before launch remove the
+slots that never got one, or their failed requests stay in the log.
+
 Placeholders that must remain are honest and well-proportioned: the right
 ratio, the grade colour, a small label ("Fotoğraf: depo, 16:9").
 

@@ -149,8 +149,8 @@ for things a phone can do today, named for this trade:
 > 2) dükkânın içi, sabah ışığında; 3) telefonu açan kişi. WhatsApp'tan "belge" olarak yollayın,
 > küçülmesin. Bir de: müşteri telefonda en çok ne soruyor, bu yıl ne ters gitti?
 
-Give each its place from the start, so a photo drops in without a new layout; until then drawings
-(`drawing.md`), never stock. Nobody there to answer: put the same list first in the report, and leave
+Give each its place from the start (`art-direction.md` §3, `.slot`): the drawing stands there until the
+photo file arrives, never stock. Nobody there to answer: put the same list first in the report, and leave
 out what only the owner can know instead of filling it.
 
 Multiply the brief's numbers once: 15 returns × 3 hours is 45 hours of work, which two
