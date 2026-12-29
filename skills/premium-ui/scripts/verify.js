@@ -1171,11 +1171,19 @@
     if (turkish) {
       const ones = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], tens = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
       const spoken = (n) => (n === 0 ? 'sıfır' : n % 10 ? ones[n % 10] : n % 100 ? tens[(n % 100) / 10] : n % 1000 ? 'yüz' : n % 1e6 ? 'bin' : n % 1e9 ? 'milyon' : 'milyar');
-      for (const m of (document.body.innerText || '').matchAll(/(?<![\p{L}\d.,:/-])(\d{1,2}[:.]\d{2}|\d{1,3}(?:\.\d{3})+|\d+)['’]([dt][ae]n?|y?[ae])(?![\p{L}])/gu)) {
-        const t = m[1].match(/^(\d{1,2})[:.](\d{2})$/), w = spoken(t ? +t[2] || +t[1] : +m[1].replace(/\./g, '')), v = [...w].filter((c) => 'aeıioöuü'.includes(c)).at(-1), o = 'aıou'.includes(v) ? 'a' : 'e';
-        const want = /^[dt]/.test(m[2]) ? ('çfhkpsşt'.includes(w.at(-1)) ? 't' : 'd') + o + (m[2].endsWith('n') ? 'n' : '') : (v === w.at(-1) ? 'y' : '') + o;
+      const written = document.body.innerText || '', last = (w) => [...w].filter((c) => 'aeıioöuü'.includes(c)).at(-1), ending = (w, had) => { const v = last(w), o = 'aıou'.includes(v) ? 'a' : 'e';
+        return /^[dt]/.test(had) ? ('çfhkpsşt'.includes(w.at(-1)) ? 't' : 'd') + o + (had.endsWith('n') ? 'n' : '') : (v === w.at(-1) ? 'y' : '') + o; };
+      for (const m of written.matchAll(/(?<![\p{L}\d.,:/₺-])(\d{1,2}[:.]\d{2}|\d{1,3}(?:\.\d{3})+|\d+)['’]([dt][ae]n?|y?[ae])(?![\p{L}])/gu)) {
+        const t = m[1].match(/^(\d{1,2})[:.](\d{2})$/), w = spoken(t ? +t[2] || +t[1] : +m[1].replace(/\./g, '')), want = ending(w, m[2]);
         if (m[2] !== want) endings.push(`${m[0]} → ${m[1]}'${want}`);
       }
+      // Money, units and dates are read out: ₺48.600'ya (lira), 45 cm'ye (santimetre), 15 Ocak'ta. No apostrophe after a raised figure: 120 m²den.
+      const read = { '₺': 'lira', TL: 'tele', cm: 'santimetre', mm: 'milimetre', km: 'kilometre', 'm²': 'metrekare', 'm³': 'metreküp', kg: 'kilogram', dk: 'dakika', kW: 'kilovat', '°C': 'derece' };
+      for (const m of written.matchAll(/(₺\s?[\d.,]*\d|(?<![\p{L}\d.,])[\d.,]*\d\s?(TL|₺|cm|mm|km|m²|m³|kg|dk|kW|°C|Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık))(['’]?)([dt][ae]n?|y?[ae])(?![\p{L}])/gu)) {
+        const raised = /[²³]$/.test(m[1]); if (!m[3] && !raised) continue;
+        const unit = m[2] ?? '₺', want = ending(read[unit] ?? unit.toLocaleLowerCase('tr'), m[4]), right = `${m[1]}${raised ? '' : "'"}${want}`; if (m[4] !== want || (raised && m[3])) endings.push(`${m[0]} → ${right}`);
+      }
+      for (const m of written.matchAll(/(\p{Lu}\p{L}+ (?:Caddesi|Sokağı|Bulvarı|Mahallesi|Meydanı|Çarşısı))['’](?:([dt])([ae]n?)|y([ae]))(?![\p{L}])/gu)) endings.push(`${m[0]} → ${m[1]}'n${m[2] ? 'd' + m[3] : m[4]}`);
     }
     add('turkishEndings', endings.length ? 'warn' : 'pass', uniq(endings), 'the ending after a number follows how it is read (copy.md §7 has a function for computed numbers)');
 

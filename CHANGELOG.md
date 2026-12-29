@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Denetim para, ölçü, tarih ve sokak eklerini de okur.** "₺48.600'e", "120 m²'den",
+  "15 Ocak'da" uyarılır; doğru olan "₺48.600'ya" artık yanlış sayılmıyor.
 - **Ek yardımcısı daha çok şey çeker (`copy.md` §7).** Para, ölçü, gün, ay, sokak ve
   semt: "₺48.600'ya", "45 cm'ye", "15 Ocak'a", "Çınar Caddesi'nde".
 - **Yeni tarif: bekleme listesi (`recipes.md`).** Dolu ders ya da masa için sıra: önce
