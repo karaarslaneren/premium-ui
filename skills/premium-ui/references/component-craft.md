@@ -242,9 +242,11 @@ nothing is chosen yet:
 <label class="date">Teslim günü<br><input type="date" name="teslim"></label>
 ```
 ```css
-.date { position: relative; display: block; } .date[data-empty]:not(:focus-within) input::-webkit-datetime-edit { opacity: 0; }
-.date[data-empty]:not(:focus-within)::after { content: "Gün seçin"; position: absolute; left: 15px; bottom: 11px; color: var(--muted); pointer-events: none; }
-@-moz-document url-prefix() { .date::after { display: none; } }  /* Firefox shows gg.aa.yyyy, which can't be hidden */
+.date { position: relative; display: block; }
+@supports selector(::-webkit-datetime-edit) {  /* Chrome, Safari. Firefox keeps its own gg.aa.yyyy, which can't be hidden */
+  .date[data-empty]:not(:focus-within) input::-webkit-datetime-edit { opacity: 0; }
+  .date[data-empty]:not(:focus-within)::after { content: "Gün seçin"; position: absolute; left: 15px; bottom: 11px; color: var(--muted); pointer-events: none; }
+}
 ```
 ```js
 document.querySelectorAll('.date').forEach((label) => {
