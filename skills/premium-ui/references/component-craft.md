@@ -391,3 +391,23 @@ come from light instead:
 Build the page from several near-black steps (page < section < card <
 control: the dark ladder in `craft-baseline.md` §1), not one black and one
 grey. Check muted text on every step (`verify.js`).
+
+## Redrawing a list without losing the place
+
+A list written anew with `innerHTML` after every "+" throws the focus back to the top of the page: with a mouse nobody
+notices, by keyboard or screen reader every press starts over. The audit walks with Tab and doesn't press, so it can't see this.
+
+```js
+function redraw(box, html) { // give what can be focused an id or a data-key that stays the same between two drawings
+  const el = document.activeElement, key = box.contains(el) && (el.id ? `#${CSS.escape(el.id)}` : el.dataset.key ? `[data-key="${CSS.escape(el.dataset.key)}"]` : ''), from = key && el.selectionStart, to = key && el.selectionEnd;
+  const scrolled = box.scrollTop; box.innerHTML = html; box.scrollTop = scrolled;
+  let now = key && box.querySelector(key); if (!now) return;
+  if (now.disabled) now = [...now.parentElement.querySelectorAll('button, input, select, a[href]')].find((x) => !x.disabled) ?? now; // "−" at zero: on to its "+"
+  now.focus({ preventScroll: true }); if (typeof from === 'number') now.setSelectionRange(from, to);
+}
+```
+
+- Better still, change only what changed (the number, the total) and leave the buttons alone. React, Vue and Livewire do it when every
+  row has its key (`key`, `wire:key`); an index as key gives the focus to the neighbour after a deletion.
+- The row that was removed held the focus: send it to the next row, or to the list's heading (`tabindex="-1"`) when none is left.
+- Check: Tab to a "+", press Space three times. Three more, and still on it.
