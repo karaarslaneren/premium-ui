@@ -44,10 +44,12 @@ export const browser = async (width, height) => {
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0; const pending = new Map();
-  const open = new Map(); // requests still running → start time (streams never finish, so they don't count)
+  const errors = [], open = new Map(); // requests still running → start time (streams never finish, so they don't count)
   ws.onmessage = (m) => { const d = JSON.parse(m.data);
     if (d.method === 'Network.requestWillBeSent' && !/EventSource|WebSocket|Ping|Media/.test(d.params.type || '')) open.set(d.params.requestId, Date.now());
-    else if (d.method === 'Network.loadingFinished' || d.method === 'Network.loadingFailed') open.delete(d.params.requestId);
+    if (d.method === 'Runtime.exceptionThrown') { const x = d.params.exceptionDetails; errors.push(`${(x.exception?.description || x.text || '').split('\n')[0].slice(0, 160)}${x.url ? ` (${x.url.split('/').pop()}:${x.lineNumber + 1})` : ''}`); }
+    else if (d.method === 'Network.responseReceived' && d.params.response.status >= 400 && !/favicon/.test(d.params.response.url)) errors.push(`${d.params.response.status} ${d.params.response.url.slice(-90)}`);
+    if (d.method === 'Network.loadingFinished' || d.method === 'Network.loadingFailed') open.delete(d.params.requestId);
     if (d.id && pending.has(d.id)) { pending.get(d.id).ok(d.result); pending.delete(d.id); } };
   const drop = (why) => { for (const p of pending.values()) p.no(new Error(why)); pending.clear(); };
   ws.onclose = () => drop('Chrome closed the connection');
@@ -60,7 +62,7 @@ export const browser = async (width, height) => {
   const run = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
   await send('Page.enable');
-  await send('Network.enable');
+  await send('Network.enable'); await send('Runtime.enable'); // the page's own script errors
   await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // :focus styles paint as in a front window
   // Wait until the page has really arrived: no request running and the same content for ~1 s.
   // A request over 10 s old is a long poll. Returns false when `max` ms pass first.
@@ -76,7 +78,7 @@ export const browser = async (width, height) => {
     return false;
   };
   return {
-    send, run, settle,
+    send, run, settle, errors,
     go: async (url, wait) => { await send('Page.navigate', { url }); await sleep(wait); },
     shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.

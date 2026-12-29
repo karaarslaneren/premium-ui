@@ -29,6 +29,7 @@ is a report: fold it into another one or cut it. Then pick the overview's shape:
 | How far along is each? | **Pipeline**: stages with counts and age in stage | no fixed stages |
 | Are we on track? | **One hero metric**: figure, target, its drivers | nobody can move the number |
 | Is each new price right? | **Rule + preview** (§8d) | one price changes |
+| Who has it, since when? | **Chain** (§8g) | one person decides |
 | Does the shelf match the record? | **Count** (§8e) | nothing is stored |
 | What do I set up first? | **Setup path**: steps ticked from real state | setup is done; it then disappears |
 
@@ -386,6 +387,26 @@ function groupPins(pts, w = 44, h = 32) { // the widest pin's size + a gap
   a map, one finger must scroll the page: `cooperativeGestures: true` (MapLibre), `gestureHandling: 'cooperative'` (Google).
 - Check: pins plus "dışında" equals the list's count at every zoom.
 
+## 8g. Approvals: who has it, since when
+
+Not a table with a status pill. **Group the list by the person who has it**, the reader's own first,
+oldest on top: "Sizde 5 talep", "Haluk Tan 2 talep". Code, tested: `assets/approval.js`.
+
+- **Draw the chain as the paper form's signature boxes:** signed (name, time), waiting (name, age), not needed
+  ("50.000 TL üstünde imzalar"). Small in each row, live in the request form.
+- **The log is the record;** holder and age are computed from it. Undo adds a line and gives the
+  old age back; it ends when the next person acts.
+- **Sending back needs one sentence** on what to do. Same items: returns to whoever sent it back. Items or
+  amount changed: all signatures fall.
+- **Away:** a stand-in until a date, logged "Okan, Selin yerine". Nobody signs their own request, or
+  twice; then it goes one up. The top one's own request is marked as such. The stand-in's screen must show those requests.
+- **Limits invite splitting:** warn when one branch's open requests to one firm pass the limit together.
+  Say if VAT counts, and who gets exactly 50.000.
+- **Several at once** only below the limit and without a warning (price up 10 %, split). The button
+  carries count and sum; undo covers all, and names those it couldn't.
+- **Approve what was seen:** send the version; if it changed, show it again. The button says the amount.
+- **Phone:** both buttons in the bottom bar. "Hatırlat" may open WhatsApp with the request's link.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back
@@ -458,7 +479,7 @@ function groupPins(pts, w = 44, h = 32) { // the widest pin's size + a gap
 - **Undo one action, not the state.** Putting back a copy of everything also erases what was done
   since. Keep the touched records before and after; undo only if they still look like "after" ("Bu
   kayıt sonradan değişti.") and the old place is free ("Geri alınamadı: 12:10 artık dolu (Gece).").
-  Code: `assets/undo-log.js`.
+  Code: `assets/undo-log.js`; keep the history outside the record it puts back.
 - **Money is never un-written.** Undoing a payment adds a cancellation: the line stays, struck
   through, with its time ("11:20 iptal"), and the debt opens again. The card terminal's refund is a
   separate job; say so.

@@ -43,7 +43,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     try {
       await b.go(url, 500); await b.settle(); const r = await b.run(`eval(${JSON.stringify(verify)})`), pick = (s) => Object.fromEntries(Object.entries(r?.checks || {}).filter(([, c]) => c.status === s).map(([k, c]) => [k, c.items]));
       const lost = await b.run("[...document.fonts].filter((f) => f.status === 'error').map((f) => `${f.family} ${f.weight}`)");
-      report[w] = r?.checks ? { fail: pick('fail'), warn: Object.keys(pick('warn')), ...(lost?.length && { 'fonts that did not load': lost }) } : { error: r?.error || 'the page could not be read' };
+      report[w] = r?.checks ? { fail: pick('fail'), warn: Object.keys(pick('warn')), ...(pick('warn').smallTargets && { smallTargets: pick('warn').smallTargets }), // controls Safari draws smaller than Chrome
+        ...(lost?.length && { 'fonts that did not load': lost }) } : { error: r?.error || 'the page could not be read' };
       writeFileSync(join(out, `${w}.png`), await b.shot());
     } catch (e) { report[w] = { error: e.message }; } finally { b.close(); }
   }

@@ -35,6 +35,11 @@
 
 ### Ayrıntılar
 
+- **Yeni panel kalıbı: onay zinciri (`panel-patterns.md` §8g, `approval.js`).** Talep
+  kimde, ne zamandır; izindekinin vekili, geri gönderme, limit bölme uyarısı, toplu
+  onay. Kimse kendi talebini onaylayamaz; en üsttekininki işaretlenir.
+- **Panelin başlangıç okuması sınandı ve düzeltildi (`guide.py panel`).** `probe.mjs`
+  sayfanın kendi betik hatalarını ve açılmayan dosyaları da söylüyor.
 - **Yeni panel kalıbı: harita ve liste (`panel-patterns.md` §8f).** İğneler birbirini
   örtmez, birleşen iğne içindeki en acil işi gösterir, seçim "geç" rengini silmez,
   harita dışında kalan iş sayıyla yazılır. 24 işlik kurgusal bir panelde denendi;

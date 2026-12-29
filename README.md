@@ -249,7 +249,7 @@ ulaşabilir:
 | [`scripts/neighbours.mjs`](skills/premium-ui/scripts/neighbours.mjs) | Rakiplerin ilk ekranlarını tek sayfada toplar, neyi gösterip neyi hiç söylemediklerini sayar |
 | [`scripts/story.mjs`](skills/premium-ui/scripts/story.mjs) | Yeniden tasarımın önce → sonra videosu (10 sn): eski ekrandaki sorunları verify.js'ten alıp kırmızı çerçeveyle işaretler, perde açılır gibi yeni ekrana geçer, görünür sorun sayısı düşer. mp4 için ffmpeg gerekir; `story.html` onsuz da oynar (Node 22+) |
 | [`scripts/cdp.mjs`](skills/premium-ui/scripts/cdp.mjs) | scenes.mjs, story.mjs ve probe.mjs'in ortak kodu: headless Chrome bağlantısı, PNG çözücü, piksel kontrast ölçümü |
-| [`scripts/guide.py`](skills/premium-ui/scripts/guide.py) | İşe gereken rehber bölümlerini tek komutla basar; 350 KB yerine 10-31 KB okunur |
+| [`scripts/guide.py`](skills/premium-ui/scripts/guide.py) | İşe gereken rehber bölümlerini tek komutla basar; 350 KB yerine 10-34 KB okunur |
 | [`scripts/webkit.mjs`](skills/premium-ui/scripts/webkit.mjs) | Mac'te sayfayı Safari'nin motorunda açar: iki boyda görüntü ve denetim. Bir şey kurmaz |
 | [`scripts/inventory.mjs`](skills/premium-ui/scripts/inventory.mjs) | Aynı denetim birçok sayfada tek komutla: eski siteyi kaydeder, yenisiyle karşılaştırır, eski adreslerin açıldığına bakar |
 | [`scripts/inventory.js`](skills/premium-ui/scripts/inventory.js) | Yeniden tasarımda korunanlar: önce sayfanın linklerini, formlarını, alanlarını, bağlamalarını, handler'larını ve test id'lerini kaydeder, sonra yeni sayfada neyin kaybolduğunu listeler |
@@ -276,6 +276,7 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 | [`palette.js`](skills/premium-ui/assets/palette.js) | Panelde Ctrl K ile hızlı geçiş: sayfa, kayıt ve işlem arama |
 | [`price-change.js`](skills/premium-ui/assets/price-change.js) | Toplu fiyat değişikliğinin hesabı: yuvarlama, uyarılar, geri alma |
 | [`count.js`](skills/premium-ui/assets/count.js) | Telefonda stok sayımının hesabı: dükkân açıkken de doğru |
+| [`approval.js`](skills/premium-ui/assets/approval.js) | Onay zinciri: talep kimde, ne zamandır; izin, geri gönderme, geri alma |
 | [`undo-log.js`](skills/premium-ui/assets/undo-log.js) | Tek bir işlemi geri alma; sonradan yapılanlar silinmez |
 | [`stills.js`](skills/premium-ui/assets/stills.js) | 3B sahnenin yerine önceden çekilmiş resimlerle çalışan kaydırıcı |
 | [`reorder.js`](skills/premium-ui/assets/reorder.js) | Sürükleyerek, ok tuşuyla ya da numara seçerek sıralama |

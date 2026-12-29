@@ -365,7 +365,8 @@ function day(s) { // '3.1.2026', '3.1.2026 14:30', '2026-01-03' → '2026-01-03'
 ## Toast with undo
 
 `toast('Sipariş #4821 arşivlendi', { action: 'Geri al', onAction: restore })`.
-It never takes focus. When to use one: `craft-baseline.md` §5.
+It never takes focus. When to use one: `craft-baseline.md` §5. Opening a form clears old toasts: on a
+phone they lie on its send button.
 
 ```html
 <div id="toasts" role="status" popover="manual"></div>
