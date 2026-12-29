@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni panel kalıbı: ilk gün (`panel-patterns.md` §15a).** On ekran sıfır ya da
+  tanıtım balonu yerine ilk gerçek işe giden kısa yol; adımlar veriden işaretlenir.
 - **Panelde kaydın kendi sayfası (`panel-patterns.md` §10).** Durum, kimin sırası ve sıradaki iş
   başlığın altında durur, kaydırınca da görünür; boş alanlar satır kaplamaz, tek satırda sayılır;
   geçmişte yazılan söz ile değişen alan ayrı görünür. Üç gerçek kayıt sayfası ölçüldü, kurgusal

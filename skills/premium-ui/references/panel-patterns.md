@@ -634,13 +634,41 @@ Don't invert the light theme. Build steps from `direction-finding.md` §2b: page
 
 Basics are in `craft-baseline.md` §5. At panel level:
 
-- **Empty has four texts:** never had data (what will appear + one action),
+- **Empty has four texts:** never had data (what will appear + one action; the whole panel new: §15a),
   filter found nothing ("Temizle"), queue finished ("Bugünlük tamam"), no
   permission.
 - **First load:** skeleton after ~200ms. **Refetch:** keep the old rows, dimmed.
 - **Partial failure:** each region fails and retries alone; totals say what is
   missing ("Trendyol hariç").
 - Design with 0, 1, 7 and 10.000 rows, a 60-character name, a nine-digit amount.
+
+## 15a. The first day
+
+A new customer opens the panel and meets ten screens of zeros, or a tour with eleven bubbles. Both answer
+nothing. The first screen leads to the first real piece of work, and is gone once that exists.
+
+```js
+// steps: [{ id, name, minutes, done: (shop) => boolean, needs?: [ids], later?: 'what works without it' }]: done is read from the data, never ticked by hand
+function setup(steps, shop) {
+  const ok = new Set(steps.filter((s) => s.done(shop)).map((s) => s.id)), must = steps.filter((s) => !s.later), open = must.filter((s) => !ok.has(s.id));
+  const next = open.find((s) => (s.needs ?? []).every((n) => ok.has(n))) ?? null;
+  return { next, ready: !open.length, left: open.length, minutes: open.reduce((t, s) => t + s.minutes, 0),
+    list: steps.map((s) => ({ id: s.id, name: s.name, state: ok.has(s.id) ? 'done' : s === next ? 'next' : s.later ? 'later' : (s.needs ?? []).some((n) => !ok.has(n)) ? 'waits' : 'open' })) };
+}
+```
+
+- **The title is the goal and the time:** "İlk iş emrine 8 dakika". Not "Hoş geldiniz", no percentage ring. Time it
+  once with somebody new; until then leave the minutes out.
+- **Shorten the way before drawing it.** Is a list of customers really needed first, or can the first job's form take a new
+  customer's name? A step that can happen inside the next one is no step.
+- One step open with its own button, the others as a short list. What can wait says what works without it
+  ("e-Fatura: sonra da olur, fişi elle kesersiniz").
+- A step is done because the data is there, also when it was done elsewhere or by a colleague. Nobody ticks it.
+- **One example record,** marked as one, not counted in any total, gone with the first real one. It shows what the screen
+  will look like better than a drawing of an empty box.
+- The menu stays whole and open: some people start by looking round. No overlay, no forced order.
+- Stuck for a day on one step: somebody on your side sees where, and calls. That is worth more than a reminder mail.
+- After that "Bugün" is an ordinary screen; what is left moves to one quiet line, and to settings.
 
 ## 15b. Print
 
