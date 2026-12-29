@@ -25,6 +25,40 @@ Get the scene from a truth about the product:
 Check: change one data value; shape and text must both change. Cover the logo: can the trade
 still be named?
 
+## 1b. Which question does it answer, and does it ship live?
+
+**Three.js can be the camera, not the cargo.** Count the answers the control has. Up to about six
+(sizes, thicknesses, finishes): shoot one still per answer with `api.snapshot()` and ship only the
+pictures, with `assets/stills.js` (measured: four stills 33-133 KB, three.js alone 159 KB). Go live
+only when the answer lies between the stops.
+
+| Visitor asks | Scene | Ship |
+| --- | --- | --- |
+| What is inside, why does it cost more? | cutaway; the slider changes the layer that matters | stills |
+| How big is it? | the product beside a thing everyone has held, which never changes | stills |
+| Matt or gloss? | same colour, same light, only the finish differs; the light moves | live |
+| How does it go together? (not built yet) | parts in the real order, along the real axis | stills per step |
+
+Not 3D: what a photo answers, food, people, existing places, a service, or when nobody can supply the
+real dimensions. Spectacle: a product turning by itself, parts flying apart, camera flights.
+**Reduced motion removes the movement, not the answer:** the control still works, on the stills.
+
+- Cutaway: cut faces get one flat, saturated colour; coils and rods stay whole; every pipe ends
+  somewhere. Sizes: `box` is the *largest* variant, so changing size never zooms.
+- Finish: `softboxes()` blurs too much for window bars, use `fromScene(scene, 0)`; match real samples.
+
+A cutaway for anything turned, no clipping planes; `outline` is the closed wall as [radius, height]:
+
+```js
+export function sliced(THREE, outline, skin, cut, open, seg = 96) {   // open = the slice left out, in radians; materials side: 2
+  const g = new THREE.Group(), pts = outline.map(([x, y]) => new THREE.Vector2(x, y)), a = open / 2, len = Math.PI * 2 - open;
+  g.add(new THREE.Mesh(new THREE.LatheGeometry([...pts, pts[0]], seg, a, len), skin));
+  const face = new THREE.ShapeGeometry(new THREE.Shape(pts));         // the cut face is the wall's own outline
+  for (const phi of [a, a + len]) { const m = new THREE.Mesh(face, cut); m.rotation.y = phi - Math.PI / 2; g.add(m); }
+  g.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; }); return g;
+}
+```
+
 ## 2. Art direction: a photograph, not a demo
 
 - **One lamp, one sky.** Hard single shadows and a glossy default material are the demo look.
@@ -101,8 +135,9 @@ AgX suits a sunlit room.
 - **three.js `WebGLRenderer`** for one signature scene (~200 KB gzip bundled; tree-shaking saves
   little). `WebGPURenderer` + TSL only when you need compute: still called experimental (r188),
   no `ShaderMaterial`, `onBeforeCompile` or `EffectComposer`. React: React Three Fiber.
-- Bundle it. r188 ships no `.min.js`, and a CDN's auto-minified module pulls the core
-  unminified. Models: glTF, Meshopt or Draco, KTX2 textures; whole payload under ~2 MB.
+- Bundle it. Without a bundler, a CDN's minified module still pulls the core unminified; the import map
+  can redirect both (159 KB; for a client, copy the two files to its own server):
+  `"three": "…/three.module.min.js", "…/three.core.js": "…/three.core.min.js"`. Models: glTF, Meshopt or Draco, KTX2 textures; whole payload under ~2 MB.
 - three.js loads after first paint, near the viewport. Don't wait for `load`: one slow font holds
   it back. The LCP element is the still.
 - **Measure, don't guess the device:** over 24 ms a frame while moving, drop samples 4 → 1, then
@@ -110,7 +145,7 @@ AgX suits a sunlit room.
   real mid-range phone.
 - Check: frames drawn in the second after settling = 0, and off screen = 0 (`api.stats.frames`).
 - No WebGL2, reduced motion, `saveData`: the still, and three.js is never requested. Software drawing
-  (over 30 ms a sample) and a lost context: back to the still.
+  (over 60 ms a sample at best) and a lost context: back to the still.
 
 | Symptom | Cause |
 | --- | --- |

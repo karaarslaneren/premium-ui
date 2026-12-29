@@ -25,6 +25,11 @@
 
 ### Ayrıntılar
 
+- **Kaydırma (`depth.md` §6, §7):** süreyi ya da derinliği sayfa boyuyla gösteren
+  cetvel ve her adımda şeklin kendi parçasını oynatan anlatım, ikisi de betiksiz.
+- **3B (`webgl.md` §1b):** three.js çoğu zaman fotoğraf makinesi olarak yeter;
+  sahneden çekilen resimler `stills.js` ile canlı 3B'den hafif. Kesit alma kodu da var.
+- **Panel:** kısa randevularda zaman ekseni, tek işlemi geri alma (`undo-log.js`).
 - **Yapay zekâ görünümü denetimi güçlendi (`aiWhole`).** 42 üretilmiş ve 18
   gerçek sayfada sayılan üç yeni işaret: yalnızca yazıdan oluşan kart sırası,
   ilk ekranda dolu + çerçeveli düğme çifti, resim yerine renk geçişli kutu.

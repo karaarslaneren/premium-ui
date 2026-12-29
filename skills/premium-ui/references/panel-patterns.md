@@ -269,6 +269,15 @@ opened one by one: two-line rows. Never a label–value card per row.
 - Position and width come from one time → % function, blocks and lines alike.
   Name first, detail second; a block too narrow for its name shows it on
   hover *and* focus. Free lanes stay visibly empty.
+- **Which way does time run?** The shortest usual job × px per minute must hold its name. Under
+  ~110 px (20-minute appointments), turn the axis: time down, people as columns (up to ~5), 72 px an
+  hour or more.
+- **Next step on the block,** one button by state (Geldi → İçeri al → Bitti → Öde), shown only when it
+  can be done.
+- **Moving:** while held, the block itself says the result ("13:40, Gece ile çakışıyor"); a refused
+  drop goes back and says why. The same move exists as a form, for keyboard, touch and other days.
+- **Booking opens a side sheet, not a centred dialog:** the lanes stay visible, the chosen time is
+  outlined in them.
 - State the conflict in words above the chart ("1 yük 16:00 seferine
   yetişmiyor").
 - Phone: not the chart shrunk, but one row per lane: what it does now or next,
@@ -392,6 +401,13 @@ The arithmetic: `assets/count.js`.
 - **Undo beats a confirm** when reversible. Panel toasts stay ≥ 10s, pause on
   hover and focus, and cover the whole bulk action; keep a second way back
   (Arşiv).
+- **Undo one action, not the state.** Putting back a copy of everything also erases what was done
+  since. Keep the touched records before and after; undo only if they still look like "after" ("Bu
+  kayıt sonradan değişti.") and the old place is free ("Geri alınamadı: 12:10 artık dolu (Gece).").
+  Code: `assets/undo-log.js`.
+- **Money is never un-written.** Undoing a payment adds a cancellation: the line stays, struck
+  through, with its time ("11:20 iptal"), and the debt opens again. The card terminal's refund is a
+  separate job; say so.
 - On an edit conflict show both values and who saved; never let the last save
   win silently.
 - Work over ~10s runs in the background with real progress.

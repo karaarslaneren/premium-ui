@@ -273,6 +273,8 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 | [`palette.js`](skills/premium-ui/assets/palette.js) | Panelde Ctrl K ile hızlı geçiş: sayfa, kayıt ve işlem arama |
 | [`price-change.js`](skills/premium-ui/assets/price-change.js) | Toplu fiyat değişikliğinin hesabı: yuvarlama, uyarılar, geri alma |
 | [`count.js`](skills/premium-ui/assets/count.js) | Telefonda stok sayımının hesabı: dükkân açıkken de doğru |
+| [`undo-log.js`](skills/premium-ui/assets/undo-log.js) | Tek bir işlemi geri alma; sonradan yapılanlar silinmez |
+| [`stills.js`](skills/premium-ui/assets/stills.js) | 3B sahnenin yerine önceden çekilmiş resimlerle çalışan kaydırıcı |
 | [`reorder.js`](skills/premium-ui/assets/reorder.js) | Sürükleyerek, ok tuşuyla ya da numara seçerek sıralama |
 | [`chart.js`](skills/premium-ui/assets/chart.js) | Çizgi ve çubuk grafik: eksik gün boşluk, bitmeyen gün ayrı |
 | [`section-nav.js`](skills/premium-ui/assets/section-nav.js) | Üstte duran bölüm şeridi: sayfa kaydıkça bulunulan bölümü işaretler |

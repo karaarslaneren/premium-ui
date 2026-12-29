@@ -11,6 +11,8 @@ differently from B". No ending, no parallax: use a still picture.
 | part and whole (weave, chip, brick → wall → building) | §3 zoom | yes |
 | what lies on what (roof, road, skin care, insulation) | §4 stack | no |
 | something truly long (train, bridge, production line, street) | §5 passage | yes |
+| how long it takes, how deep it goes | §6 ruler | no |
+| which step does what (route, process) | §7 steps | figure only |
 
 - **Budget pins, not motion.** One pinned scene per page, two at most; the others
   use §2 or §4. Only pinned scenes look dead when the visitor stops: give them
@@ -95,4 +97,64 @@ and no-JS keep it. The pinned version sits behind a `.js` class because Tab need
 track.addEventListener('focusin', (e) => { if (!track.getAnimations().length) return;
   const x = e.target.getBoundingClientRect().left - track.getBoundingClientRect().left - innerWidth * .35;
   scrollTo({ top: long.getBoundingClientRect().top + scrollY + Math.max(0, Math.min(x, track.offsetWidth - innerWidth)), behavior: 'instant' }); });
+```
+
+## 6. The page is the ruler
+
+Time passing (a night of baking) or true scale (an 84 m well), without a pin: row height = minutes or
+metres, so a long wait takes long to scroll. The label sticks inside its row; a readout at the
+reading line counts along. The shortest row must still hold its text: that sets the scale. Over
+~4 screens in total, use a plain list. At least
+`var(--line)` of page must come before it and `100svh - var(--line)` after, or the readout is wrong at the ends.
+
+```html
+<div class="day"><div class="now" aria-hidden="true"></div><ol>
+  <li id="bekleme" style="--min:360"><div><h3><time>22:30</time> Bekleme</h3><p>Dolapta altı saat. Kimse dokunmaz.</p></div></li></ol></div>
+```
+```css
+@property --t { syntax: '<number>'; inherits: true; initial-value: 0; }
+.day { --m: .1375rem; --line: 40svh; --from: 1320; --to: 1905; position: relative; } /* minutes: 22:00 → 07:45 */
+.day li { scroll-margin-top: calc(var(--line) - 1px); }  /* without -1px a jump reads 04:29 */
+.day li > div { position: sticky; top: var(--line); padding-block: .3rem; line-height: 1.3; }
+.now { display: none; }
+@media (min-width: 22em) { .day li { height: calc(var(--min) * var(--m)); padding-left: 7rem; } }
+@supports (animation-timeline: view()) { @media screen and (prefers-reduced-motion: no-preference) and (min-width: 22em) {
+  .day { view-timeline: --day block; }
+  .now { display: block; position: sticky; top: var(--line); height: 0; z-index: 1;
+    --t: var(--to); animation: tick linear both; animation-timeline: --day;
+    animation-range: cover calc(100svh - var(--line)) cover calc(100% - var(--line)); } /* value AT the reading line */
+  .now::before { counter-reset: h calc(mod(round(down, var(--t) / 60, 1), 24)) m calc(mod(round(down, var(--t), 1), 60));
+    content: counter(h, decimal-leading-zero) ':' counter(m, decimal-leading-zero); font-variant-numeric: tabular-nums; display: inline-block; padding: .3rem 0; line-height: 1.3; }
+} }
+@keyframes tick { from { --t: var(--from); } }
+```
+
+## 7. Each step moves its own part of the figure
+
+A marker walks a route, or each step of a process takes its share of 100 squares. No script. One
+timeline per step, so texts of different length cause no drift. Name every stop in the figure:
+without the feature it shows the final state beside every step.
+
+```css
+@supports ((animation-timeline: view()) and (timeline-scope: --a)) { @media screen and (prefers-reduced-motion: no-preference) {
+  .tour { timeline-scope: --s2, --s3, --s4; }            /* common parent of figure and steps */
+  .tour li { view-timeline: var(--name) block; }         /* style="--name:--s2" */
+  .me { animation: linear both; animation-name: me2, me3, me4; animation-timeline: --s2, --s3, --s4;
+    animation-composition: add; animation-range: cover 15svh cover 50svh; }
+} }
+.me { offset-path: path('M40 360 C40 260 160 300 160 220 S300 200 280 120 S120 100 140 40'); offset-distance: 100%; offset-rotate: 0deg; } /* rest = arrived */
+@keyframes me2 { from { offset-distance: -35%; } } @keyframes me3 { from { offset-distance: -30%; } } @keyframes me4 { from { offset-distance: -35%; } }
+.fig { position: sticky; top: 10svh; height: 80svh; }
+.tour li { min-height: 60svh; scroll-margin-top: 30svh; }
+@media (max-width: 760px) { .fig { top: 0; height: 42svh; background: var(--bg); z-index: 1; } .tour li { scroll-margin-top: 46svh; } }
+```
+
+`cover 15svh cover 50svh` counts from the step's top edge. A link to a step must land past the end of
+its range, and the next step below its start.
+
+**Links into a pinned scene** land on its empty first frame. Put the id on a mark at the conclusion:
+
+```css
+.scene { position: relative; }
+@supports (animation-timeline: view()) { @media screen and (prefers-reduced-motion: no-preference) { .mark { position: absolute; top: calc((100% - 100svh) * .95); } } }
 ```

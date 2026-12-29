@@ -73,6 +73,7 @@ addEventListener('pagereveal', (e) => { const u = globalThis.navigation?.activat
 
   The detail's own title has `view-transition-name: record`. Its "listeye dön" calls
   `history.back()` when the visitor came from the list, so scroll and filters survive.
+  `html { scroll-behavior: smooth }` spoils a transition to `page#step`: it starts at the top.
   Support: cross-page Chrome 126, Safari 18.2, Firefox 162; the row on return needs
   `navigation.activation` (Chrome 123, Safari 26.2, Firefox 147). Others just navigate.
 

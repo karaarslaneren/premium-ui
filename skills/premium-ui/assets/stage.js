@@ -125,10 +125,11 @@ export async function stage(host, build, { samples = 64, perFrame = 4, maxRatio 
 
   host.append(canvas);
   await r.compileAsync(scene, camera);
-  // failIfMajorPerformanceCaveat lets some software renderers through: time two samples before the still is replaced.
+  // failIfMajorPerformanceCaveat lets some software renderers through (~340 ms a sample): time a few before the still is replaced.
+  // The best of up to six counts, not the average: a computer busy for a moment is not a slow one.
   layout(); const gl = r.getContext(), done = () => { present(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
-  sample(); done(); const t0 = performance.now(); sample(); sample(); done(); const ms = (performance.now() - t0) / 2; n = 0;
-  if (ms > 30) { canvas.remove(); r.dispose(); r.forceContextLoss(); throw new Error(`${Math.round(ms)} ms per sample`); }
+  sample(); done(); let ms = Infinity; for (let k = 0; k < 6 && ms > 30; k++) { const t0 = performance.now(); sample(); done(); ms = Math.min(ms, performance.now() - t0); } n = 0;
+  if (ms > 60) { canvas.remove(); r.dispose(); r.forceContextLoss(); throw new Error(`${Math.round(ms)} ms per sample`); }
   new ResizeObserver(() => layout()).observe(host);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? wake(n === 0) : sleep(); }, { rootMargin: '10% 0px' }).observe(host);
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake(false)));

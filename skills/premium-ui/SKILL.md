@@ -64,12 +64,12 @@ Ready-made pieces, tested in a browser; the header of each file says how to use 
 `assets/pieces.css` holds their starting styles in the project's tokens (dark and contrast themes included):
 
 - `assets/proposal-board.html`, `assets/component-board.html` — board templates (step 0; component scope).
-- `assets/combobox.js` (type-to-find on a `<select>`), `assets/tr-fields.js` (phone, IBAN, T.C. kimlik, vergi no, date, money),
-  `assets/date-range.js` (nights, rental days), `assets/upload.js`, `assets/filter.js`, `assets/table.js` (sorting, bulk selection), `assets/palette.js` (Ctrl K), `assets/reorder.js`, `assets/price-change.js`, `assets/count.js` (stock count), `assets/chart.js` (line, bar),
+- one `<script type="module">` per file, or their names clash: `assets/combobox.js` (type-to-find on a `<select>`), `assets/tr-fields.js` (phone, IBAN, T.C. kimlik, vergi no, date, money),
+  `assets/date-range.js` (nights, rental days), `assets/upload.js`, `assets/filter.js`, `assets/table.js` (sorting, bulk selection), `assets/palette.js` (Ctrl K), `assets/reorder.js`, `assets/price-change.js`, `assets/count.js` (stock count), `assets/undo-log.js`, `assets/chart.js` (line, bar),
   `assets/save-bar.js` (unsaved changes in settings),
   `assets/section-nav.js` (where am I in a long page), `assets/back-closes.js` (the phone's Back closes a menu or sheet first).
 - `assets/before-after.html`, `assets/email.html`, `assets/ink.mjs` (engraving, halftone, woven grids, technical drawing).
-- `assets/stage.js`, `assets/stage-boot.js` — three.js harness for one still-life scene (`webgl.md` §2).
+- `assets/stage.js`, `assets/stage-boot.js` — three.js harness for one still-life scene (`webgl.md` §2); `assets/stills.js` — the same control on pictures shot from it.
 
 Scripts (Node 22+ and Chrome for the `.mjs` ones):
 
@@ -255,7 +255,7 @@ After each section: load it in the browser at desktop (1440×900) and mobile
 (1–3 minutes: in the background, output to a file; progress goes to stderr; several
 URLs in one call, one per screen or state; `--panel` for app screens):
 it covers the first bullet in every condition, the Tab walk and the no-JS
-check. It judges nothing visual; a chart with missing bars passes it, so look
+check. It sees only what is open on load: photograph every dialog and sheet on a phone yourself. It judges nothing visual; a chart with missing bars passes it, so look
 at the screenshots too. Check:
 
 - After each section: `node scripts/probe.mjs <url> --quick` (under 15 s) runs
