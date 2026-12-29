@@ -43,11 +43,13 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
     run: async ({ b, is }) => {
       is('rounding', await b.run("[newPrice(125, 12, '0,50'), newPrice(100, 1, '1,00'), newPrice(124990, 12, ',90'), newPrice(125, -5, '0,50'), newPrice(10, -90, '1,00')].join(' ')"), '150 100 139990 100 10');
       is('reasons', await b.run("plan([{ id: 1, price: 125, cost: 70 }, { id: 2, price: 6400, cost: 7320 }, { id: 3, price: 100, cost: 50, campaign: true }, { id: 4, price: 10000, cost: 5000 }], 12, '0,50', { 4: 10500 }).map((r) => [r.to, r.why.join()].join(':')).join(' | ')"), '150:Yuvarlama oranı bozdu | 7150:Alışın altında | 100:Kampanyada, dokunulmadı | 10500:');
+      is('a cut, a free item, no rule, a bad entry', await b.run("[plan([{ id: 1, price: 100 }], -5, '0,50'), plan([{ id: 1, price: 0 }], 12, '0,50'), plan([{ id: 1, price: 1015 }], 0, '0,50'), plan([{ id: 1, price: 1000 }], 12, '0,50', { 1: NaN })].map(([r]) => [r.to, r.real, r.changes, r.why.join()].join(':')).join(' | ')"), '100:0:false:Yuvarlayınca değişmedi | 0:0:false: | 1015:0:false: | 1000:0:false:Yazılan fiyat okunamadı');
       is('undo leaves later edits', await b.run("(() => { const c = { a: 150, b: 999 }, r = undo(c, [{ id: 'a', from: 125, to: 150 }, { id: 'b', from: 100, to: 112 }]); return [c.a, c.b, r.kept[0].id].join(' '); })()"), '125 999 b');
     } },
   'count.js': { page: () => doc('', `${asset('count.js').replaceAll('export ', '')}\nObject.assign(window, { enter, result, readField });`),
     run: async ({ b, is }) => {
       is('sales during the count stay', await b.run("(() => { const l = enter({ id: 1, stock: 25, count: null }, 22, 25); return 23 + result([l])[0].diff; })()"), 20);
+      is('weights stay clean', await b.run("(() => { const l = { id: 1, stock: 5, count: null }; enter(l, 2.1, 5); enter(l, .2, 5, true); return l.count + ' ' + result([l])[0].diff; })()"), '2.3 -2.7');
       is('uncounted is not zero', await b.run("[result([{ id: 1, stock: 5, count: null }]).length, result([{ id: 1, stock: 5, count: null }], 'zero')[0].diff].join(' ')"), '0 -5');
       is('sold between two shelves', await b.run("(() => { const l = { id: 1, stock: 9, count: null }; enter(l, 4, 9); enter(l, 3, 8, true); return result([l])[0].recount; })()"), true);
       is('quantity or barcode', await b.run("(() => { const m = new Map([['8690001000017', 'vida']]); return ['12', '2,5', '1.250', '8690001000017', '8690001000999', ''].map((t) => JSON.stringify(readField(t, m))).join(' '); })()"), '{"qty":12} {"qty":2.5} {"bad":"1.250"} {"product":"vida"} {"unknown":"8690001000999"} {"bad":""}');
