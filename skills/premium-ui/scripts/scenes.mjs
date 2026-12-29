@@ -7,6 +7,7 @@
 // Usage (Node 22+, Chrome / Chromium / Edge installed; CHROME=/path overrides):
 //   node scenes.mjs <url> [--out DIR] [--width 1440] [--height 900] [--stops auto|0,900,2400]
 // A local file needs a server (python3 -m http.server) so module scripts and fonts load.
+// A panel that scrolls a box instead of the window is scrolled in that box (`scrolls` names it).
 // Writes DIR/NN-<y>.png (default DIR: ./scenes) and prints {height, shots}.
 //
 //   node scenes.mjs <url> --contrast [--width 1440] [--height 900] [--wait 3500]
@@ -38,14 +39,20 @@ try {
     process.exitCode = fail.length ? 1 : 0;
   } else {
     outDir(out);
-    const H = await b.run('document.documentElement.scrollHeight');
-    const ys = stops === 'auto' ? Array.from({ length: Math.ceil(H / h) }, (_, i) => Math.min(i * h, H - h)) : stops.split(',').map(Number);
+    // An app shell often keeps the window still and scrolls a box inside it: then that box is what the stops move.
+    const box = await b.run(`(() => { const d = document.documentElement; if (d.scrollHeight > innerHeight + 40) return null;
+      const seen = (e) => { const r = e.getBoundingClientRect(); return Math.max(0, Math.min(r.right, innerWidth) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)); };
+      const e = [...document.querySelectorAll('body, body *')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && seen(e) > innerWidth * innerHeight * .4).sort((a, b) => seen(b) - seen(a))[0];
+      if (!e) return null; window.__box = e; return { name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : ''), full: e.scrollHeight, view: e.clientHeight }; })()`);
+    const H = box ? box.full : await b.run('document.documentElement.scrollHeight'), step = box ? box.view : h;
+    const ys = stops === 'auto' ? Array.from({ length: Math.ceil(H / step) }, (_, i) => Math.max(0, Math.min(i * step, H - step))) : stops.split(',').map(Number);
     let n = 0;
     for (const y of [...new Set(ys)]) {
-      await b.scroll(y);
+      if (box) await b.run(`(async () => { const a = __box.scrollTop; for (let i = 1; i <= 12; i++) { __box.scrollTop = a + (${y} - a) * i / 12; await new Promise((r) => setTimeout(r, 40)); } })()`);
+      else await b.scroll(y);
       await sleep(1400); // let scroll-linked code settle
       writeFileSync(join(out, `${String(++n).padStart(2, '0')}-${y}.png`), await b.shot());
     }
-    console.log(JSON.stringify({ height: H, shots: n, out }));
+    console.log(JSON.stringify({ height: H, ...(box && { scrolls: box.name }), shots: n, out }));
   }
 } finally { b.close(); }

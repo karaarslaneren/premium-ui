@@ -40,6 +40,12 @@
 
 ### Ayrıntılar
 
+- **Panelde kaydın kendi sayfası (`panel-patterns.md` §10).** Durum, kimin sırası ve sıradaki iş
+  başlığın altında durur, kaydırınca da görünür; boş alanlar satır kaplamaz, tek satırda sayılır;
+  geçmişte yazılan söz ile değişen alan ayrı görünür. Üç gerçek kayıt sayfası ölçüldü, kurgusal
+  bir tamir kaydında çizilip denendi.
+- **`scenes.mjs` içi kayan panelleri de çeker.** Pencere yerine içindeki kutu kayıyorsa her
+  resimde aynı ekran çıkıyordu; artık o kutuyu bulup kaydırır, testi de var.
 - **Yeni denetim: ekranın kenarına yapışan yazı (`verify.js` `textAtEdge`).** Bir bölümün
   `padding: 48px 0` satırı, aynı kutudaki yan boşluğu da siler; geniş ekranda belli olmaz,
   telefonda yazı kenara değer. Denetim hangi bölüm olduğunu söyler; kayan şeritte ve bilerek

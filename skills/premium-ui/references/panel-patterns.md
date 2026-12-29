@@ -471,6 +471,20 @@ const jobState = ({ runs, every, usual }, now) => {
 - One overlay level: if a drawer needs a modal (beyond a short
   confirm), it should be a page.
 
+**The record's own page** (order, repair, ticket, patient). Three live ones measured, then a repair record drawn:
+- **Under the title: state, since when, whose turn, the next step.** "4 gündür cevap yok · Müşteriyi ara". A side
+  column that drops below the text on a phone took state and owner with it: 973 px down on an 812 px
+  screen. Phone order: that line, the request, the facts, the history.
+- **That line stays while scrolling,** one row of at most 64 px, with the record's name in it: without the
+  name nobody knows whose button they press.
+- **An unset field gets no row.** Nine empty ones took almost 700 px. Name them in one line, each a button that opens
+  the field: "Boş: Garanti, Seri no". Only the one that blocks the next step keeps its row and says so
+  ("Teslim günü: yok, söz verilemez").
+- **A folded group shows its values:** "Kişiler (Sahibi: Selin, getiren: Ege)", so most never need opening.
+- **History: what people wrote is a block, what a field did is one quiet line** ("fiyat ₺4.200 → ₺6.400").
+  With the same frame and avatar for both, a run of edits pushes the one sentence that explains them off the
+  screen. Merging and wording: `recipes.md` "Who changed it?".
+
 ## 11. Settings and long forms
 
 | Save model | For | Shows |
