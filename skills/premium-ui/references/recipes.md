@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Does it fit mine? (spare parts) · Basket · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -260,6 +260,43 @@ function fits(p, m, serial) {
   boşaltmıyor"). `assets/combobox.js` with `data-search="kod"` finds "NV 7120" for "nv712O".
 - Say where the number is on the thing itself, with a drawing. Never strike through the word
   "Uymaz": it reads as "uyar".
+
+## Basket
+
+People leave things in it for days. In the meantime prices move and stock runs out, and the worst place
+to learn that is the payment page. On every opening compare it with the shop, and say what changed.
+
+```js
+// prices in whole kuruş. now = { id: { price, stock } } from the server, asked when the basket opens and again before payment
+const lira = (k) => '₺' + (k / 100).toLocaleString('tr', { minimumFractionDigits: k % 100 ? 2 : 0 });
+function settle(lines, now) {
+  const said = [], out = lines.map((l) => {
+    const { price = l.price, stock = 0 } = now[l.id] ?? {}, next = { ...l, price, gone: stock < 1 };
+    if (next.gone) { said.push(`${l.name} tükendi, toplama katılmadı.`); return next; }
+    if (l.qty > stock) { next.qty = stock; said.push(`${l.name}: ${stock} tane kaldı, ${l.qty} yerine ${stock} yazdık.`); }
+    if (price !== l.price) said.push(`${l.name}: ${lira(l.price)} idi, ${lira(price)} oldu.`);
+    return next;
+  });
+  return { lines: out, said };
+}
+function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
+  const goods = lines.reduce((t, l) => t + (l.gone ? 0 : l.qty * l.price), 0), ship = goods && goods < freeOver ? shipping : 0;
+  return { goods, ship, total: goods + ship, toFree: ship && freeOver < Infinity ? freeOver - goods : 0 };
+}
+```
+
+- The changes stand above the list, in sentences, a lower price too. Nothing disappears by itself: a sold-out
+  line stays, greyed, with "Benzerleri" or "Gelince haber ver".
+- **The whole cost before the button:** goods, delivery, total. "₺120 daha alırsanız kargo bizden" once, under
+  the total. The button carries the amount: "₺1.369,90 ile devam edin".
+- Quantity: − and + of 44 px around a number that can be typed. Down from 1 removes, with "Geri al".
+- Name, variant and picture lead back to the product; the variant can be changed here.
+- The same product again raises the quantity. Signing in joins the two baskets, it replaces neither.
+- "Sepette kalan ürün ayrılmaz" if that is so: no countdown that isn't counted on the server.
+- After adding: the count changes and a short line says so. Don't throw people into the basket.
+- Empty: the way back to where they were, not "Alışverişe başla".
+- The coupon field is a small link: an open box sends people off to search for a code.
+- The server computes the total again. What the page sends is ids and quantities, never prices.
 
 ## Photo upload
 

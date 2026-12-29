@@ -22,7 +22,7 @@ SETS = {
               "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · roles: 13 · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 \"Level check\""),
     "redesign": (["redesign 1 2 3 3b 4"], "a rebuild also needs the set of its kind: landing, panel or shop"),
 }
-SETS["shop"] = (SETS["landing"][0] + ['recipes "Filtered list" "Does it fit"'], SETS["landing"][1] + ' · product page: high-end "Lessons" (Shops), mobile 4 · checkout: component-craft "Form flow" · after the order: recipes "After sending"')
+SETS["shop"] = (SETS["landing"][0] + ['recipes "Filtered list" "Does it fit"'], SETS["landing"][1] + ' · product page: high-end "Lessons" (Shops), mobile 4 · basket: recipes Basket · checkout: component-craft "Form flow" · after the order: recipes "After sending"')
 
 
 def sections(name):

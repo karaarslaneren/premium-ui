@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: sepet (`recipes.md`).** Sepette beklerken fiyatı değişen, azalan ya
+  da tükenen ürünü ödemeden önce cümleyle söyler; kargo dahil toplam baştan görünür.
 - **%400 yakınlaştırılmış pencere (`probe.mjs` `zoom400`, `mobile.md` §10).** Yakınlaştırınca
   1280×1024 pencere 320×256 olur, sabit çubuklar okunacak yeri kapatır. Denetim ekranın yarısını
   aşan çubukları, sabit kutuda ulaşılamayan düğmeleri ve yana kaymayı söyler. Açılan on gerçek
