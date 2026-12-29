@@ -52,6 +52,7 @@ const cases = [
   ['aiNav', 'a logo row above a link row', `<header><a href="/">Logo</a><div style="height:30px"></div><nav>${['Menü', 'Yerimiz', 'Rezervasyon'].map((t) => `<a href="/${t}">${t}</a> `).join('')}</nav></header>`, null],
   ['aiNav', 'links that break onto a second line', `<header><nav style="width:460px">${['Hakkımızda', 'Çalışma alanları', 'Rezervasyon', 'İletişim'].map((t) => `<a href="/${t}" style="display:inline-block;width:150px;line-height:40px">${t}</a> `).join('')}</nav></header>`, 'second line'],
   ['sampleData', 'a sample phone', '<p>Arayın: 0555 000 00 00</p>', 'sample phone'],
+  ['sampleData', 'an exchange that does not exist', '<p>0262 000 41 17</p>', 'sample phone'], ['sampleData', 'an order number', '<p>Sipariş 5120002024, 250 000 TL</p>', null],
   ['sampleData', 'a value nobody filled in', '<p>Sayın {{ musteri.ad }}</p>', 'nobody filled in'],
   ['sampleData', 'a link to the developer', '<a href="http://localhost:3000/iletisim">İletişim</a>', "can't reach"],
   ['sampleData', 'real numbers, amounts and words', '<p>0232 445 10 00, 0532 418 27 63, 1.000.000 TL, 5000 00, örnek dairemizi gezin, info@firmaadi.com.tr</p><a href="https://ornekkoy.bel.tr">x</a>', null],
