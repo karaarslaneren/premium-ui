@@ -4,10 +4,10 @@
 //   ENGINE=webkit node tools/test-assets.mjs     the same in Safari's engine, on a Mac (what needs real keys or a pointer is left out)
 // Run it after changing an asset, verify.js or cdp.mjs. Exit code 1 when something fails.
 import cases from './asset-cases.mjs';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 const { browser } = await import(process.env.ENGINE === 'webkit' ? '../skills/premium-ui/scripts/webkit.mjs' : '../skills/premium-ui/scripts/cdp.mjs');
 
@@ -16,7 +16,11 @@ const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => r
 const only = process.argv[2] || '', KEYS = { ArrowDown: 40, ArrowUp: 38, ArrowLeft: 37, ArrowRight: 39, Enter: 13, Escape: 27, Tab: 9, Home: 36, End: 35 };
 const doc = (body, js = '', css = '') => `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Test</title><style>:root{--ink:#17202a;--muted:#5b6672;--line:#dde2e7;--accent:#0b6e63;--ring:#0a58ca}[hidden]{display:none!important}body{margin:16px;font:16px system-ui}${css}</style>${body}<script type="module">${js}</script>`;
 
-const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js';
+// three.js is downloaded once and read from the temp folder afterwards: on a slow line the scene came too late and looked broken.
+const THREE = 'three@0.188.0', THREE_DIR = join(tmpdir(), `pui-${THREE}`), THREE_URL = pathToFileURL(join(THREE_DIR, 'three.module.js')).href;
+const library = async () => { mkdirSync(THREE_DIR, { recursive: true });
+  return (await Promise.all(['three.module.js', 'three.core.js'].map(async (f) => { const to = join(THREE_DIR, f); if (existsSync(to)) return true;
+    try { const r = await fetch(`https://cdn.jsdelivr.net/npm/${THREE}/build/${f}`, { signal: AbortSignal.timeout(40000) }); if (!r.ok) return false; const part = `${to}.${process.pid}`; writeFileSync(part, Buffer.from(await r.arrayBuffer())); renameSync(part, to); return true; } catch { return false; } }))).every(Boolean); };
 // The code as printed in a section of references/recipes.md: { html, css, js }. "…" marks what the reader fills in.
 const recipe = (title) => { const t = readFileSync(join(root, 'references', 'recipes.md'), 'utf8'), i = t.indexOf(`\n## ${title}`), part = t.slice(i, t.indexOf('\n## ', i + 5)); if (i < 0) throw new Error(`no recipe "${title}"`);
   return Object.fromEntries([...part.matchAll(/```(\w+)\n([\s\S]*?)```/g)].map(([, l, c]) => [l, c.replaceAll('…', '')])); };
@@ -308,7 +312,8 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
     } },
   'recipe: reviews': { page: () => doc('', `${recipe('What customers say').js}\nwindow.say = whatTheySay; window.before = priceBefore;`),
     run: async ({ b, is }) => {
-      const r = await b.run(`(() => { const one = (stars, date, bought = true) => ({ stars, date, bought, name: 'A' }), x = say([one(5, '2026-10-01'), one(2, '2026-12-01'), one(5, '2026-11-01'), one(1, '2026-12-20', false), one(4, '2026-09-01')]); return [x.text, x.shown.map((s) => s.stars).join(), x.by.map((s) => s.count).join(), say([]).text, say([...Array(29).fill(one(5, '2026-01-01')), one(4, '2026-01-01')]).text]; })()`);
+      const r = await b.run(`(() => { const one = (stars, date, bought = true) => ({ stars, date, bought, name: 'A' }), x = say([one(5, '2026-10-01'), one(2, '2026-12-01'), one(5, '2026-11-01'), one(1, '2026-12-20', false), one(4, '2026-09-01')]); return [x.text, x.shown.map((s) => s.stars).join(), x.by.map((s) => s.count).join(), say([]).text, say([...Array(29).fill(one(5, '2026-01-01')), one(4, '2026-01-01')]).text, x.spread + '|' + say([]).spread]; })()`);
+      is('the spread in a sentence, empty ones left out', r?.[5], '2 kişi 5, 1 kişi 4, 1 kişi 2 yıldız verdi|');
       is('the newest, a bad one included; unchecked ones out', r?.slice(0, 3).join(' | '), '5 üzerinden 4,0, 4 değerlendirme | 2,5,5 | 2,1,0,1,0'); is('none: no sentence', r?.[3], ''); is('never rounded up to five', r?.[4], '5 üzerinden 4,9, 30 değerlendirme');
       const p = (c, s = '2026-12-20') => b.run(`before(${JSON.stringify(c.map(([from, price]) => ({ from, price })))}, '${s}')`);
       is('raised just before the sale: the lower one counts', await p([['2026-01-01', 90], ['2026-12-15', 120], ['2026-12-20', 80]]), 90); is('an old low price no longer counts', await p([['2026-01-01', 50], ['2026-11-01', 100]]), 100);
@@ -538,8 +543,8 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
     } },
   'ink.mjs': { page: () => doc('<canvas id="c" width="80" height="40"></canvas>', `${asset('ink.mjs')}\nconst x = c.getContext('2d'); weave(x, { cols: 4, rows: 2, cell: 20, color: (i) => (i === 3 ? null : '#a62c24') }); window.P = [x.getImageData(6, 6, 1, 1).data[3], x.getImageData(72, 10, 1, 1).data[3], engraveSolid({ cx: 100, cy: 200, profile: (t) => [50, 100 * t], tone: () => 0.5, rings: 10 }).length > 100];`),
     run: async ({ b, is }) => is('knots drawn, gap left empty, engraving returns a path', JSON.stringify(await b.run('P')), '[255,0,true]') },
-  // The scene of references/webgl.md §2, read from the guide itself, with three.js from a CDN: skipped without a connection.
-  'stage.js': { needs: THREE_URL, page: () => {
+  // The scene of references/webgl.md §2, read from the guide itself, with three.js: skipped when it was never downloaded and can't be now.
+  'stage.js': { needs: library, page: () => {
     const all = readFileSync(join(root, 'references', 'webgl.md'), 'utf8'), guide = all.slice(all.indexOf('\n## 2. ')), block = (l) => guide.match(new RegExp('```' + l + '\\n([\\s\\S]*?)```'))[1], url = (js) => 'data:text/javascript;base64,' + Buffer.from(js).toString('base64');
     return `<!doctype html><html lang="tr"><meta charset="utf-8"><title>Test</title><style>body{margin:0;background:#c3cbb2}${block('css')}</style><script type="importmap">${JSON.stringify({ imports: { three: THREE_URL, './stage-boot.js': url(asset('stage-boot.js')), './stage.js': url(asset('stage.js')), './scene.js': url(block('js')) } })}</script>${block('html').replace('tugla.webp', '')}<div style="height:200vh"></div>`;
   }, run: async ({ b, is }) => {
@@ -559,7 +564,7 @@ await Promise.all(Array.from({ length: lanes }, async () => {
   while (queue.length) {
     const [name, t] = queue.shift();
     if (t.needs && process.env.ENGINE === 'webkit') { console.log(`${name}\n  skipped: WebKit loads no modules from data: addresses; open a real page with webkit.mjs`); continue; }
-    if (t.needs && !(await fetch(t.needs, { method: 'HEAD', signal: AbortSignal.timeout(6000) }).then((r) => r.ok, () => false))) { console.log(`${name}\n  skipped: ${new URL(t.needs).host} not reachable`); continue; }
+    if (t.needs && !(await t.needs())) { console.log(`${name}\n  skipped: ${THREE} could not be downloaded`); continue; }
     const b = await browser(...(t.wide ? [1280, 800] : [375, 640])), out = [], is = (what, got, want) => { const ok = got === want; if (!ok) bad++; out.push(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`); };
     try {
       const file = join(dir, `${name}.page.html`); writeFileSync(file, t.page()); await b.go(`file://${file}`, 300);

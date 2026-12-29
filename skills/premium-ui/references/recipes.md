@@ -1270,7 +1270,8 @@ function whatTheySay(reviews, show = 3) { // counts everything, shows the newest
   const all = reviews.filter((r) => r.bought).sort((a, b) => b.date.localeCompare(a.date)), n = all.length;
   const by = [5, 4, 3, 2, 1].map((s) => ({ stars: s, count: all.filter((r) => r.stars === s).length }));
   const avg = n ? Math.floor(all.reduce((t, r) => t + r.stars, 0) * 10 / n) / 10 : 0; // down: 4,96 isn't "5,0"
-  return { shown: all.slice(0, show), by, text: n ? `5 üzerinden ${avg.toLocaleString('tr', { minimumFractionDigits: 1 })}, ${n} değerlendirme` : '' };
+  const spread = by.filter((b) => b.count).map((b) => `${b.count} kişi ${b.stars}`).join(', ') + (n ? ' yıldız verdi' : '');
+  return { shown: all.slice(0, show), by, spread, text: n ? `5 üzerinden ${avg.toLocaleString('tr', { minimumFractionDigits: 1 })}, ${n} değerlendirme` : '' };
 }
 // changes: [{ from: '2026-12-01', price: 90000 }], price in kuruş; start: the day the discount begins
 function priceBefore(changes, start) { // the lowest price of the ten days before it, not the highest ever asked
@@ -1283,6 +1284,10 @@ function priceBefore(changes, start) { // the lowest price of the ten days befor
 - One real sentence with a name, a job and a date beats a wall: "Kapı üç günde takıldı, eşik için bir daha geldiler.
   Sevgi A., Nilüfer, kasım". Leave their wording and their spelling.
 - The three-star one with your answer under it convinces most. Link to all of them; a filter by stars includes the low ones.
+- **Words first, the count after.** Under about a hundred the spread is a sentence (`spread`: "16 kişi 5, 4 kişi 4, 1 kişi 3
+  yıldız verdi"). Five bars for 21 reviews look borrowed from a marketplace, and on a phone they push the words half a
+  screen down. Bars pay off in a shop where each one filters the list.
+- Beside the name: the district and the job, the date (with the year once it isn't this one), the stars as text or drawn.
 - No carousel that turns by itself, no quote marks as decoration, no stock faces beside names.
 - Few reviews: show them without an average. None: show the jobs done instead.
 
