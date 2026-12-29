@@ -249,6 +249,7 @@ ulaşabilir:
 | [`scripts/neighbours.mjs`](skills/premium-ui/scripts/neighbours.mjs) | Rakiplerin ilk ekranlarını tek sayfada toplar, neyi gösterip neyi hiç söylemediklerini sayar |
 | [`scripts/story.mjs`](skills/premium-ui/scripts/story.mjs) | Yeniden tasarımın önce → sonra videosu (10 sn): eski ekrandaki sorunları verify.js'ten alıp kırmızı çerçeveyle işaretler, perde açılır gibi yeni ekrana geçer, görünür sorun sayısı düşer. mp4 için ffmpeg gerekir; `story.html` onsuz da oynar (Node 22+) |
 | [`scripts/cdp.mjs`](skills/premium-ui/scripts/cdp.mjs) | scenes.mjs, story.mjs ve probe.mjs'in ortak kodu: headless Chrome bağlantısı, PNG çözücü, piksel kontrast ölçümü |
+| [`scripts/inventory.mjs`](skills/premium-ui/scripts/inventory.mjs) | Aynı denetim birçok sayfada tek komutla: eski siteyi kaydeder, yenisiyle karşılaştırır, eski adreslerin açıldığına bakar |
 | [`scripts/inventory.js`](skills/premium-ui/scripts/inventory.js) | Yeniden tasarımda korunanlar: önce sayfanın linklerini, formlarını, alanlarını, bağlamalarını, handler'larını ve test id'lerini kaydeder, sonra yeni sayfada neyin kaybolduğunu listeler |
 | [`scripts/snapshot.py`](skills/premium-ui/scripts/snapshot.py) | Tarayıcı aracı yokken makinedeki Chrome ile masaüstü ve mobil ekran görüntüsü alır, `verify.js` raporunu verir |
 | [`scripts/check-fonts.py`](skills/premium-ui/scripts/check-fonts.py) | Seçilen Google Fonts yazı tiplerinde Türkçe karakterlerin (ğ ş ı İ…) gerçekten olup olmadığını ve işaretinin çizilip çizilmediğini kontrol eder; `--save` dosyaları projeye indirir |
@@ -313,7 +314,7 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 - `verify.js`'i değiştirince `node tools/test-verify.mjs`: bulması gerekenleri
   buluyor, susması gereken yerde susuyor mu bakar. Düzeltilen her yanlış alarm
   için buraya bir örnek ekleyin.
-- `inventory.js`'i değiştirince `node tools/test-inventory.mjs`.
+- `inventory.js` ya da `inventory.mjs`'i değiştirince `node tools/test-inventory.mjs`.
 - Hazır parçaları (`assets/`), `verify.js`'i ya da `cdp.mjs`'i değiştirince
   `node tools/test-assets.mjs` çalıştırın: hepsini gerçek tarayıcıda, tuş ve
   fareyle birkaç saniyede sınar. Rehberleri değiştirince `python3 tools/test-guides.py`:

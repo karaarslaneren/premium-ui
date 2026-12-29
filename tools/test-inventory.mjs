@@ -1,7 +1,12 @@
 // Does inventory.js notice what a search engine would lose in a redesign? Every rule once failing, once silent, on a local server.
 //   node tools/test-inventory.mjs      exit code 1 when a case changes
 import { browser } from '../skills/premium-ui/scripts/cdp.mjs';
-import { readFileSync } from 'node:fs'; import http from 'node:http';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import http from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const src = readFileSync(new URL('../skills/premium-ui/scripts/inventory.js', import.meta.url), 'utf8'); let bad = 0, n = 0;
 const is = (name, got, want) => { n++; const ok = want instanceof RegExp ? want.test(got) : got === want; if (!ok) bad++; console.log(ok ? 'ok  ' : 'BAD ', name, ok ? '' : `got ${JSON.stringify(got)}`); };
 const LD = (o) => `<script type="application/ld+json">${typeof o === 'string' ? o : JSON.stringify(o)}</script>`;
@@ -35,4 +40,12 @@ x = await cmp({ head: C, body: '<table><tr><td>ISO</td><td>22.09.2017</td></tr><
 x = await cmp(html({ head: C }).replace('20 yıllık tecrübe', '%20 KDV, 2026')); is('"20" is not found inside "%20" or "2026"', (x.r.lost.warn.facts || []).join(), '20');
 x = await cmp(html({ head: C }).replace('Asansörünüzü her ay kontrol ederiz.', '').replace('<h2 id="fiyat">Fiyatlar</h2>', '')); is('a word people search for is gone', x.w, /fiyatlar/);
 const { seo, ...plain } = before; await at(html({ head: C })); is('a record from the old version still compares', (await b.run(`window.__PUI_BEFORE = ${JSON.stringify(plain)}; ${src}`)).status, 'pass');
+// The same on many pages, from the command line.
+const dir = mkdtempSync(join(tmpdir(), 'pui-test-')), cli = (...a) => new Promise((ok) => { const p = spawn(process.execPath, [fileURLToPath(new URL('../skills/premium-ui/scripts/inventory.mjs', import.meta.url)), ...a, '--dir', dir]); let t = ''; p.stdout.on('data', (d) => { t += d; }); p.stderr.on('data', (d) => { t += d; }); p.on('close', (code) => ok(`${code} ${t}`)); }), host = 'http://127.0.0.1:8854';
+try {
+  now = html({ head: C, body: '<a href="/yok.pdf">Liste</a><a href="/cikis">Çıkış</a>' }); is('records two pages', await cli('save', `${host}/`, `${host}/hizmet`), /^0 [\s\S]*2 of 2 recorded/);
+  is('never records over the old site', await cli('save', `${host}/`), /^2 .*can't be recorded twice/);
+  now = html({ head: C, desc: '', body: '<a href="/yok.pdf">Liste</a><a href="/cikis">Çıkış</a>' }); const t = await cli('compare', host);
+  is('compares both, asks old addresses, leaves log-out alone', t, /^1 (?=[\s\S]*fail description)(?=[\s\S]*fail old address: \/yok\.pdf → 404)(?=[\s\S]*not asked, they may do something: \/cikis)[\s\S]*2 of 2 pages lost/);
+} finally { rmSync(dir, { recursive: true, force: true }); }
 srv.close(); b.close(); console.log(`${n - bad}/${n}`); process.exitCode = bad ? 1 : 0; setTimeout(() => process.exit(), 500);

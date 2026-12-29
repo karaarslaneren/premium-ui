@@ -55,6 +55,15 @@ Whatever the depth, carry these over as they are:
 `scripts/inventory.js` turns §2 into a check: links by address *and* words, buttons, forms,
 bindings, and facts (numbers and table cells). Reworded sentences it can't judge.
 
+Several public pages at once (step 1, step 2 and the old addresses of §3b in two commands):
+
+```bash
+node scripts/inventory.mjs save https://eski.site/ https://eski.site/iletisim.html
+node scripts/inventory.mjs compare http://localhost:3000 --addresses eski-adresler.txt
+```
+
+Behind a sign-in, or without Node, page by page:
+
 1. **Before any edit**, on each route you will touch, run
    `inventory.js` in the browser (like `verify.js`) and save the JSON as
    `.premium-ui/before/<route>.json` in the project. Open closed menus and

@@ -81,7 +81,7 @@ Scripts (Node 22+ and Chrome for the `.mjs` ones):
   `--save` downloads the files, `--lira` lends a right ₺.
 - `scripts/neighbours.mjs` — a trade's first screens on one sheet, and what none of them says (`direction-finding.md` §1).
 - `scripts/study.js` — measures a reference site (step 2). `scripts/stretch.js` — will the layout survive longer words and right to left?
-- `scripts/inventory.js` — what did the redesign lose, search titles and old addresses included (`redesign.md` §3, §3b)? `scripts/story.mjs` — before → after video (§6).
+- `scripts/inventory.js` (`inventory.mjs` for many pages) — what did the redesign lose, search titles and old addresses included (`redesign.md` §3, §3b)? `scripts/story.mjs` — before → after video (§6).
 - `scripts/snapshot.py` — screenshots and audit when there is no browser tool. `scripts/cdp.mjs` — shared Chrome code.
 - `scripts/learn.py` — `recall`, `board`, `choice`, `feedback`, `issue`, `lesson`, `share` (opt-in). Stored in `~/.claude/premium-ui/`.
 
