@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: renk ve boy seçimi (`recipes.md`).** Yapılmayan seçenek saklanmaz;
+  basılınca en yakın yapılana geçer ve bunu söyler. Resim seçilene göre değişir.
 - **Kanıt ve yargı ayrıldı (`recipes.md`).** Kaynağı olmayan "en sık", "çoğu kişi"
   gibi cümleler yumuşatıldı; dosyanın başı hangisinin sınandığını söylüyor.
 - **Yeni tarif: hangi beden? (`recipes.md`).** İki ölçüden bedeni ve nedenini söyler;

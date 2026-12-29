@@ -403,6 +403,39 @@ function fits(p, m, serial) {
 - Say where the number is on the thing itself, with a drawing. Never strike through the word
   "Uymaz": it reads as "uyar".
 
+## Colour and size, when not everything is made
+
+Walnut in 200, oak in 160, black in neither: the usual page greys things out without a word, or lets people choose
+something that turns out not to exist in the basket.
+
+```js
+// goods: [{ renk: 'Ceviz', boy: '120', stock: 4, price: 640000 }], one row for each combination that is made; chosen: { renk: 'Ceviz', boy: '160' }
+function choices(goods, chosen, last) { // last: the option the visitor touched just now, it is never changed under their hand
+  const keys = Object.keys(chosen), fits = (g, c) => Object.entries(c).every(([k, v]) => g[k] === v), values = Object.fromEntries(keys.map((k) => [k, [...new Set(goods.map((g) => g[k]))]]));
+  let now = { ...chosen }, item = goods.find((g) => fits(g, now)), moved = [];
+  if (!item && last) { // not made together: keep what was touched, change as little else as possible, and say it
+    const near = goods.filter((g) => g[last] === chosen[last]).map((g) => ({ g, off: keys.filter((k) => g[k] !== chosen[k]), far: keys.reduce((t, k) => t + Math.abs(values[k].indexOf(g[k]) - values[k].indexOf(chosen[k])), 0) }))
+      .sort((a, b) => a.off.length - b.off.length || a.far - b.far || // 200 isn't made: 160 comes before 120, so list the options in their own order
+        (b.g.stock > 0) - (a.g.stock > 0))[0];
+    if (near) { item = near.g; moved = near.off; now = Object.fromEntries(keys.map((k) => [k, item[k]])); }
+  }
+  const options = Object.fromEntries(keys.map((k) => [k, values[k].map((v) => { const g = goods.find((x) => fits(x, { ...now, [k]: v }));
+    return { value: v, on: now[k] === v, state: !g ? 'not made' : g.stock > 0 ? 'here' : 'sold out', more: g && item ? g.price - item.price : null }; })]));
+  return { now, item: item ?? null, moved, options };
+}
+```
+
+- **Nothing is hidden and nothing is dead.** What isn't made says so ("bu boyda yok") and can still be pressed: what was
+  touched stays, the other choice moves to the nearest one, and a line (`role="status"`) says it: "Siyah meşe 200 cm
+  yapılmıyor, en yakını 160 cm." `disabled` explains nothing and can't be reached by keyboard.
+- Each option carries its difference, not its price: "+₺900", "aynı fiyat". What is sold out says when ("3 hafta"), or offers the waiting list.
+- **The picture is the chosen one,** colour and size: the table grows from 120 to 200. A colour with its name in words, never a dot alone.
+- Radios in a fieldset; the legend repeats the choice ("Ağaç: Ceviz"). After redrawing, the focus stays on what was pressed
+  (`component-craft.md`, `redraw`).
+- The button says what happens now: "Sepete ekle", or "Yaptır, 3 hafta".
+- The choice stands in the address (`?renk=ceviz&boy=160`): sent to a spouse, it opens as it was. Starts on a combination that is in stock.
+- Three kinds of choice at most on one page; more than that is made to order: a quote.
+
 ## Which size? (clothes, shoes, rings, work wear)
 
 A parcel that comes back because it didn't fit costs both sides. A size table behind a link leaves the work to the reader; two fields answer.
