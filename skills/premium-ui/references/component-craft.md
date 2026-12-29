@@ -124,6 +124,16 @@ Three colour swaps of one input are one variant. Vary on these axes:
 
 ```js
 form.noValidate = true;                        // our messages, same rules (required, pattern, type)
+const messageFor = (el) => {                   // what to do, not what is wrong; data-err="…" on a field wins
+  const v = el.validity, n = (x) => (+x).toLocaleString('tr');
+  if (el.dataset.err) return el.dataset.err; if (v.customError) return el.validationMessage; // tr-fields.js, your own rules
+  if (v.valueMissing) return el.type === 'checkbox' ? 'Devam etmek için işaretleyin' : el.type === 'radio' || el.tagName === 'SELECT' ? 'Birini seçin' : 'Burası boş kaldı';
+  if (v.typeMismatch) return el.type === 'email' ? 'ad@ornek.com gibi yazın' : 'https:// ile başlayan adresi yazın';
+  if (v.tooShort) return `En az ${el.minLength} karakter, şu an ${el.value.length}`; if (v.badInput) return 'Yalnızca rakam yazın';
+  if (v.rangeUnderflow) return /date|time|month/.test(el.type) ? 'Daha ileri bir tarih seçin' : `En az ${n(el.min)}`;
+  if (v.rangeOverflow) return /date|time|month/.test(el.type) ? 'Daha önceki bir tarih seçin' : `En çok ${n(el.max)}`;
+  return el.title || 'Örnekteki gibi yazın';   // pattern: put the example in title and beside the field
+};
 const check = (el) => {
   if (!el.willValidate) return true;
   const ok = el.validity.valid, err = document.getElementById(`${el.id}-err`);

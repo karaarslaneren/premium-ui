@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Form doğrulama (`component-craft.md`):** her kural için Türkçe hata cümlesi
+  hazır ("ad@ornek.com gibi yazın"). Form ve parmakla kapanan alt pencere artık
+  gerçek tıklama ve sürüklemeyle sınanıyor.
 - **Türkçe ek işlevi (`copy.md` §7) düzeltildi ve testi yazıldı:** "1,5'te" ve
   "%20'yi" doğru; sayı olmayan değere uydurma ek getirmiyor.
 - **Yeni tarif: WhatsApp'a geçiş (`recipes.md`).** Cevaplar mesaja yazılı açılır;
