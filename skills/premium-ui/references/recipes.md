@@ -326,14 +326,14 @@ shortest way in; a CSV file goes through the same function. An `.xlsx` file need
 
 ```js
 function rows(text) { // → [{ row: 1, cells: ['Ad', 'Fiyat'] }, …]; row is the number the person sees in Excel
-  text = text.replace(/^\uFEFF/, ''); const first = text.split('\n', 1)[0];
-  const sep = ['\t', ';', ','].reduce((a, b) => (first.split(b).length > first.split(a).length ? b : a));
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'); const top = text.split('\n').filter((l) => l.trim()).slice(0, 20);
+  const sep = ['\t', ';', ','].find((s) => top.filter((l) => l.includes(s)).length * 2 >= top.length) ?? '\t'; // not from line 1: it may be a title, "Fiyat listesi, Ocak"
   const out = [[]]; let cell = '', quoted = false; const put = () => { out.at(-1).push(cell.trim()); cell = ''; };
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) { if (c !== '"') cell += c; else if (text[i + 1] === '"') { cell += c; i++; } else quoted = false; }
     else if (c === '"' && !cell) quoted = true; // a line break inside a cell arrives in quotes
-    else if (c === sep) put(); else if (c === '\n') { put(); out.push([]); } else if (c !== '\r') cell += c;
+    else if (c === sep) put(); else if (c === '\n') { put(); out.push([]); } else cell += c;
   }
   put(); return out.map((cells, i) => ({ row: i + 1, cells })).filter((r) => r.cells.some(Boolean));
 }
@@ -343,8 +343,9 @@ function amount(s) { // '1.250,50' '₺1.250' '1250.5' → number, '' → null, 
   else if (comma >= 0) t = t.replace(',', '.'); else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t)) t = t.replaceAll('.', '');
   return /^-?\d+(\.\d+)?$/.test(t) ? +t : NaN;
 }
-function day(s) { // '3.1.2026' → '2026-01-03', '' → null, 31.02 and two-digit years → NaN
-  if (!s) return null; const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(s); if (!m) return NaN;
+function day(s) { // '3.1.2026', '3.1.2026 14:30', '2026-01-03' → '2026-01-03', '' → null, 31.02 and two-digit years → NaN
+  if (!s) return null; s = s.replace(/[ T]\d{1,2}:\d{2}(:\d{2})?$/, '').replace(/^(\d{4})-(\d\d)-(\d\d)$/, '$3.$2.$1');
+  const m = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(s); if (!m) return NaN;
   const d = new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); return d.getUTCDate() === +m[1] && d.getUTCMonth() === m[2] - 1 ? d.toISOString().slice(0, 10) : NaN;
 }
 ```
@@ -352,6 +353,7 @@ function day(s) { // '3.1.2026' → '2026-01-03', '' → null, 31.02 and two-dig
 - **Show before saving:** "214 satır okundu: 180 yeni, 31 güncellenecek, 3 sorunlu", then the rows
   as they will be stored, the problem rows first, each with its Excel row number and the reason
   ("Satır 48: fiyat okunamadı, “1,250,00”"), editable in place.
+- The heading row is the first one with two or more filled cells that aren't numbers; a title may stand above it.
 - Guess the columns from the headings, show the guess beside each heading, let it be changed.
   Say what makes a row "the same record" (stock code, phone); names repeat.
 - Three problem rows must not hold back 211: "Sorunsuz 211 satırı aktar", and the rest as a file

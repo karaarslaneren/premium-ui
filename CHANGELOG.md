@@ -110,6 +110,7 @@
   gün, tutar, adres, düzeltme ve iptal; telefonun takvimine ekleyen dosya da var.
 - **Yeni tarif: Excel'den liste aktarma (`recipes.md`).** Yapıştırılan hücreleri,
   Türkçe tutarı ("1.250,50") ve tarihi okur; emin olamadığını tahmin etmez, sorar.
+  Listenin üstündeki başlık satırı sütunları bozmaz.
 - **Yeni tarif: kayıt gitmediğinde (`recipes.md`).** Bağlantı koptu, yanıt gelmedi,
   oturum kapandı, kaydı başkası değiştirdi, sunucu hatası: her birinin ayrı
   cümlesi ve ayrı yolu var, yazılan hiçbirinde kaybolmuyor.

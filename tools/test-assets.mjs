@@ -235,10 +235,12 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       const read = (t) => b.run(`JSON.stringify(rows(${JSON.stringify(t)}).map((r) => [r.row, ...r.cells]))`), all = (f, list) => b.run(`${JSON.stringify(list)}.map((x) => String(${f}(x))).join(' ')`);
       is('pasted cells, empty row keeps the count', await read('Ad\tFiyat\r\nMasa, meşe\t1.250,50\r\n\r\nSandalye\t400\r\n'), '[[1,"Ad","Fiyat"],[2,"Masa, meşe","1.250,50"],[4,"Sandalye","400"]]');
       is('Turkish CSV with BOM, quotes, a line break', await read('\uFEFFAd;Not\n"Boru 5"" ";"üst kat\nsol; kapı"\nVida;'), '[[1,"Ad","Not"],[2,"Boru 5\\"","üst kat\\nsol; kapı"],[3,"Vida",""]]');
+      is('a title above the headings', await read('Fiyat listesi, Ocak\nAd;Fiyat\nMasa, meşe;1.250,50'), '[[1,"Fiyat listesi, Ocak"],[2,"Ad","Fiyat"],[3,"Masa, meşe","1.250,50"]]');
+      is('one column with a comma in it', await read('Ali Kaya\nAyşe, Demir\nCan'), '[[1,"Ali Kaya"],[2,"Ayşe, Demir"],[3,"Can"]]');
       is('comma CSV', await read('ad,adet\nvida,3'), '[[1,"ad","adet"],[2,"vida","3"]]');
       is('amounts', await all('amount', ['1.250,50', '₺1.250', '1250.5', '1,250.50', '0.125', '12,5 TL', '-40', '1.250.000', '']), '1250.5 1250 1250.5 1250.5 0.125 12.5 -40 1250000 null');
       is('amounts it will not guess', await all('amount', ['1,250,00', '5,32E+09', 'sorunuz', '12-15']), 'NaN NaN NaN NaN');
-      is('dates', await all('day', ['3.1.2026', '29/02/2028', '31.02.2026', '03.01.26', '46025', '']), '2026-01-03 2028-02-29 NaN NaN NaN null');
+      is('dates', await all('day', ['3.1.2026', '29/02/2028', '31.02.2026', '03.01.26', '46025', '', '3.1.2026 14:30', '2026-01-03']), '2026-01-03 2028-02-29 NaN NaN NaN null 2026-01-03 2026-01-03');
     } },
   'recipe: after sending': { page: () => { const x = recipe('After sending'); return doc(x.html, `${x.js}\nwindow.ics = ics;`); },
     run: async ({ b, is }) => {
