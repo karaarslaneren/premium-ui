@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Tariflerden çizilen on iki sayfa denetlendi.** Hata çıkmadı; ikisinde telefonda
+  büyüyen form alanı vardı (etiketten devralınan 15 px), nedeni `mobile.md`de yazıyor.
 - **Yeni panel kalıbı: aynı müşteri iki kez (`panel-patterns.md` §8i).** Ad, telefon ve
   vergi numarasından tanır, nedenini söyler, birleştirme geri alınabilir.
 - **Duvardaki ekran uyumaz, gece hata sayfasında kalmaz (`panel-patterns.md` §15c).** Ekranı

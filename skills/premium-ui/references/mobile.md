@@ -123,7 +123,8 @@ sync(); // the bar must live outside mainForm, or sync triggers itself
 
 ## 5. Forms and the keyboard
 
-- Fields render at **≥ 16px**, or iOS zooms in on focus. Never fix that with
+- Fields render at **≥ 16px**, or iOS zooms in on focus. It slips in through `font: inherit` when the field sits in a 15 px
+  label: write `input, select, textarea { font: inherit; font-size: max(1rem, 16px); }`. Never fix that with
   `maximum-scale=1`.
 - Say what each field is: `type="tel" autocomplete="tel"`; `type="email"
   autocomplete="email"`; SMS code `inputmode="numeric"
