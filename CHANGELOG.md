@@ -35,6 +35,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: kendini kaldıran duyuru (`recipes.md`).** Bayram ya da kesinti
+  duyurusunun ilk ve son günü baştan yazılır; günü geçince görünmez.
 - **İpucu balonu (`component-craft.md`).** Yalnızca simgesi olan düğmenin adı fareyle de klavyeyle de
   görünür; açık menüyü kapatmaz, Esc önce onu kapatır. Yeni `popover="hint"` ile, testi de var.
 - **Dock'ta Chrome simgesi belirmiyor (`cdp.mjs`, `snapshot.py`).** Normal Chrome görünmez açılsa

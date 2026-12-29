@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A new site people can find · Launch day · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -881,6 +881,34 @@ text narrow and let the rest use the screen:
 Check before any translation exists: run `scripts/stretch.js` in the page at 375 and 1440. It makes
 every text 35 % longer, mirrors the page and lists what sticks out or is cut; look at the screenshot
 too, a margin on the wrong side isn't in the list.
+
+## A notice that takes itself down (holiday, water cut, late deliveries)
+
+"Kurban Bayramı'nda kapalıyız" in August says that nobody looks after the site. A notice has a first and a
+last day from the moment it is written.
+
+```html
+<p class="notice" data-from="2026-12-31" data-until="2027-01-02" hidden><b>1-2 Ocak kapalıyız.</b> Verilen siparişler 4 Ocak Pazartesi yola çıkar. <button type="button" hidden>Kapat</button></p>
+```
+```js
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); // both days included, on the shop's calendar
+document.querySelectorAll('.notice').forEach((n) => {
+  const { from = '', until } = n.dataset, key = `duyuru:${until}:${n.firstElementChild.textContent}`, close = n.querySelector('button');
+  let seen = false; try { seen = localStorage.getItem(key) === '1'; } catch {}
+  n.hidden = !until || today < from || today > until || seen; // no last day: it isn't shown at all
+  if (close) { close.hidden = false; close.onclick = () => { n.hidden = true; try { localStorage.setItem(key, '1'); } catch {} }; } // a new text is a new notice
+});
+```
+
+- The server decides if it can (the same two dates), so that nothing jumps when it appears; the script is for
+  static pages. One notice at a time.
+- **What it means for the reader,** not the greeting: closed when, orders go out when, whom to call. "Bayramınız
+  kutlu olsun" may follow; alone it is a banner nobody asked for.
+- In the page's flow at the top, not fixed, not a pop-up. Quiet colour; the alert colour only when it stops them
+  (road closed, no water).
+- It also belongs where it bites: beside the delivery day, in the booking calendar as closed days, in "Şu an
+  kapalı" (the `closed` list of "Contact"). One setting feeds all of them.
+- In the panel: text, first day, last day (required), a preview.
 
 ## Contact: where, when, open now
 
