@@ -12,13 +12,21 @@
 - **Paneller baştan yazıldı.** Ekranın biçimi işi yapanın kararından çıkar:
   mutabakat defteri, iş hattı, izleme, verilen sözler, telefonda cevap, toplu
   fiyat değişikliği, stok sayımı, kısa randevular, onay zinciri, harita ve liste,
-  duvardaki ekran, kendi kendine çalışan işler.
+  duvardaki ekran, kendi kendine çalışan işler, yetki verme, panelin ilk günü,
+  iş sahibinin ay özeti, iki kez kayıtlı müşteri.
+- **Fotoğrafsız anlatım.** Ekranda gerçek boyuyla duran ürün, kaydırınca
+  katmanlarına ayrılan kesit, dükkâna giden yolun krokisi. Kütüphane istemezler.
 - **Hazır parçalar (`assets/`).** Yazarak aranan liste, Türkçe form alanları,
   tarih aralığı, filtre, fotoğraf yükleme, tablo, sıralama, grafik, önce/sonra,
   kaydet çubuğu, hızlı geçiş, geri alma, e-posta, geri tuşu ve 3D sahne. Kütüphane istemez (3D hariç), koyu temaya uyar.
 - **Tarifler (`recipes.md`).** Fiyat, randevu, kurs kaydı, giriş, QR menü, site
-  içi arama, "makineme uyar mı?", sepet, fiyat teklifi, "siparişim nerede?",
-  WhatsApp'a geçiş, Excel'den aktarma, duyuru, çok dilli site ve diğerleri.
+  içi arama, "makineme uyar mı?", renk ve boy, beden, "ne kadar lazım?", ürün
+  karşılaştırma, sepet, teklif, bekleme listesi, randevu iptali, iade, müşteri
+  yorumları, "siparişim nerede?", WhatsApp'a geçiş, iş ilanı ve diğerleri.
+- **Türkiye'nin kuralları.** 1 Ağustos 2026'da değişen reklam yönetmeliği: yorum,
+  üstü çizili fiyat, yapay zekâ görseli. Hukuki görüş değildir.
+- **Doğru Türkçe ek.** "₺48.600'ya", "15 Ocak'a", "Çınar Caddesi'nde": hesaplayan
+  yardımcı ve yanlışı bulan denetim.
 - **Yayına hazır.** Link paylaşılınca görünen kart (`share.mjs`), aramada bulunma,
   sayfada unutulan örnek veriyi bulan denetim ve yedi adımlık yayın günü listesi.
 - **Daha az okur, daha çabuk başlar.** `guide.py` 400 KB'yi aşan rehberlerden işe
