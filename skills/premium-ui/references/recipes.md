@@ -7,7 +7,7 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · Sending something back · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A job opening ("Eleman arıyoruz") · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
+`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Two or three side by side (compare) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · Sending something back · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A job opening ("Eleman arıyoruz") · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
@@ -364,6 +364,42 @@ function fits(p, m, serial) {
   boşaltmıyor"). `assets/combobox.js` with `data-search="kod"` finds "NV 7120" for "nv712O".
 - Say where the number is on the thing itself, with a drawing. Never strike through the word
   "Uymaz": it reads as "uyar".
+
+## Two or three side by side (compare)
+
+Somebody who compares has nearly decided. A table of forty rows with ticks sends them back to the search engine.
+
+```js
+// items: [{ name, price, …facts }]; facts: [{ key, label, say?: (v) => text, better?: 'more' | 'less', why?: 'what it means for the buyer' }]
+function compare(items, facts) {
+  const rows = facts.map((f) => {
+    const raw = items.map((i) => i[f.key] ?? null), known = raw.filter((v) => v !== null), text = raw.map((v) => (v === null ? 'Belirtilmemiş' : f.say ? f.say(v) : String(v)));
+    const best = f.better && known.length === raw.length ? Math[f.better === 'more' ? 'max' : 'min'](...known) : null;
+    return { ...f, text, same: new Set(text).size === 1 && known.length > 0, best: raw.map((v) => best !== null && v === best) };
+  });
+  return { differ: rows.filter((r) => !r.same), same: rows.filter((r) => r.same) }; // unknown is never "the same" and never the best
+}
+```
+```css
+@media (max-width: 640px) { /* the fact above, the values side by side under it; keep role="table|row|rowheader|cell", display drops them in some browsers */
+  .compare, .compare :is(thead, tbody) { display: block; }
+  .compare tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } /* --n: how many products, three at most */
+  .compare thead { position: sticky; top: 0; background: var(--bg); } .compare thead td { display: none; }
+  .compare tbody th { grid-column: 1 / -1; }
+}
+.compare .best::after { content: " ✓" / " daha iyi"; }
+```
+
+- **The answer stands above the table:** "Eviniz 120 m²'den küçükse Kestane 24 yeter, ₺7.600 cebinizde kalır." One sentence per
+  product, each with a case in which it is the right one. No case for it: it doesn't belong in the comparison, or in the shop.
+- **Only what differs,** the rest closed under "Aynı olan 3 özellik". The order is the buyer's (does it fit, how long is it
+  covered, how loud), not the data sheet's.
+- Under a number what it means at home ("Dolap içine 45 cm yer ister"), from the maker or the fitter, never made up.
+- ✓ only where more or less is better for everyone (warranty, noise). More kW isn't better, it is for a larger house.
+- Not known is "Belirtilmemiş", and then nobody wins that row. Leaving it out hides exactly what they look for.
+- Name, price and its button stay in sight while scrolling, and once more at the end. "Emin değilim, sorayım" sends both names (WhatsApp recipe).
+- Two or three products; the fourth replaces one. The choice lives in the address (`?k=kestane-24,cinar-28`), so it can be sent to a spouse.
+- Against a competitor: only facts with a source and a date, and the row where they are better stays in.
 
 ## Basket
 

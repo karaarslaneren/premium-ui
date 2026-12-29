@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Yeni tarif: ürün karşılaştırma (`recipes.md`).** Kırk satırlık tablo yerine önce
+  "hangisi kime uygun" cümlesi, sonra yalnızca farklar; bilinmeyen yazılır.
 - **Yeni etkileşim: ürün gerçek boyunda (`interaction.md` §7).** Küpe, fincan ya da
   karo önce madeni paranın yanında; ekrana tutulan kartla milimetresi milimetresine.
 - **Yeni panel kalıbı: ilk gün (`panel-patterns.md` §15a).** On ekran sıfır ya da
