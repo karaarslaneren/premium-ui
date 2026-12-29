@@ -9,20 +9,16 @@ Premium is not "more effects". It is: one clear visual idea, type and spacing
 that feel deliberate, and motion that **explains the product**. A reader should
 understand what the product does by watching the page move.
 
-Reference files (read the one the task needs, not all). A landing page needs
-`direction-finding.md`, `copy.md`, `high-end.md` §1–1b, `mobile.md` §1–4 and
-`human-look.md`; without photos also `drawing.md`; with something to operate also
-`interaction.md` §1–2. A panel needs `panel-patterns.md` §1–6 and the sections its
-screens use, `panel-shapes.md`, `direction-finding.md` §1–2a, `mobile.md` §1 and
-§4–6, `copy.md` §6–8. An existing screen needs `redesign.md` first, then only what its
-depth asks for. Open the rest when a step names it.
-
-`§8b` is a section, not a reason to read the file. Print the list, then one section (27 KB → 2):
+Reference files: don't open them whole (350 KB). One command prints the sections a job needs before
+the first line of code (10–25 KB), and names the ones to open later, at their step:
 
 ```bash
-grep '^## ' references/panel-patterns.md
-awk -v s='8b.' '/^## /{p=index($0,"## " s)==1} p' references/panel-patterns.md
+python3 scripts/guide.py landing          # or: panel, shop, redesign (first, for any existing screen)
+python3 scripts/guide.py panel-patterns   # one guide's sections; then: guide.py panel-patterns 8b 12
 ```
+
+Where a step below names a guide or a `§`, read that section the same way, once. Without Python:
+`awk -v s='8b.' '/^## /{p=index($0,"## " s)==1} p' references/panel-patterns.md`.
 
 **Direction and design**
 - `references/direction-finding.md` — directions from the product's world. Before any proposal or "you choose".
@@ -73,6 +69,7 @@ Ready-made pieces, tested in a browser; the header of each file says how to use 
 
 Scripts (Node 22+ and Chrome for the `.mjs` ones):
 
+- `scripts/guide.py` — prints only the guide sections a job needs.
 - `scripts/verify.js` — the page audit, pasted into the page (step 6).
 - `scripts/probe.mjs` — that audit in every condition at once: sizes, dark, reduced motion, Tab walk, hover, print, no JavaScript.
 - `scripts/scenes.mjs` — screenshots while scrolling, for pinned pages; `--contrast` measures text over pictures.

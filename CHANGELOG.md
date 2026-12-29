@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Daha az okuma: `scripts/guide.py`.** `landing`, `panel`, `shop` ya da
+  `redesign` yazınca işe başlamadan gereken bölümleri tek seferde basar (10-25
+  KB); kalanların hangi adımda açılacağını söyler.
 - **Duvardaki ekran (`panel-patterns.md` §15c):** mutfak, atölye, bekleme odası.
   Yazı boyu bakanın uzaklığından hesaplanır; bağlantı kopunca ekran bunu söyler.
 - **Yenilemede Google'daki yer korunuyor (`redesign.md` §3b).** Adres, sayfa başlığı,
