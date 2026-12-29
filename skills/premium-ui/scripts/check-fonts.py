@@ -137,7 +137,8 @@ def save(spec, folder):
     family, _, axis = spec.partition(":")
     css = get(f"https://fonts.googleapis.com/css2?family={urllib.parse.quote_plus(family)}:{axis or 'wght@400'}&display=swap").decode()
     folder.mkdir(parents=True, exist_ok=True)
-    out, seen, total = [], {}, 0
+    out, seen, total = {}, {}, 0
+    extra = "".join(f"-{a.lower()}" for a in axis.split("@")[0].split(",") if a and a not in ("wght", "ital"))  # FLAR,wght is another file than wght
     for block in re.findall(r"@font-face\s*{[^}]*}", css):
         m = FACE.search(block)
         if not m or not (covers(m[2], "a") or covers(m[2], "ğ")):
@@ -145,13 +146,17 @@ def save(spec, folder):
         if m[1] not in seen:  # a variable font serves every weight from one file
             weight = re.search(r"font-weight:\s*([\d ]+)", block)[1].strip().replace(" ", "-")
             italic = "-italic" if "font-style: italic" in block else ""
-            name = f"{re.sub(r'[^a-z0-9]+', '-', family.lower())}-{weight}{italic}-{'latin' if covers(m[2], 'a') else 'latin-ext'}.woff2"
+            name = f"{re.sub(r'[^a-z0-9]+', '-', family.lower())}{extra}-{weight}{italic}-{'latin' if covers(m[2], 'a') else 'latin-ext'}.woff2"
             data = get(m[1])
             (folder / name).write_bytes(data)
             seen[m[1]] = name
             total += len(data)
-        out.append(block.replace(m[1], f"{folder.name}/{seen[m[1]]}"))
-    return "\n".join(out) + f"\n/* {family}: {len(seen)} files, {total / 1024:.0f} KB in {folder}. Paths are relative to a page beside that folder. */"
+        out.setdefault(m[1], []).append(block.replace(m[1], f"{folder.name}/{seen[m[1]]}"))
+    rules = []
+    for blocks in out.values():  # the same file for 400 and 700 is a variable font: one rule with the range
+        w = sorted({int(n) for b in blocks for n in re.search(r"font-weight:\s*([\d ]+)", b)[1].split()})
+        rules.append(re.sub(r"font-weight:\s*[\d ]+", f"font-weight: {w[0]} {w[-1]}", blocks[0]) if len(w) > 1 else blocks[0])
+    return "\n".join(rules) + f"\n/* {family}: {len(seen)} files, {total / 1024:.0f} KB in {folder}. Paths are relative to a page beside that folder. */"
 
 
 def lira(spec, folder, TTFont):

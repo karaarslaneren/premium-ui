@@ -60,6 +60,16 @@ const cases = [
   ['imageQuality', 'a small file as a background', `<div style="width:900px;height:400px;background:url(${png(300, 200)}) center/cover"></div>`, 'blurry background, 300 px'],
   ['imageQuality', 'a small background tiled at its own size', `<div style="width:900px;height:400px;background:url(${png(300, 200)})"></div>`, null],
   ['imageQuality', 'a large enough background', `<div style="width:900px;height:400px;background:url(${png(1000, 600)}) center/cover"></div>`, null],
+  ['stickyStuck', 'a bar inside overflow: hidden', '<div style="overflow:hidden"><nav style="position:sticky;top:0;height:50px">Menü</nav><div style="height:3000px"></div></div>', 'held by'],
+  ['stickyStuck', 'the same with overflow: clip', '<div style="overflow:clip"><nav style="position:sticky;top:0;height:50px">Menü</nav><div style="height:3000px"></div></div>', null],
+  ['stickyStuck', 'overflow on body alone goes to the window', '<style>body{overflow-x:hidden}</style><nav style="position:sticky;top:0;height:50px">Menü</nav><div style="height:3000px"></div>', null],
+  ['stickyStuck', 'overflow on html and body', '<style>html,body{overflow-x:hidden}</style><nav style="position:sticky;top:0;height:50px">Menü</nav><div style="height:3000px"></div>', 'held by body'],
+  ['stickyStuck', 'a box that scrolls by itself', '<div style="overflow:auto;height:1200px"><p style="position:sticky;top:0">Başlık</p><div style="height:3000px"></div></div>', null],
+  ['stickyStuck', 'a side column stretched by its grid', '<div style="display:grid;grid-template-columns:200px 1fr"><aside style="position:sticky;top:0"><p>Süzgeç</p></aside><div style="height:3000px"></div></div>', 'align-self'],
+  ['stickyStuck', 'the same column with align-self: start', '<div style="display:grid;grid-template-columns:200px 1fr"><aside style="position:sticky;top:0;align-self:start"><p>Süzgeç</p></aside><div style="height:3000px"></div></div>', null],
+  ['stickyStuck', 'a table header in a sideways scroller', '<div style="overflow-x:auto"><table><thead><tr><th style="position:sticky;top:0">Ad</th></tr></thead><tbody><tr><td style="height:3000px">Ürün</td></tr></tbody></table></div>', 'held by'],
+  ['stickyStuck', 'a first column in a sideways scroller', '<div style="overflow-x:auto"><table><tr><th style="position:sticky;left:0">Ad</th><td style="height:3000px">Ürün</td></tr></table></div>', null],
+  ['stickyStuck', 'no edge to stick to', '<nav style="position:sticky;height:50px">Menü</nav><div style="height:3000px"></div>', 'no top'],
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);

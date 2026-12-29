@@ -18,17 +18,19 @@ const chromePath = () => [process.env.CHROME,
 
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(1)); // so the exit handlers run
 
+const reaps = new Set(); process.on('exit', () => reaps.forEach((f) => f())); // one listener, however many browsers
+
 // Start a headless browser with one page at width×height.
 export const browser = async (width, height) => {
   const chrome = chromePath();
   if (!chrome) { console.error('No Chrome/Chromium/Edge found; set CHROME=/path/to/browser'); process.exit(2); }
   const dir = mkdtempSync(join(tmpdir(), 'pui-'));
-  const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+  const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--hide-scrollbars', '--disable-component-update', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
   // A script that crashes or calls process.exit() must leave neither its browser running nor its profile (~10 MB) on disk.
   // Chrome's helpers may write for a moment after it dies, so the removal is tried again, blocking: exit handlers can't await.
   const wipe = () => { for (let i = 0; i < 12 && existsSync(dir); i++) { try { rmSync(dir, { recursive: true, force: true }); } catch {} if (existsSync(dir)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 80); } };
-  const reap = () => { try { proc.kill('SIGKILL'); } catch {} wipe(); }; process.on('exit', reap);
-  proc.once('exit', () => setTimeout(() => { wipe(); process.off('exit', reap); }, 150));
+  const reap = () => { try { proc.kill('SIGKILL'); } catch {} wipe(); }; reaps.add(reap);
+  proc.once('exit', () => setTimeout(() => { wipe(); reaps.delete(reap); }, 150));
   let target;
   for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { const port = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} }
   if (!target) { proc.kill(); throw new Error('Chrome did not open a debugging port'); }
@@ -72,7 +74,7 @@ export const browser = async (width, height) => {
     shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.
     scroll: (y) => run(`(async()=>{const a=scrollY,b=${y};for(let i=1;i<=12;i++){scrollTo(0,a+(b-a)*i/12);await new Promise(r=>setTimeout(r,40));}})()`),
-    close: () => { ws.onclose = null; try { ws.close(); } catch {} proc.kill('SIGKILL'); }, // a busy Chrome may ignore a polite request and hold the script open for an hour
+    close: () => { ws.onclose = null; try { ws.close(); } catch {} proc.kill(); const hard = setTimeout(() => proc.kill('SIGKILL'), 3000); proc.once('exit', () => clearTimeout(hard)); }, // politely first, so its helpers stop too; a busy Chrome may ignore that and hold the script open for an hour
   };
 };
 

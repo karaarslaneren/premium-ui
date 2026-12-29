@@ -20,7 +20,7 @@
 // types and borders, controls with no name or out of the keyboard's reach,
 // numbers in tables, equal stat tiles (`aiStatTiles`), unnamed charts, text
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
-// transformed parent, fixed bars eating a phone screen, color-scheme.
+// transformed parent, sticky parts that never stick (`stickyStuck`), fixed bars eating a phone screen, color-scheme.
 //
 // Optional inputs, set before this file runs (prepend the line):
 //   window.__PUI_WAIVERS = [{ check, match?, page?, reason }]  — the project's
@@ -1163,6 +1163,28 @@
       }
     }
     add('fixedInTransform', stuck.length ? 'warn' : 'pass', uniq(stuck), 'the ancestor becomes the containing block, so the bar scrolls away: move it out of that wrapper');
+
+    // position: sticky that never sticks: held by a box that doesn't scroll, or with no room to travel.
+    const loose = [], viewportBox = getComputedStyle(document.documentElement).overflowY === 'visible' ? document.body : document.documentElement; // whose overflow the window takes over
+    for (const el of document.body.querySelectorAll('*')) {
+      const cs = getComputedStyle(el);
+      if (cs.position !== 'sticky' || !shown(el)) continue;
+      const top = cs.top !== 'auto', side = cs.left !== 'auto' || cs.right !== 'auto';
+      if (!top) { if (!side && cs.bottom === 'auto') loose.push(`${sel(el)}: no top, bottom or left set`); continue; }
+      let box = el.parentElement;
+      while (box && box !== document.documentElement && (box === viewportBox || !/auto|scroll|hidden/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      const held = box && box !== document.documentElement;
+      if (held) { // the box is taller than the window, so the page scrolls and the box doesn't
+        if (box.scrollHeight <= box.clientHeight + 1 && box.clientHeight > innerHeight) loose.push(`${sel(el)}: held by ${sel(box)} (overflow ${getComputedStyle(box).overflowY}), which doesn't scroll`);
+        continue;
+      }
+      // A grid or flex row stretches the column to the full height of the row.
+      const p = el.parentElement, pc = getComputedStyle(p), h = el.getBoundingClientRect().height;
+      if (!/grid|flex/.test(pc.display) || h <= innerHeight || h < p.clientHeight - parseFloat(pc.paddingTop) - parseFloat(pc.paddingBottom) - 2 || el.querySelector('*') === null) continue;
+      const end = Math.max(...[...el.children].map((c) => c.getBoundingClientRect().bottom)) - el.getBoundingClientRect().top;
+      if (end < h * 0.7 && ![...el.querySelectorAll('*')].some((c) => getComputedStyle(c).position === 'sticky')) loose.push(`${sel(el)}: stretched to the whole row (${Math.round(h)}px for ${Math.round(end)}px of content), add align-self: start`);
+    }
+    add('stickyStuck', loose.length ? 'warn' : 'pass', uniq(loose), 'sticky that never sticks: overflow: clip instead of hidden on the ancestor, align-self: start in a grid or flex row');
 
     // Fixed bars on a phone: how much of the screen is left to read.
     if (vw <= 480) {

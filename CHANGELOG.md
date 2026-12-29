@@ -25,6 +25,10 @@
 
 ### Ayrıntılar
 
+- **Yeni denetim: `verify.js` `stickyStuck`.** Kaydırınca yerinde kalması gereken
+  ama kalmayan başlık, yan sütun ve tablo başlığını bulur, nedenini söyler: üst
+  kutu taşanı kesiyor, sütun satır boyunca uzamış ya da `top` yazılmamış. 12
+  gerçek sayfada, iki ekran boyunda yanlış alarm vermedi.
 - **Kaydırma (`depth.md` §6, §7):** süreyi ya da derinliği sayfa boyuyla gösteren
   cetvel ve her adımda şeklin kendi parçasını oynatan anlatım, ikisi de betiksiz.
 - **3B (`webgl.md` §1b):** three.js çoğu zaman fotoğraf makinesi olarak yeter;
@@ -38,6 +42,8 @@
   lastik) ve kurs ya da tur için tarih, kişi ve boş yer seçimi. `combobox.js`
   model numarasını boşluksuz ve O/0 karışık yazınca da bulur.
 - **`probe.mjs` bittikten sonra saatlerce açık kalabiliyordu;** düzeltildi.
+- **`check-fonts.py --save`:** değişken yazı tipinde her kalınlık için ayrı kural
+  yerine tek kural yazar; aynı ailenin iki farklı dosyası birbirini ezmez.
 - **Hazır kodlarda 26 hata düzeltildi,** her biri testle birlikte
   (`tools/asset-cases.mjs`). En önemlileri: aramalı listede aynı adlı iki
   müşteriden yanlışı kaydediliyordu; gece yarısından sonra kapanan yer bütün
