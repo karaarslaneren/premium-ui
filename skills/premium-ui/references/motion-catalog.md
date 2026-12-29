@@ -126,26 +126,40 @@ Use for "how it works" with 3–6 steps. The section is tall
 frame stays put while scroll progress picks the step. Users prefer this to a
 long column of steps that scrolls past.
 
-```js
-function progress(section) {
-  const b = section.getBoundingClientRect();
-  return Math.min(1, Math.max(0, -b.top / (b.height - innerHeight)));
-}
-// on scroll (rAF-batched): index = floor(p * n); sub = p * n - index
-// track.style.transform = `translateX(${-index * 100}%)`;  // screens side by side
-// active step: fade its text in (opacity + translateY), fill its bar by `sub` (scaleX)
+```html
+<section class="story" style="--n:3">
+  <div class="frame">
+    <ol class="steps"><li><button type="button">Sipariş gelir</button><p>…</p><i></i></li><li><button type="button">Paketlenir</button><p>…</p><i></i></li><li><button type="button">Yola çıkar</button><p>…</p><i></i></li></ol>
+    <div class="window"><div class="screens"><div>…</div><div>…</div><div>…</div></div></div>
+  </div>
+</section>
 ```
-- Render every step's body at full height and switch with opacity/transform
-  only, never `0fr → 1fr`, `max-height` or `height`. Bars use `scaleX(sub)`,
-  `transform-origin: left`.
+```css
+.story.armed { height: calc(var(--n) * 65vh + 100vh); } .story.armed .frame { position: sticky; top: 0; height: 100svh; }
+.window { overflow: clip; } .armed .screens { display: flex; transition: transform 500ms var(--ease, ease); } .armed .screens > div { flex: 0 0 100%; }
+.armed .steps li:not([aria-current]) p { opacity: .35; } .steps i { display: block; height: 3px; background: currentColor; transform: scaleX(var(--p, 0)); transform-origin: left; }
+@media (prefers-reduced-motion: reduce) { .armed .screens { transition: none; } }
+```
+```js
+function story(section) {
+  const steps = [...section.querySelectorAll('.steps li')], track = section.querySelector('.screens'), n = steps.length; let on = -1, raf = 0;
+  const draw = () => { raf = 0;
+    const b = section.getBoundingClientRect(), at = Math.min(.9999, Math.max(0, -b.top / (b.height - innerHeight))) * n, now = Math.floor(at); // never n: that would be an empty screen
+    steps.forEach((li, i) => li.lastElementChild.style.setProperty('--p', i < now ? 1 : i > now ? 0 : at - now));
+    if (now === on) return; on = now; track.style.transform = `translateX(${-now * 100}%)`;
+    steps.forEach((li, i) => (i === now ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'))); [...track.children].forEach((s, i) => { s.inert = i !== now; });
+  };
+  section.classList.add('armed'); // without this script it stays an ordinary list
+  steps.forEach((li, i) => { li.querySelector('button').onclick = () => { const b = section.getBoundingClientRect(); scrollTo({ top: b.top + scrollY + (i + .5) / n * (b.height - innerHeight), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }; });
+  const soon = () => { raf ||= requestAnimationFrame(draw); }; addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon); draw();
+}
+```
+- Every step's text keeps its full height; switch with opacity and transform only, never
+  `0fr → 1fr`, `max-height` or `height`.
 - Add a time-driven idle to the main object, or it looks frozen between
   scrolls (`motion-engine.md` §3).
-- Without JS the section must still read as a normal list: put the sticky
-  frame, the dimmed inactive screens and the hidden step bodies under
-  `.armed` (added by JS), so the no-JS page shows every step stacked.
-- Screens: a flex track of `flex: 0 0 100%` panels; inactive ones `opacity:.3; scale(.9); blur(3px)` (≥ .25, plus `aria-hidden`).
+- Screens: a flex track of `flex: 0 0 100%` panels; inactive ones `opacity:.3; scale(.9); blur(3px)` (≥ .25).
 - Not sticking, or overflowing to the right: `pitfalls.md`.
-- Steps are buttons that scroll to the middle of their slice.
 - Inside each screen, stagger children with `--i` and `transition-delay: calc(var(--i) * 110ms)` when the screen becomes active.
 
 ## Pointer: hit-test the rest position

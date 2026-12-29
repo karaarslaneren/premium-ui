@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Kaydırdıkça ilerleyen anlatım (`motion-catalog.md`)** artık taslak değil,
+  çalışan kod; sahnenin sonunda boş ekran çıkmıyor. Chrome'da ve Safari'nin
+  motorunda sınandı.
 - **Araçların çıktısı artık `.premium-ui/` altında** ve git'e girmiyor. Önceden
   `probe/` gibi klasörler projenin köküne açılıyordu.
 - **Safari'nin motorunda deneme: `scripts/webkit.mjs`.** Mac'te hiçbir şey kurmadan
