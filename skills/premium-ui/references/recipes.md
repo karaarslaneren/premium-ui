@@ -946,14 +946,17 @@ function refund(order, pick) {
   const all = order.lines.reduce((t, l) => t + l.qty * l.price, 0), back = (extra) => order.lines.reduce((t, l) => t + ((l.back ?? 0) + (extra[l.id] ?? 0)) * l.price, 0);
   return Math.round(order.paid * back(pick) / all) - Math.round(order.paid * back({}) / all);
 }
+const paidFor = (order, line) => Math.round(order.paid * line.price / order.lines.reduce((t, l) => t + l.qty * l.price, 0)); // one piece, its share of the discount taken off
 ```
 
-- **One screen, three questions:** which ones (picture, name, how many), why (five short reasons in the customer's
-  words: "Küçük geldi", "Kırık çıktı", "Vazgeçtim"), money or exchange. No "please describe in detail".
+- **One screen, three questions:** which ones (picture, name, how many; bought one: a tick, no counter), why (five
+  short reasons in the customer's words: "Küçük geldi", "Kırık çıktı", "Vazgeçtim"), money or exchange. The last two
+  open under each chosen line: the shirt is too small, the socks are torn. No "please describe in detail".
 - "Kırık çıktı" asks for a photo and changes the answer: nothing to pay, a new one goes out now. "Küçük geldi" offers
   the next size, with its stock, before the refund.
 - Before they send it: how much comes back, to which card, when, and who pays the parcel. The amount is `refund`, not
-  the price on the shelf: with a discount they differ, and that is the quarrel.
+  the price on the shelf: with a discount they differ, and that is the quarrel. So each line shows what was paid for one
+  (`paidFor`): "₺809,10 ödediniz (%10 indirimle)". With an exchange the bar says what is sent, not a sum of money.
 - The last day is a date ("3 Ocak Pazar akşamına kadar"). What can't come back says why beside it, and said so before it was bought.
 - Then: the parcel code large, where to drop it, what to put in the box; the same steps as "Siparişim nerede?" going
   the other way ("Bize ulaştı, 2 Ocak", "Paranız yatırıldı, 4 Ocak").
