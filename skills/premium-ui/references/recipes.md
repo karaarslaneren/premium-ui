@@ -484,7 +484,7 @@ function enough(m2, { cover = 1, coats = 1, spare = 0, packs }) { // spare: .1 =
   if (need > 0) go(0, 0, 0, {});
   return best && { need, ...best, left: best.got - need };
 }
-const cm = (text) => { const n = parseFloat(String(text).replace(/\s/g, '').replace(',', '.')); return n > 0 ? (n < 20 ? n * 100 : n) : 0; }; // "3,80" means metres, nobody has a wall of 3.8 cm; show what was understood
+const cm = (text) => { const n = parseFloat(String(text).replace(/\s/g, '').replace(',', '.')); return n > 0 ? (n < 20 ? Math.round(n * 100) : n) : 0; }; // "3,80" means metres, nobody has a wall of 3.8 cm; show what was understood
 ```
 
 - **The answer in what is on the shelf:** "1 × 7,5 litre, ₺2.150", then how it was reached ("41,3 m² duvar, iki kat, 6,9 litre")

@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Testler sınandı.** Bugünkü kodlar 91 yerinden bilerek bozuldu, testler 75'ini
+  yakaladı; önemli boşluklar kapatıldı ve metre çevirmede bir yuvarlama hatası bulundu.
 - **Yeni tarif: renk ve boy seçimi (`recipes.md`).** Yapılmayan seçenek saklanmaz;
   basılınca en yakın yapılana geçer ve bunu söyler. Resim seçilene göre değişir.
 - **Kanıt ve yargı ayrıldı (`recipes.md`).** Kaynağı olmayan "en sık", "çoğu kişi"
