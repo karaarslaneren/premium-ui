@@ -21,8 +21,8 @@
   WhatsApp'a geçiş, Excel'den aktarma, duyuru, çok dilli site ve diğerleri.
 - **Yayına hazır.** Link paylaşılınca görünen kart (`share.mjs`), aramada bulunma,
   sayfada unutulan örnek veriyi bulan denetim ve yedi adımlık yayın günü listesi.
-- **Daha az okur, daha çabuk başlar.** `guide.py` 350 KB'lik rehberlerden yalnızca
-  işin gerektirdiği 10-34 KB'yi verir.
+- **Daha az okur, daha çabuk başlar.** `guide.py` 400 KB'yi aşan rehberlerden işe
+  başlarken gereken 10-34 KB'yi verir, gerisini Türkçe kelimeyle bulur (`find iptal`).
 - **Site yenilerken kayıp yok.** `inventory.mjs` eski siteyi kaydeder, yenisiyle
   karşılaştırır: kaybolan bağlantı, form ve bilgi, sayfa başlıkları, açılmayan
   eski adresler, süresi geçmiş belgeler.
@@ -40,6 +40,8 @@
 
 ### Ayrıntılar
 
+- **Tarif listesi sadeleşti.** Ana dosyada 41 tarif müşterinin sırasına göre altı
+  gruba ayrıldı; tarif dosyasının başındaki ikinci liste kalktı.
 - **Yeni tarif: ürün karşılaştırma (`recipes.md`).** Kırk satırlık tablo yerine önce
   "hangisi kime uygun" cümlesi, sonra yalnızca farklar; bilinmeyen yazılır.
 - **Yeni etkileşim: ürün gerçek boyunda (`interaction.md` §7).** Küpe, fincan ya da

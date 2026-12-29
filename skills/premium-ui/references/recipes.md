@@ -6,8 +6,8 @@ the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent
 `--ring`, `--ease`).
 
 Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
-Read only the section you need, the file is long:
-`python3 scripts/guide.py recipes "Sign in"`. Sections: Booking: a day, then a time · Changing or cancelling a booking · A course or a tour: fixed dates, few places · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Search on the site · Does it fit mine? (spare parts) · Two or three side by side (compare) · Basket · A quote the customer can say yes to · Photo upload · Who changed it? (history of a record) · The owner adds it from the phone (drafts) · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · Hand over to WhatsApp · After sending: the page that says it worked · When the link is shared · "Siparişim nerede?" · Sending something back · E-mail the site sends · Reading page (article, guide, news) · More than one language · A notice that takes itself down · Contact: where, when, open now · A job opening ("Eleman arıyoruz") · A new site people can find · Launch day · Page not found, and other dead ends · Jobs done · Before and after · What customers say, and a price that was higher · Photo gallery with a viewer.
+The file is long, read only the section you need: `python3 scripts/guide.py recipes` lists them,
+`guide.py find iptal` finds one by a word of the brief, `guide.py recipes "Sign in"` prints it.
 
 More tested code lives beside its topic: select, form validation, row menu and
 dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
