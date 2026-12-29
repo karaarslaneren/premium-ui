@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Boş tarih alanı (`component-craft.md`):** Safari boş alanda bugünü gri yazıyor,
+  seçilmiş sanılıyor. Artık "Gün seçin" yazdıran kod var. Ay alanı (`month`)
+  Safari'de düz yazı kutusu; yerine iki seçim kutusu öneriliyor.
 - **Yeni denetim: `verify.js` `tabOrder`.** Kutuların yeri yalnızca CSS ile değişince
   (`order`, `row-reverse`, ızgara yerleşimi) Tab tuşu geriye ya da yukarı atlıyordu;
   denetim artık nereden nereye atladığını yazar. Chrome'da ve Safari'nin motorunda

@@ -235,6 +235,26 @@ form.addEventListener('submit', (e) => {
 - **OTP:** one input with `autocomplete="one-time-code"` drawn as boxes beats
   six inputs: paste, autofill and Backspace just work.
 
+**An empty date looks filled in Safari:** it shows today's date in grey, and people move on. Say that
+nothing is chosen yet:
+
+```html
+<label class="date">Teslim günü<br><input type="date" name="teslim"></label>
+```
+```css
+.date { position: relative; display: block; } .date[data-empty]:not(:focus-within) input::-webkit-datetime-edit { opacity: 0; }
+.date[data-empty]:not(:focus-within)::after { content: "Gün seçin"; position: absolute; left: 15px; bottom: 11px; color: var(--muted); pointer-events: none; }
+@-moz-document url-prefix() { .date::after { display: none; } }  /* Firefox shows gg.aa.yyyy, which can't be hidden */
+```
+```js
+document.querySelectorAll('.date').forEach((label) => {
+  const el = label.querySelector('input'), look = () => label.toggleAttribute('data-empty', !el.value && !el.validity.badInput);
+  for (const e of ['input', 'change', 'blur']) el.addEventListener(e, look); el.form?.addEventListener('reset', () => setTimeout(look)); look();
+});
+```
+
+`type="month"` and `type="week"` are plain text boxes in Safari: use two selects (month, year).
+
 ## Overlays: native first
 
 | Need | Element |
