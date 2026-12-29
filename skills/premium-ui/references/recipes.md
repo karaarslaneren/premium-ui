@@ -401,6 +401,37 @@ function fits(p, m, serial) {
 - Say where the number is on the thing itself, with a drawing. Never strike through the word
   "Uymaz": it reads as "uyar".
 
+## How much do I need? (paint, tiles, parquet, fabric)
+
+The question asked most across the counter, and the reason people phone instead of buying. The page takes the measures
+of the room and answers in packs, with the price.
+
+```js
+// walls or floors in cm: [{ w, h, minus: [{ w, h }] }]; cover: m² one unit covers (one coat); packs: [{ size, price (kuruş) }], size in the same unit (litres, m²)
+const area = (faces) => faces.reduce((t, f) => t + f.w * f.h - (f.minus ?? []).reduce((s, m) => s + m.w * m.h, 0), 0) / 1e4;
+function enough(m2, { cover = 1, coats = 1, spare = 0, packs }) { // spare: .1 = ten per cent for cuts and breakage
+  const need = m2 * coats / cover * (1 + spare), sizes = [...packs].sort((a, b) => b.size - a.size), low = sizes.map((_, i) => Math.min(...sizes.slice(i).map((p) => p.price / p.size))); let best = null; // low: the least a unit can still cost
+  const go = (i, got, price, pick) => {
+    if (got >= need - 1e-9) { if (!best || price < best.price || (price === best.price && got > best.got)) best = { price, got, pick: { ...pick } }; return; }
+    if (i === sizes.length || (best && price + (need - got) * low[i] > best.price + 1e-6)) return; // this way can't get cheaper any more
+    for (let n = Math.ceil((need - got) / sizes[i].size - 1e-9); n >= 0; n--) go(i + 1, got + n * sizes[i].size, price + n * sizes[i].price, n ? { ...pick, [sizes[i].size]: n } : pick);
+  };
+  if (need > 0) go(0, 0, 0, {});
+  return best && { need, ...best, left: best.got - need };
+}
+const cm = (text) => { const n = parseFloat(String(text).replace(/\s/g, '').replace(',', '.')); return n > 0 ? (n < 20 ? n * 100 : n) : 0; }; // "3,80" means metres, nobody has a wall of 3.8 cm; show what was understood
+```
+
+- **The answer in what is on the shelf:** "1 × 7,5 litre, ₺2.150", then how it was reached ("41,3 m² duvar, iki kat, 6,9 litre")
+  and what is left over. `enough` finds the cheapest mix, which isn't always the fewest packs.
+- Numbers are filled in for an ordinary room from the start, so there is an answer before anything is typed. The drawing of
+  the room follows the measures: a slip (45 cm for 450) is seen at once.
+- Four fields at most. Doors and windows as a count with a usual size; whoever wants it exact opens the rest.
+- What one unit covers and how much is cut away comes from the maker or the shop, and stands on the page with its condition
+  ("düz, beyaz duvar"). Tiles: `spare` .1, laid diagonally more: ask the tiler. Parquet and tiles from one batch: say so.
+- **Tight is said:** under about 5 % left over, "kıl payı yetiyor, bir küçük kutu ister misiniz?". Can they bring back a closed pack? Say that too.
+- Then "Bu hesabı gönder": the measures and the packs in one message (WhatsApp recipe), or straight into the basket.
+
 ## Two or three side by side (compare)
 
 Somebody who compares has nearly decided. A table of forty rows with ticks sends them back to the search engine.
