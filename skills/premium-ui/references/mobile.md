@@ -270,8 +270,12 @@ at a time, inputs near its top.
 
 ## 10. Landscape, small tablets, foldables
 
-- Landscape phone (`(orientation: landscape) and (max-height: 500px)`): no
-  pins, slim header, sticky bars go static.
+- **A short window** is a phone on its side, and also any laptop zoomed to 400 %: 1280×1024 becomes
+  320×256 (WCAG 1.4.10). Zoom enlarges the bars, not the window, so a 64 px header and a 100 px buy bar
+  leave a third of it to read in. No pins there, and every fixed or sticky bar goes back into the flow:
+  `@media (max-height: 500px) { .site-header, .buybar { position: static } }`. Ask for the height only, not
+  `orientation`. A box that must stay (consent, side menu) gets `max-height: 50dvh; overflow-y: auto`.
+  `probe.mjs` reports it as `zoom400`; open menus and dialogs you check by hand.
 - Phone browsers may enlarge text on their own in blocks as wide as the screen, without
   redoing the layout; turned sideways, a paragraph can outgrow the heading scale beside it. Put
   `html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }` in the base CSS unless a
@@ -310,7 +314,7 @@ the lowest rows first. No form: row 8 scores menu and sheets.
 7. Tap menu, sheet, strip and bar. Add to cart **once** from the bar: the
    quantity is 1. Back closes the sheet.
 8. Part of the next card shows in every strip, at all three widths.
-9. Zoom 200 % and 812×375: all text and actions reachable.
+9. Zoom 200 % and 400 %, and 812×375: all text and actions reachable.
 
 Emulation shows no keyboard, moving address bar, safe areas or edge swipes.
 Check them on a device or the iOS Simulator (Safari 26 had fixed-bar position

@@ -1,5 +1,5 @@
 // Do the command-line scripts still run and say the right thing? One small site, every tool once, side by side.
-//   node tools/test-scripts.mjs [name]      ~20 s; exit code 1 when something changes. check-fonts.py and neighbours.mjs need the network: not here.
+//   node tools/test-scripts.mjs [name]      ~40 s; exit code 1 when something changes. check-fonts.py and neighbours.mjs need the network: not here.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -11,7 +11,8 @@ import { available } from '../skills/premium-ui/scripts/webkit.mjs';
 const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 const page = (style, body) => `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Fırın</title><meta name="description" content="Taş fırın"><style>body{margin:0;font:18px system-ui;color:#222;background:#fff}h1{font-size:80px;margin:40px}${style}</style></head><body>${body}</body></html>`;
 const good = page('@media (prefers-color-scheme: dark){body{background:#111;color:#eee}}', '<main><h1>14 ekmek kaldı</h1><p>Ekmek 07:00’de çıkar.</p><div style="height:1800px"></div><p>Son satır</p></main>'), bad = page('p{color:#ccc}', '<main><h1>Bir</h1><p>Soluk yazı</p><script>olmayan()</script></main>'), other = page('body{background:#123;color:#fff}h1{text-align:right}', '<main><p>Üstte</p><h1>Bambaşka</h1></main>');
-const files = { '/': good, '/kotu': bad, '/baska': other }, srv = http.createServer((q, s) => { const p = files[q.url]; s.writeHead(p ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); s.end(p || ''); });
+const bars = (fix) => page(`header{position:sticky;top:0;height:64px;background:#fff}.bar{position:fixed;inset:auto 0 0;height:100px;background:#fff}nav{position:fixed;left:0;top:64px;width:90px;background:#fff}nav a{display:block;padding:12px}${fix}`, '<header>Fırın</header><main><h1>Ekmek</h1><p style="height:3000px">Taze</p></main><nav><a href="#1">Bir</a><a href="#2">İki</a><a href="#3">Üç</a><a href="#4">Dört</a><a href="#5">Beş</a><a href="#6">Altı</a></nav><div class="bar"><button>Ayırt</button></div>');
+const files = { '/cubuk': bars(''), '/cubuksuz': bars('@media (max-height:500px){header,.bar,nav{position:static}}'), '/': good, '/kotu': bad, '/baska': other }, srv = http.createServer((q, s) => { const p = files[q.url]; s.writeHead(p ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); s.end(p || ''); });
 await new Promise((ok) => srv.listen(0, '127.0.0.1', ok)); const host = `http://127.0.0.1:${srv.address().port}`;
 const run = (name, ...a) => new Promise((ok) => { const p = spawn(name.endsWith('.py') ? 'python3' : process.execPath, [...(name.endsWith('.py') ? ['-B'] : []), fileURLToPath(new URL(`../skills/premium-ui/scripts/${name}`, import.meta.url)), ...a], { cwd: dir }); let out = '', err = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; }); p.on('close', (code) => ok({ code, out, err })); });
 let bad_ = 0; const lines = [], is = (what, ok, got) => { if (!ok) bad_++; lines.push(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: ${String(got).slice(0, 400)}`}`); };
@@ -20,6 +21,10 @@ const tests = {
     const [a, b] = await Promise.all([run('probe.mjs', `${host}/`, '--quick', '--out', join(dir, 'p1')), run('probe.mjs', `${host}/kotu`, '--quick', '--out', join(dir, 'p2'))]);
     is('probe --quick: a sound page passes', a.code === 0 && JSON.parse(a.out).screenshots, a.out + a.err); const r = JSON.parse(b.out).desktop.fail;
     is('probe --quick: names pale text and the script error', b.code === 1 && r.contrast && /olmayan/.test(r.scriptErrors), b.out);
+  },
+  zoom: async () => { // the whole probe, on a page whose bars fill a zoomed window and on the same page with the fix
+    const [a, b] = await Promise.all(['cubuk', 'cubuksuz'].map((p) => run('probe.mjs', `${host}/${p}`, '--wait', '300', '--out', join(dir, p)))), z = (r) => JSON.parse(r.out).zoom400;
+    is('probe: bars that fill the window at 400 % zoom', /cover 6\d%/.test(z(a)) && /Altı/.test(z(a)), a.out + a.err); is('probe: silent once they scroll away', b.out && !z(b), b.out + b.err);
   },
   scenes: async () => { const r = await run('scenes.mjs', `${host}/`, '--stops', '0,900', '--out', 's'); const f = existsSync(join(dir, 's')) ? readdirSync(join(dir, 's')).filter((x) => x.endsWith('.png')) : []; is('scenes: one picture per stop', r.code === 0 && f.length === 2, f + r.out + r.err); },
   share: async () => { const r = await run('share.mjs', `${host}/`, '--out', 'og.jpg'), f = join(dir, 'og.jpg'); is('share: a small JPEG and the tags', r.code === 0 && readFileSync(f).subarray(0, 2).toString('hex') === 'ffd8' && statSync(f).size < 280 * 1024 && existsSync(join(dir, 'og-small.jpg')) && /og:title" content="Fırın"/.test(r.out) && !/^!/m.test(r.out), r.out + r.err); },

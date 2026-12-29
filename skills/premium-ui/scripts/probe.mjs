@@ -28,6 +28,8 @@
 //    loop starts again. Whoever looks at that moment sees a blank mock-up. Advice.
 // 11. The reader's larger text setting: default size 24 px at 1440 (Chrome's "Very large"), 32 at 375.
 //    Text that stays small because its size is in px, and text that gets cut because its box is. Advice.
+// 12. Browser zoom at 400 %: a 1280×1024 window becomes 320×256 (WCAG 1.4.10). Fixed bars that cover half of it or
+//    more, controls of a fixed box that lie outside it and can't be scrolled to, sideways scroll. Advice.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -57,8 +59,9 @@ if (urls.length > 1) { // one screen or state after the other, each in its own f
   writeFileSync(1, JSON.stringify(all, null, 2) + '\n'); process.exit(); // written whole before leaving, also into a pipe
 }
 
-const open = async (w, h, { dark, reduced, noJs, forced } = {}) => {
+const open = async (w, h, { dark, reduced, noJs, forced, zoomed } = {}) => {
   const b = await browser(w, h);
+  if (zoomed) await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); // a narrow desktop window, not a phone
   await b.send('Emulation.setEmulatedMedia', { features: [
     { name: 'prefers-color-scheme', value: dark ? 'dark' : 'light' },
     { name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' },
@@ -242,6 +245,28 @@ const larger = async (w, h, size) => {
     return [...(share >= 5 ? [`${share}% of the reading text ignores the setting: ${[...fixed].sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k]) => k).join(', ')}`] : []),
       ...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px`] : [])];
   } finally { b.close(); }
+};
+
+// Browser zoom shrinks the window, not the bars: what stays put while the page scrolls by 40 px, in rows of 4 px?
+const HELD = `(async () => { const H = innerHeight, W = document.documentElement.clientWidth, seen = { opacityProperty: true, visibilityProperty: true };
+  const stuck = (e) => { for (let p = e; p && p !== document.documentElement; p = p.parentElement) if (/fixed|sticky/.test(getComputedStyle(p).position)) return p; return null; };
+  const name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join(''));
+  const rows = []; for (let y = 2; y < H; y += 4) rows.push([.2, .5, .8].map((x) => stuck(document.elementFromPoint(W * x, y))));
+  const boxes = [...new Set(rows.flat().filter(Boolean))], tops = boxes.map((e) => e.getBoundingClientRect().top), from = scrollY;
+  scrollBy({ top: 40, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 200));
+  const held = new Set(scrollY - from < 20 ? [] : boxes.filter((e, i) => { const s = getComputedStyle(e).position, r = e.getBoundingClientRect(); return Math.abs(r.top - tops[i]) < 2 && !(s === 'sticky' && r.height > H * .8); })); // a tall sticky box is a pinned scene
+  const covered = rows.filter((r) => r.filter((e) => held.has(e)).length > 1).length * 4, out = [];
+  if (covered >= H / 2) out.push('fixed bars cover ' + Math.round(covered / H * 100) + '% of the window: ' + [...held].filter((e) => e.getBoundingClientRect().width > W / 2).map((e) => name(e) + ' ' + Math.round(e.getBoundingClientRect().height) + 'px').join(', '));
+  for (const e of document.querySelectorAll('body *')) { if (getComputedStyle(e).position !== 'fixed' || !e.checkVisibility(seen)) continue;
+    const r = e.getBoundingClientRect(); if (r.right <= 0 || r.left >= W || r.bottom <= 0 || r.top >= H) continue; // parked off screen
+    const lost = [...e.querySelectorAll('a[href], button, input, select, textarea')].filter((c) => { const q = c.getBoundingClientRect(); if (!q.width || !c.checkVisibility(seen) || (q.top < H - 4 && q.bottom > 4)) return false;
+      for (let p = c.parentElement; p; p = p.parentElement) { if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return false; if (p === e) break; } return true; });
+    if (lost.length) out.push(name(e) + ': ' + lost.length + ' of its controls lie outside the window and it does not scroll, first: "' + (lost[0].textContent.trim() || lost[0].getAttribute('aria-label') || lost[0].tagName).replace(/\\s+/g, ' ').slice(0, 40) + '"'); }
+  const wide = document.documentElement.scrollWidth - W; if (wide > 1) out.push('the page scrolls sideways by ' + wide + 'px');
+  return out; })()`;
+const zoomed = async () => {
+  const b = await open(320, 256, { zoomed: true });
+  try { await b.scroll(700); await sleep(500); const found = await b.run(HELD); writeFileSync(join(out, 'zoom-400.png'), await b.shot()); return found; } finally { b.close(); }
 };
 
 // Contrast again with every control, row and card held in :hover (and the page's own dark switch).
@@ -438,7 +463,7 @@ const jobs = {
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
   empties: () => empties(0), emptiesBelow: () => empties(3), print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
-  larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32),
+  larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32), zoomed,
   forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
@@ -465,6 +490,7 @@ if (wiped.error || wiped.length) report.emptyFrames = wiped; // the loop's resta
 report.textCut = part('atRest'); // no wider spacing needed: letters are missing for everyone
 report.textSpacing = part('wider');
 if (res.larger.error || res.larger.length || res.largerPhone.error || res.largerPhone.length) report.largerText = { desktop: res.larger, phone: res.largerPhone };
+if (res.zoomed.error || res.zoomed.length) report.zoom400 = res.zoomed;
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
 const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res.tab.issues?.includes(i)).slice(0, 20); // not what the normal Tab walk already says
 if (lostForced.error || lostForced.length) report.forcedColors = lostForced;

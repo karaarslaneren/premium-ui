@@ -35,6 +35,10 @@
 
 ### Ayrıntılar
 
+- **%400 yakınlaştırılmış pencere (`probe.mjs` `zoom400`, `mobile.md` §10).** Yakınlaştırınca
+  1280×1024 pencere 320×256 olur, sabit çubuklar okunacak yeri kapatır. Denetim ekranın yarısını
+  aşan çubukları, sabit kutuda ulaşılamayan düğmeleri ve yana kaymayı söyler. Açılan on gerçek
+  sayfanın üçünde ekranın %69-100'ü kapanıyordu, normal başlıklarda uyarmadı (Chrome).
 - **Hazır parçalar `wire:navigate` ile de çalışır.** Filtre, fotoğraf yükleme ve
   bölüm menüsü sayfa yerinde değişince ölü kalıyordu; dokuz parça bu durumda ve
   iki kez başlatılınca sınandı. Bileşen güncellenince tablo sıralamasını, kaydet
