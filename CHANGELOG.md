@@ -10,18 +10,28 @@
 - **Yapay zekâ yapmış gibi durmayan sayfalar.** 119 sayfada ölçülmüş izler ve
   her bitmiş sayfaya uygulanan sekiz adımlık son geçiş (`human-look.md`).
 - **Paneller baştan yazıldı.** Ekranın biçimi işi yapanın kararından çıkar:
-  mutabakat defteri, iş hattı, izleme, verilen sözler, telefonda cevap.
+  mutabakat defteri, iş hattı, izleme, verilen sözler, telefonda cevap, toplu
+  fiyat değişikliği, stok sayımı, kısa randevular.
 - **Hazır parçalar (`assets/`).** Yazarak aranan liste, Türkçe form alanları,
   tarih aralığı, filtre, fotoğraf yükleme, tablo, sıralama, grafik, önce/sonra,
-  kaydet çubuğu, e-posta, geri tuşu ve 3D sahne. Kütüphane istemez (3D hariç), koyu temaya uyar.
-- **Tarifler (`recipes.md`).** Fiyat, randevu, giriş, sohbet, iletişim, çok
-  dilli site, hata sayfaları, galeri ve diğerleri.
+  kaydet çubuğu, hızlı geçiş, geri alma, e-posta, geri tuşu ve 3D sahne. Kütüphane istemez (3D hariç), koyu temaya uyar.
+- **Tarifler (`recipes.md`).** Fiyat, randevu, kurs kaydı, giriş, QR menü,
+  "makineme uyar mı?", Excel'den aktarma, kayıt gitmediğinde ne olacağı,
+  gönderdikten sonraki sayfa, "bunu kim değiştirdi?", çok dilli site ve diğerleri.
+- **Site yenilerken kayıp yok.** `inventory.mjs` eski siteyi kaydeder, yenisiyle
+  karşılaştırır: kaybolan bağlantı, form ve bilgi, sayfa başlıkları, açılmayan
+  eski adresler, süresi geçmiş belgeler.
+- **Beş sektör rehberi.** Doktor, butik otel, lokanta, üretici ve konut projesi;
+  her biri gerçek siteler ölçülerek yazıldı.
 - **Denetim çok daha fazlasını görür.** Resim üstündeki yazı, üzerine gelince
-  kaybolan yazı, klavye yolu, kâğıt, yüksek karşıtlık, boş kalan bölüm. Yeniden
-  tasarımda kaybolan bağlantı, düğme ve bilgiyi adıyla söyler.
-- **Uçtan uca denendi.** Yeni ajanlar yalnızca bu dosyalarla bir site ve bir
-  panel yaptı, bir paneli de yeniledi; takıldıkları yerler düzeltildi.
-- **Geliştirenler için:** `tools/test-assets.mjs` ve `tools/test-guides.py`.
+  kaybolan yazı, klavye yolu, kâğıt, yüksek karşıtlık, boş kalan bölüm, bulanık
+  resim, yanlış Türkçe ek ve yanlış ₺. Yapım sırasında `--quick` ile saniyeler sürer.
+- **Uçtan uca denendi.** Yeni ajanlar yalnızca bu dosyalarla siteler, paneller
+  ve bir mağaza yaptı, bir paneli ve eski bir siteyi yeniledi; takıldıkları
+  yerler düzeltildi. Yalnızca Chrome'da denendi: gerçek telefon, Safari ve
+  Firefox sırada.
+- **Geliştirenler için:** `tools/` altında dört test (parçalar, denetim,
+  kayıp karşılaştırması, rehberler).
 
 ### Ayrıntılar
 
