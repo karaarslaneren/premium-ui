@@ -35,6 +35,10 @@
 
 ### Ayrıntılar
 
+- **Kâğıtta kaybolan çubuklar ve noktalar (`probe.mjs` `print`, `panel-patterns.md` §15b).**
+  Yalnızca zemin rengiyle çizilen grafik çubuğu ve durum noktası yazdırınca yok oluyordu.
+  Denetim artık bunları sayar, rehberde çözümü var. Chrome'un PDF çıktısında önce/sonra
+  görüldü; açılan altı gerçek sayfada yanlış alarm vermedi. Gerçek yazıcıda denenmedi.
 - **Yeni tarif: aramada bulunan site (`recipes.md`).** İşletme bilgisi, sayfadaki
   çalışma saatleriyle aynı kaynaktan üretilir; başlık ve yayın adımları.
 - **Link paylaşılınca görünen kart (`share.mjs`, `recipes.md`).** Skill'le yapılan

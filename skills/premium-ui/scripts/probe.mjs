@@ -18,7 +18,8 @@
 // 4. Hover at 1440, light and dark: text that only becomes unreadable under the pointer.
 // 5. Text over pictures, gradients and video at 1440 and 375, measured on real pixels.
 // 6. No JavaScript: text that never appears without it.
-// 7. Print (A4, dark theme): rows cut by a scrolling box, text not revealed, fixed bars, pale ink. Advice, never a fail.
+// 7. Print (A4, dark theme): rows cut by a scrolling box, text not revealed, fixed bars, pale ink,
+//    bars and dots that are only a background. Advice, never a fail.
 // 8. Scrolled top to bottom at 1440 and 375: blocks that stay at opacity 0 and leave a blank band
 //    (a reveal that never fired, or whose hiding rule outranks the showing one).
 // 9. Forced colors (Windows contrast themes, dark): icon controls and meters that vanish, a selected or
@@ -271,6 +272,15 @@ const PRINT = `(() => { const out = [], label = (e) => e.tagName.toLowerCase() +
   const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
   const light = texts.filter((e) => { c.clearRect(0, 0, 1, 1); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data; return a > 200 && .2126 * r + .7152 * g + .0722 * b > 150; });
   if (light.length > texts.length / 2) out.push('light text on paper: the dark theme is printed (browsers drop backgrounds)');
+  // Bars, dots and heat cells drawn as an empty box with a background: gone on paper (SVG, borders and print-color-adjust: exact stay).
+  const lost = {}, solid = (e, p) => { const s = getComputedStyle(e, p), w = p ? parseFloat(s.width) : e.offsetWidth, h = p ? parseFloat(s.height) : e.offsetHeight;
+    if (p && s.content !== '""' || !(w > 3 && h > 3) || w * h > 60000 || (s.printColorAdjust || s.webkitPrintColorAdjust) === 'exact' || s.boxShadow.includes('inset') || s.borderTopStyle !== 'none' && parseFloat(s.borderTopWidth) > 0 || s.backgroundImage.includes('url(') || +s.opacity === 0) return false;
+    if (s.backgroundImage !== 'none') return true;
+    c.clearRect(0, 0, 1, 1); c.fillStyle = '#fff'; c.fillRect(0, 0, 1, 1); c.fillStyle = s.backgroundColor; c.fillRect(0, 0, 1, 1); const [r, g, b] = c.getImageData(0, 0, 1, 1).data; return Math.min(r, g, b) < 200; };
+  for (const e of document.querySelectorAll('body *')) { if (e.closest('svg, button, a, label, nav, select, [role=switch]') || !shown(e, { opacityProperty: true })) continue;
+    const empty = !e.childElementCount && !e.textContent.trim() && !/^(IMG|VIDEO|CANVAS|IFRAME|INPUT|TEXTAREA|PROGRESS|METER|HR)$/.test(e.tagName);
+    for (const p of [empty ? null : 0, '::before', '::after']) if (p !== 0 && solid(e, p)) (lost[label(e).replace(/#.*/, '') + (p || '')] ??= []).push(e); }
+  for (const [k, v] of Object.entries(lost)) if (v.length > 2) out.push(k + ': ' + v.length + ' marks made only of a background (bar, dot, cell) vanish on paper; print-color-adjust: exact, or say it in words');
   return out.slice(0, 12); })()`;
 const print = async () => {
   const b = await open(1440, 900, { dark: true });

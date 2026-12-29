@@ -603,14 +603,19 @@ invoice can be its own route.
   .armed .reveal { opacity: 1; transform: none; }                     /* totals nobody scrolled to */
   tr, .total { break-inside: avoid; }
   .badge { background: none; color: inherit; border: 1px solid; }     /* backgrounds are dropped */
+  .bar, .dot, .cell { -webkit-print-color-adjust: exact; print-color-adjust: exact; }  /* the colour is the data */
 }
 ```
 
 - If the dark theme sets its tokens on `.dark`, repeat that selector here.
+- By default the browser drops every CSS background: a bar chart of `div`s prints as names beside blank
+  space, a status dot as nothing. SVG fills, borders, `<progress>` and `<meter>` do print. Put `exact` only on marks that carry data, never
+  on `body` (ink, and a dark sheet). Many office printers are black and white, so each mark also has
+  its number or word beside it.
 - Column names in a real `<thead>` repeat on each sheet. Paged or virtual lists
   print only the loaded rows: load all first, or offer a PDF.
 - Print the list's name, filter and time: paper can't be refreshed.
-- `probe.mjs` `print` lists what gets cut; then look at the print preview.
+- `probe.mjs` `print` lists what gets cut or vanishes; then look at the print preview.
 
 ## 15c. A screen on the wall (kitchen, workshop, waiting room)
 
