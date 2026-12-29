@@ -568,24 +568,31 @@ Sixty checkboxes named after routes ("orders.update") get ticked until it works,
 everything. The owner asks one thing: "Ayşe neyi görür, neyi değiştirebilir?"
 
 - **Start from the person, in a sentence,** not from a matrix: "Siparişleri düzenler, fiyatları görür. Kasayı ve
-  personeli görmez." It is made from the settings, so it can't drift from them.
+  personeli görmez." It is made from the settings, so it can't drift from them. In the list of people only what
+  they can do (`sentence(can, areas, true)`): with "görmez" in every row all rows look alike. The whole one stands over the switches.
 - One line per area of the business (5-9), three steps each as radios: Görmez, Görür, Düzenler. What is dangerous
   stands apart with its own switch: para iadesi, silme, dışa aktarma, yetki verme.
 - Roles are starting points with the shop's names (Kasa, Depo, Muhasebe). A person who differs from theirs shows it:
   "Depo, 1 fark: fiyatları da görür".
 - **"Ayşe gibi gör"** opens the panel as they see it, read-only, with a bar that says so.
-- Saving says what changes, as a sentence: "Ayşe artık fiyatları değiştirebilecek." It works at the next request, not after they sign in again.
+- Beside "Kaydet", while they click, what changes (`difference`): "Artık fiyatları düzenleyebilecek, kasayı göremeyecek."
+  Otherwise the owner compares two sentences from memory. It works at the next request, not after they sign in again.
 - An invitation is a row in the same list: who, which role, "3 gün önce gönderildi", Yeniden gönder, Geri al.
 - Someone leaves: "Erişimi kapat", not delete. Their name stays on the records, their open work gets a new owner on the same screen.
 - Last seen beside each name; whoever hasn't come for 90 days is worth a question.
 
 ```js
 const STEPS = ['görmez', 'görür', 'düzenler'];
-function sentence(can, areas) { // can: { orders: 2, prices: 1 }; areas: { orders: 'siparişleri', … }; anything not set is 0
-  const list = (names) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ve ${names.at(-1)}`;
+const joined = (names) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ve ${names.at(-1)}`;
+function sentence(can, areas, short = false) { // can: { orders: 2, prices: 1 }; areas: { orders: 'siparişleri', … }; anything not set is 0
   const parts = [2, 1, 0].map((step) => [step, Object.keys(areas).filter((a) => (can[a] ?? 0) === step).map((a) => areas[a])]).filter(([, names]) => names.length);
   if (parts.length === 1) return parts[0][0] ? `Her şeyi ${STEPS[parts[0][0]]}.` : 'Hiçbir şey görmez.'; // "her şeyi görmez" would mean: sees some
-  return parts.map(([step, names]) => { const s = `${list(names)} ${STEPS[step]}.`; return s[0].toLocaleUpperCase('tr') + s.slice(1); }).join(' ');
+  return parts.filter(([step]) => step || !short).map(([step, names]) => { const s = `${joined(names)} ${STEPS[step]}.`; return s[0].toLocaleUpperCase('tr') + s.slice(1); }).join(' ');
+}
+function difference(was, now, areas) { // '' when nothing changed: then there is nothing to save either
+  const to = {}; for (const a of Object.keys(areas)) { const x = was[a] ?? 0, y = now[a] ?? 0; if (x !== y) (to[y === 2 ? 'düzenleyebilecek' : !y ? 'göremeyecek' : x ? 'yalnızca görebilecek' : 'görebilecek'] ??= []).push(areas[a]); }
+  const said = Object.entries(to).map(([verb, names]) => `${joined(names)} ${verb}`);
+  return said.length ? `Artık ${said.join(', ')}.` : '';
 }
 function refuse(people, me, id, next) { // next: { owner?, off?, can? }. The reason, or null. The server asks the same
   const who = people.find((p) => p.id === id), mine = people.find((p) => p.id === me), owners = people.filter((p) => p.owner && !p.off);

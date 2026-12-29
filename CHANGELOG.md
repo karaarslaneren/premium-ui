@@ -45,7 +45,8 @@
   kuruşuna tutuyor; `probe.mjs` CSS'i gelmeyen sayfayı bir kez daha açıyor, yine
   gelmezse söylüyor; muafiyet dosyasını kendisi buluyor.
 - **Yeni panel kalıbı: yetki verilen ekran (`panel-patterns.md` §13b).** Altmış
-  kutucuk yerine kişi başına bir cümle; son yöneticinin yetkisi alınamaz.
+  kutucuk yerine kişi başına bir cümle; değişen ayrıca söylenir, son yöneticinin
+  yetkisi alınamaz.
 - **Yeni tarif: müşteri yorumları ve üstü çizili fiyat (`recipes.md`).** Uydurma
   övgü yok, en iyiler seçilmez; 1 Ağustos 2026'da değişen reklam kuralları
   Resmî Gazete'den okundu: yorum, indirimde eski fiyat, yapay zekâ görseli.
