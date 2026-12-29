@@ -82,7 +82,19 @@ between versions.
 - **The ready-made pieces in `assets/`** (`combobox`, `reorder`, `chart`) add their own markup, which
   a Livewire update would remove: wrap each in `wire:ignore`. The `<select>` keeps its `wire:model`
   (its `change` event still fires); for `reorder` call `$wire.sirala(e.detail.ids)`. In plain Blade
-  they work as they are. (Not tested in Livewire.)
+  they work as they are.
+
+  With `wire:navigate` the next page arrives without a load, so nothing starts by itself. Start them again
+  from `app.js`; a second start on the same element does nothing:
+
+  ```js
+  import { combobox } from './ui/combobox.js'; import { enhance } from './ui/table.js'; import { filterList } from './ui/filter.js';
+  const all = (q, f) => document.querySelectorAll(q).forEach((el) => f(el));
+  document.addEventListener('livewire:navigated', () => { all('select[data-search]', combobox); all('[data-table]', enhance); filterList(); });
+  // the same way: all('[data-reorder]', reorder), all('[data-range]', dateRange), all('form[data-save]', saveBar), all('[data-tr]', setup), sectionNav(), photoUpload()
+  ```
+
+  (Tested by swapping the page's HTML in place, not in a running Livewire app.)
 
 ## 3. Language (non-English UI)
 

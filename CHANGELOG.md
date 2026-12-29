@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Hazır parçalar `wire:navigate` ile de çalışır.** Filtre, fotoğraf yükleme ve
+  bölüm menüsü sayfa yerinde değişince ölü kalıyordu; dokuz parça bu durumda ve
+  iki kez başlatılınca sınandı.
 - **Yayın günü (`recipes.md`, `verify.js` `sampleData`).** Sayfada kalan örnek
   telefon, doldurulmamış değer ve geliştiriciye giden bağlantıyı adıyla söyler;
   tarif yayından önceki yedi işi sırayla yazar.
