@@ -11,13 +11,18 @@
   her bitmiş sayfaya uygulanan sekiz adımlık son geçiş (`human-look.md`).
 - **Paneller baştan yazıldı.** Ekranın biçimi işi yapanın kararından çıkar:
   mutabakat defteri, iş hattı, izleme, verilen sözler, telefonda cevap, toplu
-  fiyat değişikliği, stok sayımı, kısa randevular.
+  fiyat değişikliği, stok sayımı, kısa randevular, onay zinciri, harita ve liste,
+  duvardaki ekran, kendi kendine çalışan işler.
 - **Hazır parçalar (`assets/`).** Yazarak aranan liste, Türkçe form alanları,
   tarih aralığı, filtre, fotoğraf yükleme, tablo, sıralama, grafik, önce/sonra,
   kaydet çubuğu, hızlı geçiş, geri alma, e-posta, geri tuşu ve 3D sahne. Kütüphane istemez (3D hariç), koyu temaya uyar.
-- **Tarifler (`recipes.md`).** Fiyat, randevu, kurs kaydı, giriş, QR menü,
-  "makineme uyar mı?", Excel'den aktarma, kayıt gitmediğinde ne olacağı,
-  gönderdikten sonraki sayfa, "bunu kim değiştirdi?", çok dilli site ve diğerleri.
+- **Tarifler (`recipes.md`).** Fiyat, randevu, kurs kaydı, giriş, QR menü, site
+  içi arama, "makineme uyar mı?", sepet, fiyat teklifi, "siparişim nerede?",
+  WhatsApp'a geçiş, Excel'den aktarma, duyuru, çok dilli site ve diğerleri.
+- **Yayına hazır.** Link paylaşılınca görünen kart (`share.mjs`), aramada bulunma,
+  sayfada unutulan örnek veriyi bulan denetim ve yedi adımlık yayın günü listesi.
+- **Daha az okur, daha çabuk başlar.** `guide.py` 350 KB'lik rehberlerden yalnızca
+  işin gerektirdiği 10-34 KB'yi verir.
 - **Site yenilerken kayıp yok.** `inventory.mjs` eski siteyi kaydeder, yenisiyle
   karşılaştırır: kaybolan bağlantı, form ve bilgi, sayfa başlıkları, açılmayan
   eski adresler, süresi geçmiş belgeler.
