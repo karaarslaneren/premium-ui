@@ -104,6 +104,31 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       y = await drag(80, 3, 8); await mouse('mouseReleased', 180, y); await sleep(900); is('a flick of about that length closes', await b.run('d.open'), false);
       await open(); y = await drag(-120, 6, 20); is('resists upwards', rest - await top() < 60, true); await sleep(120); await mouse('mouseReleased', 180, y); await sleep(700); await key('Escape'); await sleep(900); is('Esc closes', await b.run('d.open'), false);
     } },
+  'guide: phone menu': { page: () => { const h = code('mobile', '6. Navigation', 'html')[0].replace('…', Array.from({ length: 9 }, (_, i) => `<a href="#b${i}" style="min-height:44px">Bölüm ${i}</a>`).join('')); return doc(`${h}<div id="b3" style="margin-top:2000px">Üç</div>`); },
+    run: async ({ b, key, is }) => {
+      await b.run('document.querySelector(".open").click()'); await sleep(350); is('opens', await b.run('menu.open'), true);
+      await b.send('Emulation.setDeviceMetricsOverride', { width: 640, height: 320, deviceScaleFactor: 1, mobile: true }); await sleep(100);
+      is('phone on its side: the first link can be reached', await b.run('(() => { menu.scrollTop = 0; const c = menu.querySelector(".close").getBoundingClientRect(), a = menu.querySelector("nav a").getBoundingClientRect(); return a.top >= c.bottom - 1; })()'), true);
+      await b.run('menu.scrollTop = 9999'); is('and the last one', await b.run('menu.querySelector("nav a:last-child").getBoundingClientRect().bottom <= innerHeight + 1'), true);
+      await b.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 640, deviceScaleFactor: 1, mobile: true }); await sleep(100); is('upright: links sit by the thumb', await b.run('(() => { menu.scrollTop = 0; return innerHeight - menu.querySelector("nav a:last-child").getBoundingClientRect().bottom < 40; })()'), true);
+      await b.run('menu.querySelector("[href$=b3]").click()'); await sleep(350); is('a link closes it and goes there', await b.run('!menu.open && scrollY > 500'), true);
+    } },
+  'guide: count-up': { page: () => doc('<b id="n" data-value="100">100</b>', `const reduced = false;\n${code('motion-catalog', 'Count-up')[0]}\nwindow.countTo = countTo;`),
+    run: async ({ b, is }) => {
+      const now = () => b.run('+n.textContent.replaceAll(".", "")'); await b.run('countTo(n, 5000)'); await sleep(150); const mid = await now(); is('starts from the number on screen', mid > 100 && mid < 5000, true);
+      await b.run('window.low = 1e9; window.high = 0; new MutationObserver(() => { const v = +n.textContent.replaceAll(".", ""); low = Math.min(low, v); high = Math.max(high, v); }).observe(n, { childList: true, characterData: true, subtree: true }); countTo(n, 100, 300)'); await sleep(600);
+      is('turns round without a jump', `${await b.run('high') <= mid + 900} ${await now()}`, 'true 100');
+    } },
+  'guide: packet': { page: () => doc('<svg id="s" viewBox="0 0 200 50" width="200"><path id="p" d="M10 25H190" fill="none"/></svg>', `${code('motion-catalog', 'SVG flow')[0]}\nwindow.packet = packet;`),
+    run: async ({ b, is }) => { await b.run('window.end = 0; packet(s, p, "red", false, 300).then(() => { end = 1; }); 0'); await sleep(150); is('on its way', await b.run('(() => { const x = +s.querySelector("circle").getAttribute("cx"); return x > 10 && x < 190; })()'), true); await sleep(450); is('arrives and is gone', await b.run('end + " " + s.querySelectorAll("circle").length'), '1 0'); } },
+  'guide: pointer field': { page: () => doc(`<div id="k" style="position:relative;display:grid;grid-template-columns:repeat(5,50px);gap:10px">${'<i data-field-item style="height:50px;background:#ccc"></i>'.repeat(15)}</div>`, `${code('motion-engine', '10.').find((c) => /spring/.test(c))}\n${code('motion-catalog', 'Pointer field')[0]}\npointerField(k);`),
+    run: async ({ b, mouse, is }) => {
+      const far = (i) => b.run(`(() => { const m = new DOMMatrix(getComputedStyle(k.children[${i}]).transform); return Math.hypot(m.e, m.f); })()`);
+      await b.run('window.r = k.getBoundingClientRect()'); await mouse('mouseMoved', await b.run('r.left + 95'), await b.run('r.top + 25')); await sleep(900); is('near ones give way more than far ones', await far(2) > 3 && await far(2) > await far(14), true);
+      await mouse('mouseMoved', 360, 600); await sleep(1200); is('and come home', await far(2), 0);
+    } },
+  'guide: popover origin': { page: () => doc('<button id="trigger" popovertarget="menu" style="position:absolute;left:250px;top:300px">Diğer</button><div id="menu" popover class="menu" style="position:fixed;inset:auto;margin:0;left:100px;top:340px;width:200px;height:100px">x</div>', code('motion-catalog', 'Popover / menu')[0], code('motion-catalog', 'Popover / menu', 'css')[0]),
+    run: async ({ b, is }) => { await b.run('trigger.click()'); await sleep(300); const [x, y] = (await b.run('getComputedStyle(menu).transformOrigin')).split(' ').map(parseFloat); is('grows from the trigger', `${x > 150 && x <= 200} ${y}`, 'true 0'); } },
   'panel-patterns.md: wall': { page: () => { const g = readFileSync(join(root, 'references', 'panel-patterns.md'), 'utf8'), p = g.slice(g.indexOf('## 15c.')); return doc('<p id="durum"></p>', `{ const now = Date.now; let add = 0; Date.now = () => now() + add; window.later = () => { add = 180e3; }; const every = setInterval; window.setInterval = (f) => every(f, 30); }\n${p.match(/```js\n([\s\S]*?)```/)[1]}`); },
     run: async ({ b, is }) => { is('32 mm capitals at 5 m', await b.run("Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * .7 * 43 * 25.4 * .8716 / innerWidth)"), 32); is('quiet while fresh', await b.run('durum.textContent'), ''); await b.run('later()'); await sleep(120); is('says that it is old', await b.run('/^Bağlantı yok\\. \\d\\d:\\d\\d hali$/.test(durum.textContent) && document.body.hasAttribute("data-old")'), true); } },
   'drawing.md: catalogue': { page: () => { const g = readFileSync(join(root, 'references', 'drawing.md'), 'utf8'), p = g.slice(g.indexOf('## 3b.')); return doc('', `${p.match(/```js\n([\s\S]*?)```/)[1]}\nwindow.draw = draw;`); },

@@ -169,7 +169,7 @@ three lines.
 </dialog>
 <style>
   #menu { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 16px 20px max(20px, env(safe-area-inset-bottom)); }
-  #menu nav { display: grid; align-content: end; height: calc(100% - 48px); } /* links by the thumb */
+  #menu nav { display: grid; align-content: end; min-height: calc(100% - 48px); } /* links by the thumb; min-height: with height, a phone on its side cuts off the first ones */
   html:has(#menu[open]) { overflow: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     #menu { opacity: 0; transition: opacity 160ms ease-in, display 160ms allow-discrete, overlay 160ms allow-discrete; }

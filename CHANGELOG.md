@@ -35,6 +35,9 @@
 
 ### Ayrıntılar
 
+- **Tam ekran telefon menüsü (`mobile.md` §6) düzeltildi:** telefon yan çevrilince
+  ilk bağlantılara ulaşılamıyordu. Sayan rakam, yol boyunca giden nokta, imleçten
+  kaçan kutular ve menünün açılış yönü de artık sınanıyor.
 - **Form doğrulama (`component-craft.md`):** her kural için Türkçe hata cümlesi
   hazır ("ad@ornek.com gibi yazın"). Form ve parmakla kapanan alt pencere artık
   gerçek tıklama ve sürüklemeyle sınanıyor.
