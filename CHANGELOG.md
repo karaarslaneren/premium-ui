@@ -30,7 +30,7 @@
   ve bir mağaza yaptı, bir paneli ve eski bir siteyi yeniledi; takıldıkları
   yerler düzeltildi. Hazır parçaların klavye ve fare istemeyen denetimleri
   Safari'nin motorunda da geçti; gerçek telefon ve Firefox sırada.
-- **Geliştirenler için:** `tools/` altında dört test (parçalar, denetim,
+- **Geliştirenler için:** `tools/` altında beş test (parçalar, denetim, araçlar,
   kayıp karşılaştırması, rehberler).
 
 ### Ayrıntılar
