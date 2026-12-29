@@ -15,7 +15,8 @@ export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {
   select.id = `${id}-value`; if (label) label.htmlFor = id;
   select.hidden = true; select.required = false; select.tabIndex = -1; select.after(box); box.append(input, list, say);
 
-  const options = [...select.options].filter((o) => o.value !== '').map((o) => ({ o, text: o.text, key: fold(o.text) }));
+  const read = () => [...select.options].filter((o) => o.value !== '' && !o.disabled).map((o) => ({ o, text: o.text, key: fold(o.text) })); let options = read();
+  new MutationObserver(() => { options = read(); if (list.hidden) input.value = chosen(); }).observe(select, { childList: true, subtree: true }); // il changed, the ilçe list is new
   let rows = [], at = -1;
   const chosen = () => (select.value === '' ? '' : select.selectedOptions[0]?.text || '');
   const mark = (i) => { at = i; [...list.children].forEach((li, n) => li.setAttribute('aria-selected', n === i)); const li = list.children[i];
@@ -47,7 +48,7 @@ export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {
     else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); e.stopPropagation(); input.value = chosen(); close(); }
   });
   // Leaving: an exact name counts, an emptied field clears, half a word goes back to what was chosen.
-  input.addEventListener('blur', () => { const q = fold(input.value.trim()); if (!q) take(null); else { const hit = options.find(({ key }) => key === q); if (hit) take(hit); else { input.value = chosen(); close(); } } });
+  input.addEventListener('blur', () => { const q = fold(input.value.trim()); if (!q) take(null); else if (input.value === chosen()) close(); /* two customers may share a name */ else { const hit = options.find(({ key }) => key === q); if (hit) take(hit); else { input.value = chosen(); close(); } } });
   select.addEventListener('change', () => { if (list.hidden) input.value = chosen(); }); // value set from outside: fire change on the select
   list.addEventListener('mousedown', (e) => e.preventDefault()); // keeps focus in the field
   list.addEventListener('click', (e) => { const i = [...list.children].indexOf(e.target.closest('[role=option]')); if (i > -1) take(rows[i]); });

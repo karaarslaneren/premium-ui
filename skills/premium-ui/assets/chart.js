@@ -14,6 +14,7 @@ export function ticks(min, max, about = 4) { // round values that cover the data
 }
 export function draw({ type = 'line', labels, values, before, name = '', beforeName = '', unit = '', openLast = false, fromZero = type === 'bar', lang = 'tr' }, W = 640, H = 280) {
   const nf = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }), n = labels.length, all = [...values, ...(before || [])].filter((v) => v != null);
+  if (!all.length) return { svg: '' };
   const t = ticks(fromZero ? Math.min(0, ...all) : Math.min(...all), Math.max(fromZero ? 0 : -Infinity, ...all)), lo = t[0], hi = t.at(-1);
   const L = Math.max(...t.map((v) => nf.format(v).length)) * 7.5 + 12, R = type === 'line' ? Math.max(name.length, beforeName.length) * 7.2 + 14 : 4, T = 24, B = 26;
   const col = (W - L - R) / n, x = (i) => L + col * (i + 0.5), y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1)), f = (v) => v.toFixed(1);
@@ -34,18 +35,18 @@ export function draw({ type = 'line', labels, values, before, name = '', beforeN
     // A day that isn't over is an open dot, not joined: joined, every morning looks like a collapse.
     if (openLast && values[n - 1] != null) s += `<circle cx="${f(x(n - 1))}" cy="${f(y(values[n - 1]))}" r="4" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
     const ya = y(values[lastOf(values.slice(0, end))]), yb = before ? y(before[lastOf(before)]) : 0, apart = before && Math.abs(ya - yb) < 16 ? (16 - Math.abs(ya - yb)) / 2 * (ya <= yb ? 1 : -1) : 0; // two names never overlap
-    s += `<text class="ad" x="${W - R + 8}" y="${f(ya + 4 - apart)}">${esc(name)}</text>${before ? `<text x="${W - R + 8}" y="${f(yb + 4 + apart)}">${esc(beforeName)}</text>` : ''}`;
+    s += `${Number.isNaN(ya) ? '' : `<text class="ad" x="${W - R + 8}" y="${f(ya + 4 - (apart || 0))}">${esc(name)}</text>`}${before && !Number.isNaN(yb) ? `<text x="${W - R + 8}" y="${f(yb + 4 + (apart || 0))}">${esc(beforeName)}</text>` : ''}`;
   }
   return { svg: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" font-size="12" fill="var(--muted)" style="display:block;font-variant-numeric:tabular-nums"><defs><pattern id="acik" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="6" fill="var(--accent)"/></pattern></defs>${s}<line class="iz" y1="${T}" y2="${H - B}" stroke="var(--ink)" visibility="hidden"/></svg>`, x, L, R, col, nf };
 }
 export function chart(host, o) {
   const { labels, values, before, unit = '', name = '', beforeName = '', openLast } = o, fig = document.createElement('figure'); fig.style.margin = 0;
-  const nf = new Intl.NumberFormat(o.lang || 'tr', { maximumFractionDigits: 2 }), show = (v) => (v == null ? 'veri yok' : money(unit) ? unit.trim() + nf.format(v) : nf.format(v) + unit);
+  const nf = new Intl.NumberFormat(o.lang || 'tr', { maximumFractionDigits: 2 }), show = (v) => (v == null ? 'veri yok' : money(unit) ? unit.trim() + nf.format(v) : nf.format(v) + unit), empty = ![...values, ...(before || [])].some((v) => v != null);
   fig.innerHTML = `<figcaption>${/^h[2-6]$/.test(o.heading) ? `<${o.heading}>${esc(o.title)}</${o.heading}>` : `<strong>${esc(o.title)}</strong>`}</figcaption><p class="oku" role="status" style="min-height:1.5em;margin:4px 0"></p><div class="cizim" tabindex="0" role="group" aria-label="${esc(o.title)}. Ok tuşlarıyla değerleri okuyun."></div>
-    <details><summary>Tablo olarak göster</summary><table><thead><tr><th></th><th>${esc(name)}</th>${before ? `<th>${esc(beforeName)}</th>` : ''}</tr></thead><tbody>${labels.map((l, i) => `<tr><th scope="row">${esc(l)}</th><td style="text-align:right;font-variant-numeric:tabular-nums">${show(values[i])}</td>${before ? `<td style="text-align:right;font-variant-numeric:tabular-nums">${show(before[i])}</td>` : ''}</tr>`).join('')}</tbody></table></details>`;
+    <details><summary>Tablo olarak göster</summary><table><thead><tr><th></th><th>${esc(name)}</th>${before ? `<th>${esc(beforeName)}</th>` : ''}</tr></thead><tbody>${labels.map((l, i) => `<tr><th scope="row">${esc(l)}</th><td style="text-align:right;font-variant-numeric:tabular-nums">${esc(show(values[i]))}</td>${before ? `<td style="text-align:right;font-variant-numeric:tabular-nums">${esc(show(before[i]))}</td>` : ''}</tr>`).join('')}</tbody></table></details>`;
   host.replaceChildren(fig); const area = fig.querySelector('.cizim'), read = fig.querySelector('.oku'); let d, at = -1;
-  const rest = () => { at = -1; read.textContent = [before && o.type === 'bar' ? `Kısa çizgi: ${beforeName}.` : '', openLast ? `${labels.at(-1)} henüz bitmedi.` : ''].filter(Boolean).join(' '); area.querySelector('.iz')?.setAttribute('visibility', 'hidden'); };
-  const go = (i) => { at = Math.max(0, Math.min(labels.length - 1, i)); const l = area.querySelector('.iz'); l.setAttribute('x1', d.x(at)); l.setAttribute('x2', d.x(at)); l.setAttribute('visibility', 'visible');
+  const rest = () => { at = -1; read.textContent = empty ? 'Henüz veri yok.' : [before && o.type === 'bar' ? `Kısa çizgi: ${beforeName}.` : '', openLast ? `${labels.at(-1)} henüz bitmedi.` : ''].filter(Boolean).join(' '); area.querySelector('.iz')?.setAttribute('visibility', 'hidden'); };
+  const go = (i) => { if (empty) return; at = Math.max(0, Math.min(labels.length - 1, i)); const l = area.querySelector('.iz'); l.setAttribute('x1', d.x(at)); l.setAttribute('x2', d.x(at)); l.setAttribute('visibility', 'visible');
     read.textContent = `${labels[at]}: ${show(values[at])}${openLast && at === labels.length - 1 ? ', henüz bitmedi' : ''}${before ? `. ${beforeName}: ${show(before[at])}` : ''}`; };
   const paint = () => { const w = Math.floor(area.clientWidth); if (!w) return; d = draw(o, w, w < 480 ? 220 : 280); area.innerHTML = d.svg; if (at > -1) go(at); };
   area.addEventListener('pointermove', (e) => go(Math.floor((e.clientX - area.getBoundingClientRect().left - d.L) / d.col)));

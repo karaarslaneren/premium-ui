@@ -10,7 +10,7 @@ export function reorder(list) {
   if (ready.has(list)) return; ready.add(list); // React's development mode runs effects twice
   const rows = () => [...list.children], ids = () => rows().map((r) => r.dataset.id), still = matchMedia('(prefers-reduced-motion: reduce)');
   const say = Object.assign(document.createElement('p'), { style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0' }); say.setAttribute('role', 'status'); list.after(say);
-  const number = () => rows().forEach((r, i) => { const s = r.querySelector('select'); if (s) s.selectedIndex = i; });
+  const number = () => rows().forEach((r, i) => { const h = r.querySelector('.tut'), s = r.querySelector('select'); if (h) h.hidden = false; if (!s) return; while (s.options.length < list.children.length) s.add(new Option(s.options.length + 1)); s.selectedIndex = i; });
   const tell = (type, id, from) => list.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ids: ids(), id, from, to: ids().indexOf(id) } }));
   // Move a row; the others glide from where they were.
   const place = (row, i, skip) => {
@@ -51,8 +51,8 @@ export function reorder(list) {
     e.preventDefault(); const row = h.closest('li'), from = rows().indexOf(row), to = from + d; if (to < 0 || to >= rows().length) return;
     place(row, to); h.focus(); done(row, from); // moving a node drops its focus
   });
-  list.addEventListener('change', (e) => { const row = e.target.matches('select') && e.target.closest('li'); if (!row) return; const from = rows().indexOf(row); place(row, e.target.selectedIndex); e.target.focus(); done(row, from); });
-  list.querySelectorAll('.tut').forEach((h) => { h.hidden = false; }); number();
+  list.addEventListener('change', (e) => { const row = e.target.closest('li'); if (!row || e.target !== row.querySelector('select')) return; /* a status select may follow it */ const from = rows().indexOf(row); place(row, e.target.selectedIndex); e.target.focus(); done(row, from); });
+  number();
   new MutationObserver(() => { if (!g) number(); }).observe(list, { childList: true }); // rows changed from outside (a framework, an undo)
 }
 document.querySelectorAll('[data-reorder]').forEach(reorder);

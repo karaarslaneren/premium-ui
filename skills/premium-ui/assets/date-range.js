@@ -11,19 +11,22 @@ const f = (o) => new Intl.DateTimeFormat('tr', { timeZone: 'UTC', ...o }), long 
 export function dateRange(set) {
   if (set.querySelector('.takvim')) return; // set up already
   const [a, b] = set.querySelectorAll('input[type=date]'), full = new Set((set.dataset.full || '').split(',').filter(Boolean)), nights = 'nights' in set.dataset, min = +set.dataset.min || 1;
-  const first = a.min || iso(new Date()), last = a.max || b.max || add(first, 365), unit = nights ? 'gece' : 'gün';
+  const now = new Date(), first = a.min || iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))), lastIn = a.max || b.max || add(first, 365), last = b.max > lastIn ? b.max : lastIn, unit = nights ? 'gece' : 'gün';
   let from = a.value, to = b.value, hover = '', month = (from || first).slice(0, 7), focus = from || first;
   const box = document.createElement('div'); box.className = 'takvim'; const say = document.createElement('p'); say.setAttribute('role', 'status');
+  const must = a.required || b.required; a.required = b.required = false; // a hidden required field stops the form without a word
+  set.closest('form')?.addEventListener('submit', (e) => { if (must && !to) { e.preventDefault(); tell(); box.querySelector('.gun[tabindex="0"]')?.focus(); } });
+  set.closest('form')?.addEventListener('reset', () => setTimeout(() => { from = a.value; to = b.value; hover = ''; focus = from || first; month = focus.slice(0, 7); draw(); tell(); }));
   a.closest('label').hidden = b.closest('label').hidden = true; set.append(box, say);
   const count = (x, y) => Math.round((day(y) - day(x)) / 864e5) + (nights ? 0 : 1);
   const clash = (x, y) => { for (let d = x; nights ? d < y : d <= y; d = add(d, 1)) if (full.has(d)) return d; return ''; };
   const open = () => from && !to; // the first day is chosen, the last one isn't
-  const usable = (d) => d >= first && d <= last && (!full.has(d) || (open() && nights && d > from && !clash(from, d)));
+  const usable = (d) => d >= first && d <= (open() ? last : lastIn) && (!full.has(d) || (open() && nights && d > from && !clash(from, d)));
   const tell = (extra) => {
     say.textContent = extra || (from && to ? `${short.format(day(from))} – ${short.format(day(to))}, ${count(from, to)} ${unit}` : from ? `${long.format(day(from))} seçildi. Şimdi ${nights ? 'çıkış' : 'son'} gününü seçin.` : `${nights ? 'Giriş' : 'İlk'} gününü seçin.`);
   };
   const pick = (d) => {
-    if (!open() || d <= from && (nights || d < from)) { from = d; to = ''; tell(); } // a second start, or a day before the first: begin again there
+    if (!open() || d <= from && (nights || d < from)) { const c = clash(d, add(d, min - (nights ? 0 : 1))); if (c) return tell(`${short.format(day(c))} dolu, ${short.format(day(d))} gününden en az ${min} ${unit} sığmıyor.`); from = d; to = ''; tell(); } // a second start, or a day before the first: begin again there
     else { const c = clash(from, d); if (c) return tell(`${short.format(day(c))} dolu, aralık onu geçemez.`); if (count(from, d) < min) return tell(`En az ${min} ${unit}.`); to = d; tell(); }
     a.value = from; b.value = to; hover = ''; focus = d; draw(true); a.dispatchEvent(new Event('change', { bubbles: true }));
     if (to) set.dispatchEvent(new CustomEvent('range', { bubbles: true, detail: { from, to, count: count(from, to) } }));
@@ -45,7 +48,7 @@ export function dateRange(set) {
   box.addEventListener('click', (e) => { const g = e.target.closest('.gun'); if (g) pick(g.dataset.d); });
   box.addEventListener('pointerover', (e) => { const g = e.target.closest('.gun'); if (g && open()) { hover = g.dataset.d; paint(); } });
   box.addEventListener('keydown', (e) => { // arrows walk the days and skip the taken ones; one Tab stop for the whole calendar
-    const g = e.target.closest('.gun'), n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!g || !n) return; e.preventDefault();
+    const g = e.target.closest('.gun'), rtl = getComputedStyle(box).direction === 'rtl' && /Left|Right/.test(e.key) ? -1 : 1, n = rtl * { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!g || !n) return; e.preventDefault();
     let d = add(g.dataset.d, n); while (d >= first && d <= last && !usable(d)) d = add(d, Math.sign(n)); if (d < first || d > last) return;
     focus = d; if (!box.querySelector(`[data-d="${d}"]`)) month = d.slice(0, 7); if (open()) hover = d; draw(true);
   });

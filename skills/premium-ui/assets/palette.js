@@ -5,7 +5,9 @@
 // item = { text, hint?, group?, href } or { text, run() }. Give only what this role may open. Needs <script type="module"> (it exports).
 // Style: .palet, .palet input, .palet li, [aria-selected=true]. Recent choices are kept in this browser by address, no names stored.
 const fold = (t) => t.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '');
+let made; // one per page: a second call (React's development mode) only replaces the entries
 export function palette({ items = [], search, button, max = 8, placeholder = 'Sayfa, kayıt ya da işlem' }) {
+  if (made) { made.set(items, search); return made; }
   const box = document.createElement('dialog'); box.className = 'palet'; box.setAttribute('aria-label', 'Hızlı geçiş');
   box.innerHTML = '<input type="text" role="combobox" aria-expanded="true" aria-controls="palet-liste" aria-autocomplete="list" autocomplete="off" spellcheck="false"><ul role="listbox" id="palet-liste" aria-label="Sonuçlar"></ul><p role="status"></p>';
   document.body.append(box); const [input, list, say] = box.children; input.placeholder = placeholder; input.setAttribute('aria-label', placeholder);
@@ -34,5 +36,5 @@ export function palette({ items = [], search, button, max = 8, placeholder = 'Sa
   input.addEventListener('keydown', (e) => { if (e.isComposing) return; const n = rows.length, d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && n) { e.preventDefault(); mark((at + d + n) % n); } else if (e.key === 'Enter') { e.preventDefault(); go(rows[at], e.ctrlKey || e.metaKey); } });
   list.addEventListener('click', (e) => { const i = [...list.children].indexOf(e.target.closest('li')); if (i > -1) go(rows[i], e.ctrlKey || e.metaKey); });
   box.addEventListener('click', (e) => { if (e.target === box) box.close(); }); // outside
-  return { open: start };
+  return made = { open: start, set: (i, s) => { items = i; search = s; } };
 }

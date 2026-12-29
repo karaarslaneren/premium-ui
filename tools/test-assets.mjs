@@ -2,6 +2,7 @@
 //   node tools/test-assets.mjs            all of them, ~10 s
 //   node tools/test-assets.mjs chart      only the ones whose name contains "chart"
 // Run it after changing an asset, verify.js or cdp.mjs. Exit code 1 when something fails.
+import cases from './asset-cases.mjs';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -17,7 +18,7 @@ const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module
 // The code as printed in a section of references/recipes.md: { html, css, js }. "…" marks what the reader fills in.
 const recipe = (title) => { const t = readFileSync(join(root, 'references', 'recipes.md'), 'utf8'), i = t.indexOf(`\n## ${title}`), part = t.slice(i, t.indexOf('\n## ', i + 5)); if (i < 0) throw new Error(`no recipe "${title}"`);
   return Object.fromEntries([...part.matchAll(/```(\w+)\n([\s\S]*?)```/g)].map(([, l, c]) => [l, c.replaceAll('…', '')])); };
-const tests = {
+const tests = { ...cases({ doc, asset, recipe, sleep }),
   'combobox.js': { page: () => doc('<form><label for="il">İl</label><select id="il" name="il" data-search><option value=""></option><option value="1">Balıkesir</option><option value="2">Şırnak</option><option value="3">İzmir</option></select></form>', asset('combobox.js'), '.cb ul{position:absolute}'),
     run: async ({ b, key, type, is }) => {
       const now = () => b.run('[document.getElementById("il").value, new FormData(document.forms[0]).get("il")].join("|")');
@@ -131,7 +132,7 @@ const tests = {
   'recipe: toast': { page: () => doc(`<dialog id="d"><button>Kapat</button></dialog>${recipe('Toast').html}`),
     run: async ({ b, mouse, is }) => {
       await b.run('window.back = 0; d.showModal(); toast("Silindi", { action: "Geri al", onAction: () => back++ })'); await sleep(80); const at = await b.run('(() => { const r = document.querySelector(".toast button").getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()');
-      await mouse('mousePressed', ...at); await mouse('mouseReleased', ...at); is('undo can be pressed over an open dialog', await b.run('back + " " + document.querySelectorAll(".toast").length'), '1 0'); await b.run('d.close(); [1, 2, 3, 4].forEach((n) => toast("Not " + n))'); is('three at most', await b.run('document.querySelectorAll(".toast").length'), 3);
+      await mouse('mousePressed', ...at); await mouse('mouseReleased', ...at); is('undo can be pressed over an open dialog', await b.run('back + " " + document.querySelectorAll(".toast").length'), '1 0'); await b.run('d.close(); toast("Eski", { action: "Geri al" }); d.showModal()'); await sleep(80); is('a toast from before the dialog comes along', await b.run('(() => { const x = document.querySelector(".toast button"), r = x.getBoundingClientRect(); return document.elementFromPoint(r.left + 5, r.top + 5) === x; })()'), true); await b.run('d.close(); [1, 2, 3, 4].forEach((n) => toast("Not " + n))'); is('three at most', await b.run('document.querySelectorAll(".toast").length'), 3);
     } },
   'recipe: consent': { page: () => doc(`<script type="text/plain" data-cerez-izni>window.counted = (window.counted || 0) + 1</script>${recipe('Consent').html}`),
     run: async ({ b, is }) => {

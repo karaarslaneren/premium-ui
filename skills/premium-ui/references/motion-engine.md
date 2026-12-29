@@ -183,7 +183,7 @@ zoom-through and long passages: `depth.md`):
 
 ```css
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) { /* screen: on paper everything below the fold would stay at its first frame */
     .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     .read-progress { transform-origin: left; animation: grow linear both; animation-timeline: scroll(root); }
   }
@@ -193,7 +193,8 @@ zoom-through and long passages: `depth.md`):
 ```
 
 Chrome 115, Safari 26, Firefox 159 (Oct 2026): still new, so keep the
-`@supports`; others show the end state. End reveals at `entry 100%`: with
+`@supports`; others show the end state. `animation` resets `animation-timeline`: keep both in one
+rule, or nothing moves and nothing complains. End reveals at `entry 100%`: with
 `cover 30%` a short block at the bottom of the page can never scroll far
 enough and stays half transparent. Named timelines (`view-timeline-name` +
 `timeline-scope`) let one element's scroll drive another's animation, enough

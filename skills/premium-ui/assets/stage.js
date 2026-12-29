@@ -19,12 +19,6 @@
 import * as THREE from 'three';
 
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-export const canRun = () => {
-  if (reduced.matches || navigator.connection?.saveData) return false;
-  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  return !!gl;
-};
 
 const halton = (i, b) => { let f = 1, r = 0; for (i++; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
 
@@ -131,6 +125,10 @@ export async function stage(host, build, { samples = 64, perFrame = 4, maxRatio 
 
   host.append(canvas);
   await r.compileAsync(scene, camera);
+  // failIfMajorPerformanceCaveat lets some software renderers through: time two samples before the still is replaced.
+  layout(); const gl = r.getContext(), done = () => { present(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); };
+  sample(); done(); const t0 = performance.now(); sample(); sample(); done(); const ms = (performance.now() - t0) / 2; n = 0;
+  if (ms > 30) { canvas.remove(); r.dispose(); r.forceContextLoss(); throw new Error(`${Math.round(ms)} ms per sample`); }
   new ResizeObserver(() => layout()).observe(host);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; seen ? wake(n === 0) : sleep(); }, { rootMargin: '10% 0px' }).observe(host);
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake(false)));

@@ -5,6 +5,7 @@ phone width and without extra libraries. Take the behaviour; the look comes from
 the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent`,
 `--ring`, `--ease`).
 
+Two recipes on one page: one `<script type="module">` each, or their names clash and the second one dies.
 Read only the section you need, the file is long:
 `awk -v s='Sign in' '/^## /{p=index($0,"## " s)==1} p' references/recipes.md`. Sections: Booking: a day, then a time · Accordion (SSS, details) · Tabs whose text can still be found · Pricing · Menu and price list (QR menu, salon, workshop) · Filtered list (shop, catalogue, listings) · Photo upload · Bring a list in from Excel · Toast with undo · Sign in · When a save doesn't go through · Consent bar (çerez) · Chat window · After sending: the page that says it worked · E-mail the site sends · Reading page (article, guide, news) · More than one language · Contact: where, when, open now · Page not found, and other dead ends · Before and after · Photo gallery with a viewer.
 
@@ -81,7 +82,7 @@ steps or things to compare.
 ```html
 <div class="tabs">
   <div role="tablist" aria-label="Mevsim" hidden>
-    <button role="tab" id="t-kis" aria-controls="kis">Kış</button><button role="tab" id="t-yaz" aria-controls="yaz">Yaz</button></div>
+    <button type="button" role="tab" id="t-kis" aria-controls="kis">Kış</button><button type="button" role="tab" id="t-yaz" aria-controls="yaz">Yaz</button></div>
   <section role="tabpanel" id="kis" aria-labelledby="t-kis"><div class="body">…</div></section>
   <section role="tabpanel" id="yaz" aria-labelledby="t-yaz"><div class="body">…</div></section>
 </div>
@@ -94,7 +95,7 @@ steps or things to compare.
     });
     tabs.forEach((t) => { t.onclick = () => show(t); panel(t).addEventListener('beforematch', () => show(t)); });
     list.onkeydown = (e) => {
-      const i = tabs.indexOf(e.target), n = tabs.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      const i = tabs.indexOf(e.target), n = tabs.length, d = getComputedStyle(list).direction === 'rtl' ? -1 : 1, to = { ArrowRight: (i + n + d) % n, ArrowLeft: (i + n - d) % n, Home: 0, End: n - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault(); show(tabs[to]); tabs[to].focus();
     };
@@ -283,6 +284,7 @@ It never takes focus. When to use one: `craft-baseline.md` §5.
     if (!toasts.matches(':popover-open')) toasts.showPopover(); // top layer, no z-index
   };
   settle(); document.addEventListener('close', settle, true);
+  document.addEventListener('toggle', (e) => { if (e.newState === 'open' && e.target.matches('dialog')) settle(); }, true); // a toast already on screen comes along
   function toast(text, { action, onAction, ms = action ? 10000 : 5000 } = {}) {
     const el = Object.assign(document.createElement('div'), { className: 'toast' });
     el.append(Object.assign(document.createElement('span'), { textContent: text }));
@@ -290,10 +292,10 @@ It never takes focus. When to use one: `craft-baseline.md` §5.
     settle(); toasts.append(el);
     if (toasts.children.length > 3) toasts.firstElementChild.remove();
     let left = ms, since, timer;
-    const run = () => { since = performance.now(); clearTimeout(timer); timer = setTimeout(() => el.remove(), left); };
+    const run = () => { if (el.matches(':hover') || el.contains(document.activeElement)) return; since = performance.now(); clearTimeout(timer); timer = setTimeout(() => el.remove(), left); };
     const hold = () => { clearTimeout(timer); left = Math.max(1500, left - (performance.now() - since)); };
     el.addEventListener('pointerenter', hold); el.addEventListener('focusin', hold);
-    el.addEventListener('pointerleave', run); el.addEventListener('focusout', run); run();
+    el.addEventListener('pointerleave', run); el.addEventListener('focusout', () => setTimeout(run)); run();
   }
 </script>
 ```
@@ -448,7 +450,7 @@ never a wall in front of the page.
   .log > :first-child { margin-top: auto; } /* two messages sit by the field, not at the top */
   .chat textarea { field-sizing: content; max-height: 6lh; resize: none; }
 </style>
-<script>
+<script type="module">
   const [log, down, form] = ['.log', '.down', '.chat form'].map((s) => document.querySelector(s)), box = form.querySelector('textarea');
   let follow = true; // scrolling up stops it, coming back to the end starts it
   const toEnd = () => { follow = true; log.scrollTop = log.scrollHeight; down.hidden = true; };
@@ -591,10 +593,13 @@ const place = (d) => { // the shop's clock, not the visitor's
 };
 function openText(hours, closed = [], now = new Date()) {
   const { date, time } = place(now);
+  const past = new Date(`${date}T12:00:00Z`), late = (h) => h && h[1] <= h[0]; // ['18:00', '02:00'] and ['10:00', '00:00'] end the next day
+  past.setUTCDate(past.getUTCDate() - 1); const before = hours[past.getUTCDay()];
+  if (late(before) && !closed.includes(past.toISOString().slice(0, 10)) && time < before[1]) return `Şu an açık, ${before[1]} kapanış`;
   for (let i = 0; i < 8; i++) {
     const day = new Date(`${date}T12:00:00Z`); day.setUTCDate(day.getUTCDate() + i);
     const iso = day.toISOString().slice(0, 10), h = hours[day.getUTCDay()];
-    if (!h || closed.includes(iso) || (i === 0 && time >= h[1])) continue;
+    if (!h || closed.includes(iso) || (i === 0 && !late(h) && time >= h[1])) continue;
     if (i === 0 && time >= h[0]) return `Şu an açık, ${h[1]} kapanış`;
     return `Şu an kapalı. ${i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : DAYS[day.getUTCDay()]} ${h[0]} açılış`;
   }
@@ -672,7 +677,7 @@ the caption.
   .viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
   .viewer img { width: 100%; height: 100%; object-fit: contain; touch-action: pan-y pinch-zoom; }
 </style>
-<script>
+<script type="module">
   const links = [...document.querySelectorAll('.gallery a')], view = document.querySelector('.viewer'), [big, text, count] = ['img', 'p', 'span'].map((s) => view.querySelector(s));
   let at = 0, x0 = null;
   const show = (i) => {

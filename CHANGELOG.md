@@ -25,6 +25,13 @@
 
 ### Ayrıntılar
 
+- **Hazır kodlarda 26 hata düzeltildi,** her biri testle birlikte
+  (`tools/asset-cases.mjs`). En önemlileri: aramalı listede aynı adlı iki
+  müşteriden yanlışı kaydediliyordu; gece yarısından sonra kapanan yer bütün
+  akşam "kapalı" görünüyordu; "tümünü seç" gizli satırları da seçiyordu;
+  boş tarih alanı formu sessizce durduruyordu; "Geri al" sonradan açılan
+  pencerenin arkasında kalıyordu; kaydırınca beliren yazılar kâğıda boş
+  basılıyordu; WebGL olmayan tarayıcı three.js'i yine de indiriyordu.
 - **İki yeni panel kalıbı (`panel-patterns.md` §8d, §8e):** toplu fiyat değişikliği
   ve telefonda stok sayımı; hesapları `price-change.js` ve `count.js` içinde.
 - **`verify.js` `imageQuality`:** dosyasından büyük gösterildiği için bulanık çıkan

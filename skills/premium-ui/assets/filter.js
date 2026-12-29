@@ -11,12 +11,12 @@ function draw() {
   items.forEach((li) => { li.hidden = !left.includes(li); });
   boxes.forEach((b) => { const n = hits({ ...c, [b.name]: [b.value] }).length; b.parentElement.querySelector('span').textContent = n; b.parentElement.classList.toggle('none', !n && !b.checked); });
   sum.textContent = `${left.length} ürün`;
-  if (left.length) return;
+  if (left.length || !items.length) return;
   const way = groups.filter((g) => c[g].length).map((g) => [g, hits({ ...c, [g]: [] }).length]).sort((x, y) => y[1] - x[1])[0];
   const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: `${boxes.filter((b) => b.name === way[0] && b.checked).map(label).join(', ')} seçimini kaldır (${way[1]} ürün)` });
   btn.onclick = () => { boxes.forEach((b) => { if (b.name === way[0]) b.checked = false; }); go(); boxes.find((b) => b.name === way[0]).focus(); };
   sum.textContent = 'Bu seçimlerin hepsine uyan ürün yok. '; sum.append(btn);
 }
-const go = () => { const q = new URLSearchParams(new FormData(flt)).toString(); history.pushState(null, '', q ? '?' + q : location.pathname); draw(); };
+const go = () => { const p = new URLSearchParams(location.search); groups.forEach((g) => p.delete(g)); new FormData(flt).forEach((v, k) => p.append(k, v)); p.delete('sayfa'); const q = p.toString(); /* ?q= stays */ history.pushState(null, '', q ? '?' + q : location.pathname); draw(); };
 const read = () => { const q = new URLSearchParams(location.search); boxes.forEach((b) => { b.checked = q.getAll(b.name).includes(b.value); }); draw(); };
 flt.addEventListener('change', go); addEventListener('popstate', read); flt.querySelector('button').hidden = true; read();

@@ -12,6 +12,7 @@ export const parse = {
   phone(s) {
     if (/^\s*(\+|00)(?!\s*90)/.test(s)) { const d = digits(s).replace(/^00/, ''); return d.length > 7 && d.length < 16 ? { value: `+${d}`, text: s.trim().replace(/^00/, '+') } : { error: 'Ülke koduyla birlikte tam numarayı yazın.' }; }
     let d = digits(s); if (/^\s*(\+|00)/.test(s) || d.length === 12) d = d.replace(/^(00)?90/, ''); d = d.replace(/^0/, '');
+    if (/^444\d{4}$/.test(d)) return { value: d, text: `444 ${d[3]} ${d.slice(4)}` }; // no area code, not dialled from abroad
     if (d.length !== 10) return { error: count(d.length, 10, 'Numara başındaki 0 olmadan') };
     if (!/^[2-58]/.test(d)) return { error: `Türkiye'de ${d.slice(0, 3)} ile başlayan numara yok.` };
     return { value: `+90${d}`, text: `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 8)} ${d.slice(8)}` };
@@ -43,13 +44,13 @@ export const parse = {
   money(s) { // 1.249,90 · 1249.90 · 1,249.90 · 1.249 (thousands) → 1249.9
     let v = s.replace(/[₺\s]|TL|TRY/gi, ''); const c = v.lastIndexOf(','), n = v.lastIndexOf('.');
     if (c > -1 && n > -1) v = c > n ? v.replace(/\./g, '').replace(',', '.') : v.replace(/,/g, ''); // the later one is the decimal mark
-    else if (c > -1) v = v.replace(',', '.'); else if (/^-?\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+    else if (c > -1) v = v.replace(',', '.'); else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
     if (!/^-?\d+(\.\d+)?$/.test(v)) return { error: 'Tutarı rakamla yazın: 1.249,90' };
     const value = Math.round(+v * 100) / 100; return { value, text: value.toLocaleString('tr', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) };
   },
 };
 export function setup(input) {
-  const check = (tidy) => { const s = input.value; if (!s.trim()) return input.setCustomValidity(''); const r = parse[input.dataset.tr](s); input.setCustomValidity(r.error || ''); if (tidy && !r.error) input.value = r.text; if (!r.error) input.dataset.value = r.value; else delete input.dataset.value; };
-  input.addEventListener('change', () => check(true)); input.addEventListener('input', () => check(false)); check(true);
+  const check = (tidy) => { const s = input.value; if (!s.trim()) return input.setCustomValidity(''); const r = parse[input.dataset.tr](s); input.setCustomValidity(r.error || ''); if (tidy && !r.error) { const same = input.value === input.defaultValue; input.value = r.text; if (same) input.defaultValue = r.text; } if (!r.error) input.dataset.value = r.value; else delete input.dataset.value; };
+  input.addEventListener('change', () => check(true)); input.addEventListener('input', () => check(false)); input.form?.addEventListener('reset', () => setTimeout(check)); check(true);
 }
 if (typeof document !== 'undefined') document.querySelectorAll('input[data-tr]').forEach(setup);

@@ -89,6 +89,7 @@ zooms. Mix in rem, keep max ≤ 2.5 × min, test at 200 %:
 :root { --bar: 0px; --inset-max: env(safe-area-max-inset-bottom, 36px); }
 html.has-buybar { --bar: 64px; }
 html.has-buybar .tabbar { display: none; }
+html.has-buybar { scroll-padding-bottom: calc(var(--bar) + 12px); } /* Tab never stops under the bar */
 html.has-buybar body { padding-bottom: calc(var(--bar) + var(--inset-max)); }
 .chat-launcher { position: fixed; bottom: calc(var(--bar) + 16px + env(safe-area-inset-bottom, 0px)); }
 .buybar { position: fixed; inset-inline: 0; box-sizing: border-box;

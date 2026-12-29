@@ -27,5 +27,6 @@ function draw(no = []) {
   durum.textContent = [files.length ? `${files.length} fotoğraf hazır.` : '', ...no].filter(Boolean).join(' ');
 }
 inp.addEventListener('change', () => put([...inp.files]));
+inp.form?.addEventListener('reset', () => { files = []; draw(); });
 for (const t of ['dragover', 'drop']) up.addEventListener(t, (e) => { e.preventDefault(); if (t === 'drop') put(e.dataTransfer.files); });
 addEventListener('paste', (e) => { if (e.clipboardData.files.length) put(e.clipboardData.files); });

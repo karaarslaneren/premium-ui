@@ -6,7 +6,7 @@
 .ba.js { display: grid; overflow-x: clip; } /* the range is wider than the picture, the page must not be */
 .ba.js > :is(.kat, input) { grid-area: 1 / 1; }
 .ba.js .son { clip-path: inset(0 0 0 calc(var(--v) * 1%)); } .ba.js .son span { left: auto; right: 12px; }
-.ba input { position: relative; z-index: 1; width: calc(100% + 44px); height: 100%; margin: 0 -22px; appearance: none; background: none; pointer-events: none; }
+.ba input { direction: ltr; position: relative; z-index: 1; width: calc(100% + 44px); height: 100%; margin: 0 -22px; appearance: none; background: none; pointer-events: none; }
 .ba input::-webkit-slider-runnable-track { height: 100%; } .ba input::-moz-range-track { height: 100%; }
 .ba input::-webkit-slider-thumb { appearance: none; pointer-events: auto; cursor: ew-resize; width: 44px; height: 100%; background: radial-gradient(circle, #111 13px, #fff 14px 16px, #0000 17px), linear-gradient(#fff 0 0) center / 3px 100% no-repeat; }
 .ba input::-moz-range-thumb { pointer-events: auto; cursor: ew-resize; border: 0; border-radius: 0; width: 44px; height: 100%; background: radial-gradient(circle, #111 13px, #fff 14px 16px, #0000 17px), linear-gradient(#fff 0 0) center / 3px 100% no-repeat; }
@@ -21,5 +21,5 @@
 </figure>
 
 <script>
-document.querySelectorAll('.ba').forEach((f) => { const r = f.querySelector('input'); r.hidden = false; f.classList.add('js'); r.oninput = () => f.style.setProperty('--v', r.value); });
+document.querySelectorAll('.ba').forEach((f) => { const r = f.querySelector('input'); r.hidden = false; f.classList.add('js'); (r.oninput = () => f.style.setProperty('--v', r.value))(); addEventListener('pageshow', r.oninput); }); // the browser refills the range on Back
 </script>

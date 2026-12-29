@@ -82,7 +82,7 @@ The base is a native strip (`overflow-x: auto`): phones, short screens, reduced 
 and no-JS keep it. The pinned version sits behind a `.js` class because Tab needs help:
 
 ```css
-@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 560px) {
+@supports (animation-timeline: view()) { @media screen and (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 560px) {
   .js .long { height: calc(var(--track) - 100vw + 100svh); view-timeline: --walk block; }  /* 1 px down = 1 px across */
   .js .long .pin { position: sticky; top: 0; height: 100svh; }
   .js .long .strip { overflow: visible; }

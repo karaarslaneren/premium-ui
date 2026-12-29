@@ -9,7 +9,9 @@ const bars = new WeakMap(), one = (n) => n.toLocaleString('tr');
 const box = (el) => el.type === 'checkbox' || el.type === 'radio', pick = (el) => el.tagName === 'SELECT';
 const read = (el) => (box(el) ? el.checked : pick(el) ? [...el.options].map((o) => o.selected) : el.type === 'file' ? el.files.length : el.value);
 function stored(el) {
-  if (box(el)) return el.defaultChecked; if (el.type === 'file') return 0; if (!pick(el)) return el.defaultValue;
+  if (box(el)) return el.defaultChecked; if (el.type === 'file') return 0;
+  if (el.tagName === 'INPUT') { const f = document.createElement('form'); f.append(el.cloneNode()); f.reset(); return f.firstChild.value; } // as the browser rewrites it: #FF0000 → #ff0000, an empty range → 50
+  if (!pick(el)) return el.defaultValue;
   const o = [...el.options], d = o.map((x) => x.defaultSelected), last = d.lastIndexOf(true); if (el.multiple) return d;
   const at = last >= 0 ? last : o.findIndex((x) => !x.disabled); return o.map((_, i) => i === at); // what a reset would choose
 }
@@ -26,7 +28,7 @@ export function saveBar(form) {
   let sent = null, dropped = null;
   const fields = () => [...form.elements].filter((el) => /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/^(hidden|submit|button|reset|image)$/.test(el.type));
   const changed = () => fields().filter((el) => String(read(el)) !== String(stored(el)));
-  const name = (el) => { const l = (el.type === 'radio' && el.closest('fieldset')?.querySelector('legend')) || el.labels?.[0]; return (l?.textContent || el.getAttribute('aria-label') || el.name).trim().replace(/\s+/g, ' '); };
+  const name = (el) => { const l = (el.type === 'radio' && el.closest('fieldset')?.querySelector('legend')) || el.labels?.[0]; const t = l?.cloneNode(true); t?.querySelectorAll('input, select, textarea, button').forEach((x) => x.remove()); return (t?.textContent || el.getAttribute('aria-label') || el.name).trim().replace(/\s+/g, ' '); };
   const ask = (e) => { e.preventDefault(); e.returnValue = true; };
   function show(state, text) {
     const held = document.activeElement;

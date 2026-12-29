@@ -51,14 +51,14 @@ still be named?
 <script type="module">
 import { boot } from './stage-boot.js';                       /* no three.js in here */
 const host = document.getElementById('stage');
-boot(host, async () => {
-  const { stage, canRun } = await import('./stage.js');        /* imports 'three': bundle it */
-  if (canRun()) window.api = await stage(host, (await import('./scene.js')).build, { samples: 128 });
+boot(host, async () => {                                       /* not called without WebGL2, on data saver, with reduced motion */
+  const { stage } = await import('./stage.js');                /* imports 'three': bundle it */
+  window.api = await stage(host, (await import('./scene.js')).build, { samples: 128 });
 });
 </script>
 ```
 ```css
-.stage { position: relative; display: grid; grid-template-columns: 2fr 3fr; min-height: 100svh; align-items: center; }
+.stage { position: relative; overflow: clip; display: grid; grid-template-columns: 2fr 3fr; min-height: 100svh; align-items: center; }
 .over { position: relative; z-index: 1; }
 .stage-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
 .stage.live .stage-canvas { opacity: 1; } .stage.live .subject img { visibility: hidden; }
@@ -109,7 +109,8 @@ AgX suits a sunlit room.
   the pixel ratio to 1 (the harness does this). CPU throttling doesn't slow the GPU: test one
   real mid-range phone.
 - Check: frames drawn in the second after settling = 0, and off screen = 0 (`api.stats.frames`).
-- No WebGL2, reduced motion, `saveData`, context loss: the still, and three.js is never requested.
+- No WebGL2, reduced motion, `saveData`: the still, and three.js is never requested. Software drawing
+  (over 30 ms a sample) and a lost context: back to the still.
 
 | Symptom | Cause |
 | --- | --- |
