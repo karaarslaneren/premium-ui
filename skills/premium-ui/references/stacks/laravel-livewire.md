@@ -79,8 +79,9 @@ between versions.
   Test responses may lack Livewire's script and `wire:loading` CSS; add both
   or every spinner shows. Dump again after each build (asset hashes change).
 
-- **The ready-made pieces in `assets/`** (`combobox`, `reorder`, `chart`) add their own markup, which
-  a Livewire update would remove: wrap each in `wire:ignore`. The `<select>` keeps its `wire:model`
+- **The ready-made pieces in `assets/`** add their own markup, which a Livewire update removes. Measured
+  with a simulated update: `filter`, `upload`, `section-nav`, `reorder`, `tr-fields` and `save-bar` go on
+  working; `table`, `combobox` and `date-range` come back when started again (below); `chart` goes in `wire:ignore`. The `<select>` keeps its `wire:model`
   (its `change` event still fires); for `reorder` call `$wire.sirala(e.detail.ids)`. In plain Blade
   they work as they are.
 
@@ -91,10 +92,11 @@ between versions.
   import { combobox } from './ui/combobox.js'; import { enhance } from './ui/table.js'; import { filterList } from './ui/filter.js';
   const all = (q, f) => document.querySelectorAll(q).forEach((el) => f(el));
   document.addEventListener('livewire:navigated', () => { all('select[data-search]', combobox); all('[data-table]', enhance); filterList(); });
+  // and after an update of a component: Livewire.hook('morphed', () => { …the same calls… });
   // the same way: all('[data-reorder]', reorder), all('[data-range]', dateRange), all('form[data-save]', saveBar), all('[data-tr]', setup), sectionNav(), photoUpload()
   ```
 
-  (Tested by swapping the page's HTML in place, not in a running Livewire app.)
+  (Tested by swapping and patching the page's HTML, not in a running Livewire app.)
 
 ## 3. Language (non-English UI)
 

@@ -11,18 +11,18 @@
 // data-remote and answer "table:sort" yourself. Rows keep their selection by id: after replacing <tbody> call table.refresh().
 const num = (s) => { const t = s.replace(/[^\d.,-]/g, ''); return +(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t); }; // '₺1.249,90', '1.250', '12.5'
 export function enhance(table) {
-  if (table.refresh) return; // set up already
-  const body = () => table.tBodies[0], rows = () => [...body().rows], seen = () => rows().filter((r) => !r.hidden), box = (r) => r.querySelector('input[type=checkbox]'), heads = [...table.tHead.rows[0].cells];
+  if (table.refresh) return table.refresh(); // set up already: put back what a server update removed
+  const body = () => table.tBodies[0], rows = () => [...body().rows], seen = () => rows().filter((r) => !r.hidden), box = (r) => r.querySelector('input[type=checkbox]'), heads = () => [...table.tHead.rows[0].cells];
   const bulk = (table.closest('[data-table-area]') || document).querySelector('[data-bulk]'), top = table.tHead.querySelector('input[type=checkbox]'), chosen = new Set(), total = () => +table.dataset.total || 0;
   let all = false, last = null; const word = new Intl.Collator('tr', { numeric: true, sensitivity: 'base' }), nf = new Intl.NumberFormat('tr');
   // Sorting: a button in the header, the arrow only as decoration, equal rows stay in the order they were in.
-  heads.forEach((th, i) => {
-    const kind = th.dataset.sort; if (!kind) return;
+  const sortable = () => heads().forEach((th, i) => {
+    const kind = th.dataset.sort; if (!kind || th.querySelector('.sirala')) return;
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'sirala' }); b.append(...th.childNodes); th.append(b);
     const first = kind === 'text' ? 'ascending' : 'descending'; // biggest and newest first, names from A
     b.onclick = () => {
       const now = th.getAttribute('aria-sort'), dir = now ? (now === 'ascending' ? 'descending' : 'ascending') : first;
-      heads.forEach((h) => h.removeAttribute('aria-sort')); th.setAttribute('aria-sort', dir);
+      heads().forEach((h) => h.removeAttribute('aria-sort')); th.setAttribute('aria-sort', dir);
       if (!('remote' in table.dataset)) {
         const val = (r) => { const c = r.cells[i], v = c.dataset.value ?? c.textContent.trim(); return v === '' || v === '-' ? null : kind === 'number' ? (c.dataset.value ? +v : num(v)) : v; }, s = dir === 'ascending' ? 1 : -1;
         body().append(...rows().map((r) => [r, val(r)]).sort(([, a], [, c]) => (a === null || c === null ? (a === null) - (c === null) : s * (kind === 'text' ? word.compare(a, c) : a < c ? -1 : a > c ? 1 : 0))).map(([r]) => r)); // empty cells last, both ways
@@ -52,6 +52,6 @@ export function enhance(table) {
     show();
   });
   table.addEventListener('mousedown', (e) => { if (e.shiftKey && e.target.closest('td, th')) e.preventDefault(); }); // no text selection while picking a range
-  table.clearChosen = () => { all = false; chosen.clear(); show(); }; table.refresh = () => show(false); show(false);
+  table.clearChosen = () => { all = false; chosen.clear(); show(); }; (table.refresh = () => { sortable(); show(false); })();
 }
 document.querySelectorAll('[data-table]').forEach(enhance);

@@ -37,7 +37,8 @@
 
 - **Hazır parçalar `wire:navigate` ile de çalışır.** Filtre, fotoğraf yükleme ve
   bölüm menüsü sayfa yerinde değişince ölü kalıyordu; dokuz parça bu durumda ve
-  iki kez başlatılınca sınandı.
+  iki kez başlatılınca sınandı. Bileşen güncellenince tablo sıralamasını, kaydet
+  çubuğu "Geri getir" düğmesini kendisi yerine koyar.
 - **Yayın günü (`recipes.md`, `verify.js` `sampleData`).** Sayfada kalan örnek
   telefon, doldurulmamış değer ve geliştiriciye giden bağlantıyı adıyla söyler;
   tarif yayından önceki yedi işi sırayla yazar.

@@ -24,14 +24,14 @@ function store(el, v) { // make v the new default without touching what is on sc
 export function saveBar(form) {
   if (bars.has(form)) return bars.get(form);
   const bar = form.querySelector('[data-bar]'), say = bar.querySelector('[role=status]'), buttons = [...bar.querySelectorAll('button')];
-  const back = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Geri getir', hidden: true }); say.after(back); say.tabIndex = -1;
+  const back = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Geri getir', hidden: true }); bar.append(back); say.tabIndex = -1;
   let sent = null, dropped = null;
   const fields = () => [...form.elements].filter((el) => /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !/^(hidden|submit|button|reset|image)$/.test(el.type));
   const changed = () => fields().filter((el) => String(read(el)) !== String(stored(el)));
   const name = (el) => { const l = (el.type === 'radio' && el.closest('fieldset')?.querySelector('legend')) || el.labels?.[0]; const t = l?.cloneNode(true); t?.querySelectorAll('input, select, textarea, button').forEach((x) => x.remove()); return (t?.textContent || el.getAttribute('aria-label') || el.name).trim().replace(/\s+/g, ' '); };
   const ask = (e) => { e.preventDefault(); e.returnValue = true; };
   function show(state, text) {
-    const held = document.activeElement;
+    const held = document.activeElement; if (!back.isConnected) bar.append(back); // a server update took it away
     bar.dataset.state = state; if (say.textContent !== text) say.textContent = text;
     buttons.forEach((b) => { b.hidden = state !== 'dirty'; }); back.hidden = state !== 'dropped';
     if (held?.hidden && bar.contains(held)) say.focus(); // the pressed button is gone: keep the place
