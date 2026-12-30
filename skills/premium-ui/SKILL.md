@@ -45,7 +45,7 @@ Where a step below names a guide or a `§`, read that section the same way, once
 - `references/depth.md` — before any parallax or pinned scene. `references/webgl.md` — the optional 3D tier.
 
 **Panels, components, phone**
-- `references/panel-patterns.md` — before any panel work. `references/panel-shapes.md` — drawing a ledger, pipeline or monitor.
+- `references/panel-patterns.md` — before any panel work. `references/panel-shapes.md` — drawing a ledger, pipeline, monitor or switchboard.
 - `references/component-craft.md` — one component family; also form flow, choosing the control, overlays.
 - `references/recipes.md` — tested page pieces. Before writing one by hand: `guide.py find <word>`, then open that section.
   *Choosing:* pricing, what is inside a price, QR menu, filtered list, site search, does it fit, colour and size, which size, how much do I need, comparing products. *Deciding:* booking and cancelling it, when it is quiet,

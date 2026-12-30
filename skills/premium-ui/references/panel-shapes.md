@@ -69,8 +69,37 @@ data: show it with its name beside it.
 - **No data is its own state,** not a mild alarm: dashed outline, no fill, "veri yok", the last
   value with its time, out of the healthy count ("14 kafesten 10'u okunuyor"), and a way to find
   out ("Botla ölçüm iste"). Check: switch one source off; the healthy count must fall.
-- A command to a device shows "yanıt bekleniyor" until the device confirms.
 - Every "40 dakikadır" is computed from the same points the chart draws, or the two disagree.
+
+## 4b. Switchboard
+
+Rooms, greenhouses, pumps, signs.
+
+- **Places are rows, kinds of device are columns.** "Which lights are on" is one look
+  down a column; in a measured panel of tiles it was 33 tiles to read.
+- The headline is what is on and shouldn't be ("Çam ve Defne boşaldı, cihazı açık kaldı"); those rows come first.
+- The whole cell is the button, ≥ 52 px, and says its state in a word.
+- **Draw what the device last reported, never what was asked,** with its time. Send the target state, not "toggle",
+  which undoes itself if delivered twice. Anything that can hurt or flood asks first.
+
+```js
+// <button><span class="sr">Çam, Klima</span> <b></b><small></small></button>   returns seen(on, at)
+function device(btn, { send, say, wait = 8000 }) {
+  let on = null, at = '', want = null, late;
+  const word = (v) => (v ? 'Açık' : 'Kapalı');
+  const draw = (state, text, note) => { btn.dataset.state = state; btn.querySelector('b').textContent = text; btn.querySelector('small').textContent = note; };
+  const silent = () => { want = null; draw('silent', 'Yanıt yok', on === null ? 'hiç haber gelmedi' : `${at}: ${word(on)}`); };
+  silent();
+  btn.onclick = () => { if (want !== null) return; // not `disabled`: focus would be lost
+    want = !on; draw('waiting', want ? 'Açılıyor…' : 'Kapanıyor…', 'yanıt bekleniyor');
+    late = setTimeout(() => { silent(); say('yanıt yok'); }, wait); send(want); };
+  return (v, time) => { const mine = v === want; on = v; at = time;
+    if (want !== null && !mine) return; // an older report: keep waiting
+    clearTimeout(late); want = null; draw(v ? 'on' : 'off', word(v), time); if (mine) say(word(v)); };
+}
+```
+
+`say` writes to one `role="status"`. Check: cut a device off, press it: "Yanıt yok".
 
 ## 5. Keyboard on a drawn view
 

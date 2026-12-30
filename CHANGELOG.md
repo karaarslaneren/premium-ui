@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: cihaz açıp kapatma (`panel-shapes.md` §4b).** Oda, sera, pompa: yerler
+  satır, cihazlar sütun. Ekran isteneni değil cihazın son bildirdiğini gösterir; ses çıkmazsa "Yanıt yok" der.
+- **Listede etiket sınırı (`panel-patterns.md` §8).** Satırda en çok iki etiket; ölçülen bir iş
+  listesinde satır başına 7 etiket satırları 62'den 86 piksele çıkarıyordu.
 - **Yeni çizim: ekmek (`drawing.md` §3i).** Fotoğraf gelene kadar fırının ilk ekranı:
   kenara doğru koyulaşan kabuk, un ve fırında açılan kesik.
 - **İnternetten satışın kuralları (`recipes.md`).** 1 Ocak 2026'da değişen yönetmelik

@@ -22,6 +22,7 @@ is a report: fold it into another one or cut it. Then pick the overview's shape:
 | --- | --- | --- |
 | What do I do next? | **Work queue**: by urgency, action on the row | nothing waits on a person |
 | Is everything all right? | **Monitor**: exceptions large, healthy things small | states change weekly |
+| What is on, can I turn it off? | **Switchboard** (`panel-shapes.md` §4b) | nothing obeys from here |
 | Where did money or stock go? | **Ledger**: dated rows, running balance, totals that reconcile | nobody reconciles |
 | What happens when, who is free? | **Schedule**: time axis, resources as lanes, "now" line | duration has no meaning |
 | Will what I promised hold? | **Commitments as lanes** (§8b): each promise's chain up to its deadline | promises never depend on each other |
@@ -258,6 +259,9 @@ A left-aligned column after a right-aligned one needs ≥ 24px between them, or
 "38 kg Merkez" reads as one value.
 5–8 by default, others in a column picker; a column with one repeated value
 becomes a filter.
+
+**Labels** on a row: at most two, those that change what you do next; the rest in the detail and the filter. One that half
+the rows carry says nothing. Measured: 7 a row made rows 86 px instead of 62.
 
 **Long names.** Look at real records before choosing where to cut: product, file and
 branch names often differ only at the *end* ("… cıvata M8 x 40" / "… M8 x 50"), so an end
