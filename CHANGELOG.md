@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Fiyat tablosu olan site artık panel sanılmıyor (`verify.js`).** Uçtan uca sınama buldu:
+  altı satırlık bir tablo, yapay görünüm denetimini sessizce kapatıyordu. Panel sayılınca da söylüyor.
 - **Yeni tarif: "Nasıl oldu?" (`recipes.md`).** Anket yerine işten sonra tek dokunuşluk soru;
   "Hayır" diyeni işletme ilk sırada görüyor. Yorum ya herkesten istenir ya kimseden.
 - **Yeni çizim: saç tutamı, renk kartelası (`drawing.md` §3j).** Fotoğrafsız kuaför için

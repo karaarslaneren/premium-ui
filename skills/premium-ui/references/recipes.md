@@ -23,7 +23,7 @@ submit and "Saat, 14:30, radio" for screen readers come free.
 
 ```html
 <fieldset class="days"><legend>Gün</legend>
-  <label><input type="radio" name="gun" value="2026-12-30"><span>Çarşamba<b>30 Ara</b><small>4 boş saat</small></span></label>
+  <label><input type="radio" name="gun" value="2026-12-30"><span>Çarşamba<b>30 Ara</b><small>4 yer var</small></span></label>
   <label><input type="radio" name="gun" value="2026-12-31" disabled><span>Perşembe<b>31 Ara</b><small>Dolu</small></span></label> …
 </fieldset>
 <fieldset class="slots"><legend>Saat</legend><label><input type="radio" name="saat" value="14:30"><span>14:30</span></label> …</fieldset>
@@ -40,7 +40,7 @@ submit and "Saat, 14:30, radio" for screen readers come free.
 </style>
 ```
 
-- Each day says how many times are free, and full days stay visible: "Dolu" tells
+- Each day says how many places are free ("4 yer var"; "4 boş saat" reads like four free hours), and full days stay visible: "Dolu" tells
   more than a missing day. Open on the first day that has room.
 - Group times with a `<p>` (Sabah, Öğleden sonra). None left: offer the next free day as a
   button, and the phone number.

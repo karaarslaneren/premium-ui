@@ -230,7 +230,8 @@
   // An app screen: said so (<html data-app>, probe.mjs --panel), a tall side rail, or a data table. Landing-page rules don't apply to it.
   const app = window.__PUI_PANEL || document.documentElement.hasAttribute('data-app')
     || [...document.querySelectorAll('nav, aside, [role=navigation]')].some((el) => { const q = el.getBoundingClientRect(); return visible(el) && q.height >= innerHeight * 0.7 && q.width <= 360 && q.width < vw * 0.5; })
-    || [...document.querySelectorAll('table')].some((t) => t.rows.length > 5 && visible(t));
+    || [...document.querySelectorAll('table')].some((t) => t.rows.length > 5 && visible(t) // a price or timetable on a site is no data table: the page has a footer, the rows hold nothing to press
+      && (!document.querySelector('body > footer, [role=contentinfo], body > * > footer') || t.querySelector('button, input, select, [role=button]')));
 
   // 3. Text contrast (WCAG AA: 4.5, large text 3)
   {
@@ -742,6 +743,10 @@
       if (desktop && h < innerHeight * 0.5 && broken) navItems.push(`the links of ${sel(broken[0])} break onto a second line`);
     }
     add('aiNav', navItems.length ? 'warn' : 'pass', navItems, rail ? 'side rail: not measured' : nav ? 'nav ≤ 120px, its links on one line' : 'no header/nav at the top found');
+
+    // Said aloud, or a site taken for a panel looks clean because nothing was measured.
+    const guessed = app && !window.__PUI_PANEL && !document.documentElement.hasAttribute('data-app');
+    add('takenForPanel', guessed ? 'unverified' : 'pass', guessed ? ['a side rail or a long table: the checks for sites (hero, first screen, the page as a whole) were left out. Is it a site? Then look at those by eye. Is it a panel? <html data-app> or --panel'] : []);
 
     // Hero: headline lines, sub-text length, text elements in the first screen.
     const h1 = document.querySelector('h1');
