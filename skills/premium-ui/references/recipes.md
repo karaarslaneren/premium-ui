@@ -249,6 +249,38 @@ page became 963 in a test):
 }
 ```
 
+## What is inside this price?
+
+For work that costs more than its look-alike: a chair made by hand, a restored door, a tailored coat. "Kaliteli malzeme"
+convinces nobody; the price cut open like a tree trunk does the explaining.
+
+```js
+// parts: [{ name, note, amount (kuruş) }], in the order the thing is made; they must add up to the price
+function priceSpine(parts, price, { height: wish = 420, least = 44 } = {}) { // least: px a row needs for its two lines
+  const height = Math.max(wish, least * parts.length);
+  const sum = parts.reduce((t, p) => t + p.amount, 0); if (sum !== price) throw new Error(`parts make ${sum}, the price is ${price}`);
+  const real = parts.map((p) => p.amount / price * height); let at = 0, line = 0;
+  const rows = parts.map((p, i) => { const r = { ...p, y: at, h: real[i], textY: Math.max(at + real[i] / 2 - least / 2, line) }; at += real[i]; line = r.textY + least; return r; });
+  const over = Math.max(0, line - height); if (over) for (let i = rows.length - 1, floor = height; i >= 0; i--) { rows[i].textY = Math.min(rows[i].textY, floor - least); floor = rows[i].textY; } // the blocks stay true to scale, only the words move
+  return { rows, height };
+}
+function wholeLira(parts) { // the printed rows add up to the printed price too: the lira lost by rounding goes where most was cut off
+  const all = Math.round(parts.reduce((t, p) => t + p.amount, 0) / 100), down = parts.map((p) => Math.floor(p.amount / 100)), left = all - down.reduce((a, b) => a + b, 0);
+  parts.map((p, i) => [p.amount % 100, i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => down[i]++); return down;
+}
+const drawSpine = (r, says) => `<svg viewBox="0 0 343 ${r.height}" role="img" aria-label="${r.rows.map((x, i) => `${x.name} ${says[i]}`).join(', ')}">${r.rows.map((x, i) => `<rect y="${x.y}" width="96" height="${Math.max(1, x.h - 1.5)}" fill="${x.colour}"/><path d="M98 ${x.y + x.h / 2}L120 ${x.textY + 17}" stroke="currentColor" stroke-width=".8"/><text x="126" y="${x.textY + 22}" font-size="16" font-weight="650">${x.name}</text><text x="126" y="${x.textY + 39}" font-size="14">${x.note ?? ''}</text><text x="343" y="${x.textY + 22}" font-size="16" text-anchor="end">${says[i]}</text>`).join('')}</svg>`;
+```
+
+- **True to scale, all of it.** The tall blocks are the answer (nine hours of work), the thin one stays thin; only the words move
+  apart so that they can be read. The parts add up to the price, to the lira, or the function refuses.
+- Rows in the order the thing is made, each in the colour of its material. Work as hours and a name ("5 saat, Nermin Hanım"), with her consent.
+- KDV is a row of its own: ₺6.400 with 20 % inside holds ₺1.067, not ₺1.280.
+- "Bize kalan" is the row people remember, and the owner's decision. Not wanted: join it to the workshop's row and name both
+  ("Atölye, kira, kazanç"). Never leave it out silently, somebody will add up.
+- The headline asks what the customer thinks: "Bu sandalye neden ₺6.400?" One sentence answers before the drawing.
+- Real figures from the owner's own calculation, with the date. Without them this section doesn't exist.
+- One piece on the site is enough; it speaks for the others.
+
 ## Menu and price list (QR menu, salon, workshop)
 
 Opened standing or at a table, on a stranger's phone, on bad reception. The list is the page: no

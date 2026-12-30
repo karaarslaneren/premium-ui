@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: bu fiyatın içinde ne var? (`recipes.md`).** El işi pahalıysa nedenini
+  gerçek ölçekte bir kesit anlatır; satırlar fiyata lirası lirasına eşittir.
 - **Yeni tarif: arıza bildirme (`recipes.md`).** Müşterinin kelimesiyle başlar, tehlikede
   dükkânı değil acil hattı aratır, ustaya hangi parçayı alacağını yazar.
 - **Grafik ve hızlı geçişin testleri güçlendi.** Çakışan çizgi adları, sığmayan
