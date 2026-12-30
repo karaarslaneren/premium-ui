@@ -175,7 +175,7 @@
         }
       }
     }
-    add('horizontalOverflow', document.documentElement.scrollWidth > vw ? 'fail' : 'pass', items,
+    add('horizontalOverflow', document.documentElement.scrollWidth > vw + (items.length ? 0 : 1) ? 'fail' : 'pass', items,
       `scrollWidth ${document.documentElement.scrollWidth} vs viewport ${vw}`);
   }
 
@@ -789,7 +789,9 @@
       const sub = [...hero.querySelectorAll('p')].find((p) => shown(p) && p.getBoundingClientRect().top > h1.getBoundingClientRect().top);
       const goods = goodsIn(hero), words = sub && !goods?.contains(sub) ? textOf(sub).split(' ').length : 0;
       if (words > 20) heroItems.push(`hero sub-text ${words} words (≤ 20)`);
-      const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p') && !goods?.contains(e));
+      // No section around the headline: its hero ends where the page's content begins, or a whole list counts as clutter.
+      const ends = hero.matches('body, main') && [...hero.querySelectorAll('h2, ul, ol, table, form')].find((e) => (e.matches('h2, table, form') || e.children.length > 2) && h1.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p') && !goods?.contains(e) && !(ends && (ends.contains(e) || ends.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)));
       if (texts.length > 4) heroItems.push(`${texts.length} text elements in the first screen's hero (≤ 4)`);
     }
     // A checkout, sign-up or settings form has a task on its first screen, not a hero.
@@ -1159,6 +1161,7 @@
         // Quantities only: codes, phones, dates and times stay left-aligned.
         const qty = cells.filter((c) => /^[₺$€£%+\-−\s]*\d{1,3}([.,\s]\d{3})*([.,]\d{1,2})?\s*(₺|TL|%|\$|€)?$/.test(c.innerText.trim()));
         if (qty.length < 3 || qty.length < cells.length * 0.7) continue;
+        if (qty.some((c) => /^0\d/.test(c.innerText.trim())) || cells.some((c) => c.children.length > 1)) continue; // 06, 07: hours or codes; several figures in one cell: a list (a timetable)
         // The lowest heading row names the column (a group heading spans several). Days, slips and ids are names.
         const head = ([...(t.tHead?.rows || [])].at(-1)?.cells[i]?.innerText || '').trim();
         if (/^(#|no|sıra|sira|fiş|kod|id|tarih|gün|date|day|oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara)\.?$/i.test(head)) continue;

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Üç yanlış alarm düzeldi (`verify.js`).** Sefer cetveline "sayıları sağa yasla", bölümsüz
+  sayfadaki listeye "giriş kalabalık", 1 piksellik yuvarlamaya "yana kayıyor" demiyor.
 - **Uzun Türkçe kelimeler telefonda taşmasın (`mobile.md` §3b).** Chrome ve Safari Türkçeyi
   hecelemiyor (denendi); elle işaret koymak yerine birkaç satırlık `hecele()` doğru yerden bölüyor.
 - **İç içe düğme ve bağlantı artık yakalanıyor (`verify.js` `keyboardReach`).** Klavye aynı yerde iki
