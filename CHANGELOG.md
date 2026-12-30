@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Çizimler koyu temada denendi.** Mevsim şeridi ve fiyat kesitinin yazıları koyu
+  sayfada siyah kalıyordu; artık sayfanın yazı rengini alıyor.
 - **Yeni panel kalıbı: kasa kapanışı (`panel-patterns.md` §8k).** Önce sayılır, olması
   gereken sonra çıkar; farkın nereden gelebileceğini kimseyi suçlamadan gösterir.
 - **Yeni panel kalıbı: cihaz açıp kapatma (`panel-shapes.md` §4b).** Oda, sera, pompa: yerler

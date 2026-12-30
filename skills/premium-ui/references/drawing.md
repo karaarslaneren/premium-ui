@@ -161,7 +161,7 @@ const spans = (from, to, s = 0) => { const a = (dayOf(from) - s + 365) % 365, b 
 function yearChart(goods, md, { width = 343, row = 34, label = 92 } = {}) {
   const month = (+md.slice(0, 2) + 10) % 12, s = dayOf(`${month + 1}-1`); // begins one month back, not in January: what comes next lies to the right of today
   const x = (d) => label + d / 365 * (width - label), h = 24 + goods.length * row, now = x((dayOf(md) - s + 365) % 365 + .5), bar = (s, y, tall, fill, o) => s.map(([a, b]) => `<rect x="${x(a).toFixed(1)}" y="${y}" width="${(x(b) - x(a)).toFixed(1)}" height="${tall}" fill="${fill}" opacity="${o}"/>`).join('');
-  return `<svg viewBox="0 0 ${width} ${h}" role="img" aria-label="${goods.map((g) => `${g.name}: ${g.say}`).join('; ')}">${Array.from({ length: 12 }, (_, i) => 'OŞMNMHTAEEKA'[(month + i) % 12]).map((m, i) => `<text x="${x((i + .5) * 365 / 12)}" y="12" font-size="13" text-anchor="middle" opacity=".7">${m}</text>`).join('')}`
+  return `<svg viewBox="0 0 ${width} ${h}" fill="currentColor" role="img" aria-label="${goods.map((g) => `${g.name}: ${g.say}`).join('; ')}">${Array.from({ length: 12 }, (_, i) => 'OŞMNMHTAEEKA'[(month + i) % 12]).map((m, i) => `<text x="${x((i + .5) * 365 / 12)}" y="12" font-size="13" text-anchor="middle" opacity=".7">${m}</text>`).join('')}`
     + goods.map((g, i) => { const y = 24 + i * row, on = season(g, md).state !== 'off'; return `<text x="0" y="${y + 18}" font-size="16" font-weight="${on ? 650 : 400}">${g.name}</text>${bar(spans(g.from, g.to, s), y + 6, 14, g.colour, .38)}${g.peak ? bar(spans(...g.peak, s), y + 3, 20, g.colour, 1) : ''}`; }).join('')
     + `<path d="M${now.toFixed(1)} 16V${h}" stroke="currentColor" stroke-width="1.5"/></svg>`;
 }
@@ -377,6 +377,8 @@ sharpness: 5-11 ms at 170 px wide, 16-37 ms across the whole screen, several tim
 It is paid once, when the drawing comes into view; a page with twelve small ones scrolled at 60 frames.
 
 - A dozen small ones or two large ones: leave them live. More, or larger: pictures, about 16 KB each at 170 px.
+- **On a dark page** they hold, but the shadow is gone and the piece floats: give it something to stand on (the board of §3h, a line, a lighter
+  field). Words in a drawing take `currentColor`, or they stay black.
 - **Never in motion:** no scaling, no colour fading, no hover zoom on the live one, or it is painted again for every frame. Move the picture.
 
 ```js

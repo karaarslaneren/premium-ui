@@ -300,7 +300,7 @@ function wholeLira(parts) { // the printed rows add up to the printed price too:
   const all = Math.round(parts.reduce((t, p) => t + p.amount, 0) / 100), down = parts.map((p) => Math.floor(p.amount / 100)), left = all - down.reduce((a, b) => a + b, 0);
   parts.map((p, i) => [p.amount % 100, i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => down[i]++); return down;
 }
-const drawSpine = (r, says) => `<svg viewBox="0 0 343 ${r.height}" role="img" aria-label="${r.rows.map((x, i) => `${x.name} ${says[i]}`).join(', ')}">${r.rows.map((x, i) => `<rect y="${x.y}" width="96" height="${Math.max(1, x.h - 1.5)}" fill="${x.colour}"/><path d="M98 ${x.y + x.h / 2}L120 ${x.textY + 17}" stroke="currentColor" stroke-width=".8"/><text x="126" y="${x.textY + 22}" font-size="16" font-weight="650">${x.name}</text><text x="126" y="${x.textY + 39}" font-size="14">${x.note ?? ''}</text><text x="343" y="${x.textY + 22}" font-size="16" text-anchor="end">${says[i]}</text>`).join('')}</svg>`;
+const drawSpine = (r, says) => `<svg viewBox="0 0 343 ${r.height}" fill="currentColor" role="img" aria-label="${r.rows.map((x, i) => `${x.name} ${says[i]}`).join(', ')}">${r.rows.map((x, i) => `<rect y="${x.y}" width="96" height="${Math.max(1, x.h - 1.5)}" fill="${x.colour}"/><path d="M98 ${x.y + x.h / 2}L120 ${x.textY + 17}" stroke="currentColor" stroke-width=".8"/><text x="126" y="${x.textY + 22}" font-size="16" font-weight="650">${x.name}</text><text x="126" y="${x.textY + 39}" font-size="14">${x.note ?? ''}</text><text x="343" y="${x.textY + 22}" font-size="16" text-anchor="end">${says[i]}</text>`).join('')}</svg>`;
 ```
 
 - **True to scale, all of it.** The tall blocks are the answer (nine hours of work), the thin one stays thin; only the words move
