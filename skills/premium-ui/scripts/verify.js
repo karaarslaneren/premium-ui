@@ -1184,6 +1184,18 @@
     }
     add('tableNumbers', nums.length ? 'warn' : 'pass', uniq(nums), 'quantities in tables: right-aligned, tabular-nums (panel-patterns.md §8)');
 
+    // Headings over nothing: is it loading, broken, or is there really none?
+    const bare = [...document.querySelectorAll('table')].filter((t) => shown(t) && t.tHead && t.querySelector('th') && !t.closest('[aria-busy=true]') && ![...t.tBodies].some((b) => b.innerText.trim() || b.querySelector('img, svg, input, progress')));
+    add('emptyTable', bare.length ? 'warn' : 'pass', bare.map((t) => `${sel(t)} "${[...t.querySelectorAll('th')].slice(0, 3).map((h) => h.innerText.trim()).join(' | ').slice(0, 40)}": only headings`), 'say what is missing and offer the next step: "Bu hafta sipariş yok" (panel-patterns.md); aria-busy="true" while it loads');
+
+    // One id on two elements: whatever points at it reaches the first one only.
+    const twice = new Map(), same = []; for (const el of document.querySelectorAll('[id]')) if (el.id && !el.closest('svg')) twice.set(el.id, [...(twice.get(el.id) || []), el]);
+    const POINTS = { 'a label': (e) => [e.getAttribute('for')], 'a link': (e) => [(e.getAttribute('href') || '').replace(/^#/, '')], 'a button': (e) => [e.getAttribute('commandfor'), e.getAttribute('popovertarget')], 'a field': (e) => [e.getAttribute('form'), e.getAttribute('list')], 'an aria attribute': (e) => ['aria-labelledby', 'aria-describedby', 'aria-controls'].flatMap((a) => (e.getAttribute(a) || '').split(/\s+/)) };
+    const SOME = { 'a label': 'label[for]', 'a link': 'a[href^="#"]', 'a button': '[commandfor], [popovertarget]', 'a field': '[form], [list]', 'an aria attribute': '[aria-labelledby], [aria-describedby], [aria-controls]' };
+    for (const [id, list] of twice) { if (list.length < 2) continue; const by = Object.keys(SOME).find((k) => [...document.querySelectorAll(SOME[k])].some((e) => POINTS[k](e).includes(id)));
+      if (by) same.push(`id="${id}" stands on ${list.length} elements (${list.slice(0, 2).map((e) => e.tagName.toLowerCase()).join(', ')}): ${by} pointing at it reaches only the first`); }
+    add('sameId', same.length ? 'warn' : 'pass', uniq(same), 'every id once: number them in a loop (telefon-1, telefon-2)');
+
     // The generic dashboard: four or more equal tiles, each a short label and one figure.
     const tiles = [];
     for (const p of document.querySelectorAll('body *')) {

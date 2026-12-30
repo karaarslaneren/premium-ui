@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Boş tablo ve iki kez kullanılan kimlik yakalanıyor (`verify.js` `emptyTable`, `sameId`).**
+  Yalnızca başlıkları duran tablo; ikinci satırın etiketi birinci alana giden formlar.
 - **Kart resmi gereğinden büyük inmesin (`craft-baseline.md`, "Images").** `sizes="auto"` artık üç
   tarayıcıda da var: ölçülen kartta 1600 yerine 800 piksellik dosya indi. Genişlik ve yükseklik
   yazılmazsa resim basık çıkıyor; bu tuzak da yazıldı, iki motorda denendi.
