@@ -16,6 +16,38 @@ dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
 `mobile.md`; draggable sheet, popover motion and line reveal in
 `motion-catalog.md`; sticky table in `panel-patterns.md` §8.
 
+## One list, three directions: dressing a recipe
+
+The recipes are drawn plain on purpose: hairlines, 6 px corners, one dark button at the bottom. Copied as they are, every site of this skill looks like the same calm app, and that is a machine's
+handwriting too. Behaviour, order and wording stay; the clothes come from the direction. The same four rows as a sign, a till roll and a drawer:
+
+```css
+/* one list, <ul class="satir"><li><h3>Kesim</h3><b>₺900</b><p>45 dakika</p></li> …, three directions */
+.satir { list-style: none; margin: 0; padding: 0; } .satir li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; } .satir h3, .satir p { margin: 0; font-weight: inherit; } .satir b { font-variant-numeric: tabular-nums; }
+
+/* a sign painter's board: size does the separating, no line anywhere */
+.tabela li { padding: .32em 0; font-size: clamp(1.75rem, 8vw, 3rem); line-height: 1; } .tabela h3, .tabela b { font-size: inherit; font-weight: 800; text-transform: uppercase; } .tabela p { grid-column: 1 / -1; font-size: 1rem; line-height: 1.4; }
+
+/* a till roll: narrow, one weight, the figures carry it */
+.fis { width: min(100%, 19rem); margin-inline: auto; } .fis li { grid-template-columns: 1fr auto; padding: 2px 0; font: 400 1rem/1.5 var(--mono); } .fis h3, .fis b { font: inherit; } .fis p { order: -1; grid-column: 1 / -1; font: inherit; color: var(--muted); } .fis li + li { margin-top: 1.5rem; }
+
+/* a drawer of cards: the price is the picture, the name its caption */
+.cekmece { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; } .cekmece li { grid-template-columns: 1fr; align-content: space-between; min-height: 8.5rem; padding: 12px; background: var(--tint); } .cekmece b { order: -1; font-size: 2rem; font-weight: 500; line-height: 1; } .cekmece h3 { font-size: 1rem; align-self: end; margin-top: auto; }
+```
+
+Decide these five for the whole site, in the words of the direction, before the second recipe goes in:
+
+| | Plain (the recipe) | Ask the thing the direction comes from |
+| --- | --- | --- |
+| What separates two rows | a hairline | size, air, a change of ground, a number, a cut edge, nothing |
+| What is largest | the name | the price, the hour, the count, the letter it begins with |
+| Shape of what can be pressed | a filled box, 6 px | a tab, a stamp, a word with an arrow, a whole row, a corner cut off |
+| Where it starts | the left margin | the middle of the page, the right edge, hung from the top, indented under its heading |
+| Chosen | filled dark | circled, pushed in, moved out of the row, underlined by hand, the others gone pale |
+
+- Keep what the recipe is there for: 44 px, visible focus, the state in words, contrast. Everything else is free.
+- One test: cover the logo, put two pages of yours beside each other. If only the colour differs, the second one isn't dressed yet.
+
 ## Booking: a day, then a time
 
 Two radio groups, not a calendar with everything greyed out. Arrow keys, form

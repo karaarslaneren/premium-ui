@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Tarifler kendi kalıbını üretmesin (`recipes.md`, "One list, three directions").** Aynı liste
+  tabela, fiş ve çekmece kılığında; `guide.py` her tarifte "davranış hazır, görünüş değil" diyor.
 - **Yeni panel kalıbı: yoklama (`panel-patterns.md` §8o).** Herkes "burada" başlıyor, yalnızca
   gelmeyene dokunuluyor; "alınmadı" ile "hepsi burada" birbirine karışmıyor.
 - **Birlikte yapılamayan işlemler (`recipes.md`, "How long, how much").** "Dip boya zaten Bütün

@@ -133,7 +133,8 @@ def main(argv):
     elif len(argv) == 1:
         print("\n".join(f"{len(t.encode()):6d}  {h}" for h, t in sections(argv[0].removesuffix(".md"))))
     else:
-        print(pick(argv[0].removesuffix(".md"), argv[1:]))
+        name = argv[0].removesuffix(".md")
+        print(pick(name, argv[1:]) + ("(Behaviour is ready, the look is not: hairlines, 6 px corners and a dark button are only the plain state. Dress it from the direction: guide.py recipes \"One list\")" if name in ("recipes", "panel-patterns") else ""))
 
 
 if __name__ == "__main__":
