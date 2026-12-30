@@ -269,6 +269,38 @@ function because(now, was, { flat = .03, most = .7 } = {}) {
 - **Tomorrow:** two or three rows with a name and an amount, the ones that get worse by waiting. Nothing to do: say that.
 - No sentence a rule can't prove. "Müşteriler fiyatı yüksek buldu" is a guess, and has no place here.
 
+## 7c. Every row on one time axis
+
+Debts, contracts to renew, machines due for service, papers that expire: a list with a date column makes everybody subtract. One line "bugün" through all rows shows who is long overdue and who only just.
+
+```js
+// rows: [{ id, marks: [{ on: '2026-12-03', size: 1850, kind?: 'late' | 'next' | 'word' }] }]. One scale for every row, or the rows can't be compared
+function axis(rows, today, { back = 75, ahead = 45 } = {}) { // days shown on both sides of today
+  const day = (d) => Math.round((Date.parse(d) - Date.parse(today)) / 864e5), top = Math.max(1, ...rows.flatMap((r) => r.marks.map((m) => m.size ?? 0)));
+  const x = (n) => (Math.min(ahead, Math.max(-back, n)) + back) / (back + ahead) * 100; // older than the window: an arrow at its edge
+  return { now: x(0), rows: rows.map((r) => ({ id: r.id, marks: r.marks.map((m) => { const n = day(m.on);
+    return { ...m, x: +x(n).toFixed(2), h: m.size ? Math.max(6, Math.round(Math.sqrt(m.size / top) * 28)) : 0, kind: m.kind ?? (n < 0 ? 'late' : 'next'), far: n < -back ? 'once' : n > ahead ? 'sonra' : '' }; }) })) }; // square root: a small debt beside a large one still shows
+}
+const strip = (r, now) => `<span class="eksen" aria-hidden="true" style="--now:${now}%">${r.marks.map((m) => `<i class="${m.far || m.kind}" style="left:${m.x}%;height:${m.h}px"></i>`).join('')}</span>`; // hidden from a screen reader: the row says it in words
+```
+```css
+.eksen { position: relative; display: block; height: 100%; min-height: 44px; margin-inline: 8px; border-bottom: 1px solid var(--line); }
+.eksen::before { content: ""; position: absolute; inset: -1px auto -1px var(--now); width: 2px; margin-left: -1px; background: var(--accent); } /* rows without a gap: the pieces join into one line */
+.eksen i { position: absolute; bottom: 0; width: 8px; margin-left: -4px; box-sizing: border-box; background: var(--ink); }
+.eksen .next { background: none; border: 2px solid var(--ink); }
+.eksen .word { height: 0 !important; bottom: auto; top: 10px; width: 0; margin-left: -6px; background: none; border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.eksen .once, .eksen .sonra { width: 0; height: 12px !important; background: none; border: 6px solid transparent; border-right: 9px solid var(--ink); border-left: 0; } /* further away than the window */
+.eksen .sonra { scale: -1 1; }
+```
+
+- One axis for the whole list, its three words under the last row: "75 gün önce", "bugün", "45 gün sonra". Filled: past its day. Hollow: still to come. Triangle: a day somebody promised.
+  Arrow at the edge: further away than the window. A line of legend the first time, no colour needed.
+- The row stays complete without it: "48 gün önce bitti", the amount, the button. The drawing is for the eye that runs down, the words for the one that stops.
+- Height from the amount, by square root, and only where the amount matters. Otherwise all the same.
+- Rows without a gap, or the line breaks into dashes. On a phone the strip goes under the words, across the whole width; there the pieces stay apart, and it still reads.
+- Choose the window from the data: most marks inside it, today not in the middle when nearly everything lies on one side.
+- Not for lengths of time (jobs, stays, shifts): those are lanes, §8b.
+
 ## 8. Tables are the product
 
 Without a table library, `assets/table.js` gives a real `<table>` the sorting and the
@@ -642,7 +674,7 @@ function whoToCall(people, today, { calm = 7 } = {}) { // people: [{ name, lines
 - One line of what to say: "27 Aralık için söz vermişti", "77 gün geçti, son ödeme 1 Aralık", "hiç ödeme yok".
 - **"Şimdilik aramayın"** below, with the reason: a promise still running, called two days ago. It keeps a good customer from being asked twice by two people.
 - After the call three buttons: "Söz verdi" (a day), "Açmadı" (tomorrow again), "İtiraz var" (`hold`: that line leaves the calls until somebody has looked at it).
-- **One time axis for all rows,** wide enough for it: each open debt a small bar on its day, one line "bugün" through every row. Who is long overdue and who only just, seen without reading. The number stays in words beside it.
+- **One time axis for all rows** (§7c), wide enough for it: each open debt a small bar on its day, one line "bugün" through every row. Who is long overdue and who only just, seen without reading. The number stays in words beside it.
 - "Hesabı gönder" sends the page with every line, not only a sum: most questions are "neyin parası bu?". A payment closes the oldest line first, and the page shows it.
 - Words the shop would say across the counter. No red list, no "kötü müşteri" mark; what stands here may be read by the customer one day.
 - What is owed is seen by those who collect, not by everybody at the till. How often and when somebody may be called, interest and legal steps: ask their accountant.
