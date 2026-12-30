@@ -376,15 +376,37 @@
     }); });
     const hasRule = (el) => focusSelectors.some((s) => { try { return el.matches(s); } catch { return false; } })
       || withinSelectors.some((s) => { try { return !!el.closest(s); } catch { return false; } });
+    // A ring that is drawn but cut away: the element's own clip-path, or a box around it that clips, leaves it no room on three sides.
+    const inside = (el) => { const cs = getComputedStyle(el); return [cs.borderColor, cs.backgroundColor, cs.backgroundImage, cs.color, cs.textDecorationLine, /inset/.test(cs.boxShadow) && cs.boxShadow, ...['::before', '::after'].map((w) => { const p = getComputedStyle(el, w); return p.content === 'none' ? '' : [p.outlineStyle, p.outlineWidth, p.borderStyle, p.borderWidth, p.borderColor, p.boxShadow, p.backgroundColor, p.opacity].join(); })].join('|'); };
+    const clips = (cs) => /^(polygon|path|shape|inset|circle|ellipse|rect|xywh)\(/.test(cs.clipPath) && !/(^|[\s(,])-\d/.test(cs.clipPath); // a negative number: made larger than the box on purpose
+    const cutBy = (el) => {
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect(), drawn = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0, from = drawn ? parseFloat(cs.outlineOffset) || 0 : 0;
+      if (from < 0 || (!drawn && (cs.boxShadow === 'none' || /inset/.test(cs.boxShadow)))) return null;
+      if (clips(cs)) return el;
+      for (let p = el.parentElement, pos = cs.position; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const c = getComputedStyle(p), b = p.getBoundingClientRect(), flows = pos !== 'fixed' && (pos !== 'absolute' || c.position !== 'static');
+        const box = flows && c.overflowX !== 'visible' && c.overflowY !== 'visible', extra = c.overflowX === 'clip' ? parseFloat(c.overflowClipMargin) || 0 : 0;
+        if (box || clips(c)) {
+          const edge = (k) => (box ? parseFloat(c[`border${k}Width`]) - extra : 0);
+          const room = [r.top - b.top - edge('Top'), b.right - r.right - edge('Right'), b.bottom - r.bottom - edge('Bottom'), r.left - b.left - edge('Left')];
+          if (room.every((x) => x > -1) && room.filter((x) => x - from < 1).length > 2) return p; // further out: the control itself is cut or scrolled away
+        }
+        if (flows) pos = c.position;
+      }
+      return null;
+    };
     for (const el of focusables.slice(0, 40)) {
-      const before = snap(el);
+      const before = snap(el), within = inside(el);
       el.focus({ preventScroll: true, focusVisible: true });
-      if (el.getRootNode().activeElement === el && snap(el) === before && !hasRule(el)) items.push(sel(el));
+      if (el.getRootNode().activeElement !== el) continue;
+      if (snap(el) === before) { if (!hasRule(el)) items.push(sel(el)); continue; }
+      const by = inside(el) === within && !withinSelectors.some((s) => { try { return !!el.closest(s); } catch { return false; } }) && cutBy(el);
+      if (by) items.push(`${sel(el)}: the ring is drawn but cut away by ${by === el ? 'its own clip-path (corner-shape, craft-baseline.md §2)' : `${sel(by)}, which clips: use a negative outline-offset`}`);
     }
     prev?.focus?.({ preventScroll: true });
     if (prev === document.body) document.activeElement?.blur?.();
     add('focusStyles', items.length ? (unreadable ? 'unverified' : 'warn') : 'pass', items,
-      `no visible change on programmatic focus${unreadable ? ` (${unreadable} cross-origin stylesheets unreadable, so their :focus-visible rules could not be seen)` : ''} — confirm by pressing Tab in a real browser`);
+      `no visible change on programmatic focus, or a ring cut away${unreadable ? ` (${unreadable} cross-origin stylesheets unreadable, so their :focus-visible rules could not be seen)` : ''} — confirm by pressing Tab in a real browser`);
   }
 
   // 5. Motion: infinite loops, reduced-motion support, animated layout properties

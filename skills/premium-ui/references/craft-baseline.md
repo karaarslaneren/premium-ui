@@ -162,10 +162,19 @@ level (e.g. active nav filled, rest outline). No cliché metaphors
   plain a–z ids. `verify.js` (`jumpLinks`) lists missing targets and headings that land under
   the bar; for a section a script adds later, press the link yourself.
   A parent with `overflow: hidden` clips the ring: use a negative offset
-  there. Tab through each section, then back with Shift+Tab: the browser counts
+  there (`focusStyles` warns). Tab through each section, then back with Shift+Tab: the browser counts
   a link under a sticky header as on screen and doesn't scroll to it. At the
   page's end there is nothing left to scroll, so a fixed bottom bar also needs
   `padding-bottom` of its height on `body`.
+- **Cut corners**: not `clip-path` on a control. It cuts off the focus ring and the shadow
+  and leaves the border open at the cut. `corner-shape` bends all three (Chrome 139, Safari 27.3;
+  Firefox not yet: it shows the small radius, so the look may not depend on the cut):
+  ```css
+  .cut { border-radius: 4px; }
+  @supports (corner-shape: bevel) { .cut { border-radius: var(--cut) 0; corner-shape: bevel; } } /* two opposite corners */
+  ```
+  Nested, the inner cut = outer cut − 0.59 × the gap: the band stays equally wide along the slant.
+  `clip-path` is for pictures; on a control that needs it, draw the ring inwards (`outline-offset: -6px`).
 - **Forced colors** (Windows contrast themes): every background becomes the
   page colour; shadows and gradients go. `probe.mjs` `forcedColors` lists what is lost.
   - Edges of cards, menus, fields, switches and their thumbs: a transparent

@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 import { sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 // Safari's engine picks the unreadable address and shows no picture; and it reports a link on a clamped line at another place.
-const otherwise = new Set(['a broken srcset does not stop the audit', 'a link after the cut']);
+// Its test window never counts as focused, so :focus matches nothing there and no ring is drawn.
+const otherwise = new Set(['a broken srcset does not stop the audit', 'a link after the cut', 'ring: cut by its own clip-path', 'ring: cut by a tight parent', 'ring: a box-shadow ring cut by a tight parent']);
 const safari = process.env.ENGINE === 'webkit', { browser } = await import(safari ? '../skills/premium-ui/scripts/webkit.mjs' : '../skills/premium-ui/scripts/cdp.mjs');
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui', 'scripts', 'verify.js'), 'utf8'), only = process.argv[2] || '';
@@ -29,6 +30,13 @@ const cases = [
   ['focusStyles', 'ring drawn on ::after', '<style>button:focus{outline:0}button:focus-visible::after{content:"";border:3px solid red}</style><button>Gönder</button>', null],
   ['focusStyles', 'ring drawn on the label beside it', '<style>input:focus{outline:0}input:focus-visible + label{outline:3px solid red}</style><input type="checkbox" id="a"><label for="a">Kabul</label>', null],
   ['focusStyles', 'ring drawn on the wrapper with :has()', '<style>input:focus{outline:0}div:has(input:focus-visible){outline:3px solid red}</style><div><input aria-label="Ad"></div>', null],
+  ...[
+    ['cut by its own clip-path', 'button{clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px)}', 'clip-path'], ['cut by a tight parent', 'div{overflow:hidden;width:max-content}button{display:block}', 'which clips'],
+    ['a box-shadow ring cut by a tight parent', 'div{overflow:hidden;width:max-content}button{display:block}button:focus{outline:0;box-shadow:0 0 0 3px red}', 'which clips'],
+    ['a ring drawn inwards', 'button{clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px)}button:focus{outline-offset:-6px}', null], ['a parent with room for the ring', 'div{overflow:hidden;width:max-content;padding:8px}button{display:block}', null],
+    ['a strip that cuts above and below only', 'div{overflow:auto;padding:0 20px}button{display:block}', null], ['a cut button that also changes colour', 'button{clip-path:inset(0)}button:focus{background:#123}', null],
+    ['corner-shape leaves the ring whole', 'button{border-radius:12px;corner-shape:bevel}', null], ['an absolute control escapes a static parent', 'div{overflow:hidden;width:60px;height:22px}button{position:absolute;width:60px;height:22px}', null],
+  ].map(([what, css, want]) => ['focusStyles', `ring: ${what}`, `<style>button{border:1px solid;background:#eee}button:focus{outline:3px solid red;outline-offset:2px}${css}</style><div><button>Gönder</button></div>`, want]),
   ['splitText', 'a heading cut into letters', '<h1><span>D</span><span>e</span><span>n</span><span>i</span><span>z</span></h1>', 'Deniz'],
   ['splitText', 'a list of 1 to 5', `<select aria-label="Sıra">${options}</select>`, null],
   ['aiDashSeparators', 'dash as decoration', '<p>Hızlı – güvenli – kolay</p>', 'Hızlı'],

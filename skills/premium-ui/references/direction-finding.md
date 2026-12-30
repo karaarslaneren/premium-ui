@@ -71,7 +71,7 @@ From the nouns, pick 5–6 metaphors that could carry a whole visual system
 | Temperature | warm · neutral · cool |
 | Type character | geometric · grotesk · humanist · serif (old-style, modern, slab) · mono · display / condensed |
 | Emphasis device | weight contrast · colour · case / tracking · second face · underline / highlight · size jump |
-| Shape | pill / soft · small radius · sharp · cut corners · heavy borders · organic |
+| Shape | pill / soft · small radius · sharp · cut corners (`craft-baseline.md` §2) · heavy borders · organic |
 | Density | airy · balanced · dense |
 | Material | flat · print (grain, halftone, registration) · paper / card · glass / depth · technical lines / grid |
 | Motion personality | calm glide · snappy / mechanical · bouncy / playful · stamped / step-wise |

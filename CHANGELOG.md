@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Kesik köşe ve kaybolan odak halkası (`craft-baseline.md` §2, `verify.js` `focusStyles`).**
+  `clip-path` ile kesilen düğmede klavye halkası, gölge ve köşenin çizgisi siliniyordu; yerine
+  `corner-shape`. Denetim, çizildiği hâlde kırpılıp görünmeyen halkayı da artık yakalar.
 - **Yeni çizim: çömlek ve seramik (`drawing.md` §3g).** Ustanın ölçtüğü beş noktadan
   fincan, kâse, vazo; çark izi, çıplak ayak ve akan sır her parçada başka.
 - **Kumaş ve ahşap çizimlerinin yükü ölçüldü (`drawing.md` §4).** On iki küçük çizim
