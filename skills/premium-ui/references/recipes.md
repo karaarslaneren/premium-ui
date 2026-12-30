@@ -1229,7 +1229,7 @@ function board(table, first, now) { // rows of the day the next one belongs to: 
 ```
 
 - **The next departure as large as the screen allows** (88 px on a phone), under it "35 dakika sonra" and the two after it. No hero picture above; it is the hero.
-- **The day as hours and minutes,** the old board at a stop: hour at the left, minutes beside it. Twenty-three departures fit one phone screen, a card for each would take six. What has gone is pale,
+- **The day as hours and minutes,** the old board at a stop: hour at the left, minutes beside it. Twenty-three departures fit about one phone screen; as a list of cards they take two or three. What has gone is pale,
   the next one underlined, not only coloured.
 - "Bugün, hafta içi" over the board, from `plan()`: holidays run another table, and the page knows it before the visitor asks. The other days stay one tap away.
 - Clock of the place, sent by the server or taken with `timeZone: 'Europe/Istanbul'`; the phone's own is wrong for a guest who hasn't landed yet. Count again every minute and when the tab comes back.
