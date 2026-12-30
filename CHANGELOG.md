@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: "Hakkımızda" (`recipes.md`).** Slogan yerine gerçek yıllar, ölçeğinde: her
+  kuşağın tezgâh başında geçen ömrü bir çubuk, yanında yalnızca o ailenin söyleyebileceği cümleler.
 - **Sipariş hesabı yoğun günleri biliyor (`panel-patterns.md` §8n).** "8 Şubat'tan 9 Mart'a kadar
   yüzde 60 fazla" ya da "kapalıyız"; her satır bu yüzden kaç koli eklendiğini söylüyor.
 - **Kesit alınmış 3B cisim sınandı (`webgl.md` §1b).** İnce ve kalın duvarlı iki tencere

@@ -1823,6 +1823,36 @@ document.querySelectorAll('.notice').forEach((n) => {
   kapalı" (the `closed` list of "Contact"). One setting feeds all of them.
 - In the panel: text, first day, last day (required), a preview.
 
+## Who are you? ("Hakkımızda")
+
+"1974'ten beri kalite ve güven" could stand on ten thousand sites. The years themselves, true to scale, with a bar for as long as each person stood at the bench: that belongs to one family.
+
+```js
+// facts: [{ year: 1974, says: 'Dedem Salih ilk torna tezgâhını aldı', who?: 'Salih', until?: 1998 }]: only what somebody can prove or remember
+function years(facts, now, { height = 640, least = 44 } = {}) { // a line of years, true to scale, but no two entries closer than `least` px
+  const list = [...facts].sort((a, b) => a.year - b.year), from = list[0].year, scale = height / Math.max(1, now - from); let last = -Infinity;
+  const rows = list.map((f) => { const at = (f.year - from) * scale, y = Math.max(at, last + least); last = y; return { ...f, at: Math.round(at), y: Math.round(y), moved: y - at > 1, age: now - f.year }; }); // moved: a thin line leads from the entry to its year
+  const people = list.filter((f) => f.who).map((f) => ({ who: f.who, top: Math.round((f.year - from) * scale), length: Math.round(((f.until ?? now) - f.year) * scale), here: !f.until }));
+  let gap = [from, from]; for (let i = 1; i <= list.length; i++) { const a = list[i - 1].year, b = list[i]?.year ?? now; if (b - a > gap[1] - gap[0]) gap = [a, b]; }
+  return { rows, people, height: Math.round(Math.max(height, last + least)), gap, says: now > from ? `${now - from} yıldır` : 'Bu yıl açtık' };
+}
+const draw = (r) => `<div class="omur" aria-hidden="true">${r.people.map((p, i) => `<i class="${p.here ? 'burada' : ''}" style="left:${i * 22}px;top:${p.top}px;height:${p.length}px"></i>`).join('')}<svg width="92" height="${r.height}">${r.rows.map((x) => `<path d="M68 ${x.at}h6L86 ${x.y}"/>`).join('')}</svg></div>
+  <ol>${r.rows.map((x) => `<li style="top:${x.y}px"><b>${x.year}${x.who ? `, ${x.who}` : ''}</b> ${x.says}</li>`).join('')}</ol>`;
+```
+```css
+.yillar { position: relative; } .yillar ol { list-style: none; margin: 0; padding: 0; } .yillar li { position: absolute; left: 92px; right: 0; transform: translateY(-.68em); } .yillar b { display: block; font-variant-numeric: tabular-nums; }
+.omur, .omur svg { position: absolute; inset: 0 auto auto 0; overflow: visible; } .omur path { fill: none; stroke: currentColor; } .omur i { position: absolute; border-left: 10px solid; } .omur .burada { color: var(--accent); }
+```
+
+- `const r = years(facts, 2026)`, then `box.style.height = r.height + 'px'; box.innerHTML = draw(r)` on `<div class="yillar">`. Better still on the server: it is text, and search reads it.
+- **Ask for sentences only they can say:** what was bought first and how it was paid, who was against it, the worst year, what they still have from then. "Dedem üç ay konuşmadı" is worth more than "vizyonumuz".
+- Empty stretches stay empty. Where nothing happened for fourteen years, the gap says so; squeezing it is a company brochure.
+- **Every year is checked or left out.** Ask for the paper: the register entry, a photo with a date, the first invoice. Not known exactly: "1970'lerin başı", no invented day.
+- The people who are there today in the accent colour. Who died is not a bar that stops with a date of death; "bıraktı" is enough, and the family reads it first.
+- Young business: two years are a story too, in months. No history at all: then this page is who opens the door, one photo, one sentence, the phone number.
+- No mission, vision, values. No row of round portraits with job titles unless customers ask for one of them by name; then what each is good at, and the days they are in.
+- `least` is the height of your longest entry at 375 px plus a little, or two close years overlap. Look at it on the phone with the real sentences.
+
 ## Contact: where, when, open now
 
 "Açık" typed by hand is wrong every evening. Compute it on the shop's clock (a
