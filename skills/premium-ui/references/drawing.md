@@ -286,6 +286,47 @@ document.querySelector('#fincan').innerHTML = pot({ id: 'fincan', profile: [[30,
 - Copper, glass, turned wood: engraved lines (§3) say more than this shine does.
 - A drawing beside a price says that it is one, and what differs ("Sırın akışı her parçada başka").
 
+## 3h. The shelf is the stock
+
+For the maker of single pieces (ceramics, candles, spoons, jars, bottles): not a grid of equal squares but the shelf itself. All at
+one scale, so a cup is small beside a vase; what is sold leaves its mark on the board, and that says "each only once" better than a badge.
+
+```js
+// pieces: [{ id, draw: '<svg …>', w, h (mm, of what the drawing shows), foot: mm from its lower edge to where it stands, name, price, sold?: '29 Ara' }]
+function shelves(pieces, wide, { gap = 34, edge = 26 } = {}) { // wide: how many mm of shelf fit the screen; pieces keep their order, a new shelf when one is full
+  const rows = [[]]; let x = edge;
+  for (const p of pieces) { if (rows.at(-1).length && x + p.w > wide - edge) { rows.push([]); x = edge; } rows.at(-1).push(p); x += p.w + gap; }
+  return rows.map((r) => ({ pieces: r, tall: Math.max(...r.map((p) => p.h - (p.foot ?? 0))) }));
+}
+function shelfHTML(pieces, wide) {
+  const u = (mm) => `calc(${mm} * var(--u))`; // --u: one millimetre of the shelf in pixels
+  return shelves(pieces, wide).map((r) => `<ul class="shelf">${r.pieces.map((p) => `<li style="width:${u(p.w)}">${p.sold
+    ? `<span class="gone" style="width:${u(p.w * .5)}"></span><p>${p.name}<br>gitti, ${p.sold}</p>`
+    : `<a href="#${p.id}"><span class="piece" style="height:${u(r.tall + 14)}"><span style="width:${u(p.w)};margin-bottom:${u(-(p.foot ?? 0))}">${p.draw}</span></span><p>${p.name}<br><b>${p.price}</b></p></a>`}</li>`).join('')}</ul>`).join('');
+}
+```
+```css
+.shelf { --words: 62px; list-style: none; margin: 0 0 34px; padding: 0 calc(26 * var(--u)); display: flex; gap: calc(34 * var(--u)); align-items: flex-end; position: relative; }
+.shelf::after { content: ''; position: absolute; inset: auto 0 var(--words); height: 30px; background: linear-gradient(#d8b283 0 19px, #a5733f 19px, #80552a); box-shadow: 0 12px 14px -8px #0007; } /* 19 px of the board seen from above, then its front edge */
+.shelf li { flex: none; text-align: center; } .shelf a { color: inherit; text-decoration: none; display: block; }
+.piece { display: flex; align-items: flex-end; margin-bottom: 20px; } .piece > span { display: block; position: relative; z-index: 1; transition: transform .25s; } .piece svg { display: block; width: 100%; }
+.shelf p { box-sizing: border-box; height: var(--words); margin: 0; padding-top: 10px; font-size: .9375rem; line-height: 1.3; }
+.gone { display: block; height: 9px; margin: 0 auto 13px; border-radius: 50%; background: #0000001f; position: relative; z-index: 1; } .gone + p { opacity: .7; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .shelf a:hover .piece > span { transform: translateY(-5px); } }
+```
+```js
+const box = document.querySelector('#raf'), fit = () => { const mm = box.clientWidth < 560 ? 560 : 1150; box.style.setProperty('--u', `${box.clientWidth / mm}px`); box.innerHTML = shelfHTML(pieces, mm); };
+fit(); addEventListener('resize', fit); // two or three pieces a shelf on a phone, five or six on a desk
+```
+
+- `pieces` comes from `pot` (§3g), cloth or cut-out photos of the real pieces taken from the same height: `w` and `h` in millimetres, measured. With photos it is better still.
+- The headline counts: "Rafta 7 parça var, 2'si dün gitti". The numbers come from the list.
+- A gone piece stays about two weeks, is no link, and says when it went. Then the shelf closes up. More than a third gone looks like a shop
+  that is closing: show fewer.
+- The words under the board have two lines at most (`--words`): name, price. Everything else is on the piece's own page.
+- The board in the shop's real wood and colour, in one drawing with the pieces: same light, same view from slightly above.
+- It is a list for a screen reader, in order; the drawing's `aria-label` carries the measure ("Fincan, 96 mm"). Filters (`assets/filter.js`) from twenty pieces on.
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

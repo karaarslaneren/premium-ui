@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni çizim: stoğun kendisi olan raf (`drawing.md` §3h).** Eşit kareler yerine her
+  parça gerçek ölçekte rafta durur; satılanın yeri boş kalır.
 - **Yeni denetim: `tableCut`.** Telefonda tablonun fiyat sütunu, taşanı gizleyen kutunun
   arkasında kalıyor ve sayfa düzgün görünüyordu; artık hangi hücrenin kaybolduğunu yazar.
 - **Yeni denetim: `tradeRules`.** Doktor sitesinde fiyat, kampanya, hasta övgüsü ya da
