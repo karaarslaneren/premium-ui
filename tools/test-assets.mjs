@@ -385,6 +385,13 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('who moved it, and who worked against it', await w('{ a: 214, b: 96, c: 58, d: 19 }', '{ a: 322, b: 61, c: 71, d: 17 }'), 'down -84 a b'); is('a new kind and one that stopped', await w('{ yeni: 90, a: 100 }', '{ eski: 30, a: 100 }'), 'up 60 yeni eski');
       is('the same total hides two moves', await w('{ a: 150, b: 50 }', '{ a: 100, b: 101 }'), 'same -1 b+a -'); is('the first month', await w('{ a: 5 }', '{}'), 'first 5  -');
     } },
+  'panel: ordinary day': { page: () => doc('', `${code('panel-patterns', '7. Charts')[0]}\nObject.assign(window, { ordinary });`),
+    run: async ({ b, is }) => {
+      const o = (n, w) => b.run(`(() => { const r = ordinary(${n}, ${w}); return [r.total, r.day, r.agree, r.now.join('+') || '-', r.was.join('+') || '-'].join(' '); })()`), days = (v, put = '') => `Array(28).fill(${v})${put}`;
+      is('two days made the rise, the ordinary day fell', await o(days(13, ".map((v, i) => [22, 23].includes(i) ? 100 : v)"), days(15)), '1 -1 false 22+23 -'); is('the peak was in the earlier period', await o(days(15), days(13, '.with(4, 200)')), '-1 1 false - 4');
+      is('a real rise', await o(days(20), days(15)), '1 1 true - -'); is('within 3 % is the same', await o(days(102), days(100)), '0 0 true - -');
+      is('an unknown day is not a zero', await o('[10, null, 10, null, 10, null]', '[10, 10, 10, 10, 10, 10]'), '-1 0 false - -'); is('an even number of days, unsorted', await o('[1, 9, 3, 100]', '[6, 6, 6, 6]'), '1 0 false 3 -');
+    } },
   'drawing: sketch map': { page: () => { const [js, use] = code('drawing', '3c. The way there'); return doc('<p id="kroki-tarif">Metrodan çıkın.</p><div id="kroki" style="width:343px"></div>', `${js}\n${use}\nObject.assign(window, { turns, onFoot, metres, way });`, code('drawing', '3c. The way there', 'css')[0]); },
     run: async ({ b, is }) => {
       is('words from the path', await b.run(`[turns(way).join(), Math.round(metres(way)), onFoot(way)].join(' ')`), 'sağ,sol 365 5'); is('a bend is no turn, turning back is one', await b.run(`[turns([[0, 0], [0, -50], [10, -100]]).length, turns([[0, 0], [50, 0], [50, 50], [0, 50]]).join(), turns([[0, 0], [0, 50], [50, 50]]).join()].join(' ')`), '0 sağ,sağ sol');

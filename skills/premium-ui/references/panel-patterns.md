@@ -204,10 +204,31 @@ project: `assets/chart.js` draws the line and the bar chart by the rules below.
 - Rankings are rows with the bar behind the label (tint ~8 %, full bar ≤ 75 % of
   the row) and the number right: chart and table in one. Sibling cuts share the
   block as tabs. Clicking a row filters the whole screen, shown as a chip.
-- The bar with scope, period and filter stays sticky; on a phone only the
-  name shrinks to its mark.
+- The bar with scope, period and filter stays sticky; on a phone the name shrinks to
+  its mark and filter chips take a row of their own. In one shared row a single chip
+  pushed the period off a 390 px screen, and every figure below depends on it.
+- **While comparing, a ranking row says by how much** ("1.240, 310 az"), not only an
+  arrow, and can be sorted by the change: that order answers "why".
+- Today is compared up to the same clock time, a week earlier, and says so ("geçen salı, 11:20'ye kadar").
 - One freak day flattens the other 27. Cap the axis just above the normal range,
   break the mark and label it with its value ("24 Ara: 140 B").
+- **It also turns the headline around.** Measured: the total said 8 % up, yet 26 of 28 days were
+  lower than before and the ordinary day was down 11 %. Two days had made the rise. Ask before
+  printing an arrow; from two weeks of days on, whole weeks on both sides:
+
+```js
+// now, was: one number per day, null where unknown. Does the total tell the same story as an ordinary day?
+function ordinary(now, was, flat = .03) {
+  const known = (a) => a.filter((v) => v != null), sum = (a) => known(a).reduce((x, y) => x + y, 0);
+  const mid = (a) => { const s = known(a).sort((x, y) => x - y), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
+  const way = (n, w) => (Math.abs(n - w) <= w * flat ? 0 : Math.sign(n - w)), total = way(sum(now), sum(was)), day = way(mid(now), mid(was));
+  const peaks = (a) => a.flatMap((v, i) => (v > 3 * mid(a) ? [i] : [])); // places in the list, to name the dates
+  return { total, day, agree: total === day, now: peaks(now), was: peaks(was) };
+}
+```
+
+  `agree: false`: the sentence carries both, no green arrow: "Toplam %8 arttı, ama artış 12-13 Mart'tan.
+  Sıradan bir gün %11 daha düşük." Few, large jobs (most days 0) have no ordinary day: §7b.
 - A world map tinted by count needs half a screen to say what five sorted rows
   say. Default to the list.
 

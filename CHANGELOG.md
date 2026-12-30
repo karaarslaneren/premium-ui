@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Toplam arttı diyor, sıradan gün düşmüş (`panel-patterns.md` §7).** Ölçülen bir panelde
+  toplam %8 artmıştı, oysa 28 günün 26'sı öncekinden düşüktü. Bunu yakalayan kısa kod eklendi;
+  telefonda süzgeç dönem düğmesini ekrandan itmesin, listedeki satır farkı sayıyla yazsın.
 - **Yeni tarif: etkinlik sayfasının ömrü (`recipes.md`).** Dolunca, kayıt kapanınca,
   iptal olunca ve gün geçince sayfanın ne diyeceği; iptal olan listeden silinmiyor.
 - **Safari'nin motorunda artık fare de var (`webkit.mjs`).** Üzerine gelme, tıklama ve
