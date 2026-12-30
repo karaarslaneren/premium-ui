@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: yanlışlıkla kapanan form (`recipes.md`).** Geri, Esc ya da dışarı dokunma
+  sormadan kapatıyor ama yazılan duruyor; "Forma dön" kalınan alana götürüyor.
 - **Arama sonucunda eşleşen harfler işaretleniyor (`recipes.md` "Search on the site").** "isik"
   yazınca "Işık" boyanır, sayfanın kodu değişmez. Safari seçilemeyen satırı boyamıyor, bazen
   komşusunu baştan sona boyuyordu; çaresi yazıldı.

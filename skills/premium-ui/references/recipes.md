@@ -1352,6 +1352,37 @@ function deliveries(sub, today, { show = 4, notice = 2 } = {}) { // notice: unti
 - Before signing up, in one place: price of one box, how often, first day, how to stop. "İstediğiniz zaman bırakın" only if this page does it.
 - On the server the same function decides what is packed and charged. What the law asks of subscriptions (renewal, notice, refund): their lawyer, before launch.
 
+## A form in a dialog, closed by mistake
+
+Back on the phone, Esc, a tap beside it: three ways to lose a half-written form. "Emin misiniz?" punishes everybody who meant it. Close at once, keep the words, offer the way back.
+
+```html
+<p class="duruyor" id="duruyor" role="status" data-text="Yazdıklarınız duruyor." hidden><span></span> <button type="button">Forma dön</button></p>
+```
+```css
+.duruyor:not([hidden]) { position: fixed; inset: auto 16px max(16px, env(safe-area-inset-bottom)); z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 0; padding: 8px 8px 8px 16px; background: var(--ink); color: #fff; border-radius: 8px; }
+.duruyor button { min-height: 44px; padding: 0 14px; border: 1px solid currentColor; border-radius: 6px; background: none; color: inherit; font: inherit; font-weight: 650; }
+```
+```js
+// A dialog that holds a form: closing never asks and never loses. The words stay in the form; a strip says so and opens it again.
+function keepTyped(dialog, strip) { // strip: <p hidden role="status"><span></span> <button type="button">Forma dön</button></p>, outside the dialog
+  const form = dialog.querySelector('form'), [text, back] = [strip.querySelector('span'), strip.querySelector('button')]; let sent = false;
+  const typed = () => [...form.elements].some((f) => f.type === 'checkbox' || f.type === 'radio' ? f.checked !== f.defaultChecked
+    : f.tagName === 'SELECT' ? [...f.options].some((o, i) => o.selected !== (o.defaultSelected || (!f.multiple && i === 0 && ![...f.options].some((x) => x.defaultSelected)))) : 'defaultValue' in f && f.type !== 'hidden' && f.value !== f.defaultValue);
+  form.addEventListener('submit', () => { sent = true; }); form.addEventListener('input', () => { sent = false; });
+  dialog.addEventListener('close', () => { strip.hidden = sent || !typed(); text.textContent = strip.hidden ? '' : strip.dataset.text; });
+  back.addEventListener('click', () => { strip.hidden = true; dialog.showModal(); (form.querySelector(':user-invalid') ?? [...form.elements].findLast((f) => f.value && f.type !== 'hidden' && /^(INPUT|TEXTAREA)$/.test(f.tagName)))?.focus(); });
+  return { clear: () => { form.reset(); strip.hidden = true; } }; // after the server said yes, or on "Yazdıklarımı sil"
+}
+```
+
+- `const f = keepTyped(document.getElementById('yeni'), document.getElementById('duruyor'))`; with `backCloses(dialog)` (`assets/back-closes.js`) for the phone's Back. Call `f.clear()` when the server has said yes.
+- An untouched form closes silently, a sent one too. The strip stays until it is used; no countdown.
+- "Forma dön" lands in the field where the writing stopped, or in the one that was wrong.
+- If the way back must survive a closed tab: `draft()` in "The owner adds from the phone". Not for passwords, card or health data.
+- Ask only where closing itself destroys something: a recording, a running upload. Then the buttons say what happens: "Kaydı sil", "Kayda dön".
+
 ## Junk through the form, without "Ben robot değilim"
 
 Every open form gets it sooner or later. Picking traffic lights keeps out the customer on an old phone as well; much of the junk gives itself away

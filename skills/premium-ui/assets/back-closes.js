@@ -2,7 +2,7 @@
 //   backCloses(document.getElementById('menu'))        any <dialog> opened with showModal(), or commandfor
 // Needs <script type="module"> (it exports). Opening adds one history entry; closing in any way takes it away again, so
 // Back is never "eaten". A link inside the dialog takes that entry over, so Back from the next place returns here, menu closed.
-// Rules: references/mobile.md §6. Not for a form with typed text: there Back should ask first.
+// Rules: references/mobile.md §6. A form with typed text: add keepTyped(), recipes.md "A form in a dialog".
 let going = false; addEventListener('popstate', () => { going = false; }); // our own history.back() is on its way
 const mine = (d) => history.state?.dialog === d.id;
 export function backCloses(dialog) {

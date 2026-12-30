@@ -10,7 +10,7 @@ that feel deliberate, and motion that **explains the product**. A reader should
 understand what the product does by watching the page move.
 
 Reference files: don't open them whole (over 400 KB). One command prints the sections a job needs before
-the first line of code (10–34 KB), and names the ones to open later, at their step:
+the first line of code (10–30 KB), and names the ones to open later, at their step:
 
 ```bash
 python3 scripts/guide.py landing          # or: panel, shop, redesign (first, for any existing screen)
@@ -52,7 +52,7 @@ Where a step below names a guide or a `§`, read that section the same way, once
   courses, waiting list, reporting a fault, basket, sending a present, quote, WhatsApp hand-over, sign-in, photo upload. *Afterwards:* the page after sending, which day it arrives, order status, returns, the device's own page, site e-mails.
   *Trust:* jobs done, customer reviews and crossed-out prices, before/after, gallery, contact, job opening. *The owner's side:* adding from
   the phone (drafts), Excel import, change history, a save that fails, holiday notice. *Every site:* menu with sub-menus, accordion, tabs,
-  toast, consent bar, junk through a form, timetable, instalments, event page, subscription, chat, article, languages, error pages, the card of a shared link, being found, the accessibility law, launch day.
+  toast, consent bar, junk through a form, form closed by mistake, timetable, instalments, event page, subscription, chat, article, languages, error pages, the card of a shared link, being found, the accessibility law, launch day.
 - `references/mobile.md` — the phone version of any page or panel.
 - `references/craft-baseline.md` — scales, accessibility, performance, states. `references/pitfalls.md` — before shipping.
 
