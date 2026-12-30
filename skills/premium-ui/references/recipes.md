@@ -1198,6 +1198,37 @@ wa.addEventListener('submit', (e) => {
   template's version; on a phone use the bar in `mobile.md` §4.
 - Check: send yourself the message from a phone; look at ş, ğ, & and the line breaks.
 
+## Paying in instalments (taksit)
+
+"12 aya varan taksit" says neither what a month costs nor what it costs in all. Four rows say both.
+
+```html
+<fieldset class="ode"><legend>Kartla nasıl ödensin?</legend><div id="taksitler"></div></fieldset>
+```
+```css
+.ode{border:0;padding:0;margin:20px 0 0}.ode legend{font-weight:650;padding:0;margin-bottom:4px}.ode label{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 12px;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ode input{width:22px;height:22px;margin:0;accent-color:var(--accent)}.ode b,.ode span{font-variant-numeric:tabular-nums}.ode b{text-align:right}.ode small{display:block;color:var(--muted);font-size:.9375rem;font-weight:400}
+```
+```js
+// kuruş everywhere. plans: [{ n: 3, rate: 0 }, { n: 6, rate: .08 }]: rate is what the bank adds to the whole, from the shop's own contract
+function instalments(price, plans) {
+  return [{ n: 1, rate: 0 }, ...plans.filter((p) => p.n > 1)].sort((a, b) => a.n - b.n).map(({ n, rate }) => {
+    const total = Math.round(price * (1 + rate)), each = Math.floor(total / n), first = total - each * (n - 1); // the odd kuruş go into the first one, so the sum is right
+    return { n, total, each, first, extra: total - price };
+  });
+}
+const money = (k) => '₺' + (k / 100).toLocaleString('tr-TR', k % 100 ? { minimumFractionDigits: 2 } : {});
+const free = (rows) => rows.filter((r) => r.n > 1 && !r.extra).at(-1); // the longest that costs nothing more: the only one worth a line beside the price
+const row = (r) => `<label><input type="radio" name="taksit" value="${r.n}" ${r.n === 1 ? 'checked' : ''}><span>${r.n === 1 ? 'Tek çekim' : `${r.n} taksit`}<small>${r.n === 1 ? '' : r.first === r.each ? `ayda ${money(r.each)}` : `ilk ay ${money(r.first)}, sonra ${money(r.each)}`}</small></span><b>${money(r.total)}<small>${r.extra ? `${money(r.extra)} fazla` : r.n > 1 ? 'fark yok' : ''}</small></b></label>`;
+```
+
+- **Both numbers in every row:** what is paid a month, and in all with the difference in words, "₺1.476 fazla" or "fark yok". A monthly sum alone hides the price.
+- "Tek çekim" is chosen at the start, never the longest plan. The button repeats the choice: "₺19.926 öde, 6 taksit".
+- Beside the price on the product page one line, only from `free()`: "3 taksit yapılır, fark alınmaz: ayda ₺6.150". Nothing when there is none.
+- Which cards, in words under the list; after the card number only the plans of that card stay. If the chosen one goes, say so and go back to "Tek çekim".
+- What is charged is what the payment company answers, not this calculation: ask it for the rows where it can give them, and keep the function for a plain price list.
+- How many months may be offered for which goods is set by rules that change (phones, jewellery, food): the bank or the payment company tells the shop, not this file.
+
 ## An event page: before, full, called off, over
 
 A workshop, a concert, an open day. Choosing a date and a place: "A course or a tour" above. This is what the page says on each day of its life; most are written for one.

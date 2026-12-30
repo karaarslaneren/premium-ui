@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: taksit seçimi (`recipes.md`).** Her satırda aylık tutar, toplam ve
+  "₺1.476 fazla" ya da "fark yok"; en uzun taksit değil, tek çekim seçili geliyor.
 - **İşin başında daha az okuma (`learn.py`).** İşle ilgili dersler tam, kalanlar ilk
   sözleriyle geliyor; tamamı `learn.py find <kelime>` ile açılıyor.
 - **İlk ekran denetimi dükkân rafını tanıyor (`verify.js`).** Fiyatlı ve bağlantılı en az üç
