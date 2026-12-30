@@ -18,8 +18,8 @@ dialog in `component-craft.md`; full-screen phone menu and sticky buy bar in
 
 ## One list, three directions: dressing a recipe
 
-The recipes are drawn plain on purpose: hairlines, 6 px corners, one dark button at the bottom. Copied as they are, every site of this skill looks like the same calm app, and that is a machine's
-handwriting too. Behaviour, order and wording stay; the clothes come from the direction. The same four rows as a sign, a till roll and a drawer:
+The recipes are drawn plain on purpose: hairlines, 6 px corners, one dark button at the bottom. That is a starting state. A hand of one's own that shows from site to site is no fault;
+a page that could be anybody's is. Behaviour, order and wording stay; the clothes come from the direction. The same four rows as a sign, a till roll and a drawer:
 
 ```css
 /* one list, <ul class="satir"><li><h3>Kesim</h3><b>₺900</b><p>45 dakika</p></li> …, three directions */
@@ -46,7 +46,7 @@ Decide these five for the whole site, in the words of the direction, before the 
 | Chosen | filled dark | circled, pushed in, moved out of the row, underlined by hand, the others gone pale |
 
 - Keep what the recipe is there for: 44 px, visible focus, the state in words, contrast. Everything else is free.
-- One test: cover the logo, put two pages of yours beside each other. If only the colour differs, the second one isn't dressed yet.
+- One test: cover the logo. Is there one thing on the page that only this business could have, and that somebody would describe to a friend? If not, one of the five above is still plain.
 
 ## Booking: a day, then a time
 
