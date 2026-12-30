@@ -1889,6 +1889,31 @@ function openText(hours, closed = [], now = new Date()) {
   load it on a tap, or draw the way with two landmarks (`drawing.md` §3c, kroki).
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").
 
+## Which branch is near me? (shops, dealers, services)
+
+A map with sixty pins answers "how big are you?". Somebody on the pavement asks which one is near and still open.
+
+```js
+// branches: [{ name, area: 'Karşıyaka, İzmir', at: [38.4594, 27.1109], side?: 'kuzey', has?: ['servis'], hours, closed }]: hours and closed as openText() above wants them
+const plain = (s) => s.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+const km = ([a, b], [c, d]) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); }; // as the crow flies
+const far = (d) => d < .95 ? `${Math.max(1, Math.round(d * 10)) * 100} metre` : d < 9.95 ? `${d.toFixed(1).replace('.', ',').replace(',0', '')} km` : `${Math.round(d)} km`;
+function nearest(branches, { from, side, words = '', need, now = new Date() } = {}) { // from: [enlem, boylam], once the visitor gave it; side: which bank they are on; need: 'servis'
+  const w = plain(words).split(/\s+/).filter(Boolean), list = branches.filter((b) => (!need || b.has?.includes(need)) && w.every((x) => plain(`${b.name} ${b.area}`).split(/[\s,]+/).some((p) => p.startsWith(x))))
+    .map((b) => { const says = openText(b.hours, b.closed, now); return { ...b, says, open: says.startsWith('Şu an açık'), km: from ? km(from, b.at) : null, across: !!side && !!b.side && b.side !== side }; })
+    .sort((a, b) => a.across - b.across || (from ? a.km - b.km : a.area.localeCompare(b.area, 'tr') || a.name.localeCompare(b.name, 'tr')));
+  return { list, next: list[0] && !list[0].open ? list.find((b) => b.open) ?? null : null }; // the nearest is shut: the nearest one that isn't
+}
+```
+
+- **The list is there at once,** all branches, by district; no empty map waiting for a permission. A field for the district (without Turkish letters too, "karsiyaka"), beside it "Konumum".
+- Ask the browser for the place only on that tap. Refused or wrong: one sentence, and the field gets the focus. The place stays on the phone, it is not sent or kept; say so if anybody asks.
+- **Nearest and shut: say the next one,** above the list: "En yakını kapandı. Bostanlı açık, 1,6 km ötede, 21:00'e kadar".
+- **As the crow flies lies where water lies between.** Across the bay 3 km are 15 by road: give the branches a `side`, or take road distances from the map service. Then "karşı yakada" stands beside the kilometres.
+- What a branch can't do is said before the trip: "Servis yok, yalnızca satış". `need` leaves those out when somebody came for a repair.
+- "Yol tarifi" opens the maps app, "Ara" calls that branch, not the head office. Every branch has a page and an address of its own, with its hours and its own photo of the door.
+- Two or three branches need none of this: put them side by side.
+
 ## "Eleman arıyoruz": a job opening
 
 "Dinamik ekibimize katılın" says nothing, and the good ones already have a job: they compare hours, pay and

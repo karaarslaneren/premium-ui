@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: bana en yakın şube (`recipes.md`).** Harita yerine liste; en yakını kapalıysa
+  açık olan en yakını söylüyor, arada körfez varsa karşı yakayı öne koymuyor.
 - **Yeni tarif: "Hakkımızda" (`recipes.md`).** Slogan yerine gerçek yıllar, ölçeğinde: her
   kuşağın tezgâh başında geçen ömrü bir çubuk, yanında yalnızca o ailenin söyleyebileceği cümleler.
 - **Sipariş hesabı yoğun günleri biliyor (`panel-patterns.md` §8n).** "8 Şubat'tan 9 Mart'a kadar
