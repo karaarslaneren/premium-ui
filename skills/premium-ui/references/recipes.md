@@ -309,7 +309,9 @@ welcome screen, no PDF, no app, no photo of every dish.
   a phone in two taps, or the list lies by noon.
 - Two or three photos at most, of what people don't know by name. Allergens and "acı" as words.
 - The languages of the people who really come, at the top. Under 100 KB without photos.
-- Say when prices were last changed, and whether service is included; check the local price-list rules.
+- Say when prices were last changed. **In Turkey** (Fiyat Etiketi Yönetmeliği art. 8, Resmî Gazete 33044 and 33153, read in
+  December 2026; the owner checks): the code is for the tables only, a printed list hangs at the door and is handed over when asked for,
+  every dish stands on it, and since 30 January 2026 no service, cover or table charge may be asked or written.
 - The code on the table opens this address and nothing else, with the table number if orders use it.
 
 ## Filtered list (shop, catalogue, listings)

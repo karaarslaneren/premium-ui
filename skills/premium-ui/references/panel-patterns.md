@@ -877,6 +877,34 @@ setTimeout(async function again() { // reload only once the server answers: offl
 - Dark ground in a dim room, light by a window. Move the layout by a few pixels every hour on OLED.
 - Check on the spot: stand at the farthest place and read the last row aloud.
 
+## 15d. Shelf labels from the panel
+
+Prices changed on forty rows, and now forty labels. The sheet in the printer already has nine missing.
+
+```js
+// Label paper as sold: { cols, rows, w, h (mm), left, top (mm, printed on the pack), gapX, gapY }; skip: labels already used on the first sheet
+function sheets(labels, paper, skip = 0) {
+  const per = paper.cols * paper.rows, cells = [...Array(skip % per).fill(null), ...labels], out = [];
+  for (let i = 0; i < cells.length; i += per) out.push(cells.slice(i, i + per).map((l, k) => l && { ...l, x: paper.left + (k % paper.cols) * (paper.w + (paper.gapX ?? 0)), y: paper.top + Math.floor(k / paper.cols) * (paper.h + (paper.gapY ?? 0)) }).filter(Boolean));
+  return out;
+}
+const PER = { kg: ['kg', 1], g: ['kg', 1000], l: ['L', 1], ml: ['L', 1000], adet: ['adet', 1], m: ['m', 1], cm: ['m', 100] };
+function unitPrice(price, amount, unit) { const [name, div] = PER[unit], per = Math.round(price * div / amount); return { per, name, text: `${(per / 100).toLocaleString('tr', { minimumFractionDigits: 2 })} ₺/${name}` }; } // price in kuruş; 750 ml for ₺89,90 → 119,87 ₺/L
+```
+```css
+@media print { @page { size: A4; margin: 0; } body { margin: 0; } } /* the browser's own margin would shift every label */
+.sheet { position: relative; width: 210mm; height: 297mm; break-after: page; } .sheet:last-child { break-after: auto; } /* one empty sheet less */
+.label { position: absolute; box-sizing: border-box; overflow: clip; padding: 3mm; display: grid; align-content: space-between; color: #000; }
+```
+
+- "38 etiket, 2 sayfa. İlk sayfada 9 etiket kullanılmış" with the sheet drawn small: tap the place to start from. Left by itself it starts at the last one used.
+- Only what changed is ticked beforehand (from "Bulk price change"), and a label printed but not yet put up is a state of its own:
+  the till already asks the new price.
+- **The first sheet goes on plain paper** against the light. "Kaydır: 1 mm sağa" is kept for this printer. Scale 100 %, never "sığdır"; say it beside the button.
+- The price is read from two metres: 9 mm figures or more, the kuruş smaller beside it. The name in two lines, then cut, never smaller.
+- In Turkey (Fiyat Etiketi Yönetmeliği, read in December 2026, partly from summaries; the shop checks): price with all taxes, unit price, where it was
+  made, what tells it apart, the day the price took effect, the "yerli üretim" mark. On a sale the earlier price stands beside it ("What customers say, and a price that was higher").
+
 ## 16. Keyboard
 
 - Esc closes an overlay and returns focus to its trigger. After a row is

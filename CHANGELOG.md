@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **QR menü kuralı düzeldi (`recipes.md`).** 30 Ocak 2026'dan beri servis ve kuver ücreti
+  yazılamıyor; karekod yalnızca masada, kapıda basılı liste gerekiyor.
+- **Yeni panel kalıbı: raf etiketi (`panel-patterns.md` §15d).** Yarım kalmış etiket
+  kâğıdından devam eder, birim fiyatı hesaplar, önce düz kâğıtta denetir.
 - **Kesik köşe ve kaybolan odak halkası (`craft-baseline.md` §2, `verify.js` `focusStyles`).**
   `clip-path` ile kesilen düğmede klavye halkası, gölge ve köşenin çizgisi siliniyordu; yerine
   `corner-shape`. Denetim, çizildiği hâlde kırpılıp görünmeyen halkayı da artık yakalar.
