@@ -16,6 +16,7 @@
 - **Yeni denetim: `tradeRules`.** Doktor sitesinde fiyat, kampanya, hasta övgüsü ya da
   eksik güncelleme tarihi; lokantada servis ücreti varsa yayından önce uyarır.
   51 gerçek ana sayfada boşuna uyarı çıkmadı.
+  Mağazada "iade kargosu alıcıya ait" ve 14 günden kısa iade süresi de yakalanır.
 - **Doktor sitelerinin kuralları yenilendi (`sectors/womens-health.md` §4).** 12 Kasım
   2025'te baştan yazılan yönetmelik okundu: hasta yorumu, puan ve fiyat yok; son
   güncelleme tarihi ve editör zorunlu; hasta görselinin şartları tek tek yazılı.

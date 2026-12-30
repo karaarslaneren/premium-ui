@@ -1228,7 +1228,17 @@
       const extra = food > 1 || /"(Restaurant|CafeOrCoffeeShop|Bakery|FoodEstablishment|BarOrPub)"/.test(kinds) || /lokanta|restoran|restaurant|kafe|cafe|menü|pastane|meyhane|ocakbaşı/.test(top) ? quote(/(servis|masa) (ücreti|bedeli)[^.\n]{0,40}|kuver[^.\n]{0,40}/) : quote(/kuver[^.\n]{0,40}/);
       if (extra && !/alınma|yoktur|yok\b|almıyoruz|dahil/i.test(extra)) trade.push(`restaurant, a charge beside the prices: ${extra}`);
     }
-    add('tradeRules', trade.length ? 'warn' : 'pass', trade, "rules of the trade in Turkey: sectors/womens-health.md §4 for doctors, recipes.md \"Menu and price list\" for restaurants. Not legal advice; the owner's lawyer decides");
+    // Selling online to consumers (Resmî Gazete 32909, since Jan 2026): sentences that stood on many shops and are wrong now.
+    if (turkish && !app) {
+      const all = document.body.innerText || '', low = all.toLocaleLowerCase('tr'), shop = /sepet|satın al|mesafeli satış|kargo/.test(low), at = (m) => `"${all.slice(m.index, m.index + m[0].length).replace(/\s+/g, ' ').trim().slice(0, 90)}"`;
+      if (shop) {
+        const who = '(alıcı|müşteri|tüketici|size |sizin|sizden|siz |tarafınız)', cost = '(kargo|gönderi|nakliye)[^.!?\n]{0,30}', back = '(iade|cayma|geri gönder)'; // an exchange is the shop's own offer: not asked about
+        const pays = low.match(new RegExp(`${back}[^.!?\n]{0,70}${cost}${who}[^.!?\n]{0,24}(ait|öde|karşıla)[^.!?\n]{0,14}`)) || low.match(new RegExp(`${cost}${who}[^.!?\n]{0,14}ait[^.!?\n]{0,40}${back}`)) || low.match(new RegExp(`${back}[^.!?\n]{0,12}${cost}[^.!?\n]{0,25}(düşül|kesil|mahsup)[^.!?\n]{0,8}`));
+        if (pays && !/ait değil|ödemez|ücretsiz|alınmaz|satıcı|bizden|firmamız|değişim/.test(low.slice(Math.max(0, pays.index - 12), pays.index + pays[0].length + 12))) trade.push(`shop, the customer is told to pay the way back: ${at(pays)}`);
+        for (const m of [...low.matchAll(/(\d{1,2}) ?(iş )?gün(lük)?( içinde| içerisinde)?[^.!?\n]{0,28}(iade (ed|hakk|süre)|cayma|geri gönder)/g), ...low.matchAll(/(?:cayma hakk|iade süre)[^.!?\n\d]{0,24}(\d{1,2}) ?(iş )?gün/g)]) if (+m[1] < 14 && !/para|ücret|tutar|bede|ödeme|hesab|kart/.test(low.slice(Math.max(0, m.index - 40), m.index + m[0].length + 25))) { trade.push(`shop, fewer than 14 days to send back: ${at(m)}`); break; }
+      }
+    }
+    add('tradeRules', trade.length ? 'warn' : 'pass', trade, "rules of the trade in Turkey: sectors/womens-health.md §4 for doctors, recipes.md \"Menu and price list\" for restaurants, \"Sending something back\" for shops. Not legal advice; the owner's lawyer decides");
 
     // position: fixed inside a transformed (or filtered, contained) ancestor scrolls with the page.
     const stuck = [];
