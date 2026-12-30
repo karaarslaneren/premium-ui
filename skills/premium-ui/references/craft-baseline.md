@@ -288,6 +288,16 @@ motif, one shape or letter of it: `scripts/icons.mjs mark.svg --ground … --ink
 - **Images**: width/height or `aspect-ratio` on every image; modern formats
   (AVIF/WebP); the hero (LCP) image is *not* `loading="lazy"` and may get
   `fetchpriority="high"`; the rest is lazy.
+- **Which file a lazy image downloads**: `srcset` without `sizes` assumes full window
+  width. Write `sizes="auto, 100vw"` and the browser uses the drawn width: a
+  464 px card at 1440 took the 800 px file, not the 1600 one (Chrome 126, Firefox 150,
+  Safari 27; older ones read the `100vw`, so put a closer guess there if you know it). It needs:
+  - `width` and `height`, or `aspect-ratio`. Otherwise the picture is laid out as
+    300 × 150: the same card came out squashed, 150 px high instead of 309.
+  - `loading="lazy"`; without it `auto` is ignored. The first image keeps real `sizes`.
+  - in a `<picture>`, `auto` on the `<img>` too, not only on the `<source>`.
+
+  Check `img.currentSrc` in a fresh tab: Chrome reuses a larger file it already has.
 - **Next page before the click** (multi-page sites). Fetch a link's HTML when the
   pointer rests on it; measured with a 400 ms server, the wait after the click
   fell to 5 ms. Chrome 121, Safari 27.3; others ignore it:

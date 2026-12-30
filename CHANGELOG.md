@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Kart resmi gereğinden büyük inmesin (`craft-baseline.md`, "Images").** `sizes="auto"` artık üç
+  tarayıcıda da var: ölçülen kartta 1600 yerine 800 piksellik dosya indi. Genişlik ve yükseklik
+  yazılmazsa resim basık çıkıyor; bu tuzak da yazıldı, iki motorda denendi.
 - **Türkçe sayfada yabancı biçimler yakalanıyor (`verify.js` `turkishCopy`).** "₺1,250.00",
   "12/30/2026" ve hazır bileşenlerden kalan "No data available", "Close" gibi sözler.
 - **Bölümün kestiği yazı yakalanıyor (`probe.mjs` `textCut`).** Taşanı kesen bir bölümde satırın
