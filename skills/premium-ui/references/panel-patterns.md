@@ -568,6 +568,30 @@ function closing(notes, day, { fine = 2000 } = {}) { // fine: a difference that 
 - Closed is closed: a later correction is a new line with name and time (§12). The owner sees thirty evenings in a row, where a habit shows and one evening doesn't matter.
 - Card totals are compared with the terminal's slip on the same page, on their own line.
 
+## 8l. A day off, asked and answered
+
+A calendar full of coloured bars shows who is away. The person who has to say yes or no asks something else: who is left on Thursday?
+
+```js
+// staff: [{ id, name, job }]; away: [{ who, from, to, state: 'yes' | 'asked' }], both days included; need: { kasa: 2, mutfak: 3 }; works: weekdays the shop is open, 0 = Pazar
+const eachDay = (from, to) => { const out = []; for (let t = Date.parse(from); t <= Date.parse(to); t += 864e5) out.push(new Date(t).toISOString().slice(0, 10)); return out; };
+function weigh(ask, staff, away, need, works = [1, 2, 3, 4, 5, 6], holidays = []) { // what would be true if this request got a yes
+  const me = staff.find((s) => s.id === ask.who), team = staff.filter((s) => s.job === me.job), open = (d) => works.includes(new Date(d).getUTCDay()) && !holidays.includes(d);
+  const days = eachDay(ask.from, ask.to).filter(open).map((day) => { const off = [...new Set(away.filter((a) => a.who !== ask.who && a.state === 'yes' && a.from <= day && day <= a.to && team.some((s) => s.id === a.who)).map((a) => a.who))], here = team.length - off.length - 1; return { day, here, off, short: Math.max(0, (need[me.job] ?? 0) - here) }; });
+  const rivals = away.filter((a) => a.state === 'asked' && a.who !== ask.who && a.from <= ask.to && a.to >= ask.from && team.some((s) => s.id === a.who)).map((a) => a.who); // nobody gets a yes just for being read first
+  return { cost: days.length, days, short: days.filter((d) => d.short), rivals: [...new Set(rivals)] };
+}
+```
+
+- **The request as a sentence, the days as numbers:** "11-16 Ocak, 6 iş günü", and under each day how many of that job are still there. The
+  day that falls short is marked, with who else is away: "14 Ocak Perşembe kasada 1 kişi kalıyor. Ali ve Mert de izinli."
+- **The main button is the best honest answer,** which often lies between yes and no: "11-13 Ocak'ı ver, 14'ü için sor". "Hepsini ver" stays, the owner may know better.
+- `rivals`: somebody else wants the same days and has no answer yet. First read is not first served; show both together.
+- A no needs a sentence, written to a person, and another day if there is one. The one who asked sees at once that it was seen ("Dün istedi, Selin bugün bakacak").
+- What is left of the yearly days before and after. What counts as a day (Saturday, holidays) is the law's and the contract's: a setting, asked once.
+- Sick is not a request: it is told, not approved, and the reason is seen by nobody who doesn't need it.
+- Asking takes two taps on the phone: first day, last day. The free days show before asking, without names: "14 Ocak dolu".
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

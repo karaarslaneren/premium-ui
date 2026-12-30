@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: izin isteği (`panel-patterns.md` §8l).** Renkli takvim yerine
+  asıl soru: o gün kasada kaç kişi kalıyor? Kısmen "evet" demeyi de önerir.
 - **Durdurulan video durmuş kalır (`art-direction.md` §5).** Ziyaretçinin durdurduğu klip, sayfa
   kaydırılınca yeniden başlıyordu; bir kez oynayan film de ekrana girmeden bitebiliyordu. Durdur /
   oynat / baştan oynat düğmesinin kodu eklendi; az hareket isteyen de artık isterse oynatabilir.
