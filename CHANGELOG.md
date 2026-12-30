@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Uzun Türkçe kelimeler telefonda taşmasın (`mobile.md` §3b).** Chrome ve Safari Türkçeyi
+  hecelemiyor (denendi); elle işaret koymak yerine birkaç satırlık `hecele()` doğru yerden bölüyor.
 - **İç içe düğme ve bağlantı artık yakalanıyor (`verify.js` `keyboardReach`).** Klavye aynı yerde iki
   kez duruyor, düğmenin içindeki bağlantıda Enter iki işi birden yapıyordu. "Etiket yok" uyarısı da
   nedenini söylüyor: aynı `id` iki alanda ya da etiket olmayan bir alanı gösteriyor.

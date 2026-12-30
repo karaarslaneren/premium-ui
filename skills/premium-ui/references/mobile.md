@@ -55,21 +55,8 @@ visual. When they don't all fit, the supporting line moves below the action.
 20 px margins, 16 letters fit at 36 px, "entegrasyonlarınızı" (19) at 30.
 If that is timid, use a condensed face or rewrite the headline.
 
-**Turkish needs hand-set hyphens.** `hyphens: auto` with `lang="tr"` works in
-Safari and Firefox, but Chrome and Samsung Internet have no Turkish
-dictionary, so the word overflows. Put `&shy;` at a syllable break:
-
-```html
-<h1>Entegrasyon&shy;larınızı tek yerden yönetin</h1>
-```
-```css
-h1, h2 { hyphens: manual; overflow-wrap: break-word; text-wrap: balance; }
-p      { hyphens: auto;   overflow-wrap: break-word; text-wrap: pretty; }
-```
-
-`break-word` is only the net: it cuts without a hyphen, so a heading where it
-fires still needs `&shy;` or new copy. Flex and grid children also need
-`min-width: 0`.
+**Browsers don't hyphenate Turkish:** a word of 15 letters overflows a narrow column whatever `hyphens` says. `hecele()` in §3b puts the soft hyphens in.
+Flex and grid children also need `min-width: 0`.
 
 **Fluid sizes must survive zoom.** Pure `vw` doesn't grow when the visitor
 zooms. Mix in rem, keep max ≤ 2.5 × min, test at 200 %:
@@ -78,6 +65,26 @@ text gets it cut off: `min(clamp(…), calc((100vw - 40px) / (.6 * 12)))`, 12 = 
 
 - Body 16–17 px, secondary ≥ 14; one side margin (16–20 px) for the page.
   A display/body jump of 2–2.5× is enough.
+
+## 3b. Long Turkish words
+
+Tried in December 2026: Chrome and Safari's engine on a Mac break long English, German and French
+words with `hyphens: auto`, and no Turkish one, so the word overflows. Turkish syllables are regular; put the soft hyphens in yourself, on the server or while building:
+
+```js
+const VOWEL = 'aeıioöuüâîûAEIİOÖUÜÂÎÛ';
+function hecele(text, { least = 12, edge = 3 } = {}) { // soft hyphens in long words only, never closer than `edge` letters to an end. Plain text, not HTML, addresses or code
+  return text.replace(/(?<![\p{L}@./-])\p{L}+(?![\p{L}@/]|\.\p{L})/gu, (w) => { if (w.length < least) return w;
+    const v = [...w].flatMap((c, i) => VOWEL.includes(c) ? [i] : []); let out = '', from = 0; // a consonant before a vowel begins the syllable: değer-len-dir-me, kont-rol
+    for (let k = 1; k < v.length; k++) { const at = v[k] - (v[k] - v[k - 1] > 1); if (at >= edge && w.length - at >= edge) { out += w.slice(from, at) + '\u00ad'; from = at; } }
+    return out + w.slice(from); });
+}
+```
+```css
+h1, h2, p { hyphens: manual; overflow-wrap: break-word; } h1, h2 { text-wrap: balance; } p { text-wrap: pretty; }
+```
+
+`break-word` is only the net: it cuts without a hyphen. In a headline look where it breaks, or write a shorter word.
 
 ## 4. Thumb reach, bars, safe areas
 
