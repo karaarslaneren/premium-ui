@@ -1616,6 +1616,8 @@ function priceBefore(changes, start) { // the lowest price of the ten days befor
 - No carousel that turns by itself, no quote marks as decoration, no stock faces beside names.
 - Few reviews: show them without an average. None: show the jobs done instead.
 
+**Doctors and clinics in Turkey: no such section at all** (`sectors/womens-health.md` §4).
+
 **In Turkey** (Ticari Reklam ve Haksız Ticari Uygulamalar Yönetmeliği, as changed in Resmî Gazete 33297, in force since
 1 August 2026; read in December 2026, the owner's lawyer has the last word):
 - Only people who bought may review, and what can't be checked as bought isn't published or used in advertising (28/B).

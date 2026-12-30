@@ -65,7 +65,7 @@ direction. Ranked by how much they changed the experience:
    birth, the same doctor." This is the single-doctor site's core
    promise and should carry the hero copy. Big platforms cannot say it.
 5. **A trust strip right under the hero.** 3–4 short facts with small icons:
-   years, training institution, hospital, Google rating. Only verifiable facts belong here
+   years, training institution, hospital. No Google rating (§4). Only verifiable facts belong here
    (see §4).
 6. **Symptom chips.** "Adet düzensizliği", "Kasık ağrısı", "Sıcak
    basması"… These are the patient's words,
@@ -100,7 +100,7 @@ How common each feature was across the 53 sites:
 | Feature | Share of sites |
 | --- | --- |
 | Online booking | 74% |
-| Reviews or Google rating | 58% overall, 69% among sites scoring 7+ |
+| Reviews or Google rating | 58% overall, 69% among sites scoring 7+; common, but against the 2025 rules (§4): don't follow |
 | Video | 55% |
 | WhatsApp | 45% |
 | Sticky mobile bar or floating button | 40% |
@@ -124,24 +124,31 @@ Rules taken from this:
 
 ## 4. Turkish regulation and ethics constraints (always apply)
 
-*Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Faaliyetleri Hakkında
-Yönetmelik*, TTB ethics rules and KVKK limit what a Turkish doctor's site
-may say. Design and copy must stay inside them. Global sites do several of
-these things freely, so **don't import them**:
+For every doctor and clinic, not only this sector. *Sağlık Hizmetlerinde Tanıtım ve Bilgilendirme Faaliyetleri Hakkında
+Yönetmelik* was written anew on 12 November 2025 (Resmî Gazete 33075; read in December 2026, not legal advice: the doctor's
+lawyer or tabip odası has the last word). TTB ethics rules and KVKK come on top. Global sites do many of these things freely: **don't import them.**
 
-- No superlatives or guarantees: "en iyi", "tek", "%98 başarı". Success
-  rates may only appear as sourced, non-promissory information. A
-  "garanti değildir" note belongs beside them.
-- No celebrity patients, no prices, no campaigns or discounts. Global
-  sites and Turkish aesthetic tourism sites do these; a Turkish OB-GYN site must not.
-- Testimonials are a grey zone. Link out to Google/Doktortakvimi reviews or
-  show the rating; don't fabricate or curate praise as advertising. Flag
-  this to the user, and never invent review text (`copy.md`).
-- Baby galleries ("Bebeklerimiz") need explicit
-  KVKK consent for every photo. Propose them only with that caveat.
-- Keep sensitive procedures out of the home-page shop window: kürtaj,
-  kızlık zarı, genital estetik. Putting them there lowered perceived
-  quality on every site that did it.
+**Must be on the site:** the date of the last update and contact details of the editor (5/1-ı). Titles only as registered: main
+and sub-specialty, academic title; no title from a certificate or a course (5/1-d).
+
+**Must not:**
+- Prices, discounts, campaigns, gifts, draws (5/1-l, m).
+- Thanks and satisfaction of patients as advertising, on the site or in social media (5/1-e). So no review section, no star rating, no
+  "hastalarımız ne diyor". Links to review sites aren't named in the text; as steering of patients (5/1-f) they are a risk: ask first.
+- Misleading, comparing or superior claims ("en iyi", "tek"), statistics that give another picture than the facts (5/1-c, ğ, h); methods without proof (5/1-ç).
+- Pictures during an operation; intimate parts against decency (7/1-h, ı); retouching, make-up or light that misleads (7/1-e).
+- A paid or sponsored post with a patient's picture, at any time (7/1-j).
+
+**Patient pictures, before and after (7/1):** written consent, by the parent for a child, which can be withdrawn at any time and is then acted on
+at once: the panel needs a "Yayından kaldır" that also clears the copies. Same place and conditions, date of the procedure and of the picture, a
+line that says it is the doctor's own patient or where it is quoted from. Comments, likes and sharing are off. The regulation's own
+sentence stands under it, readable; copy it from the official text (7/1-k), not from here. "Bebeklerimiz" galleries: consent for every photo, or leave them out.
+
+**Health tourism** is a separate site or platform in other languages, aimed abroad and only with the authorisation, which is shown on
+it together with the HealthTürkiye mark (art. 8). What is allowed there (patient stories, campaigns) must not slip into the Turkish pages.
+
+Taste, not law: keep sensitive procedures out of the home-page shop window (kürtaj, kızlık zarı, genital estetik). Putting
+them there lowered perceived quality on every site that did it.
 
 Sector content that is correct and fully allowed:
 - verifiable credentials

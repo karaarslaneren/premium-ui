@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Doktor sitelerinin kuralları yenilendi (`sectors/womens-health.md` §4).** 12 Kasım
+  2025'te baştan yazılan yönetmelik okundu: hasta yorumu, puan ve fiyat yok; son
+  güncelleme tarihi ve editör zorunlu; hasta görselinin şartları tek tek yazılı.
 - **QR menü kuralı düzeldi (`recipes.md`).** 30 Ocak 2026'dan beri servis ve kuver ücreti
   yazılamıyor; karekod yalnızca masada, kapıda basılı liste gerekiyor.
 - **Yeni panel kalıbı: raf etiketi (`panel-patterns.md` §15d).** Yarım kalmış etiket

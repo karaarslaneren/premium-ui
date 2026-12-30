@@ -61,6 +61,7 @@ sezon, manzara, iskele, soba, çarşaf, bavul, resepsiyon zili, komşu köy, min
 
 - Prices with taxes and what is included; cancellation in one sentence beside the total.
 - The licence or permit number and the legal texts for accommodation and distance selling: rules
-  change, so the owner confirms the current ones.
+  change, so the owner confirms the current ones. In Turkey listings must show the licence number (Tebliğ of 31 December 2025);
+  whether the hotel's own site must was not found, showing it costs nothing.
 - Languages of the guests who really come (`recipes.md`, "More than one language").
 - On a phone: dates and price reachable with one thumb, "Yol tarifi" and the phone number one tap away.
