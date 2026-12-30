@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Randevuda seçilen saat yüksek karşıtlıkta da belli (`recipes.md`).** Seçim yalnızca zemin
+  rengiyle gösteriliyordu; randevu ve "Nasıl oldu?" düzeltildi, kural `pitfalls.md`'ye yazıldı.
 - **Zaman ekseni kâğıtta ve yüksek karşıtlıkta da görünüyor (`panel-patterns.md` §7c).** Günü
   geçmiş çubuklar ve "bugün" çizgisi kayboluyordu; aynı tuzak `pitfalls.md`'ye de yazıldı.
 - **Yeni çizim: kenarı kendini anlatan kutular (`drawing.md` §3l).** Yazar kasa fişi, pul, bilet,

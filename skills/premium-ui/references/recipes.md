@@ -67,6 +67,7 @@ submit and "Saat, 14:30, radio" for screen readers come free.
   .days input, .slots input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
   .days span, .slots span { display: grid; place-items: center; min-height: 48px; padding: 8px; border: 1px solid var(--control); border-radius: 6px; }
   input:checked + span { background: var(--accent); color: var(--on-accent); }
+  @media (forced-colors: active) { input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; } } /* high contrast drops backgrounds: without this nobody sees which hour is chosen */
   input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 2px; }
   input:disabled + span { border: 1px dashed var(--line); color: var(--muted); }
 </style>
@@ -2058,7 +2059,7 @@ The code is `assets/before-after.html` (mouse, touch, arrow keys, focus ring).
 ```
 ```css
 .cevap { display: grid; gap: 10px; margin-top: 20px; } .cevap button { min-height: 60px; padding: 0 18px; text-align: left; font: inherit; font-size: 1.125rem; font-weight: 650; color: inherit; background: none; border: 1px solid var(--control); border-radius: 6px; }
-.cevap [aria-pressed="true"] { background: var(--ink); color: #fff; }
+.cevap [aria-pressed="true"] { background: var(--ink); color: #fff; } @media (forced-colors: active) { .cevap [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 #devam { margin-top: 28px; } #devam h2 { margin: 0 0 12px; font-size: 1.25rem; } #devam textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; font: inherit; border: 1px solid var(--control); border-radius: 6px; }
 #devam .ara { display: flex; align-items: center; gap: 10px; min-height: 48px; } #devam .ara input { width: 22px; height: 22px; margin: 0; }
 ```
