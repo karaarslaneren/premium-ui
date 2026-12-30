@@ -1077,7 +1077,10 @@
     for (const el of fields) {
       const id = `${sel(el)}${el.name ? ` [${el.name}]` : ''}`, cs = getComputedStyle(el);
       const search = el.type === 'search' || el.closest('[role=search]');
-      if (!nameOf(el) && !el.title && ![...(el.labels || [])].some((l) => l.textContent.trim())) form.push(`${id}: no label${el.placeholder ? ' (a placeholder is not one)' : ''}`);
+      if (!nameOf(el) && !el.title && ![...(el.labels || [])].some((l) => l.textContent.trim())) {
+        const first = el.id && el.getRootNode().getElementById?.(el.id), lost = [...(el.parentElement?.querySelectorAll('label[for]') || [])].find((l) => !l.control);
+        form.push(`${id}: no label${first && first !== el ? ` (id="${el.id}" is used twice: its label goes to the first one)` : lost ? ` (label for="${lost.htmlFor}" points at nothing)` : el.placeholder ? ' (a placeholder is not one)' : ''}`);
+      }
       if (/^(email|tel|password)$/.test(el.type) && !el.getAttribute('autocomplete')) form.push(`${id}: ${el.type} field without autocomplete`);
       if (el.type === 'number' && /kart|card|iban|cvc|cvv|otp|kod|code|zip|posta|tckn|vergi|phone|telefon/i.test(`${el.name} ${el.id} ${el.autocomplete}`)) form.push(`${id}: an identifier, not a quantity: type="text" inputmode="numeric"`);
       if (vw <= 480 && parseFloat(cs.fontSize) < 16) zoom.push(`${id} ${cs.fontSize}`);
@@ -1130,6 +1133,9 @@
       if (tab > 0) reach.push(`${sel(el)}: tabindex="${tab}" jumps the queue; use 0 and fix the DOM order`);
       for (const a of ['aria-labelledby', 'aria-describedby']) for (const id of (el.getAttribute(a) || '').split(/\s+/)) if (id && !el.getRootNode().getElementById?.(id)) reach.push(`${sel(el)}: ${a} points at missing #${id}`);
       if (el.matches(CONTROL) && tab !== '-1' && !el.disabled && el.closest('[aria-hidden="true"]') && rendered(el)) reach.push(`${sel(el)}: Tab reaches it inside aria-hidden; make the wrapper inert`);
+      // Tab stops twice for one thing, and Enter on a link inside a button runs both (Chrome, Safari's engine). A link in a <summary> stays out.
+      const outer = el.matches(CONTROL) && tab !== '-1' && !el.disabled && shown(el) && el.parentElement.closest('a[href], button, [role=button], [role=link], [role=tab], [role=switch], [role=checkbox], [role=menuitem]');
+      if (outer) reach.push(`${sel(el)} sits inside ${sel(outer)}: ${outer.matches('a') && el.matches('button') ? 'style the link itself, without the button' : 'put them side by side'}`);
       // A pointer cursor that starts here, with no control around or inside it.
       if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
       const clicky = el.hasAttribute('onclick') || (getComputedStyle(el).cursor === 'pointer' && getComputedStyle(el.parentElement).cursor !== 'pointer');

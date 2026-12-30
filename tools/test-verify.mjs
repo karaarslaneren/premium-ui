@@ -22,6 +22,15 @@ const wholePage = (made) => { const heads = made ? ['Ağaçtan şişeye altı sa
   const text = made ? 'Elle topluyoruz biz zeytini. Aynı gün sıkıyoruz yağı. Soğuk sıkım yapıyoruz hep.' : 'Erken toplanan zeytinin yağı ilk aylarda acıdır ve genzi yakar, çünkü içindeki polifenol henüz azalmamıştır; mart gibi yumuşar ve salataya o zaman yakışır. Bitti.';
   return `<style>section{min-height:820px}h1,h2{font-size:40px}</style>${heads.map((h, i) => `<section><h${i ? 2 : 1}>${h}</h${i ? 2 : 1}><p>${text}</p><p>${text}</p>${Array.from({ length: made ? 1 : 5 }, (_, k) => `<a href="${made ? '#' : `/s${i}${k}`}">Bağlantı</a> `).join('')}</section>`).join('')}`; };
 const cases = [
+  ...[
+    ['a button in a link', '<a href="/kayit"><button type="button">Randevu al</button></a>', 'style the link itself'], ['a like button in a card that is one link', '<a href="/kase"><h2>Kâse</h2><span role="button" tabindex="0">Beğen</span></a>', 'side by side'],
+    ['a close button in a tab', '<div role="tab" tabindex="0">Fatura <button>Kapat</button></div>', 'side by side'],
+    ['a card with its link stretched over it', '<style>article{position:relative}h2 a::after{content:"";position:absolute;inset:0}button{position:relative}</style><article><h2><a href="/kase">Kâse</a></h2><button>Beğen</button></article>', null],
+    ['a link in a summary', '<details><summary>Kaç gün? <a href="/x">Ayrıntı</a></summary>Bir gün.</details>', null], ['a checkbox drawn in a button, out of the Tab order', '<button>Seç <input type="checkbox" tabindex="-1" aria-label="Seç"></button>', null],
+  ].map(([what, html, want]) => ['keyboardReach', `nested: ${what}`, html, want]),
+  ['formFields', 'the same id on two fields', '<label for="ad">Ad</label><input id="ad" name="ad"><label for="ad">Semt</label><input id="ad" name="semt">', 'used twice'],
+  ['formFields', 'a label whose for names no field', '<label for="tel">Telefon</label><input id="phone" name="tel">', 'for="tel" points at nothing'],
+  ['formFields', 'a label around its field', '<label>Telefon <input name="tel"></label>', null],
   ['contrast', 'dark text on a tint that lets clicks through', `${dark}<section><div class="on"></div><p style="color:#334">Koyu yazı</p></section>`, '→|1.'],
   ['contrast', 'white text on that tint', `${dark}<section><div class="on"></div><p style="color:#fff">Beyaz yazı</p></section>`, null],
   ['contrast', 'pale text on white', '<p style="color:#ccc">Soluk yazı</p>', 'p '],

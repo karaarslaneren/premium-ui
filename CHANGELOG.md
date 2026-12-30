@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **İç içe düğme ve bağlantı artık yakalanıyor (`verify.js` `keyboardReach`).** Klavye aynı yerde iki
+  kez duruyor, düğmenin içindeki bağlantıda Enter iki işi birden yapıyordu. "Etiket yok" uyarısı da
+  nedenini söylüyor: aynı `id` iki alanda ya da etiket olmayan bir alanı gösteriyor.
 - **Yeni tarif: bana en yakın şube (`recipes.md`).** Harita yerine liste; en yakını kapalıysa
   açık olan en yakını söylüyor, arada körfez varsa karşı yakayı öne koymuyor.
 - **Yeni tarif: "Hakkımızda" (`recipes.md`).** Slogan yerine gerçek yıllar, ölçeğinde: her

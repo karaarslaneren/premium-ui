@@ -353,7 +353,8 @@ if (CSS.supports('position-area', 'block-end')) {
 - **Buttons:** primary / secondary / ghost / destructive / icon-only, told
   apart by weight (fill, ring, text) before colour; height matches inputs;
   pressed = `scale(.98)`; ghost buttons use the surface's ink (pitfalls).
-  `<a>` goes somewhere, `<button>` does something. Loading without a width
+  `<a>` goes somewhere, `<button>` does something; never one inside the
+  other: Tab stops twice, and Enter on a link in a button does both. Loading without a width
   jump: label and spinner share one grid cell, label at `opacity: 0`.
 - **Tables:** sticky header, row hover, zebra or dividers (not both),
   numeric columns right-aligned tabular with the header aligned the same way,
