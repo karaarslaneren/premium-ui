@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Birlikte yapılamayan işlemler (`recipes.md`, "How long, how much").** "Dip boya zaten Bütün
+  boya içinde" gibi durumları son seçime göre çözüyor ve neyi çıkardığını söylüyor.
 - **"Sayfa yana kayıyor" uyarısı artık suçluyu gösteriyor (`verify.js` `horizontalOverflow`).**
   Kaydırılan şeritten kaçan gizli etiket, uzun kelime ve `::before`/`::after` süsü bulunuyordu
   ama adı yazmıyordu; artık yazıyor, etikette çaresini de söylüyor. Sekiz durumda, iki motorda sınandı.

@@ -86,7 +86,8 @@ text gets it cut off: `min(clamp(…), calc((100vw - 40px) / (.6 * 12)))`, 12 = 
 - **A sticky action bar** is for long pages whose action scrolls away
   (product, booking). One action plus the price or one icon, ≤ 72 px. It
   appears when the in-page button leaves the screen and hides when that
-  button or the footer shows.
+  button or the footer shows. No button in the page itself: the bar is there from the start, and hides
+  while the part it leads to (hours, form) is on the screen.
 - **One bottom layer at a time.** On a page with its own buy bar, hide the
   global tab bar and lift floating widgets through one class on `html`:
 

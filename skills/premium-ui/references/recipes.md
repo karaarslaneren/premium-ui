@@ -62,6 +62,14 @@ Colour on shoulder-length hair takes two hours and a quarter, a fringe ten minut
 // services: { kesim: { name, min: [45, 45, 60], price: [90000, 90000, 110000] } }: one figure per length (kısa, omuz, uzun), or one number for all
 const at = (v, len) => Array.isArray(v) ? v[len] : v, sum = (list, f) => list.reduce((t, x) => t + f(x), 0);
 const visit = (services, chosen, len) => ({ min: sum(chosen, (k) => at(services[k].min, len)), price: sum(chosen, (k) => at(services[k].price, len)) });
+// Jobs that don't go together. boya: { …, covers: ['dip'] } (the whole colour has the roots in it), rofle: { …, never: ['balyaj'] }; a price of null: not done at that length
+function pick(services, chosen, key, len) { // a tap on one job → the new choice, and what to say. The last tap wins, and nothing disappears without a word
+  const s = services[key]; if (chosen.includes(key)) return { chosen: chosen.filter((k) => k !== key), says: '' };
+  if (at(s.price, len) == null) return { chosen, says: `${s.name} bu boyda yapılmıyor.` };
+  const has = (a, b, how) => services[a][how]?.includes(b), out = chosen.filter((k) => ['covers', 'never'].some((how) => has(k, key, how) || has(key, k, how)));
+  return { chosen: [...chosen.filter((k) => !out.includes(k)), key], says: out.map((k) => `${has(key, k, 'covers') ? `${services[k].name} zaten ${s.name} içinde` : has(k, key, 'covers') ? `${s.name} zaten ${services[k].name} içinde` : `${s.name} ve ${services[k].name} aynı gün yapılmıyor`}. ${services[k].name} çıkarıldı.`).join(' ') };
+}
+const fits = (services, chosen, len) => { const out = chosen.filter((k) => at(services[k].price, len) == null); return { chosen: chosen.filter((k) => !out.includes(k)), says: out.map((k) => `${services[k].name} bu boyda yapılmıyor, çıkarıldı.`).join(' ') }; }; // after another length
 const min = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; }, clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 function starts(day, need, { step = 15, from = '00:00' } = {}) { // day: { open: '09:00', close: '19:00', taken: [['12:00', '13:00'], …] } of one person; from: not earlier than this (today: now, plus the way there)
   const out = []; if (!day?.open) return out;
@@ -78,6 +86,7 @@ const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} saat`, m % 60 
 
 - **The order of the questions:** what changes everything first (hair length, size of the car), then the jobs, several at once, then the hours. Hours before jobs are guesses.
 - Every job shows its own minutes and price **for the chosen length**. "Fiyat saç boyuna göre değişir" is what the page is there to replace.
+- `says` goes into one `role="status"` line under the jobs: "Dip boya zaten Bütün boya içinde. Dip boya çıkarıldı." A job that isn't done at this length stays in the list, pale, with "bu boyda yapılmıyor" for a price.
 - **One bar at the bottom:** "2 saat 15 dakika, biter 13:45" and the sum. When it ends matters as much as when it starts: school, parking, lunch break.
 - Over the hours stands what they are: "Yarın 2 saat 15 dakika boş yer olan saatler". Another job ticked, and they change; a chosen hour that no longer fits is named and dropped, never silently moved.
 - "Fark etmez" is the first choice for the person, and the button still says who: "Yarın 11:30, Sevgi yapsın". If prices differ by person, the person comes before the hours.
