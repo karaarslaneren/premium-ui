@@ -75,9 +75,14 @@ def main():
         got = [h for _, _, h, _, _ in guide.find([q], 3)]
         if not any(want in h for h in got):
             broken.append(f"guide.py find {q}: no '{want}' in {got}")
+    for brief, want in {"Lokantamıza site istiyoruz": "restaurants", "butik otel": "boutique-hotels", "KUAFÖR": "Booking", "diş hekimi": "womens-health 4", "Fırın": "3i", "klima": "Something is broken", "çiçekçi": "present", "e-ticaret sitesi": "shop", "mimarlık ofisi": "Contact"}.items():
+        got = [w for _, w in guide.trade(brief)]
+        if want and (len(got) != 1 or want not in got[0]):
+            broken.append(f"guide.py find {brief}: trade {got}, want one with {want}")
+    broken += [f"guide.py find: '{s}' names no trade, got {guide.trade(s)}" for s in ("randevu iptal ekranı", "park yeri", "dönerken sepete ekle", "yemek odası", "stok sayımı paneli") if guide.trade(s)]
     # and the sections it names for later, "tables: panel-patterns 8 · schedule: 8b"
     names = {q.stem for q in guide.GUIDES.rglob("*.md")}
-    for kind, (_, later) in guide.SETS.items():
+    for kind, later in [(k, v[1]) for k, v in guide.SETS.items()] + [("trade " + k.split()[0], v) for k, v in guide.TRADES.items()]:
         current = None
         for w in re.findall(r'"[^"]+"|[\w-]+', re.sub(r"\([^)]*\)|(?:^|(?<=· ))[^:·]+:", " ", later)):
             if w in names:

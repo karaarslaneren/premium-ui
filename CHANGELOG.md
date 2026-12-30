@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Arama meslek adlarını tanıyor (`guide.py find`).** "Lokanta", "otel", "kuaför", "tesisatçı"
+  artık ilgili rehbere ve tariflere götürüyor; rehberi olmayan meslekte bunu söylüyor.
 - **Yeni tarif: kiralama (`recipes.md`).** İki tarih, tek tutar: gün, hafta ve ayın en ucuz
   karışımı kendiliğinden; o günlerde boşta yoksa en yakın tarih ve ona ayırma düğmesi.
 - **Yeni panel kalıbı: bütün satırlar tek zaman ekseninde (`panel-patterns.md` §7c).** Borç,

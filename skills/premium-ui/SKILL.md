@@ -16,7 +16,7 @@ the first line of code (10–30 KB), and names the ones to open later, at their 
 python3 scripts/guide.py landing          # or: panel, shop, redesign (first, for any existing screen)
 python3 scripts/guide.py panel-patterns   # any guide below by its file name: its sections; then: guide.py panel-patterns 8b 12
 python3 scripts/guide.py recipes Pricing  # or by words of the heading
-python3 scripts/guide.py find iptal       # which sections speak of it: the brief's own words, Turkish or English. Before building any piece by hand
+python3 scripts/guide.py find iptal       # which sections speak of it: the brief's own words, a trade too (kuaför, lokanta), Turkish or English. Before building any piece by hand
 ```
 
 Where a step below names a guide or a `§`, read that section the same way, once. Without Python:

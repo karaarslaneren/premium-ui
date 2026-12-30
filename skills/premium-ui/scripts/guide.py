@@ -47,6 +47,34 @@ SAME = dict(p.split(":") for p in ("yanlislikla:closed.by.mistake kapandi:closed
     "yayin:launch canli:launch google:find 404:found sifre:sign giris:sign rol:roles yetki:permission sayim:counting liste:list klavye:keyboard sohbet:chat").split())
 
 
+# The client's trade → where to look. "no sector guide" is said on purpose: then direction-finding 1 starts from the business itself.
+TRADES = {
+    "lokanta restoran kafe kahveci pastane meyhane donerci pideci": 'restaurants · recipes "Menu and price list"',
+    "firin ekmek": 'restaurants · drawing 3i',
+    "otel pansiyon bungalov tatil.ev": 'boutique-hotels · recipes "Booking" "Changing or cancelling"',
+    "insaat konut muteahhit": "housing-projects",
+    "emlak gayrimenkul": 'housing-projects 2 · recipes "Filtered list" "Two or three side by side"',
+    "fabrika uretici imalat sanayi toptan": "manufacturers",
+    "doktor hekim klinik kadin.dogum muayenehane dis.hekim disci psikolog fizyoterap diyetisyen": 'womens-health 4 · recipes "Booking" "Changing or cancelling"',
+    "kuafor berber guzellik masaj tirnak dovme": 'no sector guide · recipes "Menu and price list" "Booking" "Changing or cancelling"',
+    "tesisat elektrikci kombi klima beyaz.esya oto.servis oto.tamir asansor cilingir": 'no sector guide · recipes "Something is broken" "What is inside this price?" "The device\'s own page" "Jobs done" · panel-patterns 8j',
+    "nakliyat temizlik boyaci badana bahcivan": 'no sector guide · recipes "What is inside this price?" "How much do I need?" "Jobs done" · panel-patterns 8j',
+    "marangoz mobilya dograma parke": 'no sector guide · drawing 3f · interaction 7 · recipes "What is inside this price?"',
+    "terzi giyim butik(?!.otel) ayakkabi perde": 'no sector guide · drawing 3e · recipes "Which size?" "Colour and size"',
+    "seramik comlek": "no sector guide · drawing 3g 3h",
+    "cicekci taki kuyumcu hediyelik": 'no sector guide · recipes "It is a present" "Which day will it arrive?"',
+    "kurs atolye yoga pilates spor.salon dans okul kres": 'no sector guide · recipes "A course or a tour" "An event page" "When is it quiet?"',
+    "dugun.salon organizasyon konser festival": 'no sector guide · recipes "An event page" "Booking"',
+    "avukat muhasebe mimar danisman sigorta dernek belediye veteriner eczane fotografci": 'no sector guide · recipes "Contact" "After sending"',
+    "magaza e-ticaret eticaret online.satis": "guide.py shop",
+}
+
+
+def trade(text):  # the trades named in a brief, as [(word, where)]
+    t = fold(text)
+    return [(m[0], where) for words, where in TRADES.items() if (m := re.search(r"(?<!\w)(?:" + words.replace(" ", "|") + ")", t))]
+
+
 def fold(s):  # "İptal", "IPTAL" and "iptal" are one word, and so are "kargo ücreti" and "kargo ucreti"
     return s.translate(str.maketrans("İIıŞşĞğÜüÖöÇç", "iiissgguuoocc")).lower()
 
@@ -90,8 +118,11 @@ def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
     elif argv[0] == "find" and argv[1:]:
+        for word, where in trade(" ".join(argv[1:])):
+            print(f"trade, {word}: {where}")
         rows = find(argv[1:])
-        print("\n".join(f'{g} "{h}"  {n} B\n    {line}' for _, g, h, n, line in rows) or "nothing: try another word, Turkish or English")
+        if rows or not trade(" ".join(argv[1:])):
+            print("\n".join(f'{g} "{h}"  {n} B\n    {line}' for _, g, h, n, line in rows) or "nothing: try another word, Turkish or English")
     elif argv[0] in SETS and len(argv) == 1:
         jobs, later = SETS[argv[0]]
         split = [re.findall(r'"[^"]+"|\S+', j) for j in jobs]
