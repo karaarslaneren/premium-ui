@@ -17,8 +17,10 @@ sentence the same length. Do this pass on every finished page, after `visual-cri
    plain label ("Elimizde kalanlar"), one a question customers really ask ("Dolapta donar mı?").
 4. **Replace one trio of cards** with the owner's own record: the stock, the days, the batches.
 5. **Admit one limit:** "Bitti", "Pazartesi kapalıyız", "Salatada bunu isteyen de var, istemeyen de".
-6. **Write one sentence of 20 words or more** that explains a cause with "çünkü". It is the only
-   long one; the caps in `copy.md` hold elsewhere.
+6. **About one sentence in twenty has 20 words or more,** and explains a cause with "çünkü" (at least one on every page). The caps in
+   `copy.md` hold elsewhere: short is normal, 8 words is the middle on established pages too. Take a paragraph of three stumps and join
+   what belongs together: "Tek başıma çalışıyorum. Fırın iki haftada bir yanar. Az parça çıkar." → "Fırını iki haftada bir yakıyorum,
+   çünkü tek başıma çekip kurutup sırladığım parçalar onu ancak o zaman dolduruyor; o yüzden rafta aynı fincandan iki tane bulamazsınız."
 7. **Give every link a real destination,** and link out: the map, the price list, the register
    entry, the news item, one message link per kind of request. A one-page shop may have few: don't
    pad. End on a fact still needed (the full street address, not the district; delivery day, who answers), not on
@@ -40,7 +42,7 @@ Don't add tilt, noise, uneven gaps or typos to look human. That is a costume, an
 | ≥ 75 % of headings end in a full stop | 37 | 2 | step 3 |
 | Whisper-tinted page (light, chroma .004-.045) | 27 | 1 | white, or a colour strong enough to be a choice |
 | Two clipped halves ("Az topla. Çok bul.") | 25 | 5 | one plain sentence |
-| Every sentence short and alike | 24 | 5 | step 6 |
+| Every sentence short and alike (20 words or more: 5 % of sentences on established pages, none on more than half of the generated ones) | 24 | 5 | step 6 |
 | Serif headline by default | 18 | 0 | a face with a reason (`direction-finding.md` §2b) |
 | Moulded quote ("Yıllardır aradığımız…") | 18 | 0 | only words a named person gave |
 | "Üç adım…", "Three moves." | 17 | 1 | name what they are |

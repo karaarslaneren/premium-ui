@@ -84,7 +84,7 @@ const cases = [
   ['shareCard', 'complete', '<meta property="og:image" content="https://ornek.com/og.jpg"><meta property="og:title" content="A"><meta name="description" content="B"><link rel="icon" href="data:,">', null],
   ['shareCard', 'an app screen needs none', '<h1>Panel</h1>', null, 'data-app'],
   ['document', 'a second state of the page waits hidden', '<meta name="viewport" content="width=device-width"><h1>Bir</h1><h1 hidden>İki</h1>', null],
-  ['aiWhole', 'a page with every default', wholePage(true), 'slogan'], ['aiWhole', 'four sections that open alike', wholePage(true), '4 sections in a row open alike'], ['aiWhole', 'the same length, said by somebody', wholePage(false), null],
+  ['aiWhole', 'a page with every default', wholePage(true), 'slogan'], ['aiWhole', 'short and alike: names a paragraph, not the longer hint in a form', wholePage(true).replace('</main>', '<form><p>Mesaj hazır açılır burada. Siz gönderince bize ulaşır. Numara gizli kalır hep. Kimse görmez onu asla. Cevap aynı gün gelir. Akşam da bakarız ona. Pazar günü bakmayız ama. Yazmanız yeter bize sadece.</p></form></main>'), 'in "Elle topluyoruz'], ['aiWhole', 'four sections that open alike', wholePage(true), '4 sections in a row open alike'], ['aiWhole', 'the same length, said by somebody', wholePage(false), null],
   ['imageQuality', 'a small file drawn large', `<img alt="" src="${png(300, 200)}" style="width:900px;height:600px">`, '300 px wide file drawn at 900 px'],
   ['imageQuality', 'a small file filling a banner', `<img alt="" src="${png(300, 200)}" style="width:600px;height:100px;object-fit:cover">`, 'blurry'],
   ['imageQuality', 'squashed', `<img alt="" src="${png(300, 200)}" style="width:200px;height:200px">`, 'squashed'],

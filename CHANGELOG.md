@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Tekdüze cümle uyarısı yerini söylüyor (`human-look.md`, `verify.js`).** İki sınamada da
+  atlanmıştı; artık hangi paragrafın birleştirileceğini yazar. Oranı yeniden ölçüldü.
 - **Fotoğrafsız seramikçi sınaması.** Yeni bir ajan çizimleri ilk adımda bulup kendine
   özgü bir site yaptı. Düzelen: raf JavaScript olmadan da duruyor, çömlek kendi
   ölçüsünü veriyor, kulp çiziliyor, parlaklık ve çark izi her parçada başka.
