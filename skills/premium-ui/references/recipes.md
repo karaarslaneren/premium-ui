@@ -1198,6 +1198,43 @@ wa.addEventListener('submit', (e) => {
   template's version; on a phone use the bar in `mobile.md` §4.
 - Check: send yourself the message from a phone; look at ş, ğ, & and the line breaks.
 
+## An event page: before, full, called off, over
+
+A workshop, a concert, an open day. Choosing a date and a place: "A course or a tour" above. This is what the page says on each day of its life; most are written for one.
+
+```js
+// e: { start: '2027-01-16T14:00+03:00', end, seats, sold, held?: seats in somebody's open payment page, closes?: hours before the start, off?: 'iptal' | 'ertelendi' }
+function eventState(e, now) {
+  const h = 36e5, t = +new Date(now), start = +new Date(e.start), end = +new Date(e.end), left = Math.max(0, e.seats - e.sold - (e.held ?? 0));
+  if (e.off) return { is: e.off, left: 0, buy: false };
+  if (t >= end) return { is: 'bitti', left: 0, buy: false }; if (t >= start) return { is: 'sürüyor', left, buy: false };
+  if (t >= start - (e.closes ?? 0) * h) return { is: 'kayıt kapandı', left, buy: false };
+  if (!left) return { is: e.sold < e.seats ? 'son yerler ödemede' : 'doldu', left, buy: false };
+  return { is: 'açık', left, buy: true, few: left <= Math.max(3, Math.round(e.seats * .2)) && left <= e.seats / 2 }; // "son 3 yer" of three empty ones is no news
+}
+const byTime = (list, now) => { // what is coming, nearest first; what is over, newest first
+  const on = list.filter((e) => new Date(e.end) > new Date(now)), over = list.filter((e) => !on.includes(e)), at = (e) => +new Date(e.start);
+  return { coming: on.sort((a, b) => at(a) - at(b)), over: over.sort((a, b) => at(b) - at(a)) };
+};
+```
+
+| State | The title line | The button |
+| --- | --- | --- |
+| açık | "9 Ocak Cumartesi, 14:00-17:00"; below, "Son 2 yer" | "Yer ayırt, ₺1.250" |
+| son yerler ödemede | "Son yerler şu an ödeniyor, on dakika sonra yeniden bakın" | "Yer açılırsa haber verin" |
+| doldu | "Doldu. Sonraki: 6 Şubat" | "Yer açılırsa haber verin" |
+| kayıt kapandı | "Kayıt kapandı. Yer var mı diye arayın" | the phone number |
+| sürüyor | "Şu an sürüyor, 17:00'ye kadar" | directions, if one can still walk in |
+| iptal, ertelendi | that word first, then why in one sentence and what happens to the money | "Paramı geri al" or the new day |
+| bitti | what it was like: two photos, how many came | the next one |
+
+- **Called off stays on the page,** struck through in the list. A page that vanishes sends people to a locked door. Whoever booked is written to; the page alone reaches nobody.
+- The address stays after the day: links to it live on. It says "bitti" and shows the next one, never a booking button.
+- The day with its weekday, start and end, in the event's own time zone. "Kapı 19:30, konser 20:30" when the two differ.
+- Beside the price what is in it, and the small worries: age, step-free or not, parking, what to bring, until when it can be cancelled.
+- After booking: "Takvime ekle" (an .ics file with the address in it) and one message the day before.
+- For search, `Event` data with `eventStatus` (`EventCancelled`, `EventPostponed`), from the same record as the page.
+
 ## Subscription: the box that comes every week
 
 Vegetables, coffee, flowers, water. What people come back to the page for is not the plan but one date: "I'm away that week."

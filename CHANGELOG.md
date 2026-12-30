@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: etkinlik sayfasının ömrü (`recipes.md`).** Dolunca, kayıt kapanınca,
+  iptal olunca ve gün geçince sayfanın ne diyeceği; iptal olan listeden silinmiyor.
 - **Safari'nin motorunda artık fare de var (`webkit.mjs`).** Üzerine gelme, tıklama ve
   sürükleme orada da sınanıyor; yarıda kalan test 18'den 9'a indi.
 - **Düzeltme: pencere içindeki ipucu (`component-craft.md`).** Eski sürümlerde Esc
