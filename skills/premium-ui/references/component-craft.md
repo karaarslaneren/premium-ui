@@ -334,7 +334,7 @@ if (CSS.supports('position-area', 'block-end')) {
   document.documentElement.addEventListener('pointerleave', hide);
   document.addEventListener('focusin', (e) => { if (e.target.matches('[data-tip]:focus-visible')) show(e.target); });
   document.addEventListener('focusout', hide); document.addEventListener('pointerdown', hide);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tip.popover !== 'hint') hide(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tip.popover !== 'hint' && open()) { e.preventDefault(); hide(); } }); // first the tip, then the dialog
 }
 ```
 ```css
@@ -344,7 +344,7 @@ if (CSS.supports('position-area', 'block-end')) {
 ```
 
 - `hint` leaves an open menu open, and Esc takes the tip before the dialog under it. Chrome 151, Firefox 153,
-  Safari 27.3; older ones treat it as `manual`, so there Esc closes both.
+  Safari 27.3; older ones treat it as `manual`; the last line of the script gives Esc the same order there.
 - Touch has no hover: on a phone the word stands by the icon. A `disabled` button gets no focus:
   write the reason next to it.
 

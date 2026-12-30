@@ -2,7 +2,7 @@
 import Cocoa
 import WebKit
 
-final class Quiet: NSWindow { override var canBecomeKey: Bool { true } } // may hold the keyboard focus of its own page; it is never brought to the front
+final class Quiet: NSWindow { override var canBecomeKey: Bool { true }; override var isKeyWindow: Bool { true }; override var isMainWindow: Bool { true } } // tells its own page it is in use, or hover and focus stay off; it is never brought to the front
 
 final class Page: NSObject, WKNavigationDelegate {
   let view: WKWebView, window: NSWindow; var waiting: Int?
@@ -10,7 +10,7 @@ final class Page: NSObject, WKNavigationDelegate {
     let c = WKWebViewConfiguration(); c.preferences.tabFocusesLinks = true; c.websiteDataStore = .nonPersistent() // no cookies, no history: nothing of the user's Safari
     view = WKWebView(frame: size, configuration: c)
     window = Quiet(contentRect: size, styleMask: [.borderless], backing: .buffered, defer: false)
-    super.init(); view.navigationDelegate = self; window.contentView = view; window.ignoresMouseEvents = true
+    super.init(); view.navigationDelegate = self; window.contentView = view; window.ignoresMouseEvents = true; window.acceptsMouseMovedEvents = true
     window.setFrameOrigin(NSPoint(x: -20000, y: -20000)); window.orderBack(nil)
     let still = Selector(("_setWindowOcclusionDetectionEnabled:")) // or WebKit stops timers and animations of a window nobody sees
     if view.responds(to: still) { typealias F = @convention(c) (AnyObject, Selector, Bool) -> Void; unsafeBitCast(view.method(for: still), to: F.self)(view, still, false) }
@@ -21,6 +21,7 @@ final class Page: NSObject, WKNavigationDelegate {
   func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if let i = waiting { waiting = nil; answer(i, "value", "null") } }
   func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { if let i = waiting { waiting = nil; answer(i, "error", e.localizedDescription) } }
   func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { self.webView(w, didFail: n, withError: e) }
+  var held = false
   func take(_ m: [String: Any]) {
     let id = m["id"] as! Int
     if let u = m["go"] as? String, let url = URL(string: u) {
@@ -43,6 +44,14 @@ final class Page: NSObject, WKNavigationDelegate {
         if let e = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, characters: k, charactersIgnoringModifiers: k, isARepeat: false, keyCode: UInt16(code)) { if type == .keyDown { view.keyDown(with: e) } else { view.keyUp(with: e) } }
       }
       answer(id, "value", "null")
+    } else if let what = m["mouse"] as? String, let x = m["x"] as? Double, let y = m["y"] as? Double { // the same: the user's own pointer stays where it is
+      let type: NSEvent.EventType = what == "mousePressed" ? .leftMouseDown : what == "mouseReleased" ? .leftMouseUp : held ? .leftMouseDragged : .mouseMoved
+      if let e = NSEvent.mouseEvent(with: type, location: NSPoint(x: x, y: view.frame.height - y), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: type == .mouseMoved ? 0 : 1, pressure: type == .leftMouseDown ? 1 : 0) {
+        switch type { case .leftMouseDown: held = true; view.mouseDown(with: e); case .leftMouseUp: held = false; view.mouseUp(with: e); case .leftMouseDragged: view.mouseDragged(with: e); default:
+          let move = Selector(("_simulateMouseMove:")); if view.responds(to: move) { view.perform(move, with: e) } else { view.mouseMoved(with: e) } }
+      }
+      let after = Selector(("_doAfterProcessingAllPendingMouseEvents:")), done: @convention(block) () -> Void = { self.answer(id, "value", "null") } // answer when the page has had it, as DevTools does
+      if view.responds(to: after) { view.perform(after, with: done) } else { done() }
     } else if m["shot"] != nil {
       view.takeSnapshot(with: nil) { img, e in
         if let t = img?.tiffRepresentation, let p = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) { self.answer(id, "value", "\"\(p.base64EncodedString())\"") } else { self.answer(id, "error", "no picture") } }

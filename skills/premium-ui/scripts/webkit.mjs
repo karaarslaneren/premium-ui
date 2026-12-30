@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Look at a page in Safari's engine, on a Mac: the WebKit that comes with the system. Nothing is installed and Safari itself isn't opened.
 //   node webkit.mjs <url or file> [--out DIR]     pictures at 1440 and 375 (and in dark, if the page follows the system), and what verify.js finds there but Chrome users wouldn't
-// Needs swiftc (Xcode or its command line tools). First run compiles for a few seconds. Same call names as cdp.mjs, real
-// keys too, but no mouse or touch: hover, drag and the on-screen keyboard still need a hand on a real iPhone.
+// Needs swiftc (Xcode or its command line tools). First run compiles for a few seconds. Same call names as cdp.mjs, with real
+// keys and a real mouse, given to its own hidden window only. No touch: swipes and the on-screen keyboard still need a hand on a real iPhone.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -29,11 +29,12 @@ export const browser = async (width, height) => {
   return {
     run, go: async (url, wait = 300) => { await ask({ go: url }); await sleep(wait); }, size: (w, h) => ask({ size: [w, h] }), dark: (on) => ask({ dark: on }), shot: async () => Buffer.from(await ask({ shot: 1 }), 'base64'),
     settle: async (max = 15000) => { const end = Date.now() + max; let last = '', same = 0; while (Date.now() < end) { const now = await run('document.readyState + document.documentElement.outerHTML.length + document.fonts.status'); same = now === last && /^complete.*loaded$/.test(now) ? same + 1 : 0; last = now; if (same > 3) return true; await sleep(200); } return false; },
-    scroll: (y) => run(`scrollTo(0, ${y})`), // Real keys, in the words of the DevTools protocol so that a script for cdp.mjs runs here too. The page gets trusted events; no mouse yet.
+    scroll: (y) => run(`scrollTo(0, ${y})`), // Real keys and a real mouse, in the words of the DevTools protocol so that a script for cdp.mjs runs here too. The page gets trusted events; no touch.
     send: async (m, o = {}) => {
       if (m === 'Input.insertText') { for (const c of o.text) await ask({ key: c, code: 0 }); return; }
       if (m === 'Input.dispatchKeyEvent') { if (o.type === 'keyUp' || o.type === 'char') return; const [ch, code] = KEYS[o.key] ?? [o.key, LETTERS[o.key?.toLowerCase()] ?? 0], f = o.modifiers ?? 0; // keyDown presses and lets go
         await ask({ key: ch, code, flags: (f & 8 ? 1 << 17 : 0) | (f & 2 ? 1 << 18 : 0) | (f & 1 ? 1 << 19 : 0) | (f & 4 ? 1 << 20 : 0) }); return; }
+      if (m === 'Input.dispatchMouseEvent' && o.type !== 'mouseWheel') { await ask({ mouse: o.type, x: o.x, y: o.y }); return; }
       throw new Error(`not possible in webkit.mjs: ${m}`); }, close: () => { p.stdin.end(); p.kill(); },
   };
 };

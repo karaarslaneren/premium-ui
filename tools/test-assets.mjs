@@ -115,7 +115,7 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       const top = () => b.run('Math.round(document.querySelector(".sheet__panel").getBoundingClientRect().top)'), open = async () => { await b.run('ac.click()'); await sleep(900); };
       const drag = async (by, steps, wait) => { const y = await top() + 20; await mouse('mousePressed', 180, y); for (let i = 1; i <= steps; i++) { await mouse('mouseMoved', 180, y + by * i / steps); await sleep(wait); } return y + by; };
       await open(); const rest = await top(); is('opens to its place', await b.run('d.open && Math.abs(innerHeight - document.querySelector(".sheet__panel").getBoundingClientRect().bottom) < 1'), true);
-      let y = await drag(60, 6, 40); await sleep(150); await mouse('mouseReleased', 180, y); await sleep(900); is('a slow short drag comes back', `${await b.run('d.open')} ${await top() === rest}`, 'true true');
+      let y = await drag(60, 6, 40); await sleep(150); await mouse('mouseReleased', 180, y); await sleep(900); for (let i = 0; i < 20 && await top() !== rest; i++) await sleep(100); /* a busy computer springs slower */ is('a slow short drag comes back', `${await b.run('d.open')} ${await top() === rest}`, 'true true');
       // Inside the page and in one go: from outside, a busy computer turns the flick into a slow drag.
       await b.run(`(() => { const g = document.querySelector('.sheet__handle'), y = g.getBoundingClientRect().top + 20; g.setPointerCapture = () => {}; const at = (type, dy) => g.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 1, clientX: 180, clientY: y + dy })), rest = (ms) => { const t = performance.now(); while (performance.now() - t < ms); }; at('pointerdown', 0); for (const d of [25, 50, 80]) { rest(10); at('pointermove', d); } rest(5); at('pointerup', 80); delete g.setPointerCapture; })()`); await sleep(900); is('a flick of about that length closes', await b.run('d.open'), false);
       await open(); y = await drag(-120, 6, 20); is('resists upwards', rest - await top() < 60, true); await sleep(120); await mouse('mouseReleased', 180, y); await sleep(700); await key('Escape'); await sleep(900); is('Esc closes', await b.run('d.open'), false);
@@ -815,7 +815,7 @@ await Promise.all(Array.from({ length: lanes }, async () => {
       const files = async (sel, ...names) => { const { result } = await b.send('Runtime.evaluate', { expression: `document.querySelector('${sel}')` }); await b.send('DOM.setFileInputFiles', { files: names.map((n) => join(dir, n)), objectId: result.objectId }); await sleep(120); };
       await t.run?.({ b, key, type, mouse, files, is });
       if (t.audit) { const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r?.checks || { missing: { status: 'fail' } }).filter(([, c]) => c.status === 'fail').map(([k]) => k).join(), ''); }
-    } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs a real pointer: by hand'); else is('ran to the end', String(e.message || e), ''); if (!own) { b.close(); shared = null; } } finally { if (own) b.close(); }
+    } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs touch, a phone screen or a file picker: Chrome only'); else is('ran to the end', String(e.message || e), ''); if (!own) { b.close(); shared = null; } } finally { if (own) b.close(); }
     console.log(`${name}\n${out.join('\n')}`);
   }
   shared?.close();

@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Safari'nin motorunda artık fare de var (`webkit.mjs`).** Üzerine gelme, tıklama ve
+  sürükleme orada da sınanıyor; yarıda kalan test 18'den 9'a indi.
+- **Düzeltme: pencere içindeki ipucu (`component-craft.md`).** Eski sürümlerde Esc
+  ipucuyla birlikte pencereyi de kapatıyordu; artık önce ipucu kapanıyor.
 - **Yeni tarif: abonelik (`recipes.md`).** Her hafta gelen koli: tarih tarih "Atla",
   ara verme ve öbürleriyle aynı boyda "Aboneliği bitir".
 - **Sayfayla kayan sabit çubuk denetimi düzeldi (`verify.js` `fixedInTransform`).** Kapalı
