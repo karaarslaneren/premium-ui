@@ -456,14 +456,16 @@ const texts = async (noJs) => {
   const b = await open(1440, 900, { noJs });
   try {
     const seen = new Set(await b.run(TEXT));
-    if (!noJs) { // collect along the way: reveals, story steps
+    if (noJs) writeFileSync(join(out, 'no-js.png'), await b.shot());
+    { // collect along the way: reveals, story steps; without JavaScript too, CSS can reveal on scroll by itself (b.scroll waits for a timer, which never fires there)
       const H = Math.min(await b.run('document.documentElement.scrollHeight'), 30000);
-      for (let y = 0; y < H; y += 700) { await b.scroll(y); await sleep(250); (await b.run(TEXT)).forEach((t) => seen.add(t)); }
+      for (let y = 0; y < H; y += 700) { await (noJs ? b.run(`scrollTo({ top: ${y}, behavior: 'instant' })`) : b.scroll(y)); await sleep(250); (await b.run(TEXT)).forEach((t) => seen.add(t)); }
       // One element that said four or more things (a counter, a caption that follows the scroll) is one finding, not many.
       await sleep(400); (await b.run(TEXT)).forEach((t) => seen.add(t));
+      if (noJs) return seen;
       const turns = await b.run(`[...(window.__PUI_AT || [])].filter(([, s]) => s.size > 3).map(([e, s]) => ({ all: [...s], last: e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60) }))`);
       seen.turns = turns.map(({ all, last }) => { all.forEach((t) => t !== last && seen.delete(t)); seen.add(last); return { n: all.length, last }; });
-    } else writeFileSync(join(out, 'no-js.png'), await b.shot());
+    }
     return seen;
   } finally { b.close(); }
 };

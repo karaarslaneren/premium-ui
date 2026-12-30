@@ -15,7 +15,7 @@ other like camera moves instead of hard cuts. This file is how.
 | Smooth "weighted" scrolling | **Lenis**, optional, only with GSAP or for long editorial pages |
 | React/Vue project that already ships `motion` / `framer-motion`, or UI motion (layout changes, shared elements, presence, gestures, springs) inside an app | **Motion** (motion.dev), §8 |
 | Anything the user drags, throws or can reverse halfway | the `spring()` helper in §10, or Motion springs (§8) |
-| A handful of one-shot reveals | the IntersectionObserver bootstrap in `motion-catalog.md`; no library |
+| A handful of one-shot reveals | the IntersectionObserver bootstrap in `motion-catalog.md`; no library (as pure decoration: `animation-trigger`, §5) |
 
 GSAP and Motion overlap; never ship both for the same job. Rule of thumb:
 GSAP for long pinned/scrubbed landing choreography, Motion for component
@@ -199,6 +199,27 @@ rule, or nothing moves and nothing complains. End reveals at `entry 100%`: with
 enough and stays half transparent. Named timelines (`view-timeline-name` +
 `timeline-scope`) let one element's scroll drive another's animation, enough
 for a simple scene pinned with `position: sticky`.
+
+**Play once on arrival, without a script** (`animation-trigger`; Chrome 146, not Safari or Firefox).
+The timeline above follows the finger; this one starts a timed entrance when a scene arrives. Nothing is
+hidden by a class, so a failed script can't blank the page, and other browsers show it finished. Enough when
+the entrance is decoration; if every visitor must see it, keep the observer (`motion-catalog.md`), never both:
+
+```css
+@supports (timeline-trigger: --t view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .scene { timeline-trigger: --scene view() entry 20% exit 100%; trigger-scope: --scene; }
+    .scene > [data-rise] { animation: rise .9s var(--ease-out) both; animation-trigger: --scene play-once;
+      animation-delay: calc((min(sibling-index(), 6) - 1) * var(--stagger)); }
+  }
+}
+```
+
+- Write both ends of the range. `entry 20%` alone ends at `entry 100%`: a scene already on screen at load,
+  the hero first, is past it and stays invisible. The full `probe.mjs` run fails it (`staysBlank`), `--quick` doesn't.
+- `animation-trigger` goes after `animation`: the shorthand resets it by the spec (Chrome 159 doesn't yet).
+- A wrapper with `overflow: hidden` becomes the scroller `view()` measures, so scenes inside play at load,
+  unseen: use `overflow: clip`.
 
 **Other CSS that replaces JS** (support: MDN data, Dec 2026)
 

@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Kaydırınca bir kez oynayan giriş artık betiksiz de yazılabiliyor (`motion-engine.md` §5).**
+  Chrome'un yeni `animation-trigger` özelliği denendi; Safari ve Firefox sayfayı bitmiş hâliyle
+  gösterir. Aralığın sonu yazılmazsa ilk ekran görünmez kalıyor; bu ve iki tuzak daha yazıldı.
+- **"JavaScript olmadan görünmüyor" uyarısı düzeldi (`probe.mjs` `noJs`).** Yalnızca CSS ile,
+  kaydırınca beliren yazıyı da eksik sayıyordu; betiksiz sayfa artık sonuna kadar kaydırılıyor.
 - **Yeni tarif: ne kadar sürer, ne tutar, o saate sığar mı? (`recipes.md`).** Kuaför, güzellik,
   oto servis: saç boyu ve işlemler seçilince süre, tutar ve gerçekten sığan saatler değişiyor.
 - **Arama meslek adlarını tanıyor (`guide.py find`).** "Lokanta", "otel", "kuaför", "tesisatçı"
