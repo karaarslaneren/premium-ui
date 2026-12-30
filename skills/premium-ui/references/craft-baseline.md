@@ -124,7 +124,8 @@ sticky 20, overlay/scrim 40, modal 50, toast 100. `showModal()` and
 **Icons**: one family per project, one stroke width (1.5 or 2) everywhere,
 sizes as tokens (16 / 20 / 24), filled vs outline decided per hierarchy
 level (e.g. active nav filled, rest outline). No cliché metaphors
-(rocket = launch, shield = security). Favicon in the direction's motif.
+(rocket = launch, shield = security). Favicon in the direction's
+motif, one shape or letter of it: `scripts/icons.mjs mark.svg --ground … --ink …` writes every file and tag and says when 16 px turns to mud.
 
 **Optical corrections** (the maths is centred, the eye isn't; check at 200 % zoom):
 

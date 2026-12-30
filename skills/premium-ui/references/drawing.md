@@ -413,7 +413,8 @@ function priceFrieze(prices, { height = 40, unit = 10, gap = 5, turn = true } = 
 }
 ```
 
-- `weekRing` as the mark beside the name, as favicon (from 32 px up, fewer rings below), as one huge cropped shape behind the first screen, on the stamp of a receipt. `priceFrieze` as `background: repeat-x` under a heading or along the foot.
+- `weekRing` as the mark beside the name, as one huge cropped shape behind the first screen, on the stamp of a receipt. `priceFrieze` as `background: repeat-x` under a heading or along the foot.
+- In the browser tab seven rings are mud. Take the three days that differ most, `weekRing([hours[0], hours[5], hours[6]])`, and `scripts/icons.mjs`; its `look.png` shows the 16 px.
 - **Say once what it is:** "Bu işaret bizim haftamız: içten dışa pazartesiden pazara". People tell each other that; an unexplained shape is decoration.
 - It is a mark, not information: the hours stand in words beside it, the drawing is hidden from screen readers.
 - Real numbers only. When the hours change the mark changes with them, or it is frozen with its year: decide with the owner, and never for a sign that is already painted.

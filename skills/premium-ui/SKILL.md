@@ -79,6 +79,7 @@ Scripts (Node 22+ and Chrome for the `.mjs` ones):
 - `scripts/verify.js` — the page audit, pasted into the page (step 6).
 - `scripts/probe.mjs` — that audit in every condition at once: sizes, dark, reduced motion, Tab walk, hover, print, no JavaScript.
 - `scripts/webkit.mjs` — on a Mac: the same page in Safari's engine, two pictures and the audit (with `webkit.swift`, installs nothing). Before shipping.
+- `scripts/icons.mjs` — tab, bookmark and home-screen icons from one SVG, with a look at 16 px. Every public page needs them.
 - `scripts/share.mjs` — the picture and tags for when the link is sent on WhatsApp. Every public page needs one.
 - `scripts/scenes.mjs` — screenshots while scrolling, for pinned pages; `--contrast` measures text over pictures.
 - `scripts/compare.mjs` — are two directions really different? Before showing a board.

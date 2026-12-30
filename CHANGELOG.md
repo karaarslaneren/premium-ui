@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni araç: site simgesi (`icons.mjs`).** Tek çizimden sekme, yer imi ve telefon ana ekranı
+  dosyalarını ve etiketlerini üretiyor; 16 pikselde çamura dönen işareti söylüyor.
 - **İşi kendisi kanıt olan firmalar: mimar, iç mimar, fotoğrafçı (`recipes.md`, "Jobs done").** İki güçlü site
   ölçüldü: iş listesi ve iş sayfası nasıl kurulur, sonunda kim aranır, telefonda kaç iş gösterilir.
   `guide.py find` artık "portfolyo" kelimesini de tanıyor.
