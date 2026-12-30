@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **İnternetten satışın kuralları (`recipes.md`).** 1 Ocak 2026'da değişen yönetmelik
+  okundu: iade kargosu satıcıdan, siparişin kargo ücreti de geri ödenir; teslim en çok
+  30 gün; ödeme düğmesi ödeme yükümlülüğünü söyler.
 - **Yeni tarif: ne zaman sakin? (`recipes.md`).** Berber, kafe, yıkama: kasanın son sekiz
   haftasından bugünün en sakin saati. "Şu an" demez, bilmediği saati boş bırakır.
 - **Yeni panel kalıbı: toplu mesaj (`panel-patterns.md` §12c).** Kaç kişiye, kişi başı

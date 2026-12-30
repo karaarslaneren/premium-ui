@@ -641,6 +641,8 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
 - After adding: the count changes and a short line says so. Don't throw people into the basket.
 - Empty: the way back to where they were, not "Alışverişe başla".
 - The coupon field is a small link: an open box sends people off to search for a code.
+- **In Turkey** (the same regulation, "Sending something back"): right before the button stand the goods, the total with all charges, the right to
+  send back and its exceptions, and that ordering means paying (art. 6, 8): "Siparişi onayla ve öde, ₺1.369,90", not "Devam". Nothing that costs money is ticked beforehand.
 - The server computes the total again. What the page sends is ids and quantities, never prices.
 
 ## It is a present
@@ -1228,6 +1230,8 @@ function arrives(shop, make = 0, now = new Date()) {
 - "Bugün 16:00'ya kadar verirseniz bugün yola çıkar" only while `today` is true, and computed on the server. No ticking countdown.
 - Shop and carrier have different weeks: many carriers deliver on Saturday, few shops pack on it. Ask both.
 - `road` comes from the last months' parcels to that region, not from the carrier's brochure. The longer one is the promise.
+- In Turkey goods arrive within 30 days at the latest, and "stokta kalmadı" is no excuse (Mesafeli Sözleşmeler Yönetmeliği art. 16, read in
+  summary): `make` and `road` together stay under it, or it is truly made to the customer's wish.
 - Made to order adds `make` ("Yaptır, 3 hafta" is 15 working days, a day at the end of it, not "about").
 - It gets later than said: a message before that day, with the new one. A holiday that closes the shop: the notice says the same day ("A notice that takes itself down").
 
@@ -1294,10 +1298,16 @@ const paidFor = (order, line) => Math.round(order.paid * line.price / order.line
   the other way ("Bize ulaştı, 2 Ocak", "Paranız yatırıldı, 4 Ocak").
 - **It was a present:** the parcel carries the order number and no price. With it the receiver changes size or colour without seeing an
   amount; money goes back only to the buyer. Say so on the card's back.
-- `refund` is about the goods. Delivery is separate: when it is paid back, and what happens if a part return falls under the free limit.
-  Ask the shop and check the law.
+- `refund` is about the goods, delivery is separate: see below. What happens if a part return falls under the free limit is the shop's to say, before the order.
 - The shop's side: a list by reason. Eight times "Küçük geldi" on one shoe is a line to add to its size table.
-- Periods, exceptions and the cost of the parcel are the law's and the shop's: ask, don't write them from memory.
+- **Selling to consumers in Turkey** (Mesafeli Sözleşmeler Yönetmeliği with Resmî Gazete 32909, in force since 1 January 2026; read in December 2026,
+  art. 15-19 only in summary; the shop's lawyer has the last word):
+  - 14 days from delivery, without a reason; the shop may give more, never less. Somebody who wasn't told about it has a year longer (art. 9, 10).
+  - The way back costs the customer nothing with the carrier the shop names; if that one has no branch near them, it is collected (12/5).
+  - Everything paid comes back, the delivery fee of the order too, in one sum, the same way it was paid, within 14 days (12). They send it within 14 days of saying so (13).
+  - Not returnable, and said before buying: made to the customer's own wish, what spoils, opened hygiene goods, opened digital content (15).
+    Phones and computers can come back again. A standard size sewn after the order may not count as "own wish": ask.
+  - An exchange is the shop's offer beside this right, never instead of it.
 
 ## E-mail the site sends
 
