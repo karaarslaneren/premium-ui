@@ -17,6 +17,14 @@ TEXT = {p: p.read_text(encoding="utf-8") for p in GUIDES}
 HEADS = {p.name: set(re.findall(r"^#{2,3} (\d+[a-z]?)\.?\s", t, re.M)) for p, t in TEXT.items()}
 FILES = {p.name for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts}
 
+UNTESTED = {  # code in a guide without a case of its own in test-assets.mjs, and why
+    # run there from the file itself, not through code() or recipe()
+    ("copy", "7."): "tested", ("drawing", "3b."): "tested", ("panel-patterns", "15c."): "tested", ("webgl", "2."): "tested",
+    ("interaction", "6."): "is itself a helper for tests", ("craft-baseline", "4."): "words, not code",
+    # needs a library or a framework
+    ("motion-engine", "3."): "GSAP", ("motion-engine", "4."): "Lenis", ("motion-engine", "8."): "Motion", ("laravel-livewire", "2."): "Livewire",
+    # owed: write the case when you touch the section
+    ("drawing", "3."): "owed", ("interaction", "4."): "owed, needs two pages", ("mobile", "5."): "owed", ("motion-engine", "7."): "owed", ("panel-patterns", "8f."): "owed", ("webgl", "1b."): "owed"}
 FINDS = {"iptal": "Changing or cancelling", "randevu": "Booking", "yorum": "What customers say", "eski fiyat": "price that was higher", "yetki": "permissions", "sepet": "Basket", "teklif": "A quote",
          "arama": "Search on the site", "onay": "Approvals", "stok sayımı": "Counting stock", "yazdır": "Print", "koyu tema": "Dark mode", "ŞİFRE": "Sign in", "kargo nerede": "Siparişim nerede", "grafik": "Charts",
          "eleman": "job opening", "bayram": "takes itself down", "KARGO UCRETI": "Basket", "whatsapp": "WhatsApp", "excel": "Excel", "harita": "Map", "fotoğraf yükleme": "Photo upload", "cancel": "cancelling", "iade": "Sending something back",
@@ -78,6 +86,14 @@ def main():
                 word = w.strip('"')
                 if not any(h.startswith(word + ".") if word[0].isdigit() else word.lower() in h.lower() for h, _ in guide.sections(current)):
                     broken.append(f"guide.py {kind}, later: {current} has no {w}")
+    # Code in a guide that no test runs. New code gets a case in test-assets.mjs, or stands here with the reason.
+    tests = (ROOT / "tools" / "test-assets.mjs").read_text(encoding="utf-8")
+    used = [("recipes", q) for _, q in re.findall(r"recipe\((['\"])(.+?)\1\)", tests)] + re.findall(r"code\('([\w-]+)', '(.*?)'", tests)
+    for p in sorted(guide.GUIDES.rglob("*.md")):
+        for head, text in guide.sections(p.stem)[1:]:
+            size = sum(map(len, re.findall(r"```(?:js|javascript)\n(.*?)```", text, re.S)))
+            if size >= 200 and not any(g == p.stem and w in head for g, w in used) and not any(k == p.stem and head.startswith(w) for k, w in UNTESTED):
+                broken.append(f"{p.stem} \"{head}\": {size} characters of code and no test runs them")
     with ThreadPoolExecutor(8) as pool:
         broken += [b for b in pool.map(js, scripts) if b]
     print("\n".join(broken) or f"all good: {len(GUIDES)} guides, {len(scripts)} js blocks")
