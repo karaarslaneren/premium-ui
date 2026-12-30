@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Denetim çıktıları skill klasörüne dökülmüyor (`cdp.mjs`).** Oradan çalıştırılınca bir projenin
+  kapattığı uyarılar öbüründe de susabiliyordu; betikler artık proje klasörünü istiyor.
 - **Yorgan ve zanaat adları (`drawing.md` §3e, `guide.py find`).** Kumaş çizimi dikiş yollarıyla
   yorgana dönüşüyor; "yorgancı", "bakırcı", "kunduracı", "saatçi" aramada artık yer buluyor.
 - **Engel sayfası artık asıl sayfa sanılmıyor (`cdp.mjs`, `scenes.mjs`, `neighbours.mjs`).** Site

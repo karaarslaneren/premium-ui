@@ -1,16 +1,20 @@
 // Shared by scenes.mjs, story.mjs and probe.mjs: headless Chrome over the DevTools protocol,
 // a minimal PNG decoder, and the pixel contrast measurement. No dependencies (Node 22+).
 import { spawn, execSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const which = (c) => { try { return execSync(`command -v ${c}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
 
 // A folder for pictures and reports. Inside a project's .premium-ui it brings its own .gitignore, so nobody commits it by accident.
+// Run from inside the skill, reports of all projects would pile up in it, and the waivers of one would silence the audit of the next.
 export const outDir = (dir) => {
+  const skill = realpathSync(join(dirname(fileURLToPath(import.meta.url)), '..')), to = relative(skill, resolve(realpathSync(process.cwd()), dir)); // real paths: the skill is often a link
+  if (!to.startsWith('..') && !isAbsolute(to)) { console.error(`${dir} would be inside the skill's own folder. Go to the project first (cd …; node ${join(skill, 'scripts')}/…), or give --out with a folder of the project`); process.exit(2); }
   mkdirSync(dir, { recursive: true });
   if (/(^|[\\/])\.premium-ui[\\/]/.test(dir) && !existsSync(join(dir, '.gitignore'))) writeFileSync(join(dir, '.gitignore'), '*\n');
   return dir;

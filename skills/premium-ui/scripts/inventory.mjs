@@ -6,10 +6,10 @@
 // (plus one address per line from --addresses: sitemap, Search Console, server log). Addresses that look like they
 // do something when opened (log out, delete, add to basket) are skipped and listed.
 // --dir DIR instead of .premium-ui. Exit code 1 when something was lost. Pages behind a sign-in: paste inventory.js by hand.
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser } from './cdp.mjs';
+import { browser, outDir } from './cdp.mjs';
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'inventory.js'), 'utf8'), args = process.argv.slice(2);
 const take = (name) => { const i = args.indexOf(name); return i < 0 ? '' : args.splice(i, 2)[1]; };
@@ -21,7 +21,7 @@ const jobs = mode === 'save' ? urls.map((u) => ({ url: u, at: new URL(u).pathnam
   : (existsSync(before) ? readdirSync(before).filter((f) => f.endsWith('.json')) : []).map((f) => { const was = JSON.parse(readFileSync(join(before, f), 'utf8')), at = was.at || was.url; return { was, at, url: new URL(at, urls[0]).href }; });
 if (!jobs.length) stop(`no records in ${before}: run save on the old site first`);
 if (mode === 'save') for (const j of jobs) if (existsSync(join(out, fileOf(j.at)))) stop(`${join(out, fileOf(j.at))} exists. The old site can't be recorded twice: move the file away if you are sure.`);
-mkdirSync(out, { recursive: true });
+outDir(out);
 
 // Every address the old site is known by.
 const acts = /log-?out|sign-?out|c[ıi]k[ıi][sş]|\bsil\b|delete|remove|kald[ıi]r|iptal|sepete?-?ekle|add-to-cart/i, known = new Set(), skipped = new Set();

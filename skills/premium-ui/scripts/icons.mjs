@@ -3,9 +3,9 @@
 //   node icons.mjs mark.svg|logo.png --ground "#f2c14e" [--ink "#3b1f0b"] [--name "Taş Fırın"] [--out icons]     --ink fills in for currentColor
 // Writes favicon.ico (16, 32, 48), icon.svg, apple-touch-icon.png (180), icon-192.png, icon-512.png, icon-maskable.png, site.webmanifest,
 // and look.png: the tab as it is, light and dark, and 16 px enlarged. Look at that one; a mark that is fine at 200 px is often mud at 16.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { browser } from './cdp.mjs';
+import { browser, outDir } from './cdp.mjs';
 
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
 const ground = opt('ground', '#ffffff'), ink = opt('ink', '#111111'), name = opt('name', ''), out = opt('out', 'icons');
@@ -21,7 +21,7 @@ const inner = (x, y, w) => mark.replace(/<svg([^>]*)>/, (_, a) => `<svg${a.repla
 const tile = (part, corner) => { const w = 100 * part, at = (100 - w) / 2; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="${corner}" fill="${ground}"/>${inner(at, at, w)}</svg>`; };
 let tab, phone, masked; // a phone rounds the corners itself; Android may cut a circle: the mark stays in the middle 80 %
 
-mkdirSync(out, { recursive: true }); const b = await browser(760, 300);
+outDir(out); const b = await browser(760, 300);
 try {
   await b.go('data:text/html,<meta charset=utf-8><body>', 100);
   const draw = async (svg, px) => { const u = await b.run(`(async () => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(${JSON.stringify(svg.replace('<svg ', '<svg width="PX" height="PX" ')).replaceAll('PX', px)}); await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: ${px}, height: ${px} }); c.getContext('2d').drawImage(i, 0, 0, ${px}, ${px}); return c.toDataURL('image/png'); })()`); if (!u) throw new Error('the drawing could not be read as a picture: is it valid XML, with nothing loaded from outside?'); return Buffer.from(u.split(',')[1], 'base64'); };

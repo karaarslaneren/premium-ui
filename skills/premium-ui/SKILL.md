@@ -19,6 +19,7 @@ python3 scripts/guide.py recipes Pricing  # or by words of the heading
 python3 scripts/guide.py find iptal       # which sections speak of it: the brief's own words, a trade too (kuaför, lokanta), Turkish or English. Before building any piece by hand
 ```
 
+Run the `.mjs` scripts from the project's folder, with the full path to them: pictures and waivers live in its `.premium-ui/`.
 Where a step below names a guide or a `§`, read that section the same way, once. Without Python:
 `awk -v s='8b.' '/^## /{p=index($0,"## " s)==1} p' references/panel-patterns.md`.
 

@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { browser, decodePng, locate, measureText, sleep, which } from './cdp.mjs';
+import { browser, decodePng, locate, measureText, outDir, sleep, which } from './cdp.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -45,7 +45,7 @@ if (cmd === 'capture') {
   const name = opt('name');
   if (!url || !name) usage();
   const w = +opt('width', 1440), h = +opt('height', 900), y = +opt('y', 0), wait = +opt('wait', 3500);
-  mkdirSync(dir, { recursive: true });
+  outDir(dir);
   const b = await browser(w, h);
   try {
     await b.go(url, wait); await b.settle();

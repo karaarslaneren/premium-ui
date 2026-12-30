@@ -86,6 +86,10 @@ const tests = {
     const [p, j] = await Promise.all([run('icons.mjs', 'logo.png', '--ground', '#fff', '--name', 'x', '--out', 'r1'), run('icons.mjs', 'logo.jpg', '--ground', '#fff', '--name', 'x', '--out', 'r2')]), img = decodePng(readFileSync(join(dir, 'r1', 'icon-512.png'))), red = (x, y) => { const i = (y * img.width + x) * img.bpp; return img.px[i] > 130 && img.px[i + 1] < 60; };
     is('icons: a PNG logo, trimmed to its mark, and says that it is small', p.code === 0 && red(256, 256) && red(100, 100) && !red(30, 256) && /120 × 80/.test(p.out) && !existsSync(join(dir, 'r1', 'icon.svg')) && !/icon\.svg/.test(p.out), p.out + p.err); is('icons: a JPEG too', j.code === 0 && /120 × 80/.test(j.out) && existsSync(join(dir, 'r2', 'favicon.ico')), j.out + j.err);
   },
+  insideSkill: async () => { // started from the skill's own folder it stops, with --out elsewhere it runs
+    const skill = fileURLToPath(new URL('../skills/premium-ui', import.meta.url)), at = (...a) => new Promise((ok) => { const p = spawn(process.execPath, [join(skill, 'scripts/probe.mjs'), `${host}/`, '--quick', ...a], { cwd: skill }); let err = ''; p.stderr.on('data', (d) => { err += d; }); p.stdout.resume(); p.on('close', (code) => ok({ code, err })); });
+    const [no, yes] = await Promise.all([at('--out', '.premium-ui/deneme'), at('--out', join(dir, 'disarida'))]); is('from inside the skill: refused, and nothing written', no.code === 2 && /inside the skill/.test(no.err) && !existsSync(join(skill, '.premium-ui/deneme')), no.err); is('with a folder outside it runs', yes.code === 0 && existsSync(join(dir, 'disarida', 'desktop.png')), yes.err);
+  },
   webkit: async () => { if (!available()) return lines.push('--   webkit: needs a Mac with swiftc'); const r = await run('webkit.mjs', `${host}/`, '--out', 'w'); is('webkit: two sizes, light and dark', r.code === 0 && ['1440.png', '375.png', '1440-dark.png', '375-dark.png'].every((x) => existsSync(join(dir, 'w', x))), r.out + r.err); },
 };
 await Promise.all(Object.entries(tests).filter(([n]) => n.includes(process.argv[2] || '')).map(([n, t]) => t().catch((e) => is(`${n} ran to the end`, false, e.stack))));
