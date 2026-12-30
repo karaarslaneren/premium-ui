@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni denetim: `tableCut`.** Telefonda tablonun fiyat sütunu, taşanı gizleyen kutunun
+  arkasında kalıyor ve sayfa düzgün görünüyordu; artık hangi hücrenin kaybolduğunu yazar.
 - **Yeni denetim: `tradeRules`.** Doktor sitesinde fiyat, kampanya, hasta övgüsü ya da
   eksik güncelleme tarihi; lokantada servis ücreti varsa yayından önce uyarır.
   51 gerçek ana sayfada boşuna uyarı çıkmadı.

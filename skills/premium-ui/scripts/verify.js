@@ -21,7 +21,8 @@
 // numbers in tables, equal stat tiles (`aiStatTiles`), unnamed charts, text
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
-// read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), Tab running against the eye (`tabOrder`),
+// read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), a table column
+// hidden by its box (`tableCut`), Tab running against the eye (`tabOrder`),
 // text against the screen edge (`textAtEdge`), links to a spot on the page that is missing or lands under the
 // bar (`jumpLinks`), fixed bars eating a phone screen, color-scheme.
 //
@@ -1305,6 +1306,21 @@
       if (lost) leaks.push(`${sel(el)}: ${sel(lost)} is cut away but still takes Tab, which scrolls the text off its first line`);
     }
     add('clampBroken', leaks.length ? 'warn' : 'pass', uniq(leaks), 'clamp a bare inner element: padding, stretch and links belong to the box around it (craft-baseline.md §2, "Room for text")');
+
+    // A table wider than a box that hides the rest: on a phone the price column is gone and nothing says so.
+    // One being moved by script or animation is left alone. Other cut text: probe.mjs `textCut`.
+    const gone = [];
+    for (const t of document.body.querySelectorAll('table')) {
+      if (!shown(t)) continue;
+      let box = t, moved = false;
+      for (; box; box = box.parentElement) { const c = getComputedStyle(box); if (c.transform !== 'none' || c.translate !== 'none' || c.animationName !== 'none') moved = true; if (c.overflowX !== 'visible') break; }
+      if (!box || box === t || moved || !/hidden|clip/.test(getComputedStyle(box).overflowX)) continue;
+      const edge = Math.min(vw, box.getBoundingClientRect().right), range = document.createRange();
+      const end = (c) => { range.selectNodeContents(c); return range.getBoundingClientRect().right; };
+      const cell = [...t.querySelectorAll('th, td')].filter((c) => c.innerText.trim()).find((c) => end(c) > edge + 4);
+      if (cell) gone.push(`${sel(t.id || t.className ? t : box)}: ${sel(cell)} ends ${Math.round(end(cell) - edge)}px past the edge and nothing scrolls there`);
+    }
+    add('tableCut', gone.length ? 'warn' : 'pass', uniq(gone), 'overflow-x: auto and tabindex="0" on the box, or stack the rows on a phone (mobile.md)');
 
     // Tab against the eye: order, *-reverse or grid placement moved a part, the keyboard still follows the source.
     const backwards = [], unwrap = (box) => [...box.children].flatMap((c) => (getComputedStyle(c).display === 'contents' ? unwrap(c) : [c]));
