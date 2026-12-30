@@ -46,7 +46,7 @@ Decide these five for the whole site, in the words of the direction, before the 
 | Chosen | filled dark | circled, pushed in, moved out of the row, underlined by hand, the others gone pale |
 
 - Keep what the recipe is there for: 44 px, visible focus, the state in words, contrast. Everything else is free.
-- One test: cover the logo. Is there one thing on the page that only this business could have, and that somebody would describe to a friend? If not, one of the five above is still plain.
+- One test: cover the logo. Is there one thing on the page that only this business could have, and that somebody would describe to a friend? If not, one of the five above is still plain; `drawing.md` §3k makes such a thing from the shop's own hours or prices.
 
 ## Booking: a day, then a time
 

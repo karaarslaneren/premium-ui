@@ -394,6 +394,33 @@ function lock({ id, tone, wave = 0, seed = 7, w = 90, h = 220, n = 110 }) { // w
 - 3 KB of script draws them all; as finished SVG each is about 23 KB, then §4 `picture()`. Over twelve on a page: draw what is near the screen.
 - The same function hangs yarn, tassels, a paint brush, a horse's tail.
 
+## 3k. A mark and a border nobody else has: from the shop's own numbers
+
+A small business comes without a logo worth using, and a generated one looks generated. Its week is its own already: the bakery's lies low on the morning side, the tavern's hangs over midnight. Same code, no two alike.
+
+```js
+// A mark nobody else can have: the shop's own week. hours: Monday first, [['09:00', '19:00'], …, null for closed]; two spans a day: [['11:00', '15:00'], ['18:00', '23:30']]
+const h = (t) => { const [a, b] = t.split(':').map(Number); return a + b / 60; }, spans = (d) => (!d ? [] : Array.isArray(d[0]) ? d : [d]).map(([a, b]) => [h(a), h(b) <= h(a) ? h(b) + 24 : h(b)]);
+function weekRing(hours, { size = 200, gap = .28 } = {}) { // a clock with midnight at the top, one ring a day, Monday inside
+  const c = size / 2, step = c / 9.2, p = (r, t) => { const a = t / 24 * 2 * Math.PI; return `${(c + r * Math.sin(a)).toFixed(2)} ${(c - r * Math.cos(a)).toFixed(2)}`; };
+  const arcs = hours.flatMap((d, i) => spans(d).map(([a, b]) => { const r = step * (i + 2.2), end = Math.min(b, a + 23.98); return `<path d="M${p(r, a)}A${r.toFixed(2)} ${r.toFixed(2)} 0 ${end - a > 12 ? 1 : 0} 1 ${p(r, end)}"/>`; }));
+  return `<svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="${(step * (1 - gap)).toFixed(2)}">${arcs.join('')}</g></svg>`;
+}
+function priceFrieze(prices, { height = 40, unit = 10, gap = 5, turn = true } = {}) { // the price list as a border: one piece per line of it, as wide as its price is high
+  const top = Math.max(...prices); let x = 0;
+  const bits = prices.map((v, i) => { const w = unit + v / top * unit * 5, up = turn && i % 2, y = height * (1 - Math.sqrt(v / top)); const s = `<path d="M${x.toFixed(1)} ${up ? 0 : height}h${w.toFixed(1)}L${(x + w * .5).toFixed(1)} ${(up ? height - y : y).toFixed(1)}z"/>`; x += w + gap; return s; });
+  return { width: Math.round(x), svg: `<svg viewBox="0 0 ${Math.round(x)} ${height}" aria-hidden="true"><g fill="currentColor">${bits.join('')}</g></svg>` };
+}
+```
+
+- `weekRing` as the mark beside the name, as favicon (from 32 px up, fewer rings below), as one huge cropped shape behind the first screen, on the stamp of a receipt. `priceFrieze` as `background: repeat-x` under a heading or along the foot.
+- **Say once what it is:** "Bu işaret bizim haftamız: içten dışa pazartesiden pazara". People tell each other that; an unexplained shape is decoration.
+- It is a mark, not information: the hours stand in words beside it, the drawing is hidden from screen readers.
+- Real numbers only. When the hours change the mark changes with them, or it is frozen with its year: decide with the owner, and never for a sign that is already painted.
+- Other weeks and lists that belong to one business only: the tides at the pier, floors and flats of a building, stops of a line, rows of a vineyard, years between two generations, the grooves of a key.
+  Take what the owner would recognise with the name covered.
+- Too even (every day 9 to 19, one price)? Then it says nothing: take another list.
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

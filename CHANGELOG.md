@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni çizim: işletmenin kendi sayılarından işaret ve kenar süsü (`drawing.md` §3k).** Haftalık
+  saatler halkaya, fiyat listesi süse dönüşüyor; logosu olmayan her dükkânınki başka çıkıyor.
 - **Tarife kılık giydirmek: her site benzersiz olsun (`recipes.md`, "One list, three directions").** Aynı liste
   tabela, fiş ve çekmece kılığında; `guide.py` her tarifte "davranış hazır, görünüş değil" diyor.
 - **Yeni panel kalıbı: yoklama (`panel-patterns.md` §8o).** Herkes "burada" başlıyor, yalnızca
