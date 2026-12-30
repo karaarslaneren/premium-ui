@@ -313,6 +313,8 @@ the look must not. When you study a new page, add the lesson here, not the site.
 - The buy block reads name, price, stock, button, then description, and fits
   the first screen. On a phone the name moves to the top bar, and price and
   button share one row under the picture.
+- Sold only by the pack, the metre or from two on: **the large price is what the smallest purchase costs,** "₺1.250, 2 tane (tanesi ₺625)",
+  and the button repeats it. A good shop we measured shows the single price large and mentions the pack under the button.
 - Accessories under a product are added in place ("+" beside the price, 48 px
   hit area), without leaving the page.
 

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Paketle satılan ürün (`high-end.md`, sepet tarifi).** Ölçülen bir dükkânda ikili satılan
+  ürünün tek fiyatı büyük yazıyordu; büyük fiyat ödenecek olan olmalı, sepet paketi tamamlıyor.
 - **Üç yanlış alarm düzeldi (`verify.js`).** Sefer cetveline "sayıları sağa yasla", bölümsüz
   sayfadaki listeye "giriş kalabalık", 1 piksellik yuvarlamaya "yana kayıyor" demiyor.
 - **Uzun Türkçe kelimeler telefonda taşmasın (`mobile.md` §3b).** Chrome ve Safari Türkçeyi

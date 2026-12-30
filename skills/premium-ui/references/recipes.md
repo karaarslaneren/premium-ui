@@ -697,13 +697,15 @@ People leave things in it for days. In the meantime prices move and stock runs o
 to learn that is the payment page. On every opening compare it with the shop, and say what changed.
 
 ```js
-// prices in whole kuruş. now = { id: { price, stock, days? } } from the server (days: made in so many days when the shelf is empty), asked when the basket opens and again before payment
+// prices in whole kuruş. now = { id: { price, stock, days?, pack? } } from the server (pack: sold only by so many; days: made in so many days when the shelf is empty), asked when the basket opens and again before payment
 const lira = (k) => '₺' + (k / 100).toLocaleString('tr', { minimumFractionDigits: k % 100 ? 2 : 0 });
 function settle(lines, now) {
   const said = [], out = lines.map((l) => {
-    const { price = l.price, stock = 0, days = 0 } = now[l.id] ?? {}, next = { ...l, price, gone: stock < 1 && !days, days: l.qty > stock ? days : 0 };
+    const { price = l.price, stock = 0, days = 0, pack = 1 } = now[l.id] ?? {}, qty = Math.ceil(l.qty / pack) * pack, fit = Math.floor(stock / pack) * pack; // whole packs only
+    const next = { ...l, price, qty, gone: !fit && !days, days: qty > stock ? days : 0 };
     if (next.gone) { said.push(`${l.name} tükendi, toplama katılmadı.`); return next; }
-    if (l.qty > stock && !days) { next.qty = stock; said.push(`${l.name}: ${stock} tane kaldı, ${l.qty} yerine ${stock} yazdık.`); }
+    if (qty > stock && !days) { next.qty = fit; said.push(`${l.name}: ${stock} tane kaldı, ${l.qty} yerine ${fit} yazdık.`); }
+    else if (qty !== l.qty) said.push(`${l.name} ${pack} tanelik pakette satılıyor, ${l.qty} yerine ${qty} yazdık.`);
     if (price !== l.price) said.push(`${l.name}: ${lira(l.price)} idi, ${lira(price)} oldu.`);
     return next;
   });
