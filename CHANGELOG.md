@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Düzeltildi (`reorder.js`):** satır sürüklenirken parmak ya da fare listenin yanına
+  kayınca bırakış duyulmuyor, satır elde asılı kalıyor ve yeni sürükleme başlamıyordu.
+  Artık tutulan satır yerinde durur, komşuları onun çevresinden geçer. Testi ve kuralı
+  (`interaction.md` §3) eklendi.
 - **Yeni tarif: hediye olarak gönder (`recipes.md`).** Not, yazarken kartın üstünde
   görünür ve sığıp sığmadığı ölçülür; fiyat pakete konmaz, kurye önce göndereni arar.
 - **Yeni çizim: mevsim şeridi (`drawing.md` §3d).** Manav, çiftlik, tekne turu: şimdi ne

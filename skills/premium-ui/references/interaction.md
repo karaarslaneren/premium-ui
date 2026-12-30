@@ -49,7 +49,9 @@ Dragging a delivery stop recalculates every arrival and names the late ones *whi
 **Reordering needs three routes** (tested code: `assets/reorder.js`; its `reorder:move` event is where
 the consequence is recalculated): drag on a handle, arrow keys on that handle, a "Sıra" select in
 each row (also the route without JavaScript: when two rows claim "1", the changed one wins). `Esc`
-and `pointercancel` restore the order. `touch-action: none` on the handle only.
+and `pointercancel` restore the order. `touch-action: none` on the handle only. While a row is held, move
+its neighbours around it, never the row: a node taken out of the document, even by `insertBefore`, loses its
+pointer capture and its focus. Check: drag two places, slide sideways off the list, let go there; the row must land.
 
 ## 4. The clicked thing becomes the next screen
 

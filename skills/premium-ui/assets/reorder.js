@@ -12,10 +12,11 @@ export function reorder(list) {
   const say = Object.assign(document.createElement('p'), { style: 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0' }); say.setAttribute('role', 'status'); list.after(say);
   const number = () => rows().forEach((r, i) => { const h = r.querySelector('.tut'), s = r.querySelector('select'); if (h) h.hidden = false; if (!s) return; while (s.options.length < list.children.length) s.add(new Option(s.options.length + 1)); s.selectedIndex = i; });
   const tell = (type, id, from) => list.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: { ids: ids(), id, from, to: ids().indexOf(id) } }));
-  // Move a row; the others glide from where they were.
+  // Move a row; the others glide from where they were. The row itself stays in the document and its neighbours step over it:
+  // a node that is taken out, even for an instant, loses its pointer capture, and a finger that then leaves the list is never heard again.
   const place = (row, i, skip) => {
-    const was = new Map(rows().map((r) => [r, r.getBoundingClientRect().top])), others = rows().filter((r) => r !== row);
-    list.insertBefore(row, others[i] || null);
+    const was = new Map(rows().map((r) => [r, r.getBoundingClientRect().top])), others = rows().filter((r) => r !== row), at = rows().indexOf(row);
+    if (i > at) row.before(...others.slice(at, i)); else row.after(...others.slice(i, at));
     if (!still.matches) rows().forEach((r) => { const d = was.get(r) - r.getBoundingClientRect().top; if (d && r !== skip) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
   };
   const done = (row, from) => { number(); const to = rows().indexOf(row); if (to === from) return; say.textContent = `${to + 1}. sıraya taşındı`; tell('reorder', row.dataset.id, from); };
@@ -49,9 +50,9 @@ export function reorder(list) {
     if (e.key === 'Escape' && g) { e.preventDefault(); return drop(false); }
     const h = e.target.closest?.('.tut'), d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!h || !d || g || !list.contains(h)) return;
     e.preventDefault(); const row = h.closest('li'), from = rows().indexOf(row), to = from + d; if (to < 0 || to >= rows().length) return;
-    place(row, to); h.focus(); done(row, from); // moving a node drops its focus
+    place(row, to); done(row, from);
   });
-  list.addEventListener('change', (e) => { const row = e.target.closest('li'); if (!row || e.target !== row.querySelector('select')) return; /* a status select may follow it */ const from = rows().indexOf(row); place(row, e.target.selectedIndex); e.target.focus(); done(row, from); });
+  list.addEventListener('change', (e) => { const row = e.target.closest('li'); if (!row || e.target !== row.querySelector('select')) return; /* a status select may follow it */ const from = rows().indexOf(row); place(row, e.target.selectedIndex); done(row, from); });
   number();
   new MutationObserver(() => { if (!g) number(); }).observe(list, { childList: true }); // rows changed from outside (a framework, an undo)
 }
