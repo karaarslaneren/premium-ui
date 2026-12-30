@@ -189,7 +189,7 @@ form.addEventListener('input', say); say();
 
 - **Turkish: the choices carry their endings.** "Salonumu", "ocakta", never "Salon" with the ending outside the gap; read every combination aloud once. When a choice changes the rest of the sentence, that word is part of the choice.
 - Three gaps at most, and real `<select>` and `<input>`: the phone brings its own wheel and keyboard, the arrow keys work, it posts without a script. The rest (name, phone, stairs) comes after the button.
-- Choices up to about 14 letters, or the line breaks badly at 375 px: a `<select>` doesn't wrap.
+- Choices up to 20 letters ("yorganımı yeniletmek"): measured, that fits at 320 px. A `<select>` doesn't wrap.
 - **The answer is a sentence as well,** and says something at every combination, also "Dış cepheyi kışın boyamıyoruz, martta arayalım".
 - The gaps look different from the text by more than colour: a line under them, an arrow at the ones that open.
 - `field-sizing: content` makes a gap as wide as its word. An older browser shows the width of the longest choice: a wide gap, nothing broken.

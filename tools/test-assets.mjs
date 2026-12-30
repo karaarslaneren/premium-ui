@@ -482,6 +482,7 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
     } },
   'recipe: which day will it arrive': { page: () => doc('', `${recipe('Which day will it arrive').js}\nconst SHOP = { cut: '16:00', open: [1, 2, 3, 4, 5], carrier: [1, 2, 3, 4, 5, 6], road: [1, 2], closed: ['2027-03-09', '2027-03-10', '2027-03-11'] }; window.go = (now, make = 0, o = {}) => { const r = arrives({ ...SHOP, ...o }, make, new Date(now + ':00+03:00')); return [r.ships.slice(5), r.from.slice(5), r.to.slice(5), r.today].join(' '); }; window.text = (now, o) => arrives({ ...SHOP, ...o }, 0, new Date(now + ':00+03:00')).text;`),
     run: async ({ b, is }) => {
+      is('a workshop: four before you at two days each, three of your own, collected', await b.run("go('2026-12-30T10:00', 4 * 2 + 3, { road: [0, 0] })"), '01-15 01-15 01-15 false');
       const go = (...a) => b.run(`go(${a.map((x) => JSON.stringify(x)).join()})`);
       is('Wednesday before the hour: today; the new year is skipped', await go('2026-12-30T15:59'), '12-30 12-31 01-02 true'); is('at the hour: tomorrow', await go('2026-12-30T16:00'), '12-31 01-02 01-04 false'); is('New Year\'s eve, late', await go('2026-12-31T18:00'), '01-04 01-05 01-06 false');
       is('Saturday: the shop is closed, the carrier is not', await go('2027-01-09T10:00'), '01-11 01-12 01-13 false'); is('just after midnight in Istanbul is a new day', await go('2027-01-12T00:05'), '01-12 01-13 01-14 true'); is('a moving holiday', await go('2027-03-08T10:00'), '03-08 03-12 03-13 true');

@@ -1630,6 +1630,8 @@ function arrives(shop, make = 0, now = new Date()) {
 - In Turkey goods arrive within 30 days at the latest, and "stokta kalmadı" is no excuse (Mesafeli Sözleşmeler Yönetmeliği art. 16, read in
   summary): `make` and `road` together stay under it, or it is truly made to the customer's wish.
 - Made to order adds `make` ("Yaptır, 3 hafta" is 15 working days, a day at the end of it, not "about").
+- **A workshop with a queue, collected at the door** (quilts, shoes, frames): `arrives({ ...shop, road: [0, 0] }, ahead + mine)`, `ahead` the working days of the jobs before it. Say both: "11 Ocak
+  Pazartesi biter. Önünüzde 4 yorgan var, sizinki 3 iş günü sürer". The owner changes one number a day; if it is older than two days, show no date but the phone.
 - It gets later than said: a message before that day, with the new one. A holiday that closes the shop: the notice says the same day ("A notice that takes itself down").
 
 ## "Siparişim nerede?"

@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yorgancı sınaması: "başka hiçbir siteye benzemesin".** Yeni ajan kendi sayılarından imza
+  buldu: açıldığı yıldan beri her yıla bir dikiş sırası. Bulduğu eksikler: önündeki sırayla
+  bitiş günü (`recipes.md`), cümle seçeneklerinde 20 harf (ölçüldü), "onarım" araması.
 - **Denetim çıktıları skill klasörüne dökülmüyor (`cdp.mjs`).** Oradan çalıştırılınca bir projenin
   kapattığı uyarılar öbüründe de susabiliyordu; betikler artık proje klasörünü istiyor.
 - **Yorgan ve zanaat adları (`drawing.md` §3e, `guide.py find`).** Kumaş çizimi dikiş yollarıyla

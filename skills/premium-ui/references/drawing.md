@@ -427,7 +427,7 @@ function priceFrieze(prices, { height = 40, unit = 10, gap = 5, turn = true } = 
 - It is a mark, not information: the hours stand in words beside it, the drawing is hidden from screen readers.
 - Real numbers only. When the hours change the mark changes with them, or it is frozen with its year: decide with the owner, and never for a sign that is already painted.
 - Other weeks and lists that belong to one business only: the tides at the pier, floors and flats of a building, stops of a line, rows of a vineyard, years between two generations, the grooves of a key.
-  Take what the owner would recognise with the name covered.
+  Best when the count is drawn in the trade's own stroke: one row of stitches for every year since the shop opened, its colour whose hands did it. Then the headline is the count.
 - Too even (every day 9 to 19, one price)? Then it says nothing: take another list.
 
 ## 3l. The edge says what it is: receipt, stamp, ticket, awning, tag
