@@ -158,3 +158,39 @@ document.querySelectorAll('.true-size').forEach((box) => {
 - Larger than the screen: don't shrink it silently. Show a real-size corner of it, and the whole beside a person or a door.
 - It doesn't say how a thing looks when worn; a photo on an ear does. The two belong together.
 - Check: match it, then hold a ruler to the glass. Zoom the page: it must say "Yaklaşık boyda" again.
+
+## 8. The page is one sentence, and the visitor finishes it
+
+For a trade with two or three questions before the price: painter, movers, translator, tailor. The headline is the form, already filled with the most usual case, so there is an answer before the first tap.
+
+```html
+<form class="cumle" action="/teklif" method="get">
+  <p><label><select name="yer" aria-label="Neresi"><option value="salon">Salonumu</option><option value="ev">Bütün evi</option><option value="dis">Dış cepheyi</option></select></label>
+    <label><select name="zaman" aria-label="Ne zaman"><option value="ocak">ocakta</option><option value="subat">şubatta</option><option value="bahar">baharda</option></select></label> boyatmak istiyorum.
+    Yaklaşık <label><input name="m2" inputmode="numeric" pattern="[0-9]{1,4}" value="30" aria-label="Kaç metrekare" size="2"></label> metrekare.</p>
+  <output for="yer zaman m2"></output>
+  <button>Keşfe gelin</button>
+</form>
+```
+```css
+.cumle p { margin: 0; font-size: clamp(1.75rem, 7.4vw, 4rem); line-height: 1.32; letter-spacing: -.02em; text-wrap: pretty; }
+.cumle select, .cumle input { appearance: none; font: inherit; letter-spacing: inherit; color: var(--accent); background: none; border: 0; border-bottom: 3px solid; border-radius: 0; padding: 0 .1em; margin: 0; cursor: pointer; max-width: 100%; field-sizing: content; }
+.cumle select { padding-right: .62em; background: linear-gradient(45deg, #0000 50%, currentColor 0) right .2em top .72em / .17em .17em no-repeat, linear-gradient(-45deg, #0000 50%, currentColor 0) right .03em top .72em / .17em .17em no-repeat; }
+.cumle :is(select, input):focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; } .cumle input { cursor: text; min-width: 1.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.cumle option { font-size: 1rem; letter-spacing: 0; color: #000; background: #fff; }
+.cumle output { display: block; margin: 1.2em 0 1em; font-size: 1.125rem; line-height: 1.45; }
+```
+```js
+const form = document.querySelector('.cumle'), out = form.querySelector('output');
+const answer = ({ yer, zaman, m2 }) => ''; // yours: "İki gün sürer, ₺14.000 ile ₺18.000 arası. Ocakta 12'sinden sonra boşuz."
+const say = () => { const m = form.elements.m2; m.value = m.value.replace(/\D/g, '').slice(0, 4); out.textContent = +m.value ? answer(Object.fromEntries(new FormData(form))) : 'Kaç metrekare?'; };
+form.addEventListener('input', say); say();
+```
+
+- **Turkish: the choices carry their endings.** "Salonumu", "ocakta", never "Salon" with the ending outside the gap; read every combination aloud once. When a choice changes the rest of the sentence, that word is part of the choice.
+- Three gaps at most, and real `<select>` and `<input>`: the phone brings its own wheel and keyboard, the arrow keys work, it posts without a script. The rest (name, phone, stairs) comes after the button.
+- Choices up to about 14 letters, or the line breaks badly at 375 px: a `<select>` doesn't wrap.
+- **The answer is a sentence as well,** and says something at every combination, also "Dış cepheyi kışın boyamıyoruz, martta arayalım".
+- The gaps look different from the text by more than colour: a line under them, an arrow at the ones that open.
+- `field-sizing: content` makes a gap as wide as its word. An older browser shows the width of the longest choice: a wide gap, nothing broken.
+- Not for ten questions, not for a sign-in, and once on a site.

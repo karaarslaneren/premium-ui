@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni yön: sayfa tek bir cümle (`interaction.md` §8).** "Salonumu ocakta boyatmak istiyorum":
+  altı çizili sözler değişiyor, cevap hemen altında; Türkçe ekler her seçimde tutuyor.
 - **Randevuda seçilen saat yüksek karşıtlıkta da belli (`recipes.md`).** Seçim yalnızca zemin
   rengiyle gösteriliyordu; randevu ve "Nasıl oldu?" düzeltildi, kural `pitfalls.md`'ye yazıldı.
 - **Zaman ekseni kâğıtta ve yüksek karşıtlıkta da görünüyor (`panel-patterns.md` §7c).** Günü

@@ -31,9 +31,9 @@ export const browser = async (width, height) => {
     settle: async (max = 15000) => { const end = Date.now() + max; let last = '', same = 0; while (Date.now() < end) { const now = await run('document.readyState + document.documentElement.outerHTML.length + document.fonts.status'); same = now === last && /^complete.*loaded$/.test(now) ? same + 1 : 0; last = now; if (same > 3) return true; await sleep(200); } return false; },
     scroll: (y) => run(`scrollTo(0, ${y})`), // Real keys and a real mouse, in the words of the DevTools protocol so that a script for cdp.mjs runs here too. The page gets trusted events; no touch.
     send: async (m, o = {}) => {
-      if (m === 'Input.insertText') { for (const c of o.text) await ask({ key: c, code: 0 }); return; }
+      if (m === 'Input.insertText') { for (const c of o.text) { await ask({ key: c, code: 0 }); await run('0'); } return; } // the question after each key comes back when the page has had the key
       if (m === 'Input.dispatchKeyEvent') { if (o.type === 'keyUp' || o.type === 'char') return; const [ch, code] = KEYS[o.key] ?? [o.key, LETTERS[o.key?.toLowerCase()] ?? 0], f = o.modifiers ?? 0; // keyDown presses and lets go
-        await ask({ key: ch, code, flags: (f & 8 ? 1 << 17 : 0) | (f & 2 ? 1 << 18 : 0) | (f & 1 ? 1 << 19 : 0) | (f & 4 ? 1 << 20 : 0) }); return; }
+        await ask({ key: ch, code, flags: (f & 8 ? 1 << 17 : 0) | (f & 2 ? 1 << 18 : 0) | (f & 1 ? 1 << 19 : 0) | (f & 4 ? 1 << 20 : 0) }); await run('0'); return; }
       if (m === 'Input.dispatchMouseEvent' && o.type !== 'mouseWheel') { await ask({ mouse: o.type, x: o.x, y: o.y }); return; }
       throw new Error(`not possible in webkit.mjs: ${m}`); }, close: () => { p.stdin.end(); p.kill(); },
   };
