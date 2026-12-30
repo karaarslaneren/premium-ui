@@ -592,7 +592,7 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
 
 - **One shape for all pages:** a line is `{ id: 'gomlek|civit|m', name: 'Keten gömlek, Çivit, M', price, qty }`; the order that
   "Sending something back" reads is `{ delivered, paid: sum(lines).goods, lines }`. What the product page offers as "Yaptır, 3 hafta"
-  stays in the basket with its `days`, and the delivery day counts from there.
+  stays in the basket with its `days`, and the delivery day counts from there ("Which day will it arrive?").
 - The changes stand above the list, in sentences, a lower price too. Nothing disappears by itself: a sold-out
   line stays, greyed, with "Benzerleri" or "Gelince haber ver".
 - **The whole cost before the button:** goods, delivery, total. "₺120 daha alırsanız kargo bizden" once, under
@@ -1169,6 +1169,33 @@ html.share :is(header nav, .cta, footer, .bar) { display: none; } html.share h1 
 - Chats keep the first card they saw. After a change give the picture a new file name.
 - Check: send the link to yourself on a phone before launch. Icon for the tab: an SVG drawn for 16 px, one
   shape in the direction's colour, not the shrunken logo.
+
+## Which day will it arrive?
+
+"2-4 iş günü" makes the customer count, across a weekend, a holiday and the shop's own closing hour. They want a day.
+
+```js
+const FIXED = ['01-01', '04-23', '05-01', '05-19', '07-15', '08-30', '10-29']; // Turkey's holidays with a fixed date; Ramazan and Kurban move: put them into `closed` from the official list, every year
+// shop: { cut: '16:00', open: [1, 2, 3, 4, 5], carrier: [1, 2, 3, 4, 5, 6], road: [1, 2], closed: ['2027-03-09'] }; 0 = Pazar; road: working days of the carrier, shortest and longest; make: the shop's working days to make it
+function arrives(shop, make = 0, now = new Date()) {
+  const [today, hour] = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }).format(now).split(' ');
+  const on = (d, week) => week.includes(new Date(`${d}T00:00Z`).getUTCDay()) && !FIXED.includes(d.slice(5)) && !shop.closed?.includes(d), after = (d) => new Date(Date.parse(`${d}T00:00Z`) + 864e5).toISOString().slice(0, 10);
+  const walk = (d, n, week) => { for (let i = 0; n > 0; i++) { if (i > 999) throw new Error('no open day in the settings'); d = after(d); if (on(d, week)) n--; } return d; }; // an empty week would freeze the page
+  let ships = today; if (!on(today, shop.open) || hour >= shop.cut) ships = walk(today, 1, shop.open); // too late or closed: the next day the shop works
+  ships = walk(ships, make, shop.open);
+  const [from, to] = shop.road.map((n) => walk(ships, n, shop.carrier));
+  const say = (d) => new Intl.DateTimeFormat('tr', { timeZone: 'UTC', day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(`${d}T00:00Z`));
+  return { ships, from, to, text: from === to ? say(to) : `${say(from)} ile ${say(to)} arası`, today: ships === today && !make };
+}
+```
+
+- **On the product page, under the button:** "2 Ocak Cumartesi ile 4 Ocak Pazartesi arası". The same sentence in the basket (the slowest
+  line decides), in the mail, in "Siparişim nerede?". One function, or they differ.
+- "Bugün 16:00'ya kadar verirseniz bugün yola çıkar" only while `today` is true, and computed on the server. No ticking countdown.
+- Shop and carrier have different weeks: many carriers deliver on Saturday, few shops pack on it. Ask both.
+- `road` comes from the last months' parcels to that region, not from the carrier's brochure. The longer one is the promise.
+- Made to order adds `make` ("Yaptır, 3 hafta" is 15 working days, a day at the end of it, not "about").
+- It gets later than said: a message before that day, with the new one. A holiday that closes the shop: the notice says the same day ("A notice that takes itself down").
 
 ## "Siparişim nerede?"
 

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: hangi gün gelir? (`recipes.md`).** "2-4 iş günü" yerine gün adı: hafta
+  sonu, tatil, kapanış saati ve yapım süresi hesaba katılır.
 - **Mağaza parçaları bir arada sınandı.** Yeni bir ajan üç sayfalık dükkân yaptı,
   tutarlar her sayfada aynı çıktı. Düzelen: siparişe göre yapılan ürün sepette
   "tükendi" sayılıyordu; bedenler karışık sıralanabiliyordu; hediye alan değişim yapamıyordu.
