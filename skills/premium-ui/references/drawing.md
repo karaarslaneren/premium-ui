@@ -210,7 +210,7 @@ document.querySelector('#gomlek').innerHTML = cloth({ ...shirt, id: 'gomlek-civi
 - Folds start where the cloth is held (shoulder, armpit, button) and run down; each dark one has a light one beside it, on the side of the light.
 - Stitches and seams where this maker puts them: the double line at the hem, the pocket, the buttons as many as there are. Ask, or look at one piece.
 - `weave` 1 is linen, .4 cotton, 0 leather or felt. Changing the colour is one argument, so every choice of "Colour and size" has its picture.
-- The filters are costly to scroll: more than three on a page are drawn once and stored as pictures (WebP at twice the size).
+- What the filters cost, and when to make a picture of it: §4.
 - It stays a drawing: say so beside it, and ask for the photo (§3 of `art-direction.md`, `.slot`).
 
 ## 3f. Wood: every board its own
@@ -246,7 +246,7 @@ document.querySelector('#kapak').innerHTML = door('kapak', '#c99a62');
 - Colour from the finished piece, after oiling: walnut `#7a4b2c`, oak `#c99a62`, ash and maple `#e3c795` are starting points only.
 - Light from one side: the top and left edge bright, the others dark. The same light for the handle and the shadow.
 - Dimensions in the drawing's own unit (1 = 2 mm or so), one scale for every door on the page.
-- Costly to scroll like cloth (§3e): a kitchen of twenty doors is drawn once and stored as a picture.
+- What the filters cost, and when to make a picture of it: §4.
 
 ## 4. Delivery
 
@@ -258,3 +258,19 @@ document.querySelector('#kapak').innerHTML = door('kapak', '#c99a62');
   already says it. Without JavaScript the default drawing is in the HTML.
 - A word used as the picture must not fall back to another face: outline it as SVG, or load a
   subset of just its letters under its own family name.
+
+**Cloth and wood (§3e, §3f) are painted with filters.** Measured in Dec 2026 on a fast laptop, one drawing at phone
+sharpness: 5-11 ms at 170 px wide, 16-37 ms across the whole screen, several times what it takes without the filters. A phone is slower.
+It is paid once, when the drawing comes into view; a page with twelve small ones scrolled at 60 frames.
+
+- A dozen small ones or two large ones: leave them live. More, or larger: pictures, about 16 KB each at 170 px.
+- **Never in motion:** no scaling, no colour fading, no hover zoom on the live one, or it is painted again for every frame. Move the picture.
+
+```js
+async function picture(svg, width, scale = 3) { // run it once while building, save the file; the text for screen readers goes into alt
+  const s = svg.cloneNode(true), { width: w, height: h } = svg.viewBox.baseVal, tall = width * h / w; for (const [k, v] of [['xmlns', 'http://www.w3.org/2000/svg'], ['width', width], ['height', tall]]) s.setAttribute(k, v);
+  const from = new Image(); from.src = 'data:image/svg+xml,' + encodeURIComponent(s.outerHTML); await from.decode();
+  const c = Object.assign(document.createElement('canvas'), { width: Math.round(width * scale), height: Math.round(tall * scale) }); c.getContext('2d').drawImage(from, 0, 0, c.width, c.height);
+  return c.toDataURL('image/webp', .86); // Safari writes PNG instead: build in Chrome
+}
+```

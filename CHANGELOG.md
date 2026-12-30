@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Kumaş ve ahşap çizimlerinin yükü ölçüldü (`drawing.md` §4).** On iki küçük çizim
+  akıcı kaydı; büyükler ve hareket edenler için resme çeviren kod var.
 - **Yeni çizim: ahşap (`drawing.md` §3f).** Kapak, masa, parke: damar her parçanın
   boyunca gider, parçalar gerçekte birleştiği gibi birleşir, her tahta farklıdır.
 - **Yeni çizim: dikilmiş kumaş (`drawing.md` §3e).** Düz dolgulu gömlek yerine kıvrımı,
