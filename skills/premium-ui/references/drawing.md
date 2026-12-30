@@ -296,7 +296,7 @@ one scale, so a cup is small beside a vase; what is sold leaves its mark on the 
 function shelves(pieces, wide, { gap = 34, edge = 26 } = {}) { // wide: how many mm of shelf fit the screen; pieces keep their order, a new shelf when one is full
   const rows = [[]]; let x = edge;
   for (const p of pieces) { if (rows.at(-1).length && x + p.w > wide - edge) { rows.push([]); x = edge; } rows.at(-1).push(p); x += p.w + gap; }
-  return rows.map((r) => ({ pieces: r, tall: Math.max(...r.map((p) => p.h - (p.foot ?? 0))) }));
+  return rows.map((r) => ({ pieces: r, tall: Math.max(0, ...r.filter((p) => !p.sold).map((p) => p.h - (p.foot ?? 0))) }));
 }
 function shelfHTML(pieces, wide) {
   const u = (mm) => `calc(${mm} * var(--u))`; // --u: one millimetre of the shelf in pixels

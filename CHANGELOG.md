@@ -66,6 +66,8 @@
   gerçek ölçekte bir kesit anlatır; satırlar fiyata lirası lirasına eşittir.
 - **Yeni tarif: arıza bildirme (`recipes.md`).** Müşterinin kelimesiyle başlar, tehlikede
   dükkânı değil acil hattı aratır, ustaya hangi parçayı alacağını yazar.
+- **Bugünün kodları da bozularak sınandı.** 82 bozmanın 55'i yakalandı; sekiz testte
+  boşluk kapandı, rafın satılan parça için yer ayırması düzeldi.
 - **Grafik ve hızlı geçişin testleri güçlendi.** Çakışan çizgi adları, sığmayan
   tarihler, bitmemiş gün, yanlış kısayol: bozulunca artık fark ediliyor.
 - **Başka dile dayanıklılık denetimi düzeldi (`scripts/stretch.js`).** Düğmesinden
