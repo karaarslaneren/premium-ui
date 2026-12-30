@@ -15,7 +15,7 @@ GUIDES = Path(__file__).resolve().parent.parent / "references"
 SETS = {
     "landing": (["direction-finding 1 2 2a 4 5", "high-end 1 1b", "copy 2 3", "mobile 1 3", "human-look 1",
                  'type-library "How to choose" "Wiring"', "visual-critique 2b"],
-                "board: proposal-board · colours and scales: craft-baseline 1 · no photos: drawing 1 2 3 · something to operate: interaction 1 2 · a small thing for sale, at its real size: interaction 7 · bought for its inside, layers: depth 8 · hard to find: drawing 3c · seasons: drawing 3d · clothes and curtains: drawing 3e · furniture, floors: drawing 3f · ceramics: drawing 3g · single pieces for sale: drawing 3h · bakery: drawing 3i · "
+                "board: proposal-board · colours and scales: craft-baseline 1 · no photos: drawing 1 2 3 · something to operate: interaction 1 2 · a small thing for sale, at its real size: interaction 7 · bought for its inside, layers: depth 8 · hard to find: drawing 3c · seasons: drawing 3d · clothes and curtains: drawing 3e · furniture, floors: drawing 3f · ceramics: drawing 3g · single pieces for sale: drawing 3h · bakery: drawing 3i · hair, yarn: drawing 3j · "
                 'the answer changes with the day or hour: interaction 6 · booking, contact: recipes Booking Contact WhatsApp "After sending", component-craft "Form flow" · '
                 "call or buy bar: mobile 4 · other pieces: recipes · before showing: human-look 2, visual-critique 1 2, high-end \"Level check\", mobile \"Level check\""),
     "panel": (["panel-patterns 1 2 3 4 6 10", "panel-shapes 1", "direction-finding 1", "craft-baseline 1",
@@ -56,7 +56,7 @@ TRADES = {
     "emlak gayrimenkul": 'housing-projects 2 · recipes "Filtered list" "Two or three side by side"',
     "fabrika uretici imalat sanayi toptan": "manufacturers",
     "doktor hekim klinik kadin.dogum muayenehane dis.hekim disci psikolog fizyoterap diyetisyen": 'womens-health 4 · recipes "Booking" "Changing or cancelling"',
-    "kuafor berber guzellik masaj tirnak dovme": 'no sector guide · recipes "How long, how much" "Menu and price list" "Booking" "Changing or cancelling"',
+    "kuafor berber guzellik masaj tirnak dovme": 'no sector guide · drawing 3j · recipes "How long, how much" "Menu and price list" "Booking" "Changing or cancelling"',
     "tesisat elektrikci kombi klima beyaz.esya oto.servis oto.tamir asansor cilingir": 'no sector guide · recipes "Something is broken" "What is inside this price?" "The device\'s own page" "Jobs done" · panel-patterns 8j',
     "nakliyat temizlik boyaci badana bahcivan": 'no sector guide · recipes "What is inside this price?" "How much do I need?" "Jobs done" · panel-patterns 8j',
     "marangoz mobilya dograma parke": 'no sector guide · drawing 3f · interaction 7 · recipes "What is inside this price?"',

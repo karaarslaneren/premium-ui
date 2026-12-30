@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni çizim: saç tutamı, renk kartelası (`drawing.md` §3j).** Fotoğrafsız kuaför için
+  düz, dalgalı ya da dipten uca renk değiştiren tutamlar; hepsini 3 KB kod çiziyor.
 - **Yeni tarif: bu belge gerçek mi? (`recipes.md`).** Kod ya da karekodla sertifika sorgulama;
   yazım hatasını "belge yok"tan ayırıyor, sayı artırarak başkalarının belgesi görülemiyor.
 - **Yeni panel kalıbı: bugün ne, kaç koli sipariş etmeli? (`panel-patterns.md` §8n).** Satış

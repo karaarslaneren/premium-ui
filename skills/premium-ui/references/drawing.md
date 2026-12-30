@@ -366,6 +366,34 @@ document.querySelector('#ekmek').innerHTML = loaf({ id: 'ekmek', box: [300, 300]
 - Filling, seeds, cut slices, cakes and cooked dishes: don't try. Drawn food that must look tasty turns into a cartoon quickly; type and the real photo do that.
 - It is a drawing and says so. What people buy with their eyes is asked for as a photo first (`art-direction.md` §3).
 
+## 3j. Hair: a lock per colour, as on the chart
+
+A hairdresser without photos still has the chart customers hold against their cheek. A hundred and ten hairs, a tie, light from one side.
+
+```js
+// A lock of hair, tied at the top, as it hangs on a colour chart. tone: '#6b4226' or ['#3b2417', '#c79a5b'] from root to tip
+const rnd = (seed) => () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
+const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function lock({ id, tone, wave = 0, seed = 7, w = 90, h = 220, n = 110 }) { // wave: 0 straight … 1 curly
+  const r = rnd(seed), [root, tip] = [tone].flat().length > 1 ? tone : [tone, tone].flat(), grads = [], hairs = [];
+  const shades = [-.42, -.24, -.1, .06, .2, .38].map((s, k) => { const f = (c) => s < 0 ? mix(c, '#000000', -s) : mix(c, '#fff1dc', s); // dark ones below, light ones where the lamp falls
+    grads.push(`<linearGradient id="${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${f(root)}"/><stop offset=".3" stop-color="${f(mix(root, tip, .25))}"/><stop offset=".42" stop-color="${f(mix(mix(root, tip, .4), '#fff1dc', Math.max(0, s) * .7))}"/><stop offset=".56" stop-color="${f(mix(root, tip, .6))}"/><stop offset="1" stop-color="${f(tip)}"/></linearGradient>`); return `url(#${id}${k})`; });
+  const at = (u, y) => { const spread = .30 + .62 * Math.sin(Math.min(1, y * 1.15) * Math.PI / 2) - .34 * Math.max(0, y - .72) / .28 * Math.abs(u); return w / 2 + u * w / 2 * spread + Math.sin(y * Math.PI * 4.2 + u * .8) * wave * w * .13 * y; };
+  for (let i = 0; i < n; i++) { const u = (i / (n - 1) * 2 - 1) * .96 + (r() - .5) * .05, end = 1 - u * u * .2 - r() ** 2 * .13, light = Math.max(0, 1 - Math.abs(u + .35) * 1.3), k = Math.min(5, Math.max(0, Math.round(light * 3.4 + r() * 2.2 - .4)));
+    let d = `M${at(u, 0).toFixed(1)} 14`; for (let s = 1; s <= 6; s++) { const y = s / 6 * end; d += `${s === 1 ? 'S' : ' '}${at(u, y - end / 12).toFixed(1)} ${(14 + (y - end / 12) * (h - 18)).toFixed(1)} ${at(u, y).toFixed(1)} ${(14 + y * (h - 18)).toFixed(1)}`; }
+    hairs.push([k + r(), `<path d="${d}" stroke="${shades[k]}" stroke-width="${(.8 + r() * 1.3).toFixed(1)}"/>`]); }
+  const edge = (u, to) => Array.from({ length: 9 }, (_, i) => `${at(u, i / 8 * to).toFixed(1)} ${(14 + i / 8 * to * (h - 18)).toFixed(1)}`), back = `<path d="M${[...edge(-.9, .76), `${at(0, .88).toFixed(1)} ${(14 + .88 * (h - 18)).toFixed(1)}`, ...edge(.9, .76).reverse()].join('L')}Z" fill="${shades[1]}"/>`; // behind the hairs, or the page shines through
+  return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>${grads.join('')}</defs>${back}<g fill="none" stroke-linecap="round">${hairs.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join('')}</g><rect x="${w * .33}" y="4" width="${w * .34}" height="13" rx="2" fill="#26211e"/></svg>`;
+}
+```
+
+- `lock({ id: 'kumral', tone: '#8a6238' })`; root to tip `tone: ['#3a2418', '#c4965a']`; `wave: .5` for soft waves. `id` differs for every lock on the page, or they share colours. A `seed` of its own each, or they hang alike.
+- **Shine makes it hair:** one light band across, about two fifths down, stronger where the lamp falls. An even colour is a broom.
+- Name and the salon's own number under it, what it costs beside it. Order as on the chart, dark to light, then reds; not by "popular".
+- The screen is not the hair: "Rengi salonda, kendi saçınızda gösteriyoruz" stands with the chart. A drawing shows which direction, never what somebody's result will be, and never as "sonrası".
+- 3 KB of script draws them all; as finished SVG each is about 23 KB, then §4 `picture()`. Over twelve on a page: draw what is near the screen.
+- The same function hangs yarn, tassels, a paint brush, a horse's tail.
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings
