@@ -522,7 +522,7 @@ def main(argv):
     c = sub.add_parser("choice"); c.add_argument("--project", required=True); c.add_argument("--picked", required=True); c.add_argument("--text")
     f = sub.add_parser("feedback"); f.add_argument("--project", required=True); f.add_argument("--text", required=True)
     i = sub.add_parser("issue"); i.add_argument("--project", required=True); i.add_argument("--kind", required=True); i.add_argument("--text")
-    l = sub.add_parser("lesson"); l.add_argument("text")
+    l = sub.add_parser("lesson"); l.add_argument("text"); l.add_argument("--project", help="ignored: a lesson holds for every project")
     bd = sub.add_parser("build"); bd.add_argument("--project", required=True); bd.add_argument("--scenes", default="")
     bd.add_argument("--moves", default="", help="comma-separated: footer-wordmark, pinned-steps, horizontal-gallery, count-up…")
     s = sub.add_parser("share"); s.add_argument("--send", action="store_true"); s.add_argument("--never", action="store_true")

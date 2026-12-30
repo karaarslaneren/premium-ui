@@ -50,7 +50,7 @@ export const parse = {
   },
 };
 export function setup(input) {
-  const check = (tidy) => { const s = input.value; if (!s.trim()) return input.setCustomValidity(''); const r = parse[input.dataset.tr](s); input.setCustomValidity(r.error || ''); if (tidy && !r.error) { const same = input.value === input.defaultValue; input.value = r.text; if (same) input.defaultValue = r.text; } if (!r.error) input.dataset.value = r.value; else delete input.dataset.value; };
+  const check = (tidy) => { const s = input.value; if (!s.trim()) { delete input.dataset.value; return input.setCustomValidity(''); } const r = parse[input.dataset.tr](s); input.setCustomValidity(r.error || ''); if (tidy && !r.error) { const same = input.value === input.defaultValue; input.value = r.text; if (same) input.defaultValue = r.text; } if (!r.error) input.dataset.value = r.value; else delete input.dataset.value; };
   input.addEventListener('change', () => check(true)); input.addEventListener('input', () => check(false)); input.form?.addEventListener('reset', () => setTimeout(check)); check(true);
 }
 if (typeof document !== 'undefined') document.querySelectorAll('input[data-tr]').forEach(setup);

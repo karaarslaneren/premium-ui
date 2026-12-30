@@ -618,19 +618,21 @@ function weigh(ask, staff, away, need, works = [1, 2, 3, 4, 5, 6], holidays = []
 A table sorted by amount is read once and closed: calling is unpleasant. The screen makes it three calls, and says whom to leave alone.
 
 ```js
-// lines: [{ on: '2026-11-03', what, amount (kuruş; + they took something, − they paid), due?: '2026-12-03' }], of one customer. A payment closes the oldest debt first
-function account(lines, today) {
-  const open = [], by = [...lines].sort((a, b) => a.on.localeCompare(b.on) || b.amount - a.amount); let credit = 0;
-  for (const l of by) { if (l.amount > 0) open.push({ ...l, left: l.amount }); else credit -= l.amount; }
-  for (const d of open) { const p = Math.min(credit, d.left); d.left -= p; credit -= p; }
-  const left = open.filter((d) => d.left), age = (d) => Math.round((Date.parse(today) - Date.parse(d.due ?? d.on)) / 864e5), late = left.filter((d) => age(d) > 0 && d.due);
-  const paid = by.filter((l) => l.amount < 0);
-  return { owes: left.reduce((t, d) => t + d.left, 0), credit, left, late: late.reduce((t, d) => t + d.left, 0), oldest: late.length ? Math.max(...late.map(age)) : 0, last: paid.at(-1) ?? null };
+// lines: [{ on: '2026-11-03', what, amount (kuruş; + they took something, − they paid), due?: '2026-12-03', hold?: they dispute it, off?: written by mistake }], of one customer
+const DAY = 864e5, after = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10), since = (d, today) => Math.round((Date.parse(today) - Date.parse(d)) / DAY);
+function account(lines, today, { term = 30 } = {}) { // term: days until a debt with no agreed day counts as late, or it would never come up
+  const by = lines.filter((l) => !l.off).sort((a, b) => a.on.localeCompare(b.on) || b.amount - a.amount), paid = by.filter((l) => l.amount < 0); let credit = -paid.reduce((t, l) => t + l.amount, 0);
+  const open = by.filter((l) => l.amount > 0).map((l) => ({ ...l, left: l.amount, by: l.due ?? after(l.on, term) }));
+  for (const d of [...open].sort((a, b) => !!a.hold - !!b.hold)) { const p = Math.min(credit, d.left); d.left -= p; credit -= p; } // the oldest first, a disputed one last
+  const left = open.filter((d) => d.left), late = left.filter((d) => !d.hold && d.by < today), sum = (list) => list.reduce((t, d) => t + d.left, 0);
+  return { owes: sum(left), credit, left, late: sum(late), oldest: Math.max(0, ...late.map((d) => since(d.by, today))), paid: paid.at(-1) ?? null };
 }
-function whoToCall(people, today, { calm = 7 } = {}) { // people: [{ name, lines, said?: { on, promise: '2026-12-28' }, called?: '2026-12-27' }]
+function whoToCall(people, today, { calm = 7 } = {}) { // people: [{ name, lines, call?: the last one, { on, how: 'söz' | 'açmadı' | 'konuştuk', promise?: '2026-12-28' } }]
   return people.map((p) => ({ ...p, ...account(p.lines, today) })).filter((p) => p.late > 0).map((p) => {
-    const kept = !p.said || p.said.promise >= today, days = p.called ? Math.round((Date.parse(today) - Date.parse(p.called)) / 864e5) : Infinity;
-    return { ...p, why: p.said && !kept ? 'söz verdi, geçti' : p.said ? 'söz verdi, bekleniyor' : p.oldest > 60 ? 'iki aydan eski' : 'günü geçti', now: !(p.said && kept) && days >= calm }; // called this week, or a promise still running: leave them alone
+    const c = p.call, word = c?.promise && p.left.some((d) => !d.hold && d.by <= c.on); // a promise holds for what was late that day; once that is paid it is over
+    const [why, now] = word ? (c.promise < today ? ['söz verdi, geçti', true] : ['söz verdi, bekleniyor', false])
+      : [p.oldest > 60 ? 'iki aydan eski' : 'günü geçti', !c || !!c.promise || since(c.on, today) >= (c.how === 'açmadı' ? 1 : calm)]; // not reached: tomorrow again
+    return { ...p, why, now };
   }).sort((a, b) => b.now - a.now || b.oldest - a.oldest);
 }
 ```
@@ -639,7 +641,8 @@ function whoToCall(people, today, { calm = 7 } = {}) { // people: [{ name, lines
   gelmedi" was wrong in the first draft of this very screen.
 - One line of what to say: "27 Aralık için söz vermişti", "77 gün geçti, son ödeme 1 Aralık", "hiç ödeme yok".
 - **"Şimdilik aramayın"** below, with the reason: a promise still running, called two days ago. It keeps a good customer from being asked twice by two people.
-- After the call three buttons: "Söz verdi" (a day), "Ulaşamadım", "İtiraz var". An objection takes the amount out of the list until somebody has looked at it.
+- After the call three buttons: "Söz verdi" (a day), "Açmadı" (tomorrow again), "İtiraz var" (`hold`: that line leaves the calls until somebody has looked at it).
+- **One time axis for all rows,** wide enough for it: each open debt a small bar on its day, one line "bugün" through every row. Who is long overdue and who only just, seen without reading. The number stays in words beside it.
 - "Hesabı gönder" sends the page with every line, not only a sum: most questions are "neyin parası bu?". A payment closes the oldest line first, and the page shows it.
 - Words the shop would say across the counter. No red list, no "kötü müşteri" mark; what stands here may be read by the customer one day.
 - What is owed is seen by those who collect, not by everybody at the till. How often and when somebody may be called, interest and legal steps: ask their accountant.

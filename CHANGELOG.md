@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **"Kimi aramalı?" hesabı düzeltildi (`panel-patterns.md` §8m).** Uçtan uca sınama buldu:
+  sözünü dün tutmayan ve telefonu açmayan bir hafta susturuluyor, günü konuşulmamış borç hiç
+  çıkmıyordu. İtiraz edilen ve yanlış yazılan satırlar da hesaba girdi.
+- **Boşaltılan alan eski tutarı saklıyordu (`tr-fields.js`),** düzeltildi. `webkit.mjs` artık
+  `--panel` alıyor ve bilerek bırakılan uyarıları tekrar etmiyor.
 - **Yeni tarif: sefer saatleri (`recipes.md`).** Sıradaki sefer ekranın en büyük yazısı,
   günün kalanı durak levhası gibi saat ve dakika; tatili ve gece yarısını biliyor.
 - **Yeni tarif: taksit seçimi (`recipes.md`).** Her satırda aylık tutar, toplam ve

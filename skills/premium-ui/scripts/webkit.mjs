@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Look at a page in Safari's engine, on a Mac: the WebKit that comes with the system. Nothing is installed and Safari itself isn't opened.
-//   node webkit.mjs <url or file> [--out DIR]     pictures at 1440 and 375 (and in dark, if the page follows the system), and what verify.js finds there but Chrome users wouldn't
+//   node webkit.mjs <url or file> [--panel] [--out DIR]     pictures at 1440 and 375 (and in dark, if the page follows the system), and what verify.js finds there but Chrome users wouldn't
 // Needs swiftc (Xcode or its command line tools). First run compiles for a few seconds. Same call names as cdp.mjs, with real
 // keys and a real mouse, given to its own hidden window only. No touch: swipes and the on-screen keyboard still need a hand on a real iPhone.
 import { execFileSync, spawn } from 'node:child_process';
@@ -40,10 +40,11 @@ export const browser = async (width, height) => {
 };
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), o = args.indexOf('--out'), out = o < 0 ? '.premium-ui/webkit' : args.splice(o, 2)[1];
-  if (!args[0]) { console.error('node webkit.mjs <url or file> [--out DIR]'); process.exit(2); }
+  const args = process.argv.slice(2), o = args.indexOf('--out'), out = o < 0 ? '.premium-ui/webkit' : args.splice(o, 2)[1], pa = args.indexOf('--panel'), panel = pa >= 0 && !!args.splice(pa, 1);
+  if (!args[0]) { console.error('node webkit.mjs <url or file> [--panel] [--out DIR]'); process.exit(2); }
   if (!available()) { console.error('needs a Mac with swiftc: xcode-select --install, or test on a real iPhone'); process.exit(2); }
-  const url = /^(https?|file):/.test(args[0]) ? args[0] : pathToFileURL(resolve(args[0])).href, verify = readFileSync(join(HERE, 'verify.js'), 'utf8'), report = {};
+  const url = /^(https?|file):/.test(args[0]) ? args[0] : pathToFileURL(resolve(args[0])).href, waivers = existsSync('.premium-ui/waivers.json') ? readFileSync('.premium-ui/waivers.json', 'utf8') : '[]', report = {}; // the same two as probe.mjs
+  const verify = `window.__PUI_PANEL = ${panel}; window.__PUI_WAIVERS = ${waivers}; ${readFileSync(join(HERE, 'verify.js'), 'utf8')}`;
   outDir(out);
   for (const [w, h] of [[1440, 900], [375, 812]]) {
     const b = await browser(w, h);
