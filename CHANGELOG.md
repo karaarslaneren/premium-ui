@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## Yayımlanmamış
+
+- **Grafik ve hızlı geçişin testleri güçlendi.** Çakışan çizgi adları, sığmayan
+  tarihler, bitmemiş gün, yanlış kısayol: bozulunca artık fark ediliyor.
+
 ## 1.4.0
 
 ### Kısaca
