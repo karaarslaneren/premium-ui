@@ -17,6 +17,7 @@ could say it, choose again.
 | woven, tiled, knitted | the grid itself, one cell = one knot | how much work it is |
 | sewn (shirts, curtains, cushions) | the cloth: folds, threads, stitches (§3e) | what it feels like |
 | joined of wood (doors, tables, floors) | board by board, grain along each (§3f) | how it is put together |
+| thrown and glazed (cups, bowls, vases) | its profile, throwing marks, running glaze (§3g) | the hand and the kiln |
 | a word people shout or read on a sign | the word is the picture | nothing to add |
 
 Keep text off the patterned part: compose a plain area for it, and give the phone its own
@@ -248,6 +249,43 @@ document.querySelector('#kapak').innerHTML = door('kapak', '#c99a62');
 - Dimensions in the drawing's own unit (1 = 2 mm or so), one scale for every door on the page.
 - What the filters cost, and when to make a picture of it: §4.
 
+## 3g. Pots, cups, bowls: from the profile
+
+One line, foot to rim, is all a potter needs to draw, and all this function needs: `[radius, height]` in millimetres, measured
+on the piece with a ruler. Throwing marks, bare foot, running glaze and light come from the way it is made.
+
+```js
+// A thrown pot: profile as [radius, height] from foot to rim; glaze runs down and breaks at the edges, the clay stays bare at the foot. glaze === clay: unglazed, no shine
+function pot({ id, profile, clay, glaze, bare = .12, name, seed = 3 }) {
+  const top = Math.max(...profile.map(([, y]) => y)), R = Math.max(...profile.map(([r]) => r)), W = R * 2 + 60, H = top + 60, cx = W / 2, Y = (y) => 30 + top - y, tilt = .16, p = [...profile];
+  const flow = (q) => q.map(([x, y], i) => { if (!i) return `${x} ${y}`; const a = q[i - 2] ?? q[i - 1], b = q[i - 1], c = q[i + 1] ?? q[i]; return `C${b[0] + (x - a[0]) / 6} ${b[1] + (y - a[1]) / 6} ${x - (c[0] - b[0]) / 6} ${y - (c[1] - b[1]) / 6} ${x} ${y}`; }).join(''); // one smooth line through the points
+  const side = (s, list) => flow(list.map(([r, y]) => [cx + s * r, Y(y)]));
+  const [r0, y0] = p[0], [r1, y1] = p.at(-1), body = `M${side(-1, p)}A${r1} ${r1 * tilt} 0 0 1 ${cx + r1} ${Y(y1)}${side(1, [...p].reverse()).replace(/^[^C]+/, '')}A${r0} ${r0 * tilt} 0 0 1 ${cx - r0} ${Y(y0)}z`;
+  const rnd = (n) => { const v = Math.sin(seed * 91.7 + n * 47.3) * 9999; return v - Math.floor(v); }, line = Y(top * bare),
+    edge = Array.from({ length: 12 }, (_, i) => [W * (11 - i) / 11, line + (rnd(i) ** 2 * top * .09 - top * .02)]), run = `M0 0H${W}L${flow(edge)}z`; // the glaze runs, a few drops farther than the rest
+  let rings = ''; for (let i = 1; i < 26; i++) { const y = top * i / 26 + rnd(i) * 3; rings += `<path d="M${cx - R - 4} ${Y(y)}A${R + 4} ${(R + 4) * tilt} 0 0 0 ${cx + R + 4} ${Y(y)}" stroke-opacity="${.05 + .13 * rnd(i + 9)}"/>`; }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}"><defs><clipPath id="${id}-b"><path d="${body}"/></clipPath><clipPath id="${id}-g"><path d="${run}"/></clipPath>
+<linearGradient id="${id}-l"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".2" stop-color="#000" stop-opacity=".04"/><stop offset=".34" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#000" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
+<filter id="${id}-n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="${seed}"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .06  0 0 0 0 .02  0 0 0 3 -1.9"/></filter><filter id="${id}-s" x="-.5" y="-1" width="2" height="3"><feGaussianBlur stdDeviation="${R / 12}"/></filter></defs>
+<ellipse cx="${cx + R * .16}" cy="${Y(0) + r0 * tilt * .9}" rx="${r0 * 1.25}" ry="${r0 * .2}" opacity=".4" filter="url(#${id}-s)"/>
+<g clip-path="url(#${id}-b)"><path d="M0 0h${W}v${H}H0z" fill="${clay}"/><g clip-path="url(#${id}-g)"><path d="M0 0h${W}v${H}H0z" fill="${glaze}"/></g>${clay === glaze ? '' : `<path d="${run}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>`}<g fill="none" stroke="#000">${rings}</g><path d="M0 0h${W}v${H}H0z" filter="url(#${id}-n)" opacity=".5"/><path d="M0 0h${W}v${H}H0z" fill="url(#${id}-l)"/>
+${clay === glaze ? '' : `<path d="M${side(-1, p.slice(1).map(([r, y]) => [r * .62, y]))}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${R / 14}" stroke-linecap="round" filter="url(#${id}-s)"/>`}</g>
+<ellipse cx="${cx}" cy="${Y(y1)}" rx="${r1}" ry="${r1 * tilt}" fill="${glaze}"/><ellipse cx="${cx}" cy="${Y(y1) + 1.5}" rx="${r1 - 5}" ry="${(r1 - 5) * tilt}" fill="url(#${id}-l)"/><ellipse cx="${cx}" cy="${Y(y1) + 1.5}" rx="${r1 - 5}" ry="${(r1 - 5) * tilt}" fill="#000" fill-opacity=".42"/><ellipse cx="${cx}" cy="${Y(y1)}" rx="${r1 - 1}" ry="${(r1 - 1) * tilt}" fill="none" stroke="${clay}" stroke-width="1.8"/></svg>`;
+}
+```
+
+```js
+document.querySelector('#fincan').innerHTML = pot({ id: 'fincan', profile: [[30, 0], [44, 14], [50, 60], [48, 96]], clay: '#b98a5e', glaze: '#e9e3d3', name: 'Fincan, 96 mm, kırık beyaz sır' });
+```
+
+- Measured, not guessed: four to seven points where the wall changes direction. Then a row of cups differs as the real ones do, and
+  all stand on one shelf at one scale (`interaction.md` §7 for the real size).
+- Another `seed` for each piece: the glaze ran differently on every one. That is the reason to buy it by hand, so the drawing says it.
+- Glaze in its fired colour, `clay` in the colour of the bare foot. The rim shows the clay too, where the glaze thins.
+- Handles, spouts and lids are paths of your own over it, with the light from the same side (left) and a dark right edge.
+- Copper, glass, turned wood: engraved lines (§3) say more than this shine does.
+- A drawing beside a price says that it is one, and what differs ("Sırın akışı her parçada başka").
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings
@@ -259,7 +297,7 @@ document.querySelector('#kapak').innerHTML = door('kapak', '#c99a62');
 - A word used as the picture must not fall back to another face: outline it as SVG, or load a
   subset of just its letters under its own family name.
 
-**Cloth and wood (§3e, §3f) are painted with filters.** Measured in Dec 2026 on a fast laptop, one drawing at phone
+**Cloth, wood and pots (§3e-3g) are painted with filters.** Measured in Dec 2026 on a fast laptop, one drawing at phone
 sharpness: 5-11 ms at 170 px wide, 16-37 ms across the whole screen, several times what it takes without the filters. A phone is slower.
 It is paid once, when the drawing comes into view; a page with twelve small ones scrolled at 60 frames.
 
