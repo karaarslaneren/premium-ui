@@ -1242,14 +1242,16 @@
     }
     add('tradeRules', trade.length ? 'warn' : 'pass', trade, "rules of the trade in Turkey: sectors/womens-health.md §4 for doctors, recipes.md \"Menu and price list\" for restaurants, \"Sending something back\" for shops. Not legal advice; the owner's lawyer decides");
 
-    // position: fixed inside a transformed (or filtered, contained) ancestor scrolls with the page.
-    const stuck = [];
+    // position: fixed inside a transformed (or filtered, contained) ancestor scrolls with the page. The list was measured in Chrome and Safari's engine;
+    // container-type doesn't trap. A popover (closed ones compute to fixed too) and a modal dialog open in the top layer, free of their ancestors.
+    const stuck = [], topLayer = '[popover], :modal, dialog:not([open])';
     for (const el of document.body.querySelectorAll('*')) {
-      if (getComputedStyle(el).position !== 'fixed') continue;
+      if (getComputedStyle(el).position !== 'fixed' || el.matches(topLayer)) continue;
       for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
         const cs = getComputedStyle(p);
-        if (cs.position === 'fixed') break; // moves with a fixed parent: fine
-        if (cs.transform !== 'none' || cs.translate !== 'none' || cs.scale !== 'none' || cs.rotate !== 'none' || cs.filter !== 'none' || (cs.backdropFilter || 'none') !== 'none' || cs.perspective !== 'none' || /paint|layout|strict|content/.test(cs.contain) || /transform|filter|perspective/.test(cs.willChange)) { stuck.push(`${sel(el)} inside ${sel(p)}`); break; }
+        if (cs.position === 'fixed' || p.matches(topLayer)) break; // moves with a fixed parent: fine
+        if (cs.display === 'inline' || cs.display === 'contents') continue; // none of these apply to it
+        if (cs.transform !== 'none' || cs.translate !== 'none' || cs.scale !== 'none' || cs.rotate !== 'none' || cs.filter !== 'none' || (cs.backdropFilter || 'none') !== 'none' || cs.perspective !== 'none' || /paint|layout|strict|content/.test(cs.contain) || cs.contentVisibility === 'auto' || cs.transformStyle === 'preserve-3d' || (cs.offsetPath || 'none') !== 'none' || /transform|translate|scale|rotate|filter|perspective/.test(cs.willChange)) { stuck.push(`${sel(el)} inside ${sel(p)}`); break; }
       }
     }
     add('fixedInTransform', stuck.length ? 'warn' : 'pass', uniq(stuck), 'the ancestor becomes the containing block, so the bar scrolls away: move it out of that wrapper');

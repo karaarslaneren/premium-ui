@@ -98,6 +98,10 @@ const cases = [
   ['imageQuality', 'a small file as a background', `<div style="width:900px;height:400px;background:url(${png(300, 200)}) center/cover"></div>`, 'blurry background, 300 px'],
   ['imageQuality', 'a small background tiled at its own size', `<div style="width:900px;height:400px;background:url(${png(300, 200)})"></div>`, null],
   ['imageQuality', 'a large enough background', `<div style="width:900px;height:400px;background:url(${png(1000, 600)}) center/cover"></div>`, null],
+  ...[['transform:translateY(0)', 1], ['content-visibility:auto', 1], ['will-change:translate', 1], ['transform-style:preserve-3d', 1], ['container-type:inline-size', 0], ['display:contents;transform:translateY(1px)', 0]]
+    .map(([css, traps]) => ['fixedInTransform', `a bar inside ${css}`, `<div style="${css}"><p>Boya</p><nav style="position:fixed;bottom:0">Sepete ekle</nav></div>`, traps ? 'nav "Sepete ekle" inside' : null]),
+  ['fixedInTransform', 'a closed popover, a closed dialog, an open modal', '<div style="transform:translateY(0)"><p>Boya</p><div popover>Menü</div><dialog style="position:fixed">Kapalı</dialog><dialog id="m">Açık</dialog></div><script>m.showModal()</script>', null],
+  ['fixedInTransform', 'a dialog opened with show()', '<div style="transform:translateY(0)"><dialog open style="position:fixed">Açık</dialog></div>', 'dialog "Açık" inside'],
   ['stickyStuck', 'a bar inside overflow: hidden', '<div style="overflow:hidden"><nav style="position:sticky;top:0;height:50px">Menü</nav><div style="height:3000px"></div></div>', 'held by'],
   ['stickyStuck', 'the same with overflow: clip', '<div style="overflow:clip"><nav style="position:sticky;top:0;height:50px">Menü</nav><div style="height:3000px"></div></div>', null],
   ['stickyStuck', 'overflow on body alone goes to the window', '<style>body{overflow-x:hidden}</style><nav style="position:sticky;top:0;height:50px">Menü</nav><div style="height:3000px"></div>', null],

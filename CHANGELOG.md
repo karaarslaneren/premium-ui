@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Sayfayla kayan sabit çubuk denetimi düzeldi (`verify.js` `fixedInTransform`).** Kapalı
+  açılır pencerelere boşuna uyarıyor, `content-visibility: auto` içinde kalan çubuğu ise
+  kaçırıyordu. Hangi özelliğin çubuğu hapsettiği Chrome'da ve Safari'nin motorunda ölçüldü.
 - **Safari'nin motorunda artık gerçek tuşlara basılıyor (`webkit.mjs`).** Klavye isteyen
   adımda yarıda kalan 36 testten 18'i sonuna kadar çalışıyor; fare isteyenler hâlâ Chrome'da.
 - **Düzeltme: Safari'de menüdeki bağlantıdan sonra Geri (`back-closes.js`).** Menü yeniden
