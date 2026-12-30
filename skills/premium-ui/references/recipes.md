@@ -1477,7 +1477,7 @@ function businessData({ type = 'LocalBusiness', name, url, phone, street, distri
 
 In this order; each line has bitten somebody.
 
-1. **Nothing invented is left.** `verify.js` `sampleData` names sample phones, "örnek veri" notes, unfilled
+1. **Nothing invented is left,** and nothing the trade's rules forbid (`tradeRules`: doctors, restaurants). `verify.js` `sampleData` names sample phones, "örnek veri" notes, unfilled
    values and links to a developer's machine. By eye: names, prices, dates, people in the photos. Photo slots
    that never got a photo go.
 2. **Every way to reach the shop, once, for real,** from a phone on mobile data: the call, WhatsApp, the form

@@ -1213,6 +1213,21 @@
     }
     add('turkishEndings', endings.length ? 'warn' : 'pass', uniq(endings), 'the ending after a number follows how it is read (copy.md §7 has a function for computed numbers)');
 
+    // Rules of the trade in Turkey that a page breaks without anybody noticing: doctors (Resmî Gazete 33075, Nov 2025), restaurants (33153, Jan 2026). Signs, not verdicts.
+    const trade = [];
+    if (turkish && !app) {
+      const all = document.body.innerText || '', low = all.toLocaleLowerCase('tr'), top = `${document.title} ${document.querySelector('h1')?.innerText ?? ''} ${document.querySelector('header')?.innerText ?? ''}`.toLocaleLowerCase('tr'), kinds = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent).join(' ');
+      const quote = (re) => { const m = low.match(re); return m && `"${all.slice(Math.max(0, m.index - 12), m.index + m[0].length + 14).replace(/\s+/g, ' ').trim()}"`; };
+      const doctor = /"(Physician|MedicalClinic|Dentist|Hospital|MedicalBusiness)"/.test(kinds) || /(op|uzm|prof|doç)\.? ?dr\.|muayenehane|diş kliniği|diş hekim|poliklini|tıp merkezi/.test(top);
+      if (doctor) {
+        for (const [re, why] of [[/(₺ ?\d|\d ?(₺|tl(?!\p{L})))/u, 'a price'], [/indirim|kampanya|hediye çeki|çekiliş/, 'a discount, campaign or gift'], [/hasta(larımız(ın)?|ların?) (ne di|yorum|görüş|teşekkür)|hasta yorumları|mutlu hasta|(4|5)[.,]\d ?(\/ ?5|yıldız)/, "patients' praise or a rating"]]) { const q = quote(re); if (q) trade.push(`doctor's site, ${why}: ${q}`); }
+        if (!/son güncelle|güncellenme tarihi/.test(low)) trade.push("doctor's site: no date of the last update"); if (!/editör/.test(low)) trade.push("doctor's site: no editor to write to");
+      }
+      const extra = /"(Restaurant|CafeOrCoffeeShop|Bakery|FoodEstablishment|BarOrPub)"/.test(kinds) || /lokanta|restoran|restaurant|kafe|cafe|menü|pastane|meyhane|ocakbaşı/.test(top) ? quote(/(servis|masa) (ücreti|bedeli)[^.\n]{0,40}|kuver[^.\n]{0,40}/) : null;
+      if (extra && !/alınma|yoktur|yok\b|almıyoruz|dahil/i.test(extra)) trade.push(`restaurant, a charge beside the prices: ${extra}`);
+    }
+    add('tradeRules', trade.length ? 'warn' : 'pass', trade, "rules of the trade in Turkey: sectors/womens-health.md §4 for doctors, recipes.md \"Menu and price list\" for restaurants. Not legal advice; the owner's lawyer decides");
+
     // position: fixed inside a transformed (or filtered, contained) ancestor scrolls with the page.
     const stuck = [];
     for (const el of document.body.querySelectorAll('*')) {
