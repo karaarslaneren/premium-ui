@@ -267,12 +267,15 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       await b.run(`document.querySelector('${one}').click()`); for (let i = 0; i < 3; i++) await key('Tab'); is('Tab past the end closes', `${await up()}${await b.run('document.activeElement.textContent')}`, 'Kurumlar');
       await press(two); await press('#m-iki a'); is('a link on the same page closes', await up(), '');
     } },
-  'recipe: search': { page: () => doc('', `${recipe('Search on the site').js}\nObject.assign(window, { search, bare });`),
+  'recipe: search': { page: () => doc('', `${recipe('Search on the site').js}\nObject.assign(window, { search, bare, showWhy });`, recipe('Search on the site').css),
     run: async ({ b, is }) => {
       const find = (q) => b.run(`search([{ title: 'Meşe sandalye' }, { title: 'Ceviz masa' }, { title: 'Tahliye pompası', more: 'su boşaltmıyor çamaşır makinesi' }, { title: 'İğne oyası' }, { title: 'Masa örtüsü' }, { title: 'Işıklı ayna', more: 'masa üstü' }], ${JSON.stringify(q)}).map((e) => e.title).join(' | ')`);
       is('no Turkish marks', await find('mese'), 'Meşe sandalye'); is('capitals', await find('İĞNE'), 'İğne oyası'); is('dotless i', await find('isikli'), 'Işıklı ayna'); is('half a word', await find('sand'), 'Meşe sandalye');
       is('a letter wrong, missing, swapped', [await find('sandalya'), await find('sandlye'), await find('snadalye')].join(' '), 'Meşe sandalye Meşe sandalye Meşe sandalye'); is('the fault, not the part', await find('su bosaltmiyor'), 'Tahliye pompası');
       is('with an ending', `${await find('sandalyeler')} ${await find('pompayı')}`, 'Meşe sandalye Tahliye pompası');
+      const lit = (html, q) => b.run(`(() => { document.body.innerHTML = '<ul>' + ${JSON.stringify(html)} + '</ul>'; const u = document.querySelector('ul'), was = u.innerHTML; showWhy(u, ${JSON.stringify(q)}); return [...CSS.highlights.get('aranan')].map(String).join('|') + (u.innerHTML === was ? '' : ' markup changed'); })()`);
+      is('colours the letters that matched', [await lit('<li>Işıklı ayna<small>IŞIK</small></li>', 'isik'), await lit('<li>Ø 40 – <b>İğne</b> oyası</li>', 'igne'), await lit('<li>Meşe sandalye</li>', 'sandalyeler mese')].join(' / '), 'Işık|IŞIK / İğne / Meşe|sandalye');
+      is('separate accents stay whole', (await lit(`<li>${'Şişli çarşı'.normalize('NFD')}</li>`, 'sis carş')).normalize('NFC'), 'Şiş|çarş'); is('longest word wins, no letters in the middle, blank clears', [await lit('<li>Masaüstü kasa</li>', 'ma masa'), await lit('<li>Ceviz masa</li>', 'asa'), await lit('<li>Masa</li>', ' ')].join('/'), 'Masa//');
       is('titles before other words, all words needed', `${await find('masa')} / ${await find('ceviz masa')}`, 'Ceviz masa | Masa örtüsü | Işıklı ayna / Ceviz masa'); is('nothing for nonsense or a blank', await find('xyzq') + await find('  '), '');
       is('3.000 entries in time', await b.run(`(() => { const l = Array.from({ length: 3000 }, (_, i) => ({ title: 'Ürün numarası ' + i, more: 'bir iki üç dört beş' })); const t = performance.now(); search(l, 'urun numarsi 2999'); return performance.now() - t < 250; })()`), true);
     } },

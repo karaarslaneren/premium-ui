@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Arama sonucunda eşleşen harfler işaretleniyor (`recipes.md` "Search on the site").** "isik"
+  yazınca "Işık" boyanır, sayfanın kodu değişmez. Safari seçilemeyen satırı boyamıyor, bazen
+  komşusunu baştan sona boyuyordu; çaresi yazıldı.
 - **Başlangıç okuması artık kesilmiyor (`guide.py`).** Panel ve dükkân setleri aracın
   gösterebildiğinden uzundu, sonu görünmüyordu; kısaldılar ve "sonra oku" listesi başa geçti.
 - **"Kimi aramalı?" hesabı düzeltildi (`panel-patterns.md` §8m).** Uçtan uca sınama buldu:

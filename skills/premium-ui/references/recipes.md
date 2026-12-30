@@ -425,6 +425,18 @@ function search(entries, text, max = 20) {
     return [e, Math.min(...points) ? points.reduce((a, b) => a + b) : 0];
   }).filter(([, p]) => p).sort((a, b) => b[1] - a[1]).slice(0, max).map(([e]) => e);
 }
+function showWhy(list, text) { // after each drawing of the rows: colours what was typed; the text and the markup stay as they are
+  if (!globalThis.Highlight) return; const asked = bare(text).split(' ').filter(Boolean).sort((a, b) => b.length - a.length), found = [], walk = document.createTreeWalker(list, NodeFilter.SHOW_TEXT);
+  for (let n; (n = walk.nextNode());) for (const { 0: word, index } of n.data.matchAll(/[\p{L}\p{M}\d]+/gu)) {
+    const w = bare(word), q = asked.find((a) => w.startsWith(a) || (w.length > 3 && a.startsWith(w))); if (!q) continue;
+    let end = 1; while (end < word.length && (bare(word.slice(0, end)).length < q.length || /\p{M}/u.test(word[end]))) end++;
+    const r = new Range(); r.setStart(n, index); r.setEnd(n, index + end); found.push(r);
+  }
+  CSS.highlights.set('aranan', new Highlight(...found));
+}
+```
+```css
+::highlight(aranan) { background-color: color-mix(in oklab, var(--accent) 22%, transparent); color: inherit; }
 ```
 
 - A visible field where people look for it (shops, long lists), not only a magnifier. `type="search"`, a real
@@ -436,6 +448,12 @@ function search(entries, text, max = 20) {
 - Nothing found: repeat what was typed, offer the nearest three and a person ("Bulamadıysanız arayın").
   Never only "Sonuç yok".
 - A corrected word is said: "“sandalya” yerine “sandalye” gösteriliyor".
+- **Each row shows why it is there.** `showWhy` colours the letters that matched. Don't cut the title at a position found in
+  the `bare` text: punctuation and separate accents shorten it, and the mark slides. A row found only through `more` has
+  nothing to colour, so write the reason under it: "Bunun için: su boşaltmıyor".
+  Safari skips text that can't be selected, and can then colour the whole row before it: no `user-select: none` on rows, and
+  in a `<button>` row put the words in a `<span>`. Screen readers hear nothing of the colour: the result count
+  (`role="status"`) and the written reason carry it.
 
 ## Does it fit mine? (spare parts, toner, tyres, cases)
 
