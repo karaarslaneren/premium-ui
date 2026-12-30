@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The site's icon everywhere it is shown: browser tab, bookmark, phone home screen. One drawing in, all files and tags out.
-//   node icons.mjs mark.svg --ground "#f2c14e" [--ink "#3b1f0b"] [--name "Taş Fırın"] [--out icons]     --ink fills in for currentColor
+//   node icons.mjs mark.svg|logo.png --ground "#f2c14e" [--ink "#3b1f0b"] [--name "Taş Fırın"] [--out icons]     --ink fills in for currentColor
 // Writes favicon.ico (16, 32, 48), icon.svg, apple-touch-icon.png (180), icon-192.png, icon-512.png, icon-maskable.png, site.webmanifest,
 // and look.png: the tab as it is, light and dark, and 16 px enlarged. Look at that one; a mark that is fine at 200 px is often mud at 16.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,10 @@ import { browser } from './cdp.mjs';
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
 const ground = opt('ground', '#ffffff'), ink = opt('ink', '#111111'), name = opt('name', ''), out = opt('out', 'icons');
 if (!args[0]) { console.error('node icons.mjs mark.svg --ground "#f2c14e" [--ink "#3b1f0b"] [--name "Taş Fırın"] [--out icons]'); process.exit(2); }
-let mark = readFileSync(args[0], 'utf8').replace(/<\?xml[^>]*\?>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->/g, '').trim();
+const raw = readFileSync(args[0]), photo = raw.subarray(0, 4).toString('hex') === '89504e47' ? 'png' : raw[0] === 0xff && raw[1] === 0xd8 ? 'jpeg' : null; // a client's logo is often a picture
+const jpegSize = () => { for (let i = 2; i < raw.length;) { const m = raw[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [raw.readUInt16BE(i + 7), raw.readUInt16BE(i + 5)]; i += 2 + raw.readUInt16BE(i + 2); } return [0, 0]; };
+const [rw, rh] = photo === 'png' ? [raw.readUInt32BE(16), raw.readUInt32BE(20)] : photo ? jpegSize() : [];
+let mark = photo ? `<svg viewBox="0 0 ${rw} ${rh}"><image width="${rw}" height="${rh}" href="data:image/${photo};base64,${raw.toString('base64')}"/></svg>` : raw.toString('utf8').replace(/<\?xml[^>]*\?>|<!DOCTYPE[^>]*>|<!--[\s\S]*?-->/g, '').trim();
 const box = mark.match(/viewBox="([^"]+)"/)?.[1]?.split(/[\s,]+/).map(Number);
 if (!mark.startsWith('<svg') || !box) { console.error(`${args[0]}: an <svg> with a viewBox is needed`); process.exit(2); }
 mark = mark.replace(/currentColor/g, ink); if (!/xmlns=/.test(mark)) mark = mark.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
@@ -30,7 +33,7 @@ try {
   const small = await Promise.all([16, 32, 48].map((px) => draw(tab, px)));
   const head = Buffer.alloc(6 + 16 * small.length); head.writeUInt16LE(1, 2); head.writeUInt16LE(small.length, 4); let at = head.length;
   small.forEach((p, i) => { const o = 6 + 16 * i; head[o] = head[o + 1] = [16, 32, 48][i]; head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6); head.writeUInt32LE(p.length, o + 8); head.writeUInt32LE(at, o + 12); at += p.length; });
-  writeFileSync(join(out, 'favicon.ico'), Buffer.concat([head, ...small])); writeFileSync(join(out, 'icon.svg'), tab);
+  writeFileSync(join(out, 'favicon.ico'), Buffer.concat([head, ...small])); if (!photo) writeFileSync(join(out, 'icon.svg'), tab);
   for (const [file, svg, px] of [['apple-touch-icon.png', phone, 180], ['icon-192.png', tab, 192], ['icon-512.png', tab, 512], ['icon-maskable.png', masked, 512]]) writeFileSync(join(out, file), await draw(svg, px));
   writeFileSync(join(out, 'site.webmanifest'), JSON.stringify({ name: name || 'ADI', short_name: (name || 'ADI').slice(0, 12), icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }], background_color: ground, theme_color: ground, display: 'browser' }, null, 2));
   // What is left of it at 16 px: how many of its pixels are clearly mark or clearly ground, and whether the two can be told apart.
@@ -42,8 +45,9 @@ try {
   await b.run(`document.body.style.cssText = 'margin:20px;display:grid;grid-template-columns:200px 150px 200px;gap:16px;background:#fff;align-items:center'; document.body.innerHTML = ${JSON.stringify(`<div style="display:grid;gap:10px">${bar('#fff;outline:1px solid #ccc', '#222')}${bar('#202124', '#eee')}</div><img src="${pic}" style="width:144px;image-rendering:pixelated"><img src="data:image/svg+xml,${encodeURIComponent(phone)}" style="width:144px;border-radius:32px">`)}`);
   await new Promise((r) => setTimeout(r, 300)); writeFileSync(join(out, 'look.png'), await b.shot());
   const notes = [];
+  if (photo && Math.max(rw, rh) < 512) notes.push(`the picture is ${rw} × ${rh}: at 512 px it is blurred. Ask for the logo as SVG or larger`);
   if (!seen.mark && !seen.mud) notes.push('nothing of the mark is left at 16 px'); else if (seen.mud > seen.mark * 1.5) notes.push(`at 16 px it is mud: ${seen.mud} of 100 pixels are half mark, half ground, ${seen.mark} clearly mark. Fewer and thicker shapes, or one letter`);
   if (seen.contrast < 3) notes.push(`mark and ground are too close at 16 px (${seen.contrast.toFixed(1)}:1, 3 at least)`);
   if (!name) notes.push('--name is missing: site.webmanifest says "ADI"');
-  console.log(`${out}/  look at look.png\n\n<link rel="icon" href="/favicon.ico" sizes="32x32">\n<link rel="icon" href="/icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">${notes.length ? `\n\n${notes.map((n) => `! ${n}`).join('\n')}` : ''}`);
+  console.log(`${out}/  look at look.png. Old icons and their <link> tags in the project go, or browsers keep the old one\n\n<link rel="icon" href="/favicon.ico" sizes="32x32">${photo ? '\n<link rel="icon" href="/icon-192.png" sizes="192x192">' : '\n<link rel="icon" href="/icon.svg" type="image/svg+xml">'}\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">${notes.length ? `\n\n${notes.map((n) => `! ${n}`).join('\n')}` : ''}`);
 } catch (e) { console.error(e.message); process.exitCode = 1; } finally { b.close(); }

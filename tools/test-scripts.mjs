@@ -6,7 +6,7 @@ import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browser } from '../skills/premium-ui/scripts/cdp.mjs';
+import { browser, decodePng } from '../skills/premium-ui/scripts/cdp.mjs';
 import { available } from '../skills/premium-ui/scripts/webkit.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
@@ -74,6 +74,12 @@ const tests = {
     const [a, c, e, f, g] = await Promise.all([run('icons.mjs', 'kalin.svg', '--ground', '#ffffff', '--ink', '#a01030', '--name', 'Taş Fırın', '--out', 'i1'), run('icons.mjs', 'ince.svg', '--ground', '#fff', '--out', 'i2'), run('icons.mjs', 'kalin.svg', '--ground', '#fff', '--ink', '#e8e8e8', '--name', 'x', '--out', 'i3'), run('icons.mjs', 'bos.svg', '--out', 'i4'), run('icons.mjs', 'kutusuz.svg')]), at = (n) => readFileSync(join(dir, 'i1', n)), px = (n) => at(n).readUInt32BE(16);
     is('icons: all files in their sizes, a real .ico', a.code === 0 && px('apple-touch-icon.png') === 180 && px('icon-192.png') === 192 && px('icon-512.png') === 512 && px('icon-maskable.png') === 512 && at('favicon.ico').readUInt16LE(4) === 3 && at('favicon.ico').subarray(54, 58).toString('hex') === '89504e47' && JSON.parse(at('site.webmanifest')).name === 'Taş Fırın' && existsSync(join(dir, 'i1', 'look.png')), a.out + a.err);
     is('icons: silent on a thick mark, the empty room cut off', !/^!/m.test(a.out) && (() => { const v = String(at('icon.svg')).match(/viewBox="(19\d.*?|20\d.*?)"/)?.[1].split(' ').map(Number); return v && [200, 55, 60, 60].every((n, i) => Math.abs(n - v[i]) < 2); })(), a.out + at('icon.svg')); is('icons: names mud, a missing name, a mark as pale as its ground', /mud/.test(c.out) && /--name/.test(c.out) && /too close/.test(e.out), c.out + e.out); is('icons: an empty drawing, one without viewBox', e.code === 0 && f.code === 1 && /empty/.test(f.err) && g.code === 2 && /viewBox/.test(g.err), f.err + g.err);
+  },
+  iconsFromPicture: async () => { // a logo as the client sends it: a small PNG
+    const b = await browser(100, 100); let png, jpg; try { await b.go('data:text/html,x', 50); [png, jpg] = await b.run(`(() => { const c = Object.assign(document.createElement('canvas'), { width: 120, height: 80 }), g = c.getContext('2d'); g.fillStyle = '#a01030'; g.fillRect(40, 20, 40, 40); const p = c.toDataURL('image/png'); g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, 120, 80); return [p, c.toDataURL('image/jpeg', .95)]; })()`); } finally { b.close(); }
+    writeFileSync(join(dir, 'logo.png'), Buffer.from(png.split(',')[1], 'base64')); writeFileSync(join(dir, 'logo.jpg'), Buffer.from(jpg.split(',')[1], 'base64'));
+    const [p, j] = await Promise.all([run('icons.mjs', 'logo.png', '--ground', '#fff', '--name', 'x', '--out', 'r1'), run('icons.mjs', 'logo.jpg', '--ground', '#fff', '--name', 'x', '--out', 'r2')]), img = decodePng(readFileSync(join(dir, 'r1', 'icon-512.png'))), red = (x, y) => { const i = (y * img.width + x) * img.bpp; return img.px[i] > 130 && img.px[i + 1] < 60; };
+    is('icons: a PNG logo, trimmed to its mark, and says that it is small', p.code === 0 && red(256, 256) && red(100, 100) && !red(30, 256) && /120 × 80/.test(p.out) && !existsSync(join(dir, 'r1', 'icon.svg')) && !/icon\.svg/.test(p.out), p.out + p.err); is('icons: a JPEG too', j.code === 0 && /120 × 80/.test(j.out) && existsSync(join(dir, 'r2', 'favicon.ico')), j.out + j.err);
   },
   webkit: async () => { if (!available()) return lines.push('--   webkit: needs a Mac with swiftc'); const r = await run('webkit.mjs', `${host}/`, '--out', 'w'); is('webkit: two sizes, light and dark', r.code === 0 && ['1440.png', '375.png', '1440-dark.png', '375-dark.png'].every((x) => existsSync(join(dir, 'w', x))), r.out + r.err); },
 };
