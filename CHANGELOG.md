@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: kiralama (`recipes.md`).** İki tarih, tek tutar: gün, hafta ve ayın en ucuz
+  karışımı kendiliğinden; o günlerde boşta yoksa en yakın tarih ve ona ayırma düğmesi.
 - **Yeni panel kalıbı: bütün satırlar tek zaman ekseninde (`panel-patterns.md` §7c).** Borç,
   sözleşme, bakım günü: "bugün" çizgisi bütün satırlardan geçiyor, kim ne kadar gecikmiş görünüyor.
 - **Yeni tarif: yanlışlıkla kapanan form (`recipes.md`).** Geri, Esc ya da dışarı dokunma

@@ -1216,6 +1216,39 @@ wa.addEventListener('submit', (e) => {
   template's version; on a phone use the bar in `mobile.md` §4.
 - Check: send yourself the message from a phone; look at ş, ğ, & and the line breaks.
 
+## Renting something out (machine, car, dress, tent)
+
+Three questions before the phone rings: is it free on my days, what does it cost for exactly those, what do I leave as a deposit. A day price alone answers none.
+
+```js
+// item: { day, week?, month? (kuruş), units, gap?: days between two customers for cleaning }; taken: [{ from, to }], both days in the customer's hands
+const DAY = 864e5, no = (d) => Date.parse(d) / DAY, iso = (n) => new Date(n * DAY).toISOString().slice(0, 10), length = (from, to) => no(to) - no(from) + 1;
+function rent(item, days) { // the cheapest way to cover the days: six days may cost more than a week, then it is a week
+  const kinds = [[30, item.month, 'ay'], [7, item.week, 'hafta'], [1, item.day, 'gün']].filter(([, p]) => p), best = [{ sum: 0, parts: {} }];
+  for (let n = 1; n <= days; n++) best[n] = kinds.map(([len, price, name]) => { const b = best[Math.max(0, n - len)]; return { sum: b.sum + price, parts: { ...b.parts, [name]: (b.parts[name] ?? 0) + 1 } }; }).reduce((a, b) => b.sum < a.sum ? b : a);
+  const { sum, parts } = best[days], covers = (parts.ay ?? 0) * 30 + (parts.hafta ?? 0) * 7 + (parts.gün ?? 0);
+  return { sum, days, covers, says: ['ay', 'hafta', 'gün'].filter((k) => parts[k]).map((k) => `${parts[k]} ${k}`).join(' + ') }; // covers > days: "5 gün için haftalık ücret, aynı paraya 7 güne kadar sizde kalabilir"
+}
+function free(item, taken, from, to) { // how many are free on every one of these days, their own cleaning days included
+  const gap = item.gap ?? 0; let least = item.units;
+  for (let n = no(from); n <= no(to) + gap; n++) least = Math.min(least, item.units - taken.filter((t) => no(t.from) <= n && n <= no(t.to) + gap).length);
+  return Math.max(0, least);
+}
+function nextFree(item, taken, from, to, look = 60) { // the same number of days, the nearest start
+  for (let k = 1; k <= look; k++) if (free(item, taken, iso(no(from) + k), iso(no(to) + k))) return { from: iso(no(from) + k), to: iso(no(to) + k) };
+  return null;
+}
+```
+
+- **Two dates, then one sum,** large, with how it comes about: "₺9.100, 9 gün: 1 hafta + 2 gün". Day, week and month prices stand above the dates.
+- **Always the cheapest mix, unasked.** A customer who finds out that six single days cost more than a week doesn't come back. When a longer rate covers more days, say so.
+- **Not free: that comes before the price,** with the nearest start for the same length, and the button takes it: "8 Ocak için ayırt". Never a grey calendar to search through.
+- Say how days are counted, in one line: "Aldığınız ve getirdiğiniz gün sayılır" or "24 saat bir gün". `length()` counts both days; change it there if the shop doesn't.
+- The deposit apart from the price, with when it comes back and what is taken from it. Fuel, delivery, cleaning, insurance: in the sum or named beside it, never first at the counter.
+- What to bring (licence, identity card), and what happens on a late return, as an amount per day.
+- On the server: `free()` again at the moment of booking, in one transaction. Two people look at the last machine at the same time.
+- In the shop's panel the same rows are lanes: `panel-patterns.md` §8b.
+
 ## Timetable: boats, shuttles, buses
 
 Somebody stands at the pier or in the kitchen with one question: when is the next one, and do I make it? The answer is the page.
