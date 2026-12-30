@@ -140,6 +140,45 @@ document.querySelector('#kroki').innerHTML = sketch({ width: 300, height: 360, w
 - North needn't be up: the way in leads upwards, as one walks it. Then no compass.
 - Check: give it to somebody who has never been there, and ask on which side the door is.
 
+## 3d. What is there now, what comes next: a season strip
+
+Greengrocer, farm shop, fishmonger, boat trips, a nursery, a hotel in the mountains. "Mevsiminde" is a claim; twelve
+months drawn as bars show it, and tell people when to come back.
+
+```js
+// goods: [{ name, from: '11-10', to: '03-20', peak?: ['12-15', '02-10'], colour }], MM-DD, both days included; a season may run over the new year
+const dayOf = (md) => { const [m, d] = md.split('-').map(Number); return [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][m - 1] + d - 1; }; // 29 February counts as 1 March: a drawing, not a ledger
+const within = (d, a, b) => (a <= b ? d >= a && d <= b : d >= a || d <= b);
+function season(good, md) { // where this good stands today
+  const d = dayOf(md), a = dayOf(good.from), b = dayOf(good.to), ahead = (x) => (x - d + 365) % 365;
+  if (!within(d, a, b)) return { state: 'off', days: ahead(a) };
+  const left = ahead(b), peak = good.peak?.map(dayOf); return { state: peak && within(d, ...peak) ? 'peak' : left <= 14 ? 'ending' : (d - a + 365) % 365 < 14 ? 'new' : 'on', days: left };
+}
+const spans = (from, to, s = 0) => { const a = (dayOf(from) - s + 365) % 365, b = (dayOf(to) - s + 365) % 365; return a <= b ? [[a, b + 1]] : [[a, 365], [0, b + 1]]; };
+function yearChart(goods, md, { width = 343, row = 34, label = 92 } = {}) {
+  const month = (+md.slice(0, 2) + 10) % 12, s = dayOf(`${month + 1}-1`); // begins one month back, not in January: what comes next lies to the right of today
+  const x = (d) => label + d / 365 * (width - label), h = 24 + goods.length * row, now = x((dayOf(md) - s + 365) % 365 + .5), bar = (s, y, tall, fill, o) => s.map(([a, b]) => `<rect x="${x(a).toFixed(1)}" y="${y}" width="${(x(b) - x(a)).toFixed(1)}" height="${tall}" fill="${fill}" opacity="${o}"/>`).join('');
+  return `<svg viewBox="0 0 ${width} ${h}" role="img" aria-label="${goods.map((g) => `${g.name}: ${g.say}`).join('; ')}">${Array.from({ length: 12 }, (_, i) => 'OŞMNMHTAEEKA'[(month + i) % 12]).map((m, i) => `<text x="${x((i + .5) * 365 / 12)}" y="12" font-size="13" text-anchor="middle" opacity=".7">${m}</text>`).join('')}`
+    + goods.map((g, i) => { const y = 24 + i * row, on = season(g, md).state !== 'off'; return `<text x="0" y="${y + 18}" font-size="16" font-weight="${on ? 650 : 400}">${g.name}</text>${bar(spans(g.from, g.to, s), y + 6, 14, g.colour, .38)}${g.peak ? bar(spans(...g.peak, s), y + 3, 20, g.colour, 1) : ''}`; }).join('')
+    + `<path d="M${now.toFixed(1)} 16V${h}" stroke="currentColor" stroke-width="1.5"/></svg>`;
+}
+```
+
+```js
+document.querySelector('#mevsim').innerHTML = yearChart([
+  { name: 'Portakal', from: '11-10', to: '04-10', peak: ['12-15', '02-15'], colour: '#e07a10', say: 'Kasım-Nisan' },
+  { name: 'Çilek', from: '03-26', to: '06-20', peak: ['04-20', '05-31'], colour: '#c9213c', say: 'Mart-Haziran' },
+], '12-30');
+```
+
+- **The headline is today's answer,** from `season`: "Bu hafta portakal en tatlı zamanında", "Zeytinin son 11 günü". The strip is the proof under it.
+- It begins a month back and runs on from today. A calendar from January shows on 30 December everything that comes on the far left.
+- Each bar in the colour of the thing itself; full colour is the best time, pale is "there is some".
+- Off season is said too, with the day: "Çilek 86 gün sonra". That sentence is why somebody comes back; offer to tell them.
+- The dates come from the grower or the boat's owner, for this place. A week early or late is normal: "aşağı yukarı" under the strip.
+- Six to ten rows, sorted by when they start. The same dates feed the shop (what can be ordered) and the opening hours of a season.
+- The day comes from the server or `Intl` in Istanbul (`interaction.md` §6), never typed in.
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni çizim: mevsim şeridi (`drawing.md` §3d).** Manav, çiftlik, tekne turu: şimdi ne
+  var, sırada ne var. Takvim ocakta değil bugünden bir ay önce başlar.
 - **Yeni panel kalıbı: vardiya devri (`panel-patterns.md` §10b).** Otel, klinik, fabrika:
   ne sizde, neye dikkat, siz yokken ne bitti. "Yarın" yazan nota tarihi kendisi ekler.
 - **Testler hızlandı, hiçbiri eksilmedi.** Parçalar 32'den 20, kayıp karşılaştırması
