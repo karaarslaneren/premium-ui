@@ -1248,7 +1248,16 @@
         [/(?<!\p{L})tarafımızca[^\n.]{0,30}/giu, 'say "we": Hazırlıyoruz'],
         [/(?<!\p{L})emin misiniz\s*\?/giu, 'name what happens: "Fatura silinsin mi?"'],
         [/(?<!\p{L})daha fazla (öğren(in)?|bilgi edin(in)?)(?!\p{L})/giu, 'say what is behind the link'],
+        // Written for another country: a library's default, or toLocaleString() without 'tr'.
+        [/(?:₺\s?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?\s?(?:₺|TL(?!\p{L})))(?!\d)/gu, 'thousands with a dot, kuruş with a comma: ₺1.250,00'],
+        [/(?:₺\s?\d+\.\d{2}|(?<![\d.,])\d+\.\d{2}\s?(?:₺|TL(?!\p{L})))(?![\d.,])/gu, 'kuruş with a comma: ₺12,50'],
+        [/(?<![\d/])(?:0?[1-9]|1[0-2])\/(?:1[3-9]|2\d|3[01])\/(?:19|20)\d\d(?!\d)/g, 'month before day: 30.12.2026'],
       ]) for (const m of text.match(re) || []) stiff.push(`"${m.trim().slice(0, 48)}": ${why}`);
+      // A component's own English: only where the whole text is such a phrase, so names and quotes pass.
+      const left = /^(submit|cancel|save( changes)?|delete|edit|close|next|previous|prev|search( here)?|loading|no data( available)?|no results?( found)?|no records found|select( an? option)?|choose file|showing \d+ (to|-) \d+ of \d+( entries| results)?|(log|sign) ?(in|out|up)|read more|learn more|view all|show more|add to cart|required|this field is required|(next|previous) (slide|page|month)|toggle (navigation|menu)|(open|close) menu|go to slide \d+|skip to (main )?content|rows per page:?|clear( all)?|apply|back to top)[.…!]*$/i;
+      const foreign = (e) => e.closest('[lang]:not([lang^="tr"]), [translate="no"], .notranslate, code, pre, kbd');
+      for (const e of document.querySelectorAll('button, a, th, td, p, span, label, li, div, option, h1, h2, h3, h4, input, textarea, [aria-label]')) { if (foreign(e)) continue;
+        for (const [t, seen] of [[e.children.length ? '' : e.textContent, true], [e.placeholder, true], [e.matches('input[type=submit], input[type=button]') ? e.value : '', true], [e.getAttribute('aria-label'), false]]) if (t && left.test(t.trim()) && (e.tagName === 'OPTION' ? shown(e.parentElement) : visible(e))) stiff.push(`"${t.trim().slice(0, 48)}": left in English${seen ? '' : ' for screen readers'}`); }
     }
     add('turkishCopy', stiff.length ? 'warn' : 'pass', uniq(stiff), 'phrases that sound translated; legal text may keep them');
     // The ending after a number follows its last spoken word: 14'te, 10:40'ta, 13:20'de. A template that prints one ending for all gets most of them wrong.

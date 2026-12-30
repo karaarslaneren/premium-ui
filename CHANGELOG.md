@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Türkçe sayfada yabancı biçimler yakalanıyor (`verify.js` `turkishCopy`).** "₺1,250.00",
+  "12/30/2026" ve hazır bileşenlerden kalan "No data available", "Close" gibi sözler.
 - **Bölümün kestiği yazı yakalanıyor (`probe.mjs` `textCut`).** Taşanı kesen bir bölümde satırın
   sonu kayboluyor, sayfa da kaymadığı için kimse söylemiyordu; kayan şeritler etkilenmiyor.
 - **İletişim bölümü şablon gibi durmasın (`recipes.md` "Contact").** İki sınamada da göze batan üç
