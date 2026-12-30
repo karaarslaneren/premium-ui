@@ -709,6 +709,31 @@ function orderFor(items, supplier, o) {
 - Then the message to the supplier in their words (boxes, their article number), opened, not sent. Afterwards the lines are `coming`, with the day, or somebody orders twice.
 - An average can't know Ramadan, a holiday or the school year: one field "gelecek hafta yüzde kaç fazla?" beats a clever forecast nobody trusts.
 
+## 8o. Who is here? (attendance: course, kindergarten, shuttle, crew)
+
+Taken standing, one hand free, while people talk. A table with four radio buttons per person takes a minute; naming only who is missing takes five seconds.
+
+```js
+// people: [{ id, name, was: ['+', '-', 'i', …] }]: the lessons before, newest first ('+' there, '-' away, 'i' excused); marks: { id: '-' | 'g' (late) | 'i' }. Who isn't marked is there
+function roll(people, marks, { warn = 3, limit } = {}) { // warn: away so many times running; limit: absences allowed in the whole course
+  const rows = people.map((p) => { const now = marks[p.id] ?? '+', all = [now, ...p.was]; let run = 0; while (all[run] === '-') run++;
+    const away = all.filter((x) => x === '-').length, left = limit === undefined ? null : limit - away;
+    return { ...p, now, run, away, left, note: now === '-' && run >= warn ? `${run} derstir gelmiyor` : left !== null && left < 0 ? 'devamsızlık hakkı doldu' : left === 0 ? 'devamsızlık hakkı kalmadı' : '' }; });
+  const n = (k) => rows.filter((r) => r.now === k).length, gone = n('-') + n('i');
+  return { rows, here: rows.length - gone, late: n('g'), away: rows.filter((r) => r.now === '-'), excused: n('i'), says: !rows.length ? 'Listede kimse yok' : gone ? `${rows.length} kişiden ${rows.length - gone} kişi burada` : `${rows.length} kişinin hepsi burada` };
+}
+const next = (now) => ({ '+': '-', '-': 'g', g: 'i', i: '+' })[now]; // one button, one tap for the common case
+```
+
+- **Everybody starts as "burada"; "Gelmeyene dokunun".** The whole row is the button, 56 px, with the state in words at its end: yok, geç, izinli. Filled, framed, dashed: told apart without colour.
+- The button says what it saves: "Kaydet, 1 kişi yok"; over it "8 kişiden 6 kişi burada", to count heads against.
+- **Not taken is not "all here".** Until it is saved the lesson says "yoklama alınmadı", in the list of lessons too, and nobody gets a message because of it.
+- Under the name only what matters now: "3 derstir gelmiyor". No percentages, no red.
+- Order as they sit or by first name, always the same; the hand learns it. A photo only where the teacher changes often, and only with consent.
+- No signal in the basement: saved on the phone first, "Gönderilecek" beside it (`recipes.md`, "When a save doesn't go through").
+- Corrected later with who and when ("16:20, geç yazıldı"). A message to the parents goes out after ten minutes, not at the tap: the child is often still in the corridor.
+- Shuttle and kindergarten: who got off, too, and to whom. That list ends only at zero, and says so.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

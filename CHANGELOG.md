@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: yoklama (`panel-patterns.md` §8o).** Herkes "burada" başlıyor, yalnızca
+  gelmeyene dokunuluyor; "alınmadı" ile "hepsi burada" birbirine karışmıyor.
 - **Birlikte yapılamayan işlemler (`recipes.md`, "How long, how much").** "Dip boya zaten Bütün
   boya içinde" gibi durumları son seçime göre çözüyor ve neyi çıkardığını söylüyor.
 - **"Sayfa yana kayıyor" uyarısı artık suçluyu gösteriyor (`verify.js` `horizontalOverflow`).**
