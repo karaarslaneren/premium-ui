@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yüksek karşıtlıkta kaybolan seçim artık yakalanıyor (`probe.mjs` `forcedColors`).** Seçim yalnızca
+  zemin rengiyle gösterilince denetim sekiz örneğin yedisini kaçırıyordu; çoklu seçim kutusu, adım
+  listesi ve tablo satırı da eklendi. Kenarlık, alt çizgi ya da kalın yazıyla belli olan seçimde susuyor.
 - **Yeni yön: sayfa tek bir cümle (`interaction.md` §8).** "Salonumu ocakta boyatmak istiyorum":
   altı çizili sözler değişiyor, cevap hemen altında; Türkçe ekler her seçimde tutuyor.
 - **Randevuda seçilen saat yüksek karşıtlıkta da belli (`recipes.md`).** Seçim yalnızca zemin
