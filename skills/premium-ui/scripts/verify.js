@@ -1223,7 +1223,8 @@
         for (const [re, why] of [[/(₺ ?\d|\d ?(₺|tl(?!\p{L})))/u, 'a price'], [/indirim|kampanya|hediye çeki|çekiliş/, 'a discount, campaign or gift'], [/hasta(larımız(ın)?|ların?) (ne di|yorum|görüş|teşekkür)|hasta yorumları|mutlu hasta|(4|5)[.,]\d ?(\/ ?5|yıldız)/, "patients' praise or a rating"]]) { const q = quote(re); if (q) trade.push(`doctor's site, ${why}: ${q}`); }
         if (!/son güncelle|güncellenme tarihi/.test(low)) trade.push("doctor's site: no date of the last update"); if (!/editör/.test(low)) trade.push("doctor's site: no editor to write to");
       }
-      const extra = /"(Restaurant|CafeOrCoffeeShop|Bakery|FoodEstablishment|BarOrPub)"/.test(kinds) || /lokanta|restoran|restaurant|kafe|cafe|menü|pastane|meyhane|ocakbaşı/.test(top) ? quote(/(servis|masa) (ücreti|bedeli)[^.\n]{0,40}|kuver[^.\n]{0,40}/) : null;
+      const food = new Set(low.match(/(?<!\p{L})(menü|mutfa|yemek|lezzet|porsiyon|çorba|kebap|balık|meze|tatlı|kahvaltı|kahve|sofra|şef|rezervasyon)/gu)).size; // many restaurants call themselves only by their name: on 15 real home pages 9 were known by title or data, 12 with such words, and none of 23 firms of other trades
+      const extra = food > 1 || /"(Restaurant|CafeOrCoffeeShop|Bakery|FoodEstablishment|BarOrPub)"/.test(kinds) || /lokanta|restoran|restaurant|kafe|cafe|menü|pastane|meyhane|ocakbaşı/.test(top) ? quote(/(servis|masa) (ücreti|bedeli)[^.\n]{0,40}|kuver[^.\n]{0,40}/) : quote(/kuver[^.\n]{0,40}/);
       if (extra && !/alınma|yoktur|yok\b|almıyoruz|dahil/i.test(extra)) trade.push(`restaurant, a charge beside the prices: ${extra}`);
     }
     add('tradeRules', trade.length ? 'warn' : 'pass', trade, "rules of the trade in Turkey: sectors/womens-health.md §4 for doctors, recipes.md \"Menu and price list\" for restaurants. Not legal advice; the owner's lawyer decides");

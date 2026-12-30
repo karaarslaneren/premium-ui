@@ -49,6 +49,7 @@ const cases = [
   ['tradeRules', 'a doctor without date and editor', '<h1>Dt. Can</h1><script type="application/ld+json">{"@type":"Dentist"}</script><p>Muayene saatleri</p>', 'no date of the last update'],
   ['tradeRules', 'a doctor within the rules', '<h1>Op. Dr. Ayşe Kurt</h1><p>Kadın hastalıkları ve doğum uzmanı. Hastalar 09.00-17.00 arası kabul edilir.</p><footer>Editör: site@ornek.com. Son güncelleme: 30 Aralık 2026</footer>', null],
   ['tradeRules', 'a service charge', '<h1>Köşe Lokantası</h1><p>Mercimek 90 TL. Servis ücreti %10 eklenir.</p>', 'a charge beside the prices'], ['tradeRules', 'a restaurant that says there is none', '<h1>Köşe Lokantası, menü</h1><p>Mercimek 90 TL. Servis ücreti alınmaz.</p>', null],
+  ['tradeRules', 'a restaurant known only by its food', '<h1>Köşe</h1><p>Mercimek çorbası 90 TL, günün balığı 480 TL, Kuver kişi başı 40 TL.</p>', 'a charge beside the prices'], ['tradeRules', 'the same with a service charge', '<h1>Köşe</h1><p>Çorba 90 TL, meze 120 TL. Hesaba %10 servis bedeli eklenir.</p>', 'a charge beside the prices'],
   ['tradeRules', 'a shop with prices and a discount, a plumber with a service fee', '<h1>Çınar Kombi Servisi</h1><p>Servis ücreti 600 TL, kışın indirim var. Dr. filtreli bakım.</p>', null],
   ['turkishEndings', 'decimals are read by their last part', "<p>Oran 1,5'te kaldı, 12,40'ta durdu, %20'yi geçti.</p>", null],
   ['turkishEndings', 'right endings, codes and other suffixes', "<p>10:40'ta, 13:20'de, 2026'da, 40'tan, 9'a, RK-2046'de, 5'li, A4'e, 90'lar</p>", null],
