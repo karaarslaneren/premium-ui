@@ -147,6 +147,9 @@ sipariş yok. Mağazanı bağlayınca burada görünür."
   }
   ```
 
+- **Durations** from `Intl.DurationFormat` (Chrome 129, Safari 16.4, Firefox 136): `long` "2 saat 15 dakika", `short` "2 sa. 15 dk." for tables.
+  Never `narrow` in Turkish: there "2h" is two *weeks*, "2s" two hours in one browser and "2sa" in the other. Nothing at all comes back for zero: write "hemen" yourself. Some browsers put a no-break
+  space inside: don't compare the text, compare the minutes.
 - **Apostrophe** separates endings from proper names and numbers
   ("Trendyol'a", "2026'da"), never from common nouns ("mağazaya"). One kind
   of apostrophe everywhere.

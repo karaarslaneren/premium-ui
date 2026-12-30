@@ -114,7 +114,7 @@ const anyone = (people, need, o) => { // "fark etmez": every start, with who is 
   for (const p of [...people].sort((a, b) => load(a) - load(b))) for (const s of starts(p.day, need, o)) if (!all.has(s)) all.set(s, p.name);
   return [...all].sort(([a], [b]) => a.localeCompare(b));
 };
-const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} saat`, m % 60 && `${m % 60} dakika`].filter(Boolean).join(' ');
+const long = (m) => new Intl.DurationFormat('tr', { style: 'long' }).format({ hours: Math.floor(m / 60), minutes: m % 60 }); // "2 saat 15 dakika", '' for nothing
 ```
 
 - **The order of the questions:** what changes everything first (hair length, size of the car), then the jobs, several at once, then the hours. Hours before jobs are guesses.
