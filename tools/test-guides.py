@@ -23,8 +23,7 @@ UNTESTED = {  # code in a guide without a case of its own in test-assets.mjs, an
     ("interaction", "6."): "is itself a helper for tests", ("craft-baseline", "4."): "words, not code",
     # needs a library or a framework
     ("motion-engine", "3."): "GSAP", ("motion-engine", "4."): "Lenis", ("motion-engine", "8."): "Motion", ("laravel-livewire", "2."): "Livewire",
-    # owed: write the case when you touch the section
-    ("drawing", "3."): "owed", ("motion-engine", "7."): "owed"}
+    ("motion-engine", "7."): "prints slow frames to the console"}
 FINDS = {"portfolyo": "Jobs done", "iptal": "Changing or cancelling", "randevu": "Booking", "yorum": "What customers say", "eski fiyat": "price that was higher", "yetki": "permissions", "sepet": "Basket", "teklif": "A quote",
          "arama": "Search on the site", "onay": "Approvals", "stok sayımı": "Counting stock", "yazdır": "Print", "koyu tema": "Dark mode", "ŞİFRE": "Sign in", "kargo nerede": "Siparişim nerede", "grafik": "Charts",
          "eleman": "job opening", "bayram": "takes itself down", "KARGO UCRETI": "Basket", "whatsapp": "WhatsApp", "excel": "Excel", "harita": "Map", "fotoğraf yükleme": "Photo upload", "cancel": "cancelling", "iade": "Sending something back",
