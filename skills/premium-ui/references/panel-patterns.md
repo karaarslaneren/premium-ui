@@ -553,6 +553,39 @@ function alike(a, b) {
   With the same frame and avatar for both, a run of edits pushes the one sentence that explains them off the
   screen. Merging and wording: `recipes.md` "Who changed it?".
 
+## 10b. Handing over a shift
+
+Hotel desk, clinic, factory, security: what one shift knows and the next one doesn't. It lives in a notebook, a chat group
+and somebody's head; the screen has to be quicker than all three, for people who read it standing up.
+
+```js
+// notes: [{ id, text, by, at (ISO), kind: 'open' | 'watch' | 'done', seen: ['ege'], due?: ISO, closed?: { by, at } }]; last: when this person's own last shift ended
+function handover(notes, me, last) {
+  const t = (d) => Date.parse(d), open = notes.filter((n) => n.kind !== 'done' && !n.closed), age = (n) => t(n.at);
+  const fresh = (n) => !n.seen?.includes(me) && n.by !== me; // new to this person, not new in the system
+  return {
+    todo: open.filter((n) => n.kind === 'open').sort((a, b) => (a.due ? t(a.due) : 9e15) - (b.due ? t(b.due) : 9e15) || age(a) - age(b)), // an hour to keep first, then the one that waits longest
+    watch: open.filter((n) => n.kind === 'watch').sort((a, b) => age(b) - age(a)),
+    settled: notes.filter((n) => (n.closed ? t(n.closed.at) : n.kind === 'done' ? t(n.at) : 0) > t(last)), // what was closed while they were away, so nobody does it twice
+    unread: open.filter(fresh).map((n) => n.id) };
+}
+const shifts = (n, ends) => ends.filter((e) => Date.parse(e) > Date.parse(n.at)).length; // handed on this many times: from three it needs a name, not a note
+function fixDays(text, at) { // "yarın" is wrong tomorrow: the day is written in when the note is saved
+  const day = (n) => new Intl.DateTimeFormat('tr', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(Date.parse(at) + n * 864e5));
+  return text.replace(/(?<!\p{L})(bugün|yarın|dün|bu akşam|bu sabah)(?!\p{L})/giu, (w) => { const k = w.toLocaleLowerCase('tr'); return `${w} (${day({ yarın: 1, dün: -1 }[k] ?? 0)})`; });
+}
+```
+
+- **The title counts what is theirs now:** "2 iş sizde, 1 şeye dikkat". Three groups and no more: to do, to keep an eye on, and what was
+  settled while they were away, so that nobody does it twice.
+- First what has an hour to keep ("312, 18:00"), then what waits longest.
+- **"Yarın" goes stale overnight.** A note travels through shifts: `fixDays` writes the date in when it is saved.
+- "5 vardiyadır bekliyor" from the third handover on. A note that is only passed along belongs to nobody: ask for a name and a day.
+- Writing takes ten seconds, during the shift and not at its end: one line, one tap for which group, a photo if it helps. No title, no category.
+- "Okudum, devraldım" is one button for the whole list, with name and time for both sides. Unread ones are marked until then.
+- What concerns a guest's or patient's health is seen only by those who need it, and leaves the list when they do.
+- On paper it fits one sheet: the day the network is down is the day it is needed.
+
 ## 11. Settings and long forms
 
 | Save model | For | Shows |

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: vardiya devri (`panel-patterns.md` §10b).** Otel, klinik, fabrika:
+  ne sizde, neye dikkat, siz yokken ne bitti. "Yarın" yazan nota tarihi kendisi ekler.
 - **Testler hızlandı, hiçbiri eksilmedi.** Parçalar 32'den 20, kayıp karşılaştırması
   32'den 9 saniyeye indi: yalnızca hesap yapan testler tek tarayıcıyı paylaşıyor.
 - **Yeni tarif: bu fiyatın içinde ne var? (`recipes.md`).** El işi pahalıysa nedenini
