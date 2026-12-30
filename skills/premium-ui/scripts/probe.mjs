@@ -214,12 +214,12 @@ const tab = async (w, h, media) => {
 const CUT = `(() => { const out = [], own = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!n.textContent.trim() || e.closest('script, style, noscript, svg, [aria-hidden="true"]') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
     range.selectNodeContents(n); const t = range.getBoundingClientRect(); if (t.width < 2 || t.height < 2) continue;
-    let first = true; // the text's own box, not a slider or a cropped picture around it
-    for (let p = e, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) { const s = getComputedStyle(p); if (s.display === 'inline' || s.display === 'contents') continue;
+    let first = true, moved = false; // the text's own box, not a slider or a cropped picture around it
+    for (let p = e, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) { const s = getComputedStyle(p); if (s.display === 'inline' || s.display === 'contents') continue; if (s.transform !== 'none' || s.translate !== 'none') moved = true;
       if (s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none' || /auto|scroll/.test(s.overflowX + s.overflowY)) break; // shortened on purpose, or scrollable
       const r = p.getBoundingClientRect(); if (r.width <= 1 || r.height <= 1) break; // screen-reader text
       const clip = /hidden|clip/.test(s.overflowX + s.overflowY), box = clip || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0;
-      if (box && (t.bottom > r.bottom + 3 || t.top < r.top - 3 || t.right > r.right + 3 || t.left < r.left - 3)) { out.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : [...p.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + n.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"' + (clip ? ' is cut' : ' spills out')); if (first && t.right > r.left && t.left < r.right && !p.getAnimations({ subtree: true }).length) own.push(out.at(-1)); break; }
+      if (box && (t.bottom > r.bottom + 3 || t.top < r.top - 3 || t.right > r.right + 3 || t.left < r.left - 3)) { out.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : [...p.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + n.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"' + (clip ? ' is cut' : ' spills out')); if ((first || clip && !moved && t.width > r.width + 3) /* a line wider than the section that cuts it: never all of it to be seen */ && t.right > r.left && t.left < r.right && !p.getAnimations({ subtree: true }).length) own.push(out.at(-1)); break; }
       first = false; if (clip) break; } }
   return { cut: [...new Set(out)], own: [...new Set(own)], wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`;
 const spacing = async (w, h) => {

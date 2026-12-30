@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Bölümün kestiği yazı yakalanıyor (`probe.mjs` `textCut`).** Taşanı kesen bir bölümde satırın
+  sonu kayboluyor, sayfa da kaymadığı için kimse söylemiyordu; kayan şeritler etkilenmiyor.
 - **İletişim bölümü şablon gibi durmasın (`recipes.md` "Contact").** İki sınamada da göze batan üç
   sütun yerine cevap: "Açığız, 18:30'a kadar", kapıyı tarif eden cümle, büyük telefon.
 - **Süreleri tarayıcı yazsın (`copy.md` §7).** "2 saat 15 dakika" hazır geliyor; en kısa biçimi
