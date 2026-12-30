@@ -1198,6 +1198,35 @@ wa.addEventListener('submit', (e) => {
   template's version; on a phone use the bar in `mobile.md` §4.
 - Check: send yourself the message from a phone; look at ş, ğ, & and the line breaks.
 
+## Subscription: the box that comes every week
+
+Vegetables, coffee, flowers, water. What people come back to the page for is not the plan but one date: "I'm away that week."
+
+```js
+// sub: { first: '2026-12-03', weeks: 1|2|4, price (kuruş), skip: ['2026-12-31'], pause?: { from, until? }, ends?: '2027-02-01' }. Days as text: no clock, no time zone
+function deliveries(sub, today, { show = 4, notice = 2 } = {}) { // notice: until how many days before a box can still be changed
+  const day = 864e5, at = (d) => Date.parse(d), text = (t) => new Date(t).toISOString().slice(0, 10), step = sub.weeks * 7 * day, out = [];
+  let t = at(sub.first); if (t < at(today)) t += Math.ceil((at(today) - t) / step) * step; // the rhythm stays: a skipped box moves nothing
+  for (let coming = 0, i = 0; coming < show && i < 60; i++, t += step) {
+    const on = text(t); if (sub.ends && on >= sub.ends) break;
+    const away = sub.pause && on >= sub.pause.from && (!sub.pause.until || on < sub.pause.until); if (away && !sub.pause.until) break; // no day to come back: nothing to promise
+    const state = sub.skip?.includes(on) ? 'atlandı' : away ? 'ara' : 'gelecek', changeBy = text(t - notice * day);
+    out.push({ on, state, changeBy, open: today <= changeBy, pay: state === 'gelecek' ? sub.price : 0 }); if (state === 'gelecek') coming++;
+  }
+  return out;
+}
+```
+
+- **The title is the next box:** "Koliniz yarın geliyor". Under it until when it can still be changed, as a day ("salı akşamına kadar"), and once that has passed
+  what is left to do: the phone number.
+- **The coming boxes as dates, each with "Atla".** One tap, no question why; the line stays, struck through, "Atladınız, ücret alınmaz", with "Geri al".
+- Skipping moves nothing: the box after it comes on its own day. A pause asks for the day it ends; without one the page promises no date.
+- What is paid stands at every date, and when: "Ücret, koli yola çıkınca alınır". A new price is announced before the last day on which that box can be changed.
+- **"Aboneliği bitir" stands beside the others, same size.** One page says which box is the last and what comes back, one button ends it, a message confirms it.
+  Offer the pause once, there, as a second button; no "Emin misiniz?" chain, no phone call to make.
+- Before signing up, in one place: price of one box, how often, first day, how to stop. "İstediğiniz zaman bırakın" only if this page does it.
+- On the server the same function decides what is packed and charged. What the law asks of subscriptions (renewal, notice, refund): their lawyer, before launch.
+
 ## Junk through the form, without "Ben robot değilim"
 
 Every open form gets it sooner or later. Picking traffic lights keeps out the customer on an old phone as well; much of the junk gives itself away

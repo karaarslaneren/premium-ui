@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: abonelik (`recipes.md`).** Her hafta gelen koli: tarih tarih "Atla",
+  ara verme ve öbürleriyle aynı boyda "Aboneliği bitir".
 - **Sayfayla kayan sabit çubuk denetimi düzeldi (`verify.js` `fixedInTransform`).** Kapalı
   açılır pencerelere boşuna uyarıyor, `content-visibility: auto` içinde kalan çubuğu ise
   kaçırıyordu. Hangi özelliğin çubuğu hapsettiği Chrome'da ve Safari'nin motorunda ölçüldü.
