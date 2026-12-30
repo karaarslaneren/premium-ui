@@ -2010,6 +2010,16 @@ function like(jobs, want = {}, max = 3) {
   question with that job's name in it (WhatsApp recipe).
 - A number only from the list itself: "Bornova'da 41 iş" counts them. When the last one is a year old, leave
   the dates out or add the new ones first.
+- **When the work is bought for how it looks** (architect, interior designer, photographer, studio): the pictures are
+  the only colour, page and type stay neutral.
+  - *The list:* one big tile among small ones (two columns beside one), so somebody chose. Under each: the name, then
+    one sentence in the same size, only quieter. Give it two lines: a one-line `text-overflow` cut 26 of 30 on a
+    measured page. The third line is what differs (place, year, m²); the same three services on 13 of 20 tiles say nothing.
+  - *The job's page:* name and that sentence large, the top of the first picture already on the first screen, then a row of
+    facts (what, where, when, for whom). Pictures come in pairs or two thirds + one third, one paragraph between
+    sets. A long story waits behind a button that stays in view ("Bu işin hikâyesi"), so nothing interrupts the pictures.
+  - *Its end:* the person who led it, with phone and e-mail, not a general form; then the next job, picture first.
+  - *Phone:* 40 full-width tiles made 21 screens. Show 8–10, then "Daha fazla iş" and the filter.
 - **The owner adds a job from the phone in two minutes,** standing at the job: three photos, five short fields. If
   that is hard the page dies in spring. With a server, build that form before the page ("The owner adds it from the
   phone"). Without one, the hand-over says who adds jobs, and how.

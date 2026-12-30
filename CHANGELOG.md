@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **İşi kendisi kanıt olan firmalar: mimar, iç mimar, fotoğrafçı (`recipes.md`, "Jobs done").** İki güçlü site
+  ölçüldü: iş listesi ve iş sayfası nasıl kurulur, sonunda kim aranır, telefonda kaç iş gösterilir.
+  `guide.py find` artık "portfolyo" kelimesini de tanıyor.
 - **Yeni çizim: işletmenin kendi sayılarından işaret ve kenar süsü (`drawing.md` §3k).** Haftalık
   saatler halkaya, fiyat listesi süse dönüşüyor; logosu olmayan her dükkânınki başka çıkıyor.
 - **Tarife kılık giydirmek: her site benzersiz olsun (`recipes.md`, "One list, three directions").** Aynı liste

@@ -410,6 +410,8 @@ the look must not. When you study a new page, add the lesson here, not the site.
   no `<img>` or text behind it.
 - Intros of 9–12 s behind a counter. If one is unavoidable, it can be skipped.
 - Accent text at 2.3:1 over pictures, which only `scenes.mjs --contrast` sees.
+- A see-through header with `mix-blend-mode: exclusion` or `difference`: clear on white and black, gone over a
+  mid-tone photo, and tangled with any text passing under it. Give it a surface once the page scrolls.
 - A consent box hiding the last word of the headline and a fifth of every
   screen: make it a slim bar, and shoot the first screen with it open.
 - On phones: the headline scrolled away before its data visual arrived, and a
