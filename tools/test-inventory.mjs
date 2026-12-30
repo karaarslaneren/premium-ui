@@ -16,7 +16,7 @@ let now = html(); const srv = http.createServer((q, s) => { const u = q.url;
   if (u === '/eski') { s.writeHead(301, { location: '/' }); return s.end(); }
   if (u === '/yok.pdf') { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); s.end(u === '/ayni' ? html() : now); }).listen(8854, '127.0.0.1');
-const b = await browser(1440, 900), at = async (h, path = '/') => { now = h; await b.go('http://127.0.0.1:8854' + path, 150); await b.settle(5000); };
+const b = await browser(1440, 900), at = async (h, path = '/') => { now = h; await b.go('http://127.0.0.1:8854' + path, 60); for (let i = 0; i < 100 && !(await b.run(`document.readyState === 'complete' && location.port === '8854'`)); i++) await new Promise((r) => setTimeout(r, 30)); }; // these pages are finished when they are loaded: no waiting for late content
 await at(html({ head: '<link rel="canonical" href="https://firma.example/">' })); const before = await b.run(src);
 const cmp = async (o, path, addr) => { await at(typeof o === 'string' ? o : html(o), path); const r = await b.run(`window.__PUI_BEFORE = ${JSON.stringify(before)}; ${addr ? `window.__PUI_ADDRESSES = ${JSON.stringify(addr)};` : ''} ${src}`); return { r, f: (r?.lost.fail.seo || []).join(' || '), w: (r?.lost.warn.seo || []).join(' || ') }; };
 const C = '<link rel="canonical" href="https://firma.example/">';

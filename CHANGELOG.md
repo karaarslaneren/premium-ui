@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Testler hızlandı, hiçbiri eksilmedi.** Parçalar 32'den 20, kayıp karşılaştırması
+  32'den 9 saniyeye indi: yalnızca hesap yapan testler tek tarayıcıyı paylaşıyor.
 - **Yeni tarif: bu fiyatın içinde ne var? (`recipes.md`).** El işi pahalıysa nedenini
   gerçek ölçekte bir kesit anlatır; satırlar fiyata lirası lirasına eşittir.
 - **Yeni tarif: arıza bildirme (`recipes.md`).** Müşterinin kelimesiyle başlar, tehlikede

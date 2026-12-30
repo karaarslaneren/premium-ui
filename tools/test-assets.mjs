@@ -667,22 +667,28 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
 let bad = 0; const verify = readFileSync(join(root, 'scripts', 'verify.js'), 'utf8'), list = Object.entries(tests).filter(([n]) => n.includes(only));
 for (const n of ['a.png', 'b.png', 'c.HEIC', 'not.txt']) writeFileSync(join(dir, n), n);
 const lanes = Math.max(2, Math.min(5, Math.floor(cpus().length / 2))), queue = [...list]; // each lane takes the next one, so none waits for the slowest
+// A case that only computes and reads the page shares its lane's browser: a new page wipes everything it could leave behind.
+// Real keys, pointer, files, emulation, storage or a reload: a browser of its own, as before.
+const alone = (t) => !!(t.needs || t.audit || t.wide || !t.run || /\b(key|type|mouse|files|k)\(|b\.(send|go|scroll|shot)|location|history|[sS]torage|cookie/.test(t.run.toString() + t.page.toString()) || /[sS]torage|history\.|location\./.test(t.page()));
 await Promise.all(Array.from({ length: lanes }, async () => {
+  let shared = null;
   while (queue.length) {
     const [name, t] = queue.shift();
     if (t.needs && process.env.ENGINE === 'webkit') { console.log(`${name}\n  skipped: WebKit loads no modules from data: addresses; open a real page with webkit.mjs`); continue; }
     if (t.needs && !(await t.needs())) { console.log(`${name}\n  skipped: ${THREE} could not be downloaded`); continue; }
-    const b = await browser(...(t.wide ? [1280, 800] : [375, 640])), out = [], is = (what, got, want) => { const ok = got === want; if (!ok) bad++; out.push(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`); };
+    const own = alone(t), b = own ? await browser(...(t.wide ? [1280, 800] : [375, 640])) : (shared ??= await browser(375, 640)), out = [], is = (what, got, want) => { const ok = got === want; if (!ok) bad++; out.push(`  ${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`); };
     try {
-      const file = join(dir, `${name}.page.html`); writeFileSync(file, t.page()); await b.go(`file://${file}`, 300);
+      const file = join(dir, `${name}.page.html`); writeFileSync(file, t.page()); await b.go(`file://${file}`, own ? 300 : 40);
+      if (!own) for (let i = 0; i < 100 && !(await b.run(`document.readyState === 'complete' && decodeURIComponent(location.href).endsWith(${JSON.stringify(`/${name}.page.html`)})`)); i++) await sleep(30); // loaded, scripts run, and really this page
       const key = async (k) => { for (const type of ['keyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: KEYS[k] }); await sleep(60); };
       const type = async (s) => { for (const text of s) await b.send('Input.insertText', { text }); await sleep(60); };
       const mouse = (type, x, y) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: 1, clickCount: 1 });
       const files = async (sel, ...names) => { const { result } = await b.send('Runtime.evaluate', { expression: `document.querySelector('${sel}')` }); await b.send('DOM.setFileInputFiles', { files: names.map((n) => join(dir, n)), objectId: result.objectId }); await sleep(120); };
       await t.run?.({ b, key, type, mouse, files, is });
       if (t.audit) { const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r?.checks || { missing: { status: 'fail' } }).filter(([, c]) => c.status === 'fail').map(([k]) => k).join(), ''); }
-    } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs real keys or pointer: by hand'); else is('ran to the end', String(e.message || e), ''); } finally { b.close(); }
+    } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs real keys or pointer: by hand'); else is('ran to the end', String(e.message || e), ''); if (!own) { b.close(); shared = null; } } finally { if (own) b.close(); }
     console.log(`${name}\n${out.join('\n')}`);
   }
+  shared?.close();
 }));
 console.log(bad ? `\n${bad} failed` : '\nall passed'); process.exitCode = bad ? 1 : 0;
