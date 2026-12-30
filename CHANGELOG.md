@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Gizli başlıklara yanlış alarm yok (`verify.js` `phoneBasics`).** Ekran okuyucu için konan 1
+  piksellik başlıklara "kelime sığmıyor" diyordu; 14 gerçek sayfanın 4'ünde görüldü.
 - **Birbirini tutan rakamlar denklem gibi yazılıyor (`panel-patterns.md` §3b).** Açılış + giren − çıkan =
   kasada; telefonda kâğıttaki toplama gibi alt alta. Ayrı ayrı yuvarlanan üç rakam üçte bir ihtimalle
   toplamını tutmuyordu, `footed()` tutturuyor. Eksiye düşebilen kalem dilim olarak çizilmiyor.

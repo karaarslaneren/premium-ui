@@ -1514,7 +1514,7 @@
     if (/user-scalable\s*=\s*(no|0)/i.test(vp) || maxScale < 2) phone.push(`viewport "${vp}" blocks zoom`);
     let safe = false; walkRules((r) => { if (/safe-area-inset/.test(r.cssText || '')) safe = true; });
     if (safe && !/viewport-fit\s*=\s*cover/.test(vp)) phone.push('env(safe-area-inset-*) is always 0 without viewport-fit=cover');
-    if (vw <= 480) for (const h of [...document.querySelectorAll('h1, h2, h3')].filter(shown)) {
+    if (vw <= 480) for (const h of [...document.querySelectorAll('h1, h2, h3')].filter((h) => shown(h) && h.clientWidth > 2)) { // 1 px wide: a heading for screen readers
       if (h.scrollWidth > h.clientWidth + 2 && getComputedStyle(h).display !== 'inline') phone.push(`${sel(h)}: a word is wider than its box`);
       const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
       while (walk.nextNode()) for (const w of walk.currentNode.textContent.matchAll(/[\p{L}\p{N}]{8,}/gu)) { // a soft or hard hyphen ends the match, so those words may break
