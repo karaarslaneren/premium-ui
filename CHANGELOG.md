@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni çizim: dikilmiş kumaş (`drawing.md` §3e).** Düz dolgulu gömlek yerine kıvrımı,
+  ipliği ve dikişi olan keten; rengi tek değerle değişir, fotoğraf ve kütüphane istemez.
 - **Yeni tarif: hangi gün gelir? (`recipes.md`).** "2-4 iş günü" yerine gün adı: hafta
   sonu, tatil, kapanış saati ve yapım süresi hesaba katılır.
 - **Mağaza parçaları bir arada sınandı.** Yeni bir ajan üç sayfalık dükkân yaptı,

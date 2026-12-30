@@ -15,6 +15,7 @@ could say it, choose again.
 | printed or wrapped (fruit, sweets, tickets) | halftone in two inks, one plate slipped | the wrapper it comes in |
 | specified and cut (machining, joinery, building) | a standard technical drawing with real dimensions | tolerances, the visitor's own size |
 | woven, tiled, knitted | the grid itself, one cell = one knot | how much work it is |
+| sewn (shirts, curtains, cushions) | the cloth: folds, threads, stitches (§3e) | what it feels like |
 | a word people shout or read on a sign | the word is the picture | nothing to add |
 
 Keep text off the patterned part: compose a plain area for it, and give the phone its own
@@ -178,6 +179,38 @@ document.querySelector('#mevsim').innerHTML = yearChart([
 - The dates come from the grower or the boat's owner, for this place. A week early or late is normal: "aşağı yukarı" under the strip.
 - Six to ten rows, sorted by when they start. The same dates feed the shop (what can be ordered) and the opening hours of a season.
 - The day comes from the server or `Intl` in Istanbul (`interaction.md` §6), never typed in.
+
+## 3e. Sewn things: the cloth, not the outline
+
+Shirts, dresses, curtains, cushions, bags. A flat fill inside an even outline is the drawing two test shops ended up with, and
+the first thing named as machine-made. Three layers turn it into linen: folds, the threads over them, the stitching on top.
+
+```js
+// A sewn thing: outline, then folds (shade and light), the weave over them, then seams and stitches. Paths are SVG path data
+function cloth({ id, box: [w, h], outline, colour, shade = [], light = [], seams = [], stitches = [], over = '', weave = 1, name }) { // id: unique on the page; weave: 0 none, 1 linen, .4 cotton
+  const thread = (n, f, seed) => `<feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="${seed}"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 -.62" result="${n}"/>`;
+  const all = (list, width, dash = '') => list.map((d) => `<path d="${d}" stroke-width="${width}"${dash && ` stroke-dasharray="${dash}"`}/>`).join(''), area = `<path d="M0 0h${w}v${h}H0z"`;
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${name}"><defs><clipPath id="${id}-c"><path d="${outline}"/></clipPath><filter id="${id}-f" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="${w / 95}"/></filter>
+<filter id="${id}-w" x="0" y="0" width="1" height="1">${thread('a', '.035 .9', 4)}${thread('b', '.9 .035', 9)}<feMerge><feMergeNode in="a"/><feMergeNode in="b"/></feMerge></filter></defs>
+<path d="${outline}" transform="translate(${w * .012} ${h * .014})" opacity=".3" filter="url(#${id}-f)"/><g clip-path="url(#${id}-c)">${area} fill="${colour}"/>
+<g fill="none" stroke-linecap="round" filter="url(#${id}-f)"><g stroke="#000" opacity=".2">${all(shade, w / 45)}</g><g style="stroke: color-mix(in oklab, ${colour}, #fff 30%)" opacity=".8">${all(light, w / 40)}</g></g>${weave ? `${area} filter="url(#${id}-w)" opacity="${.55 * weave}"/>` : ''}</g>
+<g fill="none" stroke="#000" stroke-opacity=".72" stroke-linecap="round" stroke-linejoin="round"><path d="${outline}" stroke-width="1.1"/>${all(seams, .8)}${all(stitches, .6, '3 2.4')}${over}</g></svg>`;
+}
+```
+
+```js
+const shirt = { box: [300, 340], outline: 'M113 24C104 28 82 34 68 43C58 50 52 72 46 104C40 138 34 168 31 196C39 201 53 204 63 203C68 178 74 150 84 122C87 160 85 214 80 312C104 320 128 317 151 319C176 321 200 316 221 311C216 230 214 170 217 121C227 150 232 178 237 203C248 204 260 201 269 195C265 164 259 134 253 102C247 72 243 51 232 43C218 34 198 28 188 23C178 37 124 38 113 24Z',
+  shade: ['M88 120C96 168 90 230 96 312', 'M212 118C204 160 212 220 202 312'], light: ['M103 130C108 180 102 240 106 312', 'M134 90C130 160 136 240 131 312'],
+  seams: ['M145 40C146 130 144 230 145 318M158 39C158 130 157 230 158 318'], stitches: ['M82 306C128 313 176 314 219 305'], over: [84, 126, 168, 210, 252].map((y) => `<circle cx="151" cy="${y}" r="3.6" fill="#fff" fill-opacity=".5"/>`).join('') };
+document.querySelector('#gomlek').innerHTML = cloth({ ...shirt, id: 'gomlek-civit', colour: '#3d5a80', name: 'Keten gömlek, çivit' });
+```
+
+- **The outline is never symmetrical or straight:** one hem point 3 px lower, a sleeve that hangs a little wider. Ruler lines are what gives it away.
+- Folds start where the cloth is held (shoulder, armpit, button) and run down; each dark one has a light one beside it, on the side of the light.
+- Stitches and seams where this maker puts them: the double line at the hem, the pocket, the buttons as many as there are. Ask, or look at one piece.
+- `weave` 1 is linen, .4 cotton, 0 leather or felt. Changing the colour is one argument, so every choice of "Colour and size" has its picture.
+- The filters are costly to scroll: more than three on a page are drawn once and stored as pictures (WebP at twice the size).
+- It stays a drawing: say so beside it, and ask for the photo (§3 of `art-direction.md`, `.slot`).
 
 ## 4. Delivery
 
