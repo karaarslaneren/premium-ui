@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yorgan ve zanaat adları (`drawing.md` §3e, `guide.py find`).** Kumaş çizimi dikiş yollarıyla
+  yorgana dönüşüyor; "yorgancı", "bakırcı", "kunduracı", "saatçi" aramada artık yer buluyor.
 - **Engel sayfası artık asıl sayfa sanılmıyor (`cdp.mjs`, `scenes.mjs`, `neighbours.mjs`).** Site
   ziyareti reddedince ya da adres açılmayınca görüntü araçları hata sayfasını uyarmadan çekiyordu;
   şimdi söylüyor, komşu taraması da onu saymıyor.

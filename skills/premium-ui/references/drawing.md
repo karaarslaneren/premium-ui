@@ -207,6 +207,15 @@ const shirt = { box: [300, 340], outline: 'M113 24C104 28 82 34 68 43C58 50 52 7
 document.querySelector('#gomlek').innerHTML = cloth({ ...shirt, id: 'gomlek-civit', colour: '#3d5a80', name: 'Keten gömlek, çivit' });
 ```
 
+A quilt is the same cloth, puffed along its stitching: every seam comes back in `shade` and, a little smaller, in `light`. Its rose from two lines, as many petals as this maker sews:
+
+```js
+const at = (r, a, x = 150, y = 180) => `${(x + r * Math.cos(a)).toFixed(1)} ${(y + r * Math.sin(a)).toFixed(1)}`;
+const petals = (n, r1, r2) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, w = 2.9 / n, m = (r1 + r2) * .55; return `M${at(r1, a)}C${at(m, a - w)} ${at(r2 * .96, a - w * .7)} ${at(r2, a)}C${at(r2 * .96, a + w * .7)} ${at(m, a + w)} ${at(r1, a)}`; }).join('');
+const wave = (r, high, n) => `M${Array.from({ length: n * 8 }, (_, i) => at(r + high * Math.abs(Math.sin(i * Math.PI / 8)), i / (n * 8) * 6.2832)).join('L')}z`;
+const rose = { shade: [petals(12, 34, 78), wave(92, 14, 12)], light: [petals(12, 38, 74), wave(88, 14, 12)], seams: [petals(12, 34, 78), petals(12, 16, 32), wave(92, 14, 12)], stitches: [petals(12, 30, 82), wave(96, 14, 12)], weave: 0 };
+```
+
 - **The outline is never symmetrical or straight:** one hem point 3 px lower, a sleeve that hangs a little wider. Ruler lines are what gives it away.
 - Folds start where the cloth is held (shoulder, armpit, button) and run down; each dark one has a light one beside it, on the side of the light.
 - Stitches and seams where this maker puts them: the double line at the hem, the pocket, the buttons as many as there are. Ask, or look at one piece.
