@@ -1,7 +1,7 @@
 // Do the command-line scripts still run and say the right thing? One small site, every tool once, side by side.
 //   node tools/test-scripts.mjs [name]      ~40 s; exit code 1 when something changes. check-fonts.py and neighbours.mjs need the network: not here.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -51,6 +51,12 @@ const tests = {
     is('stretch: button spills, card and placeholder cut, parked link scrolls the mirrored page', /dugme[^,]*spills out/.test(a) && /kart[^,]*is cut/.test(a) && /placeholder is cut/.test(a) && /"mirrored":\[[^\]]*atla[^\]]*sideways/.test(a), a);
     const b = await go('.dugme{min-height:50px;padding:10px}.atla{position:absolute;transform:translateY(-200%)}', '<a class="atla">İçeriğe geç</a><button class="dugme">Yarına ekmek ayırt</button>');
     is('stretch: silent on a strip that scrolls, hidden text, a price and boxes that grow', b === '{"longer":[],"mirrored":[]}', b);
+  },
+  learn: async () => { // its own memory folder: the real one is never read or written
+    const home = join(dir, 'hafiza'); mkdirSync(home); const pad = 'x'.repeat(200), all = Array.from({ length: 60 }, (_, i) => `- Ders${i} ${i === 3 ? 'seramik fırını' : i === 5 ? 'this user rejected cream' : 'başka'} ${pad} son${i}`); writeFileSync(join(home, 'lessons.md'), `# Lessons\n\n${all.join('\n')}\n- Livewire dersi ${pad} sonL\n`);
+    process.env.PREMIUM_UI_HOME = home; const [a, f, n, w] = await Promise.all([run('learn.py', 'recall', '--for', 'site html seramik'), run('learn.py', 'recall', '--for', 'site html seramik', '--full'), run('learn.py', 'find', 'DERS7', 'ders8 '), run('learn.py', 'find', 'yokböyle')]); delete process.env.PREMIUM_UI_HOME;
+    const whole = [...a.out.matchAll(/ son(\d+)$/gm)].map((m) => +m[1]); is('learn: topic first, then the taste, then the newest', whole.slice(0, 3).join() === '3,5,59' && whole.length > 15 && whole.length < 25, whole + a.err);
+    is('learn: every other lesson is named, none of another stack', all.every((_, i) => a.out.includes(`Ders${i} `)) && !a.out.includes('Livewire') && a.out.length < 13000, a.out.length); is('learn: --full gives all, find gives whole ones', (f.out.match(/ son\d+$/gm) || []).length === 60 && / son7\n.* son8\n$/.test(n.out) && /no lesson/.test(w.out), f.err + n.out + w.out);
   },
   webkit: async () => { if (!available()) return lines.push('--   webkit: needs a Mac with swiftc'); const r = await run('webkit.mjs', `${host}/`, '--out', 'w'); is('webkit: two sizes, light and dark', r.code === 0 && ['1440.png', '375.png', '1440-dark.png', '375-dark.png'].every((x) => existsSync(join(dir, 'w', x))), r.out + r.err); },
 };

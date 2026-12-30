@@ -2,7 +2,8 @@
 """The skill's memory across sessions and projects.
 
 Usage:
-    python3 learn.py recall [--project NAME] [--boards 8] [--for "panel laravel stok"]
+    python3 learn.py recall [--project NAME] [--boards 8] [--for "panel laravel stok" [--full]]
+    python3 learn.py find sticky header
     python3 learn.py board <board.html> --project NAME
     python3 learn.py choice --project NAME --picked B [--text "user's words"]
     python3 learn.py feedback --project NAME --text "user's words"
@@ -309,7 +310,14 @@ def cmd_recall(a):
         items = [l for l in body.splitlines() if l.startswith("- ")]
         shown = relevant(items, a.job) if a.job else items
         print("## Lessons\n")
-        print(("\n".join(shown) if a.job else body) or "(none)")
+        if a.job and not a.full:
+            whole, rest = split(shown, a.job)
+            print("\n".join(whole) or "(none)")
+            if rest:
+                print(f"\n### {len(rest)} more, first words only\n\nRead the ones that touch this job in full: `learn.py find <word> [<word>…]`, any word matches.\n")
+                print("\n".join(short(l) for l in rest))
+        else:
+            print(("\n".join(shown) if a.job else body) or "(none)")
         if len(shown) < len(items):
             print(f"\n{len(items) - len(shown)} lessons about another stack or the other kind of page left out; without --for all are shown.")
         print()
@@ -339,6 +347,33 @@ def relevant(items, job):
             keep.append(line)
     topic = [w for w in words if w not in STACKS and w not in KINDS]
     return sorted(keep, key=lambda l: -sum(w in l.lower() for w in topic))  # stable: file order otherwise
+
+
+TASTE = r"\b(this|the) user\b|\bkullanıcı\b"  # what the user likes and refuses holds for every job
+
+
+def split(items, job, room=5000):
+    """Whole lessons up to about `room` characters: those that share a topic word, then the user's taste,
+    then the newest. The rest comes back in file order, to be printed by its first words."""
+    topic = [w for w in re.findall(r"\w{3,}", job.lower()) if w not in STACKS and w not in KINDS]
+    order = sorted(range(len(items)), key=lambda i: (-sum(w in items[i].lower() for w in topic), not re.search(TASTE, items[i], re.I), -i))
+    whole, used = [], 0
+    for i in order:
+        if used + len(items[i]) > room:
+            break
+        whole.append(i)
+        used += len(items[i])
+    return [items[i] for i in whole], [l for i, l in enumerate(items) if i not in set(whole)]
+
+
+def short(line, n=90):
+    return line if len(line) <= n else line[:n].rsplit(" ", 1)[0] + "…"
+
+
+def cmd_find(a):
+    words = [w.lower() for w in a.words]
+    hits = [l for l in lesson_lines() if any(w in l.lower() for w in words)]
+    print("\n".join(f"- {l}" for l in hits) or "no lesson with these words")
 
 
 # ---------- share ----------
@@ -481,6 +516,8 @@ def main(argv):
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("recall"); r.add_argument("--project"); r.add_argument("--boards", type=int, default=8)
     r.add_argument("--for", dest="job", help="kind (panel, site), stack (laravel, react, vue, wordpress, html) and topic words")
+    r.add_argument("--full", action="store_true", help="with --for: every fitting lesson in full")
+    fd = sub.add_parser("find"); fd.add_argument("words", nargs="+")
     b = sub.add_parser("board"); b.add_argument("file"); b.add_argument("--project", required=True)
     c = sub.add_parser("choice"); c.add_argument("--project", required=True); c.add_argument("--picked", required=True); c.add_argument("--text")
     f = sub.add_parser("feedback"); f.add_argument("--project", required=True); f.add_argument("--text", required=True)
@@ -494,7 +531,7 @@ def main(argv):
     if os.environ.get("PREMIUM_UI_MEMORY", "").lower() in ("off", "0", "false"):
         print("premium-ui memory is off (PREMIUM_UI_MEMORY); nothing read or written.")
         return
-    {"recall": cmd_recall, "board": cmd_board, "choice": cmd_choice, "feedback": cmd_feedback,
+    {"recall": cmd_recall, "find": cmd_find, "board": cmd_board, "choice": cmd_choice, "feedback": cmd_feedback,
      "issue": cmd_issue, "lesson": cmd_lesson, "share": cmd_share, "build": cmd_build}[a.cmd](a)
 
 

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **İşin başında daha az okuma (`learn.py`).** İşle ilgili dersler tam, kalanlar ilk
+  sözleriyle geliyor; tamamı `learn.py find <kelime>` ile açılıyor.
 - **İlk ekran denetimi dükkân rafını tanıyor (`verify.js`).** Fiyatlı ve bağlantılı en az üç
   ürün varsa "çok yazı" ve "ana düğme yok" demiyor; raf ekranın altında başlıyorsa söylüyor.
 - **Toplam arttı diyor, sıradan gün düşmüş (`panel-patterns.md` §7).** Ölçülen bir panelde

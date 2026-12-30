@@ -26,6 +26,8 @@ session. Then:
 
 - `--for` leaves out lessons that name only another stack or the other kind of page
   (`panel html kiralama`, `site laravel randevu`). Leave it off when the job is both.
+- With `--for` about 5 KB of lessons come whole (topic words first, then the user's taste, then the newest); the others
+  by their first words. Read those lines too, and open what touches this job: `learn.py find sticky header`.
 - **Lessons** are rules. Follow them like `pitfalls.md`.
 - **This project** lists boards already shown here, the pick and the user's
   words. A new board here must not reuse those metaphors or faces (the
