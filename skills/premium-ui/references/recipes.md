@@ -1987,6 +1987,63 @@ The code is `assets/before-after.html` (mouse, touch, arrow keys, focus ring).
 - Two or three good pairs beat a gallery. People and patients: only with written consent, and
   health has its own limits (`sectors/`).
 
+## "Nasıl oldu?": one question after the job
+
+"Memnuniyet anketimize katılır mısınız?" with ten questions is answered by the angry and the bored. One question about this job, answered with one tap, reaches the others, and finds the boiler that is cold again before the neighbours hear of it.
+
+```html
+<form id="nasil" method="post" action="/nasil/8f2c"> <!-- the code of this job: no name, no phone to type -->
+  <h1>Kombiniz şimdi ısıtıyor mu?</h1>
+  <p>29 Aralık, Tuna Usta’nın yaptığı iş</p>
+  <div class="cevap"><button name="cevap" value="iyi">Evet, sorunsuz</button><button name="cevap" value="idare">İdare eder</button><button name="cevap" value="kötü">Hayır</button></div>
+  <p id="olmadi" role="alert"></p>
+</form>
+<form id="devam" method="post" action="/nasil/8f2c/not" hidden>
+  <h2 tabindex="-1"></h2>
+  <label id="ne"><span></span><textarea name="not" rows="3"></textarea></label>
+  <label class="ara"><input type="checkbox" name="ara" value="1"><span>Beni arayın</span></label>
+  <button>Gönder</button>
+</form>
+```
+```css
+.cevap { display: grid; gap: 10px; margin-top: 20px; } .cevap button { min-height: 60px; padding: 0 18px; text-align: left; font: inherit; font-size: 1.125rem; font-weight: 650; color: inherit; background: none; border: 1px solid var(--control); border-radius: 6px; }
+.cevap [aria-pressed="true"] { background: var(--ink); color: #fff; }
+#devam { margin-top: 28px; } #devam h2 { margin: 0 0 12px; font-size: 1.25rem; } #devam textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; font: inherit; border: 1px solid var(--control); border-radius: 6px; }
+#devam .ara { display: flex; align-items: center; gap: 10px; min-height: 48px; } #devam .ara input { width: 22px; height: 22px; margin: 0; }
+```
+```js
+const first = document.getElementById('nasil'), more = document.getElementById('devam');
+const NEXT = { iyi: ['Sevindik, teşekkürler.', 'Eklemek istediğiniz (isteğe bağlı)'], idare: ['Teşekkürler. Neyi daha iyi yapabilirdik?', 'Birkaç kelime yeter'], kötü: ['Bunu düzeltelim.', 'Ne oluyor?'] };
+first.addEventListener('submit', async (e) => { // the first tap is already an answer; without this script the same button posts and a page says the rest
+  e.preventDefault(); const said = e.submitter.value, [head, ask] = NEXT[said];
+  const press = (on) => first.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === on)); press(e.submitter); document.getElementById('olmadi').textContent = '';
+  more.querySelector('h2').textContent = head; more.querySelector('#ne span').textContent = ask; more.querySelector('[name=ara]').checked = said === 'kötü'; more.hidden = false; more.querySelector('h2').focus();
+  const body = new FormData(first); body.set('cevap', said);
+  const ok = await fetch(first.action, { method: 'POST', body }).then((r) => r.ok, () => false);
+  if (!ok) { press(null); more.hidden = true; document.getElementById('olmadi').textContent = 'Kaydedilemedi. Bağlantıya bakıp yeniden dokunun.'; } // it must not look answered
+});
+```
+
+**What the shop sees:**
+
+```js
+// answers: [{ on, grade: 'iyi' | 'idare' | 'kötü', words?, call?: true, done?: the day somebody dealt with it }]; asked: messages sent in the same time
+function mood(answers, today, { asked = 0, days = 90, few = 10 } = {}) {
+  const since = new Date(Date.parse(today) - days * 864e5).toISOString().slice(0, 10), now = answers.filter((a) => a.on > since), n = (g) => now.filter((a) => a.grade === g).length;
+  return { open: answers.filter((a) => (a.grade === 'kötü' || a.call) && !a.done).sort((a, b) => a.on.localeCompare(b.on)), // the longest waiting first, however long ago
+    of: now.length, good: n('iyi'), so: n('idare'), bad: n('kötü'), reach: asked ? Math.round(now.length / asked * 100) : null,
+    says: !now.length ? 'Henüz cevap yok' : now.length < few ? `${now.length} cevap var, oran için az` : `${now.length} kişiden ${n('iyi')} kişi memnun` };
+}
+```
+
+- **The question is about the thing,** not about feelings: "Kombiniz şimdi ısıtıyor mu?", "Saçınız istediğiniz gibi oldu mu?". A day after the job, for paint or a sofa a week.
+- The first tap is the answer and is kept, even if nothing is typed. No stars, no "1-10", no name to fill in: the link knows the job.
+- "Hayır" promises something with a time, "Bugün 18.00'e kadar arıyoruz", and only if somebody does. The person who did the job sees it too, before anybody talks about it.
+- In the panel the open ones stand first, the longest waiting at the top, each closed with what was done. The share comes after, in words; under ten answers none.
+- **Asking for a public review: everybody or nobody.** Sending only the pleased ones to the map listing gives a false picture, and the big platforms forbid it.
+- What is written here is private. Quoted on the site only after asking, with the words as they were (`"What customers say"`). Doctors and clinics never.
+- One message, no reminder. Whether it may be sent at all: messages about the job itself and advertising are treated differently; their lawyer.
+
 ## What customers say, and a price that was higher
 
 Three cards with five stars and "Yıllardır aradığımız ekip" are read as invented, and often are. Never write a

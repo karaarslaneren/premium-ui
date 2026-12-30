@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: "Nasıl oldu?" (`recipes.md`).** Anket yerine işten sonra tek dokunuşluk soru;
+  "Hayır" diyeni işletme ilk sırada görüyor. Yorum ya herkesten istenir ya kimseden.
 - **Yeni çizim: saç tutamı, renk kartelası (`drawing.md` §3j).** Fotoğrafsız kuaför için
   düz, dalgalı ya da dipten uca renk değiştiren tutamlar; hepsini 3 KB kod çiziyor.
 - **Yeni tarif: bu belge gerçek mi? (`recipes.md`).** Kod ya da karekodla sertifika sorgulama;
