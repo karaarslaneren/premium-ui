@@ -541,6 +541,33 @@ function dayPlan(visits, now, here = null) { // here: id of the visit they are w
 - Large text, dark on white, no thin grey: check it outside at noon.
 - Their position is followed only while they are on a job, and they can see that it is.
 
+## 8k. Closing the till
+
+Ten at night, tired, the money on the counter. The screen counts along, and doesn't accuse anybody.
+
+```js
+// notes: { 200: 14, 100: 6, … } as counted, in lira; day: { opening, cashSales, refunds, out: [{ what, amount }] } from the panel, all in kuruş
+const inDrawer = (notes) => Object.entries(notes).reduce((t, [value, n]) => t + Math.round(value * 100) * (n || 0), 0);
+function closing(notes, day, { fine = 2000 } = {}) { // fine: a difference that is normal here (₺20), decided by the owner once, not by whoever counts
+  const counted = inDrawer(notes), should = day.opening + day.cashSales - day.refunds - day.out.reduce((t, o) => t + o.amount, 0), off = counted - should;
+  const hints = []; if (off) { // slips people really make; a hint, never an explanation
+    for (const o of day.out) if (o.amount === Math.abs(off)) hints.push(off > 0 ? `"${o.what}" kasadan çıkmamış olabilir` : `"${o.what}" iki kez ödenmiş olabilir`);
+    if (Math.abs(off) % 900 === 0) hints.push('bir tutarda iki rakam yer değiştirmiş olabilir (540 yerine 450)');
+    if (Math.abs(off) === day.opening) hints.push(off > 0 ? 'açılış parası sayılmış ama yazılmamış olabilir' : 'açılış parası sayılmamış olabilir');
+    for (const v of Object.keys(notes)) if (Math.round(v * 100) * 10 === Math.abs(off)) hints.push(`onluk bir ₺${v} destesi eksik ya da fazla sayılmış olabilir`); }
+  return { counted, should, off, state: !off ? 'exact' : Math.abs(off) <= fine ? 'fine' : 'look', hints };
+}
+```
+
+- **Count first, the expected sum after.** While counting nothing says what it should be, or it is counted until it fits. "Saydım, göster" turns the page.
+- Rows are notes and coins, not amounts: how many, the product beside it. One big number field each (`inputmode="numeric"`), Enter goes to the next.
+- The result in the title: "₺763 eksik", "Kuruşu kuruşuna". Under it the way there (opening, cash sales, returns, what was taken out), each line opening its slips.
+- **The main button follows the difference:** within `fine` "Kapat", beyond it "Yeniden say", with "Böyle kapat" beside it. It can always be closed; people go home.
+- `hints` name a place to look, only when the number fits exactly. Never a person, and "olabilir".
+- A note is offered, not demanded. Red is for a till that was not closed, not for ₺12.
+- Closed is closed: a later correction is a new line with name and time (§12). The owner sees thirty evenings in a row, where a habit shows and one evening doesn't matter.
+- Card totals are compared with the terminal's slip on the same page, on their own line.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

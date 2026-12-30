@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: kasa kapanışı (`panel-patterns.md` §8k).** Önce sayılır, olması
+  gereken sonra çıkar; farkın nereden gelebileceğini kimseyi suçlamadan gösterir.
 - **Yeni panel kalıbı: cihaz açıp kapatma (`panel-shapes.md` §4b).** Oda, sera, pompa: yerler
   satır, cihazlar sütun. Ekran isteneni değil cihazın son bildirdiğini gösterir; ses çıkmazsa "Yanıt yok" der.
 - **Listede etiket sınırı (`panel-patterns.md` §8).** Satırda en çok iki etiket; ölçülen bir iş
