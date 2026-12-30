@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print only the guide sections a job needs.
 
-    python3 guide.py landing | panel | shop | redesign    what to read before the first line of code, in one go (~10-34 KB)
+    python3 guide.py landing | panel | shop | redesign    what to read before the first line of code, in one go (~10-30 KB)
     python3 guide.py panel-patterns                       that guide's sections with their sizes
     python3 guide.py panel-patterns 8b 12                 two sections of it
     python3 guide.py recipes "Sign in"                    a section by the words in its heading
@@ -18,12 +18,12 @@ SETS = {
                 "board: proposal-board · colours and scales: craft-baseline 1 · no photos: drawing 1 2 3 · something to operate: interaction 1 2 · a small thing for sale, at its real size: interaction 7 · bought for its inside, layers: depth 8 · hard to find: drawing 3c · seasons: drawing 3d · clothes and curtains: drawing 3e · furniture, floors: drawing 3f · ceramics: drawing 3g · single pieces for sale: drawing 3h · bakery: drawing 3i · "
                 'the answer changes with the day or hour: interaction 6 · booking, contact: recipes Booking Contact WhatsApp "After sending", component-craft "Form flow" · '
                 "call or buy bar: mobile 4 · other pieces: recipes · before showing: human-look 2, visual-critique 1 2, high-end \"Level check\", mobile \"Level check\""),
-    "panel": (["panel-patterns 1 2 3 4 6 10 12", "panel-shapes 1", "direction-finding 1", "craft-baseline 1",
-               'type-library "How to choose" "Wiring"', "copy 6 7", "mobile 4"],
-              "tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · the owner's month in one page: 7b · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · the same customer twice: 8i · people on the road: 8j · closing the till: 8k · days off: 8l · who owes us: 8m · roles: 13 · giving permissions: 13b · shifts that hand over: 10b · one message to many: 12c · a new customer's first day: 15a · shelf labels: 15d · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 and its \"Level check\" (a section of its own)"),
+    "panel": (["panel-patterns 1 2 3 4 6 10", "panel-shapes 1", "direction-finding 1", "craft-baseline 1",
+               'type-library "How to choose" "Wiring"', "copy 6"],
+              "the phone, before its first line: mobile 4 · sentences with a name or a number in them (Ali'ye, 5'i): copy 7 · saving, undo, live numbers: panel-patterns 12 · tables: panel-patterns 8 · schedule: 8b · map: 8f · charts: 7 · the owner's month in one page: 7b · finding: 9 · settings: 11 · approvals: 8g · sync, import, backup: 8h · the same customer twice: 8i · people on the road: 8j · closing the till: 8k · days off: 8l · who owes us: 8m · roles: 13 · giving permissions: 13b · shifts that hand over: 10b · one message to many: 12c · a new customer's first day: 15a · shelf labels: 15d · any form: component-craft \"Form flow\" \"Choosing the control\", mobile 5 · phone menus, sheets, tables: mobile 6 · before showing: panel-patterns 15 and its \"Level check\" (a section of its own)"),
     "redesign": (["redesign 1 2 3 3b 4"], "a rebuild also needs the set of its kind: landing, panel or shop"),
 }
-SETS["shop"] = (SETS["landing"][0] + ['recipes "Filtered list" "Does it fit"'], SETS["landing"][1] + ' · product page: high-end "Lessons" (Shops), mobile 4 · basket: recipes Basket · checkout: component-craft "Form flow" · after the order: recipes "After sending"')
+SETS["shop"] = (SETS["landing"][0], SETS["landing"][1] + ' · list and filters: recipes "Filtered list" · size and fit: recipes "Does it fit" · product page: high-end "Lessons" (Shops), mobile 4 · basket: recipes Basket · checkout: component-craft "Form flow" · after the order: recipes "After sending"')
 
 
 def sections(name):
@@ -95,7 +95,8 @@ def main(argv):
     elif argv[0] in SETS and len(argv) == 1:
         jobs, later = SETS[argv[0]]
         split = [re.findall(r'"[^"]+"|\S+', j) for j in jobs]
-        print("".join(pick(name, [w.strip('"') for w in rest]) for name, *rest in split) + f"Later, when its step comes (guide.py <guide> <section>): {later}")
+        # The list stands first: a tool that cuts long output cuts the end. Each set stays under 29,000 characters for the same reason (test-guides.py).
+        print(f"Read this now. Later, when its step comes (guide.py <guide> <section>): {later}\n\n" + "".join(pick(name, [w.strip('"') for w in rest]) for name, *rest in split).rstrip())
     elif len(argv) == 1:
         print("\n".join(f"{len(t.encode()):6d}  {h}" for h, t in sections(argv[0].removesuffix(".md"))))
     else:

@@ -57,9 +57,9 @@ def main():
     reader = SKILL / "scripts" / "guide.py"  # its lists name sections by number and words: a renamed heading breaks them
     for name in ("landing", "panel", "shop", "redesign"):
         r = subprocess.run([sys.executable, "-B", str(reader), name], capture_output=True, text=True)
-        size = len(r.stdout.encode()) // 1024
-        if r.returncode or not 5 <= size <= 35:
-            broken.append(f"guide.py {name}: {r.stderr.strip()[:160] or f'{size} KB, meant to be 5-35'}")
+        size = len(r.stdout)  # characters: a tool that shows a command's output cuts it near 30,000
+        if r.returncode or not 5000 <= size <= 29000:
+            broken.append(f"guide.py {name}: {r.stderr.strip()[:160] or f'{size} characters, meant to be 5000-29000: move a section to its list for later'}")
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(reader.parent))
     import guide
