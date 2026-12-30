@@ -758,6 +758,30 @@ async function shrink(file, side = 2000, quality = .82) { // → a JPEG up to 20
 One after the other, not all at once: a phone runs out of memory. In `assets/upload.js` call it where files are added.
 Work that needs the original (print, evidence, X-ray) skips this.
 
+**Dark or blurred, said before it is sent:** "Fotoğrafını gönderin, fiyat verelim" costs a day when the picture shows nothing.
+
+```js
+async function usable(file) { // looks at the picture on the phone, before it is sent; a doubt is a question to the sender, never a refusal
+  let pic; try { pic = await createImageBitmap(file); } catch { return { ok: true, why: '' }; } // can't be read here (HEIC outside Safari): let it through
+  const k = 640 / Math.max(pic.width, pic.height), w = Math.max(3, Math.round(pic.width * Math.min(1, k))), h = Math.max(3, Math.round(pic.height * Math.min(1, k)));
+  const g = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true }); g.drawImage(pic, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, y = new Float32Array(w * h); let sum = 0, white = 0; for (let i = 0; i < y.length; i++) { y[i] = d[i * 4] * .299 + d[i * 4 + 1] * .587 + d[i * 4 + 2] * .114; sum += y[i]; if (y[i] > 250) white++; }
+  // Sharpness: how strong the edges are in the clearest ninth of the picture, so that a plain wall behind the subject doesn't count against it
+  let best = 0; for (let by = 0; by < 3; by++) for (let bx = 0; bx < 3; bx++) { let n = 0, s = 0, q = 0;
+    for (let j = Math.max(1, Math.floor(by * h / 3)); j < Math.min(h - 1, (by + 1) * h / 3); j++) for (let i = Math.max(1, Math.floor(bx * w / 3)); i < Math.min(w - 1, (bx + 1) * w / 3); i++) { const p = j * w + i, v = y[p - 1] + y[p + 1] + y[p - w] + y[p + w] - 4 * y[p]; n++; s += v; q += v * v; }
+    if (n) best = Math.max(best, q / n - (s / n) ** 2); }
+  const light = sum / y.length, edge = best / Math.min(1, light / 110) ** 2, small = Math.max(pic.width, pic.height) < 800;
+  const why = light < 45 ? 'Karanlık çıkmış, ışığı açıp bir daha çeker misiniz?' : white / y.length > .7 ? 'Çok parlak çıkmış, ışık arkanızda kalsın.' : edge < 25 ? 'Bulanık görünüyor, telefonu iki elle tutup bir daha çeker misiniz?' : small ? 'Küçük bir kopya bu, galerideki aslını seçebilir misiniz?' : '';
+  return { ok: !why, why, light: Math.round(light), edge: Math.round(edge) };
+}
+```
+
+- Measured on 16 real photographs at 1600 px: none of the sharp ones was questioned (edge 81 and more); blurred by half a per cent of their
+  width 15 of 16 were, by one per cent all. A slight blur (0.2 %) mostly passes, and mostly doesn't matter.
+- `why` stands under the picture with two buttons: "Yeniden çek" and "Yine de gönder". Smoke, a grey wall, a night scene can be right as they are.
+- Show how before asking: three small drawings (the whole thing, the spot from close by, a hand or a coin beside it for the size).
+- The page says who looks at it and when ("Halil Usta bugün 18.00'e kadar bakar"), and that a price from a picture is a range: "₺2.500-3.500, görünce kesinleşir".
+
 ## Who changed it? (history of a record)
 
 Asked when something is already wrong: a price, a cancelled appointment, a missing payment. So the

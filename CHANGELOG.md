@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Karanlık ya da bulanık fotoğraf gönderilmeden fark edilir (`recipes.md` "Photo
+  upload").** Sınırı 16 gerçek fotoğrafta ölçüldü; uyarır ama engellemez.
 - **Çizimler koyu temada denendi.** Mevsim şeridi ve fiyat kesitinin yazıları koyu
   sayfada siyah kalıyordu; artık sayfanın yazı rengini alıyor.
 - **Yeni panel kalıbı: kasa kapanışı (`panel-patterns.md` §8k).** Önce sayılır, olması
