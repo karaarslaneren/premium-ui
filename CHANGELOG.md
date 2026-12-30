@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: bütün satırlar tek zaman ekseninde (`panel-patterns.md` §7c).** Borç,
+  sözleşme, bakım günü: "bugün" çizgisi bütün satırlardan geçiyor, kim ne kadar gecikmiş görünüyor.
 - **Yeni tarif: yanlışlıkla kapanan form (`recipes.md`).** Geri, Esc ya da dışarı dokunma
   sormadan kapatıyor ama yazılan duruyor; "Forma dön" kalınan alana götürüyor.
 - **Arama sonucunda eşleşen harfler işaretleniyor (`recipes.md` "Search on the site").** "isik"
