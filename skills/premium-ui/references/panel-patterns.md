@@ -686,12 +686,16 @@ function whoToCall(people, today, { calm = 7 } = {}) { // people: [{ name, lines
 ```js
 // item: { name, unit, have, coming?: ordered, not here yet, sold: [last weeks, newest first; a week with an empty shelf as null], pack?: the supplier's box, cost: kuruş each, keeps?: days it stays good once here }
 // supplier: { name, days: until it is here, every: days between two orders, least?: smallest order in kuruş }
-function restock(item, supplier, { spare = 3 } = {}) { // spare: days of stock that should still lie there when the next delivery comes
+function restock(item, supplier, { spare = 3, today, busy = [] } = {}) { // spare: days of stock that should still lie there when the next delivery comes
+  // busy: [{ from: '2027-02-08', to: '2027-03-09', by: 1.6 }]: what the owner knows and an average can't. by 0: closed. item.busy: for this article instead
   const known = item.sold.filter((n) => n !== null), a = known.length ? known.reduce((t, n) => t + n, 0) / known.length / 7 : 0; // a day. An empty shelf sold nothing: that is no lack of buyers
-  const there = item.have + (item.coming ?? 0), pack = item.pack ?? 1, lasts = a ? Math.floor(item.have / a + 1e-9) : Infinity; // 1e-9: 100 / (4 / 3) is 74.99… to a computer
-  const need = a * (supplier.days + supplier.every + spare) - there, wish = a && need > 0 ? Math.ceil(need / pack - 1e-9) : 0; // enough until the delivery after this one
-  const fresh = item.keeps ? Math.max(0, Math.floor((a * item.keeps - Math.max(0, there - a * supplier.days)) / pack + 1e-9)) : Infinity, packs = Math.min(wish, fresh); // never more than is sold before it spoils
-  return { ...item, week: a * 7, spoils: packs < wish, lasts, packs, order: packs * pack, cost: packs * pack * (item.cost ?? 0), empty: item.coming ? 0 : Math.max(0, Math.min(supplier.days, supplier.days - lasts)),
+  const times = (n) => { const d = today && new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10); return d ? (item.busy ?? busy).reduce((f, b) => d >= b.from && d <= b.to ? f * b.by : f, 1) : 1; };
+  const sells = (from, to) => { let t = 0; for (let n = from; n < to; n++) t += a * times(n); return t; }; // between two days from now
+  const there = item.have + (item.coming ?? 0), pack = item.pack ?? 1; let lasts = 0, left = item.have; if (a) while (lasts < 400 && (left -= a * times(lasts)) >= -1e-6) lasts++; else lasts = Infinity; // 1e-6: sums of thirds are never quite whole
+  const need = sells(0, supplier.days + supplier.every + spare) - there, wish = a && need > 1e-6 ? Math.ceil(need / pack - 1e-6) : 0; // enough until the delivery after this one
+  const fresh = item.keeps ? Math.max(0, Math.floor((sells(supplier.days, supplier.days + item.keeps) - Math.max(0, there - sells(0, supplier.days))) / pack + 1e-6)) : Infinity, packs = Math.min(wish, fresh); // never more than is sold before it spoils
+  const plain = (item.busy ?? busy).length ? restock({ ...item, busy: [] }, supplier, { spare, today }).packs : packs;
+  return { ...item, week: a * 7, spoils: packs < wish, lasts, packs, more: packs - plain, order: packs * pack, cost: packs * pack * (item.cost ?? 0), empty: item.coming ? 0 : Math.max(0, Math.min(supplier.days, supplier.days - lasts)),
     why: !known.length ? 'satış bilgisi yok' : !a ? 'satılmıyor' : packs ? 'sipariş' : wish ? 'koli bozulmadan bitmez' : 'yeter' };
 }
 function orderFor(items, supplier, o) {
@@ -707,7 +711,8 @@ function orderFor(items, supplier, o) {
 - Below, folded: what is enough, and what hasn't sold for weeks. No order for it, a question: "Bir aydır satılmadı, kalsın mı?"
 - At the bottom the sum, and "En az siparişe ₺520 kaldı" while it is too small. Don't fill it up unasked: waiting two days may be cheaper.
 - Then the message to the supplier in their words (boxes, their article number), opened, not sent. Afterwards the lines are `coming`, with the day, or somebody orders twice.
-- An average can't know Ramadan, a holiday or the school year: one field "gelecek hafta yüzde kaç fazla?" beats a clever forecast nobody trusts.
+- An average can't know Ramadan, a holiday or the school year; the owner does. Three fields, "8 Şubat'tan 9 Mart'a kadar, yüzde 60 fazla", go into `busy`, and each line says what they did: "4 koli, 1'i Ramazan için".
+  No clever forecast nobody trusts. Last year's same weeks beside the field, if there are any: "Geçen yıl bu dört haftada yüzde 55 fazlaydı". The dates move every year, so they are typed, not repeated.
 
 ## 8o. Who is here? (attendance: course, kindergarten, shuttle, crew)
 

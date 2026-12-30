@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Sipariş hesabı yoğun günleri biliyor (`panel-patterns.md` §8n).** "8 Şubat'tan 9 Mart'a kadar
+  yüzde 60 fazla" ya da "kapalıyız"; her satır bu yüzden kaç koli eklendiğini söylüyor.
 - **Kesit alınmış 3B cisim sınandı (`webgl.md` §1b).** İnce ve kalın duvarlı iki tencere
   örneği eklendi: dışı aynı, dilim alınınca "neden daha pahalı?" sorusu yazısız cevaplanıyor.
 - **Yüksek karşıtlıkta kaybolan seçim artık yakalanıyor (`probe.mjs` `forcedColors`).** Seçim yalnızca
