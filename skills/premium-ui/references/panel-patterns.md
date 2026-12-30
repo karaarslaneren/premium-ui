@@ -679,6 +679,36 @@ function whoToCall(people, today, { calm = 7 } = {}) { // people: [{ name, lines
 - Words the shop would say across the counter. No red list, no "kötü müşteri" mark; what stands here may be read by the customer one day.
 - What is owed is seen by those who collect, not by everybody at the till. How often and when somebody may be called, interest and legal steps: ask their accountant.
 
+## 8n. What to order today, and how much
+
+"Kritik stok: 27 ürün" is a list to worry about. Who stands in the storeroom wants to know: from whom today, what, how many boxes, before what time.
+
+```js
+// item: { name, unit, have, coming?: ordered, not here yet, sold: [last weeks, newest first; a week with an empty shelf as null], pack?: the supplier's box, cost: kuruş each, keeps?: days it stays good once here }
+// supplier: { name, days: until it is here, every: days between two orders, least?: smallest order in kuruş }
+function restock(item, supplier, { spare = 3 } = {}) { // spare: days of stock that should still lie there when the next delivery comes
+  const known = item.sold.filter((n) => n !== null), a = known.length ? known.reduce((t, n) => t + n, 0) / known.length / 7 : 0; // a day. An empty shelf sold nothing: that is no lack of buyers
+  const there = item.have + (item.coming ?? 0), pack = item.pack ?? 1, lasts = a ? Math.floor(item.have / a + 1e-9) : Infinity; // 1e-9: 100 / (4 / 3) is 74.99… to a computer
+  const need = a * (supplier.days + supplier.every + spare) - there, wish = a && need > 0 ? Math.ceil(need / pack - 1e-9) : 0; // enough until the delivery after this one
+  const fresh = item.keeps ? Math.max(0, Math.floor((a * item.keeps - Math.max(0, there - a * supplier.days)) / pack + 1e-9)) : Infinity, packs = Math.min(wish, fresh); // never more than is sold before it spoils
+  return { ...item, week: a * 7, spoils: packs < wish, lasts, packs, order: packs * pack, cost: packs * pack * (item.cost ?? 0), empty: item.coming ? 0 : Math.max(0, Math.min(supplier.days, supplier.days - lasts)),
+    why: !known.length ? 'satış bilgisi yok' : !a ? 'satılmıyor' : packs ? 'sipariş' : wish ? 'koli bozulmadan bitmez' : 'yeter' };
+}
+function orderFor(items, supplier, o) {
+  const all = items.map((i) => restock(i, supplier, o)), list = all.filter((i) => i.packs).sort((a, b) => a.lasts - b.lasts), sum = list.reduce((t, i) => t + i.cost, 0);
+  return { list, rest: all.filter((i) => !i.packs), sum, short: list.length ? Math.max(0, (supplier.least ?? 0) - sum) : 0 };
+}
+```
+
+- **One supplier, one order, one screen:** "Bugün 3 kalem sipariş edin", under it "bugün 17.00'ye kadar, cuma gelir". The order is ready, in the supplier's boxes; a person changes numbers, not makes them.
+- Each line says why: "3 paket var, 1 gün yeter, haftada 15". If it runs out before the delivery, the consequence in words: "perşembe boş kalır". Those stand first.
+- A week in which the shelf was empty is no week without buyers: store it as `null`, or the page orders less and less of what sells best.
+- `keeps` for milk, bread, flowers. If `spoils`, say it: "bozulmadan satılacak kadarı; pazartesi biter", and suggest a second delivery day instead of a bigger box.
+- Below, folded: what is enough, and what hasn't sold for weeks. No order for it, a question: "Bir aydır satılmadı, kalsın mı?"
+- At the bottom the sum, and "En az siparişe ₺520 kaldı" while it is too small. Don't fill it up unasked: waiting two days may be cheaper.
+- Then the message to the supplier in their words (boxes, their article number), opened, not sent. Afterwards the lines are `coming`, with the day, or somebody orders twice.
+- An average can't know Ramadan, a holiday or the school year: one field "gelecek hafta yüzde kaç fazla?" beats a clever forecast nobody trusts.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

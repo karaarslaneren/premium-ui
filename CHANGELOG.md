@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: bugün ne, kaç koli sipariş etmeli? (`panel-patterns.md` §8n).** Satış
+  hızına, teslim gününe ve raf ömrüne göre hazır sipariş; rafın boş kaldığı haftayı satışsız saymıyor.
 - **Kaydırınca bir kez oynayan giriş artık betiksiz de yazılabiliyor (`motion-engine.md` §5).**
   Chrome'un yeni `animation-trigger` özelliği denendi; Safari ve Firefox sayfayı bitmiş hâliyle
   gösterir. Aralığın sonu yazılmazsa ilk ekran görünmez kalıyor; bu ve iki tuzak daha yazıldı.
