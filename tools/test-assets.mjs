@@ -394,6 +394,12 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('who moved it, and who worked against it', await w('{ a: 214, b: 96, c: 58, d: 19 }', '{ a: 322, b: 61, c: 71, d: 17 }'), 'down -84 a b'); is('a new kind and one that stopped', await w('{ yeni: 90, a: 100 }', '{ eski: 30, a: 100 }'), 'up 60 yeni eski');
       is('the same total hides two moves', await w('{ a: 150, b: 50 }', '{ a: 100, b: 101 }'), 'same -1 b+a -'); is('the first month', await w('{ a: 5 }', '{}'), 'first 5  -');
     } },
+  'panel: figures that add up': { page: () => doc(code('panel-patterns', '3b.', 'html')[0], `${code('panel-patterns', '3b.')[0]}\nObject.assign(window, { footed });`, code('panel-patterns', '3b.', 'css')[0]), audit: true,
+    run: async ({ b, is }) => { const f = (a, d = 0) => b.run(`(() => { const r = footed(${a}, ${d}); return r.terms.map(String).join(' ') + ' = ' + r.total; })()`);
+      is('the lost unit goes where most was cut off', await f('[10.4, 10.45]'), '10 11 = 21'); is('minus terms', await f('[48249.6, -1200.4, -300.4]'), '48249 -1200 -300 = 46749'); is('a real zero is not touched', await f('[0, .4, .4]'), '0 1 0 = 1');
+      is('no "-0"', await b.run('footed([-.3, .2]).terms.concat(footed([-.3, .2]).total).map((v) => v.toLocaleString("tr-TR")).join()'), '0,0,0');
+      is('random signed terms always foot', await b.run('(() => { let bad = 0; for (let n = 0; n < 5000; n++) { const k = 10 ** (n % 3), a = Array.from({ length: 2 + n % 7 }, () => Math.random() * 200 - 60), r = footed(a, n % 3); if (r.terms.reduce((s, v) => s + Math.round(v * k), 0) !== Math.round(r.total * k) || r.terms.some((v, i) => Math.abs(v - a[i]) * k > 1.0001)) bad++; } return bad; })()'), 0);
+      is('phone: one under the other, line above the result', await b.run('(() => { const d = [...document.querySelectorAll(".sum div")], y = d.map((x) => x.getBoundingClientRect().top); return y.every((v, i) => !i || v > y[i - 1]) && getComputedStyle(d[3]).borderTopWidth === "1px" && document.documentElement.scrollWidth <= innerWidth; })()'), true); } },
   'panel: ordinary day': { page: () => doc('', `${code('panel-patterns', '7. Charts')[0]}\nObject.assign(window, { ordinary });`),
     run: async ({ b, is }) => {
       const o = (n, w) => b.run(`(() => { const r = ordinary(${n}, ${w}); return [r.total, r.day, r.agree, r.now.join('+') || '-', r.was.join('+') || '-'].join(' '); })()`), days = (v, put = '') => `Array(28).fill(${v})${put}`;

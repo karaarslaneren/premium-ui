@@ -92,7 +92,7 @@ Firefox 110, Safari 16):
 - **One primary region** takes at least half of the content area at 1440×900.
   Blur the screenshot: one block should win.
 - At most one figure at display size (32–48px); others 16–24px, in a line or
-  definition list. ≤ 5 headline figures, each with unit, period and comparison
+  definition list, with signs if they add up (§3b). ≤ 5 headline figures, each with unit, period and comparison
   ("₺48.200 · bugün · geçen salı ₺41.900"). Drop those that change no action.
 - ≤ 3 framed boxes on the first screen; separate the rest with space
   first, hairlines only inside tables and lists.
@@ -114,6 +114,42 @@ Firefox 110, Safari 16):
 
 Set it as a token per screen. Density comes from row height, not tiny type:
 nothing under 12px. With `(pointer: coarse)` interactive rows are ≥ 44px.
+
+## 3b. Figures that add up
+
+Opening + in − out = the till; sales − returns = net; working + idle = all machines. Print the
+signs: equal tiles hide which figure explains the others.
+
+```html
+<dl class="sum"><div><dt>Açılış</dt><dd>₺1.500</dd></div><div><dt>Nakit giren</dt><dd>+ ₺8.240</dd></div>
+<div><dt>Çıkan</dt><dd>− ₺620</dd></div><div><dt>Kasada olmalı</dt><dd>= ₺9.120</dd></div></dl>
+```
+
+```css
+.sum { display: flex; gap: 32px; margin: 0; font-variant-numeric: tabular-nums; }
+.sum dd { margin: 0; font-size: 20px; white-space: nowrap; }
+.sum div:last-child { font-weight: 650; }
+@media (width < 640px) { /* a sum on paper */
+  .sum { display: grid; gap: 8px; } .sum div { display: flex; justify-content: space-between; align-items: baseline; }
+  .sum div:last-child { border-top: 1px solid; padding-top: 8px; } }
+```
+
+```js
+// signed numbers, rounded so that they make the printed total; a real 0 stays 0
+function footed(terms, digits = 0) {
+  const k = 10 ** digits, raw = terms.map((v) => v * k), out = raw.map((v) => Math.round(v) + 0), add = (a) => a.reduce((x, y) => x + y, 0); // + 0: no "-0"
+  const total = Math.round(add(raw)) + 0, off = total - add(out), way = Math.sign(off);
+  raw.map((_, i) => i).filter((i) => raw[i]).sort((a, b) => way * (raw[b] - out[b] - raw[a] + out[a])).slice(0, Math.abs(off)).forEach((i) => (out[i] += way));
+  return { terms: out.map((v) => v / k), total: total / k };
+}
+```
+
+- Rounded one by one, three figures miss their total one time in three (measured).
+- The table below is grouped by the same terms; each subtotal *is* the term. Every period keeps the order.
+- **What can go below zero** (transfers, an account both ways) stays in the list with a real `−`, its sparkline with a
+  zero line. Never a slice: a stacked bar shows only the positive part and says so.
+- Each term has a real `<button>` "Nasıl hesaplanıyor?": what counts, what doesn't, how often it is
+  renewed. A strong live panel had `<span>`s no key could reach.
 
 ## 4. Real data and honest status
 

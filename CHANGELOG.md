@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Birbirini tutan rakamlar denklem gibi yazılıyor (`panel-patterns.md` §3b).** Açılış + giren − çıkan =
+  kasada; telefonda kâğıttaki toplama gibi alt alta. Ayrı ayrı yuvarlanan üç rakam üçte bir ihtimalle
+  toplamını tutmuyordu, `footed()` tutturuyor. Eksiye düşebilen kalem dilim olarak çizilmiyor.
 - **Bildirim formun üstünde kalmıyor (`recipes.md` "Toast with undo").** Form açılınca eskiler
   kendiliğinden gidiyor; başka yoldan geri alınınca boşa düşen "Geri al" `toast.clear()` ile kalkıyor.
 - **Müzik okulu paneli sınaması.** Gün bir enstrüman sapı oldu: dersler basılan tuş, gelmeyen
