@@ -48,6 +48,9 @@
 
 ### Ayrıntılar
 
+- **Boşalan gösterim denetimi uzun döngüleri de görür (`probe.mjs` `emptyFrames`).** Bitmiş
+  sahnesini uzun tutup sonra silen bir gösterim gözden kaçıyordu; denetim artık döngünün süresini
+  okuyup bir turu (en fazla 24 saniye) izler. Betikteki zamanlayıcıyla dönenlerde süre okunamaz.
 - **Site yasal olarak erişilebilir olmak zorunda mı? (`recipes.md`).** 2025/10 sayılı genelge
   Resmî Gazete'den okundu: kim, ne zamana kadar, neye göre. İnternetten satış için son ay Haziran 2027.
 - **Yeni denetim: altyazısız film (`videoCaptions`).** Sesli ve oynat düğmeli filmde altyazı

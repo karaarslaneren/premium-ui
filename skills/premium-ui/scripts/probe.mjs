@@ -434,13 +434,18 @@ const EMPTIES = `(() => { const S = window.__loop = { got: new Map(), out: new M
       g.blank = inside(g.r).length ? 0 : g.blank + 1; if (g.blank >= 4) S.out.set(e, Math.max(S.out.get(e) || 0, g.blank)); } };
   clearInterval(window.__loopT); tick(); window.__loopT = setInterval(tick, 200);
   window.__loopEnd = () => { clearInterval(window.__loopT); return [...S.out].filter(([e]) => ![...S.out.keys()].some((o) => o !== e && o.contains(e))).map(([e, n]) => label(e) + ': its scene empties for ' + ((n - 1) / 5).toFixed(1) + ' s before the loop starts again'); }; })()`;
+// The longest round, in ms, of the endless CSS or WAAPI loops on this screen that can hide something. Timers in a script can't be asked: those get the 3 s and 9 s.
+const ROUND = `Math.max(0, ...document.getAnimations().map((a) => { const t = a.effect?.getTiming(), r = a.effect?.target?.getBoundingClientRect();
+  if (a.playState !== 'running' || t?.iterations !== Infinity || !(a.timeline instanceof DocumentTimeline) || !r || r.bottom < 0 || r.top > innerHeight) return 0;
+  return a.effect.getKeyframes().some((k) => ['opacity', 'strokeDashoffset', 'strokeDasharray', 'clipPath', 'visibility', 'display'].some((p) => p in k)) ? (+t.duration || 0) * (/^alternate/.test(t.direction) ? 2 : 1) : 0; }))`;
 const empties = async (from) => {
   const b = await open(1440, 900), found = new Set();
   try {
     const H = await b.run('document.documentElement.scrollHeight');
     for (let y = from * 900; y < Math.min(H, (from + 3) * 900); y += 900) {
       await b.scroll(y); await sleep(1200); await b.run(EMPTIES); await sleep(3000);
-      if (await b.run('__loop.moved')) await sleep(9000); // something appears or leaves by itself: watch a whole round
+      // Something appears or leaves by itself: watch a whole round. A loop that rests on its finished scene hasn't moved yet, so ask how long its round is.
+      const round = await b.run(ROUND); await sleep(Math.max(await b.run('__loop.moved') ? 9000 : 0, round ? Math.min(round, 24000) - 2000 : 0));
       (await b.run('__loopEnd()')).forEach((i) => found.add(i));
     }
     return [...found].slice(0, 8);
