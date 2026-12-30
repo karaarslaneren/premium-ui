@@ -1,6 +1,6 @@
 // Undo one action, not the whole state: later work by anybody stays. Rules: references/panel-patterns.md §12.
 //   const step = commit(db, [['appts', 7]], () => { db.appts.get(7).start = '13:40'; });  toast('Taşındı', { action: 'Geri al', onAction: () => toast(undo(db, step, free) || 'Geri alındı') });
-//   undoKey(db, { free, done: (problem, touched) => { draw(); toast(problem || 'Geri alındı'); if (!problem) show(touched); } })        Ctrl Z, ⌘ Z: the last action, then the one before
+//   undoKey(db, { free, done: (problem, touched) => { draw(); toast.clear(); toast(problem || 'Geri alındı'); if (!problem) show(touched); } })        Ctrl Z, ⌘ Z: the last action, then the one before
 // db = { appts: Map(id → record), … }; free(record) → '' or the reason its old place is taken
 const log = [], same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // Money is never un-written: commit(db, [['pays', id]], change, { back: () => { … add the cancelling line … } }) runs `back` instead of putting the old record back.

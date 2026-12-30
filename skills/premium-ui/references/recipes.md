@@ -993,15 +993,15 @@ function day(s) { // '3.1.2026', '3.1.2026 14:30', '2026-01-03' → '2026-01-03'
 ## Toast with undo
 
 `toast('Sipariş #4821 arşivlendi', { action: 'Geri al', onAction: restore })`.
-It never takes focus. When to use one: `craft-baseline.md` §5. Opening a form clears old toasts: on a
-phone they lie on its send button.
+It never takes focus. When to use one: `craft-baseline.md` §5. A dialog with a form in it clears old toasts by itself: on a
+phone they lie on its fields. Undone in another way (Ctrl Z)? `toast.clear()` first, or the old "Geri al" stays and does nothing.
 
 ```html
 <div id="toasts" role="status" popover="manual"></div>
 <style>
   #toasts { inset: auto 0 calc(var(--bar, 0px) + env(safe-area-inset-bottom, 0px)); width: auto; margin: 0; border: 0; padding: 16px; background: none; overflow: visible;
     display: grid; justify-items: center; gap: 8px; pointer-events: none; }
-  .toast { display: flex; gap: 12px; max-width: min(100%, 440px); pointer-events: auto; } /* + ground, ink, a 36px button */
+  .toast { display: flex; gap: 12px; max-width: min(100%, 440px); pointer-events: auto; } /* + ground, ink, a 44px button */
 </style>
 <script>
   const toasts = document.getElementById('toasts');
@@ -1011,7 +1011,7 @@ phone they lie on its send button.
     if (!toasts.matches(':popover-open')) toasts.showPopover(); // top layer, no z-index
   };
   settle(); document.addEventListener('close', settle, true);
-  document.addEventListener('toggle', (e) => { if (e.newState === 'open' && e.target.matches('dialog')) settle(); }, true); // a toast already on screen comes along
+  document.addEventListener('toggle', (e) => { if (e.newState !== 'open' || !e.target.matches('dialog')) return; if (e.target.querySelector('input, textarea, select')) toast.clear(); settle(); }, true); // a toast already on screen comes along, except over a form
   function toast(text, { action, onAction, ms = action ? 10000 : 5000 } = {}) {
     const el = Object.assign(document.createElement('div'), { className: 'toast' });
     el.append(Object.assign(document.createElement('span'), { textContent: text }));
@@ -1024,6 +1024,7 @@ phone they lie on its send button.
     el.addEventListener('pointerenter', hold); el.addEventListener('focusin', hold);
     el.addEventListener('pointerleave', run); el.addEventListener('focusout', () => setTimeout(run)); run();
   }
+  toast.clear = () => toasts.replaceChildren();
 </script>
 ```
 

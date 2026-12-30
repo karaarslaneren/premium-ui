@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Bildirim formun üstünde kalmıyor (`recipes.md` "Toast with undo").** Form açılınca eskiler
+  kendiliğinden gidiyor; başka yoldan geri alınınca boşa düşen "Geri al" `toast.clear()` ile kalkıyor.
 - **Müzik okulu paneli sınaması.** Gün bir enstrüman sapı oldu: dersler basılan tuş, gelmeyen
   boş kalan yer. Düzelen: geri alınan ödeme silinmiyor, iptal satırı yazılıyor (`undo-log.js`);
   birebir derste yoklama; adresi `#` ile değişen sayfalarda `jumpLinks` yanlış alarmı.
