@@ -745,6 +745,9 @@
 
     // Hero: headline lines, sub-text length, text elements in the first screen.
     const h1 = document.querySelector('h1');
+    // Three or more linked goods with a price: a shop window. It is one thing to look at, and the goods are the way in.
+    const priced = (li) => /(₺|€|\$)\s?\d|\d\s?(₺|€|TL\b)/.test(textOf(li)) && (li.matches('a[href]') || li.querySelector('a[href]'));
+    const goodsIn = (root) => [...root.querySelectorAll('ul, ol, div')].find((l) => l.children.length > 2 && [...l.children].filter((c) => shown(c) && priced(c)).length > 2);
     const heroItems = [];
     if (h1 && shown(h1)) {
       const n = lines(h1);
@@ -752,9 +755,9 @@
       if (n > maxLines) heroItems.push(`h1 runs ${n} lines (≤ ${maxLines} at this width; aim for 2 on desktop)`);
       const hero = h1.closest('section, header, [data-scene]') || h1.parentElement;
       const sub = [...hero.querySelectorAll('p')].find((p) => shown(p) && p.getBoundingClientRect().top > h1.getBoundingClientRect().top);
-      const words = sub ? textOf(sub).split(' ').length : 0;
+      const goods = goodsIn(hero), words = sub && !goods?.contains(sub) ? textOf(sub).split(' ').length : 0;
       if (words > 20) heroItems.push(`hero sub-text ${words} words (≤ 20)`);
-      const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p'));
+      const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p') && !goods?.contains(e));
       if (texts.length > 4) heroItems.push(`${texts.length} text elements in the first screen's hero (≤ 4)`);
     }
     // A checkout, sign-up or settings form has a task on its first screen, not a hero.
@@ -768,12 +771,13 @@
     const foldItems = [];
     if (desktop && h1 && shown(h1)) {
       const bottom = (el) => el.getBoundingClientRect().bottom + scrollY;
-      const hero = h1.closest('section, header, [data-scene]') || h1.parentElement;
+      const hero = h1.closest('section, header, [data-scene]') || h1.parentElement; const goods = goodsIn(hero);
       const sub = [...hero.querySelectorAll('p')].find((p) => shown(p) && textOf(p) && p.getBoundingClientRect().top > h1.getBoundingClientRect().top);
-      const cta = ctas.find((el) => hero.contains(el)) || ctas[0];
+      const cta = ctas.find((el) => hero.contains(el) && !goods?.contains(el)) || (!goods && ctas[0]);
       if (bottom(h1) > innerHeight) foldItems.push(`headline ends at ${Math.round(bottom(h1))}px, below the ${innerHeight}px fold`);
-      if (sub && bottom(sub) > innerHeight) foldItems.push(`first sentence ends at ${Math.round(bottom(sub))}px (${sel(sub)})`);
-      if (!cta) foldItems.push('no primary action found near the headline');
+      if (sub && !goods?.contains(sub) && bottom(sub) > innerHeight) foldItems.push(`first sentence ends at ${Math.round(bottom(sub))}px (${sel(sub)})`);
+      if (goods && !cta) { const top = Math.round(goods.getBoundingClientRect().top + scrollY); if (top > innerHeight - 80) foldItems.push(`the goods start at ${top}px, below the ${innerHeight}px fold (${sel(goods)})`); }
+      else if (!cta) foldItems.push('no primary action found near the headline');
       else if (bottom(cta) > innerHeight) foldItems.push(`primary action ends at ${Math.round(bottom(cta))}px (${sel(cta)})`);
     }
     if (task || app) foldItems.length = 0;

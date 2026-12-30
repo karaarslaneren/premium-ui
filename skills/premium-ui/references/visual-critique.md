@@ -85,7 +85,7 @@ means look at it, not that it is wrong).
 
 | Where | Limit |
 | --- | --- |
-| First screen | headline, one sentence and the primary action visible at 1280×800 and 1440×900 (`aiFold`); ≤ 4 text elements, headline ≤ 2 lines (3 for long Turkish words), sub-text ≤ 20 words (`aiHero`); nav ≤ 120px, its links on one line (`aiNav`) |
+| First screen | headline, one sentence and the primary action visible at 1280×800 and 1440×900 (`aiFold`); ≤ 4 text elements, headline ≤ 2 lines (3 for long Turkish words), sub-text ≤ 20 words (`aiHero`); a shelf of priced, linked goods counts as the action, not as text; nav ≤ 120px, its links on one line (`aiNav`) |
 | Floating layers | one at most besides the nav: promo bar, cookie banner, popup or chat launcher |
 | Copy | ~80 words a screen (`aiWordBudget`), more is a table or a list; no em/en dash as separator, ≤ 1 middle dot a line (`aiDashSeparators`, `aiDotChains`) |
 | Eyebrows | at most one per three scenes (`aiEyebrows`); numbered only for a real sequence, then it is an `<ol>` (`aiNumberedEyebrows`) |

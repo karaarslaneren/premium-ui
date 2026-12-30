@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **İlk ekran denetimi dükkân rafını tanıyor (`verify.js`).** Fiyatlı ve bağlantılı en az üç
+  ürün varsa "çok yazı" ve "ana düğme yok" demiyor; raf ekranın altında başlıyorsa söylüyor.
 - **Toplam arttı diyor, sıradan gün düşmüş (`panel-patterns.md` §7).** Ölçülen bir panelde
   toplam %8 artmıştı, oysa 28 günün 26'sı öncekinden düşüktü. Bunu yakalayan kısa kod eklendi;
   telefonda süzgeç dönem düğmesini ekrandan itmesin, listedeki satır farkı sayıyla yazsın.
