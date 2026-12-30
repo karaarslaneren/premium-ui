@@ -693,6 +693,39 @@ Sort every event by what it asks, before drawing a bell:
 - Ask for browser permission after the user turns something on, never on load.
 - Check: replay one real busy day. Over ~10 interruptions for one person means the sorting is wrong.
 
+## 12c. One message to many customers
+
+The most expensive button in a panel: four hundred people read what was typed in a hurry, and it can't be taken back.
+
+```js
+const GSM = new Set('@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà'), TWO = new Set('^{}\\[~]|€');
+function sms(text, turkish = false) { // what the network counts: one ş, ğ, ı, İ or ç turns the whole message into the short kind; turkish: the provider sends with the Turkish table (ask, then try it on two phones)
+  const odd = [...new Set([...text].filter((c) => !GSM.has(c) && !TWO.has(c)))], mild = turkish && odd.every((c) => 'şŞğĞıİç'.includes(c)), wide = odd.length > 0 && !mild, size = wide ? text.length : [...text].reduce((t, c) => t + (TWO.has(c) || (mild && 'şŞğĞıİç'.includes(c)) ? 2 : 1), 0);
+  const [one, many] = wide ? [70, 67] : mild && odd.length ? [155, 149] : [160, 153], parts = size <= one ? (size ? 1 : 0) : Math.ceil(size / many);
+  return { size, parts, left: parts < 2 ? one - size : parts * many - size, odd };
+}
+// people: [{ id, name, phone, said: 'yes' | 'no' | undefined, last?: date of the last message }]; ad: is it an offer, or does it concern something they ordered
+function whoGets(people, { ad = true, now = new Date(), rest = 7 } = {}) {
+  const digits = (p) => p.phone.replace(/\D/g, '').slice(-10), never = new Set(people.filter((p) => p.said === 'no').map(digits)); // a no on one card counts for the number, whatever another card says
+  const seen = new Set(), out = { to: [], no: [], unasked: [], recent: [], double: [] };
+  for (const p of people) { const tel = digits(p);
+    if (seen.has(tel)) out.double.push(p); else if (never.has(tel) && ad) out.no.push(p); else if (p.said !== 'yes' && ad) out.unasked.push(p); else if (ad && p.last && now - new Date(p.last) < rest * 864e5) out.recent.push(p); else out.to.push(p); seen.add(tel); }
+  return out;
+}
+```
+
+- **The title says what will happen:** "412 kişiye, kişi başı 3 SMS", with the cost beside it. The button repeats the number: "412 kişiye gönder", never "Gönder".
+- **Who doesn't get it stands on the page,** in rows that open: said no, never asked, had one this week, the same number twice.
+  Leaving people out in silence looks like a fault; sending to them in silence is one.
+- Letters cost money: one "ş" cuts a message at 70 instead of 160. Show it, don't strip the letters by yourself: "ayın" and "ayin", "sık"
+  and "sik" are different words. A shorter text is the better answer.
+- The message as it arrives, with the real name of one customer in it, and the sender's name in its real spelling.
+- "Önce bana gönder" stands first and is a full test: same path, same sender, on a phone.
+- It leaves in ten minutes or at a chosen hour, and can be stopped until then. Not at night, not on Sunday morning.
+- An offer and a notice about an order are two kinds (`ad`): "Siparişiniz hazır" goes to those who wanted no offers too, so nobody may put an offer into it.
+- After: how many arrived, how many asked for no more, how many numbers are dead, each opening its list. Not opened / clicked in bright colours.
+- In Turkey offers need consent on record and a way to refuse in every message (ticari elektronik ileti, İYS). The rules weren't read for this page: the owner or their provider confirms them.
+
 ## 13. Roles and tenant scope
 
 | Case | Show |

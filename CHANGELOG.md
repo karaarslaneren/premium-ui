@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: toplu mesaj (`panel-patterns.md` §12c).** Kaç kişiye, kişi başı
+  kaç SMS ve kimlere gitmediği baştan görünür; "istemiyorum" diyen numaraya gitmez.
 - **Yeni çizim: stoğun kendisi olan raf (`drawing.md` §3h).** Eşit kareler yerine her
   parça gerçek ölçekte rafta durur; satılanın yeri boş kalır.
 - **Yeni denetim: `tableCut`.** Telefonda tablonun fiyat sütunu, taşanı gizleyen kutunun
