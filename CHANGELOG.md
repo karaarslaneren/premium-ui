@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni çizim: ekmek (`drawing.md` §3i).** Fotoğraf gelene kadar fırının ilk ekranı:
+  kenara doğru koyulaşan kabuk, un ve fırında açılan kesik.
 - **İnternetten satışın kuralları (`recipes.md`).** 1 Ocak 2026'da değişen yönetmelik
   okundu: iade kargosu satıcıdan, siparişin kargo ücreti de geri ödenir; teslim en çok
   30 gün; ödeme düğmesi ödeme yükümlülüğünü söyler.

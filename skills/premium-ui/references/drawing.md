@@ -327,6 +327,40 @@ fit(); addEventListener('resize', fit); // two or three pieces a shelf on a phon
 - The board in the shop's real wood and colour, in one drawing with the pieces: same light, same view from slightly above.
 - It is a list for a screen reader, in order; the drawing's `aria-label` carries the measure ("Fincan, 96 mm"). Filters (`assets/filter.js`) from twenty pieces on.
 
+## 3i. Bread: crust, flour, and the cut that opened
+
+For a bakery's first screen until the photo comes. A brown oval with three lines is an icon; what says "baked this morning" is the
+crust getting darker towards the edge, flour lying in patches, and the cut with one lip lifted.
+
+```js
+// A baked loaf from above: outline, crust that darkens to the edge, flour, and the cuts that opened in the oven. cuts: [x, y, length, width, degrees] in the box
+function loaf({ id, box: [w, h], outline, cuts = [], crust = ['#d9964a', '#a9581f', '#5f2a0e'], crumb = '#f0cf95', flour = .5, seed = 3, name }) {
+  const rnd = (n) => { const v = Math.sin(seed * 57.3 + n * 113.7) * 9341; return v - Math.floor(v); }, all = `<path d="M0 0h${w}v${h}H0z"`;
+  const ear = ([x, y, len, wide, deg], i) => { const l = len / 2, a = wide * (.85 + .3 * rnd(i)), b = wide * .55, k = (n) => (rnd(i * 9 + n) - .5) * wide * .35; // one lip lifts (the ear), the other stays flat
+    const top = `M${-l} 0C${-l * .5} ${-a + k(1)} ${l * .4} ${-a + k(2)} ${l} 0`, open = `${top}C${l * .5} ${b + k(3)} ${-l * .4} ${b + k(4)} ${-l} 0z`;
+    let torn = ''; for (let j = 0, n = Math.round(len / 4); j < n; j++) { const p = l * (-.86 + 1.72 * (j + rnd(j + i * 40) * 1.6) / n), s = Math.max(0, 1 - (p / l) ** 2), from = -a * s * (.7 - .5 * rnd(j + 60 + i)), to = b * s * (.75 - .9 * rnd(j + 90 + i)); torn += `M${p} ${from}q${3 * rnd(j) + 1} ${(to - from) * .5} ${4 * rnd(j + 7) - 1} ${to - from}`; } // threads of crumb, no two alike
+    const lip = `${top}C${l * .4} ${-a * .72 + k(2)} ${-l * .5} ${-a * .5 + k(1)} ${-l} 0z`; // the ear: thick in the middle, nothing at the ends
+    return `<g transform="translate(${x} ${y}) rotate(${deg})"><path d="${open}" fill="${crumb}"/><path d="${open}" fill="url(#${id}-o)"/><path d="${torn}" fill="none" stroke="${crust[1]}" stroke-opacity=".45" stroke-width="1.1"/><path d="${lip}" fill="${crust[2]}"/><path d="${lip}" transform="translate(0 ${-wide * .07})" fill="${crust[1]}"/><path d="${top}" transform="translate(0 ${-wide * .07})" fill="none" stroke="#ffe2ad" stroke-opacity=".55" stroke-width="${wide * .05}" stroke-linecap="round"/></g>`; };
+  return `<svg viewBox="0 0 ${w} ${h}" style="overflow: visible" role="img" aria-label="${name}"><defs><clipPath id="${id}-c"><path d="${outline}"/></clipPath>
+<radialGradient id="${id}-g" cx=".42" cy=".34" r=".72"><stop offset="0" stop-color="${crust[0]}"/><stop offset=".6" stop-color="${crust[1]}"/><stop offset="1" stop-color="${crust[2]}"/></radialGradient><linearGradient id="${id}-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${crust[1]}" stop-opacity=".75"/><stop offset=".55" stop-color="${crust[0]}" stop-opacity=".25"/><stop offset="1" stop-color="${crust[1]}" stop-opacity=".55"/></linearGradient>
+<filter id="${id}-r" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="5" seed="${seed}" result="n"/><feDiffuseLighting in="n" surfaceScale="4.5" lighting-color="#fff"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting></filter>
+<filter id="${id}-f" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="${seed + 5}" result="a"/><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="${seed}" result="b"/><feComposite in="a" in2="b" operator="arithmetic" k1="2.6" k4="-.42"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .97  0 0 0 0 .9  0 0 0 2.6 -.5"/></filter><filter id="${id}-s" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="${Math.min(w, h) / 40}"/></filter></defs>
+<path d="${outline}" transform="translate(${Math.min(w, h) * .02} ${Math.min(w, h) * .035})" opacity=".45" filter="url(#${id}-s)"/><g clip-path="url(#${id}-c)">${all} fill="url(#${id}-g)"/>${all} filter="url(#${id}-r)" style="mix-blend-mode: soft-light" opacity=".9"/>${cuts.map(ear).join('')}${flour ? `${all} filter="url(#${id}-f)" opacity="${flour}"/>` : ''}<path d="${outline}" fill="none" stroke="${crust[2]}" stroke-width="${Math.min(w, h) * .09}" stroke-opacity=".6" filter="url(#${id}-s)"/></g></svg>`;
+}
+```
+
+```js
+document.querySelector('#ekmek').innerHTML = loaf({ id: 'ekmek', box: [300, 300], name: 'Ekşi mayalı ekmek, 900 gram',
+  outline: 'M150 22C216 18 280 66 282 142C286 216 226 276 152 279C74 282 20 224 19 150C17 74 78 26 150 22z', cuts: [[150, 130, 190, 30, -24], [165, 205, 120, 18, -24]], crust: ['#c9803a', '#8a4316', '#3d1807'] });
+```
+
+- **This baker's own cut.** One long, a cross, four slanting, a leaf: ask, or look at one loaf. It is their signature, and the shelf shows it by
+  a glance. The outline is a little uneven, never an ellipse.
+- Crust from light to dark is how long it was baked: sourdough dark, francala pale. Flour only where the loaf came out of a floured basket (`flour: 0` for francala and simit).
+- Several on a page at one scale, each with another `seed`; beside the hours when they come out (`interaction.md` §6).
+- Filling, seeds, cut slices, cakes and cooked dishes: don't try. Drawn food that must look tasty turns into a cartoon quickly; type and the real photo do that.
+- It is a drawing and says so. What people buy with their eyes is asked for as a photo first (`art-direction.md` §3).
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings
@@ -338,7 +372,7 @@ fit(); addEventListener('resize', fit); // two or three pieces a shelf on a phon
 - A word used as the picture must not fall back to another face: outline it as SVG, or load a
   subset of just its letters under its own family name.
 
-**Cloth, wood and pots (§3e-3g) are painted with filters.** Measured in Dec 2026 on a fast laptop, one drawing at phone
+**Cloth, wood, pots and bread (§3e-3i) are painted with filters.** Measured in Dec 2026 on a fast laptop, one drawing at phone
 sharpness: 5-11 ms at 170 px wide, 16-37 ms across the whole screen, several times what it takes without the filters. A phone is slower.
 It is paid once, when the drawing comes into view; a page with twelve small ones scrolled at 60 frames.
 
