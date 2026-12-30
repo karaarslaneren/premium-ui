@@ -1206,6 +1206,8 @@ text narrow and let the rest use the screen:
   its own face, a little larger, with no letter-spacing.
 - **Right to left:** write `margin-inline`, `padding-inline`, `inset-inline`, `text-align: start` from
   the first day; then `dir="rtl"` turns the page. Arrows flip; logos, phone numbers and clocks don't.
+  A skip link parked at `left: -9999px` makes the turned page scroll sideways by that much: hide it with
+  `transform: translateY(-200%)`, and `none` on focus.
 - The words are part of the design: headlines are rewritten per language, not translated.
 - **The browser translates the page too,** also a site with one language: it swaps each text for a
   `<font>` element, in place. Three habits keep the page working: every `<option>` has a `value` (without
@@ -1213,7 +1215,7 @@ text narrow and let the rest use the screen:
   anything to be copied; scripts write `el.textContent`, never a text node they kept (React: `stacks/react-next.md` §5).
 
 Check before any translation exists: run `scripts/stretch.js` in the page at 375 and 1440. It makes
-every text 35 % longer, mirrors the page and lists what sticks out or is cut; look at the screenshot
+every text 35 % longer, mirrors the page and lists what this newly cuts, spills or pushes off the page; look at the screenshot
 too, a margin on the wrong side isn't in the list.
 
 ## A notice that takes itself down (holiday, water cut, late deliveries)

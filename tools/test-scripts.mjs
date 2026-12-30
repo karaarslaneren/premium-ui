@@ -6,6 +6,7 @@ import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browser } from '../skills/premium-ui/scripts/cdp.mjs';
 import { available } from '../skills/premium-ui/scripts/webkit.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'pui-test-')); process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
@@ -43,6 +44,14 @@ const tests = {
   share: async () => { const r = await run('share.mjs', `${host}/`, '--out', 'og.jpg'), f = join(dir, 'og.jpg'); is('share: a small JPEG and the tags', r.code === 0 && readFileSync(f).subarray(0, 2).toString('hex') === 'ffd8' && statSync(f).size < 280 * 1024 && existsSync(join(dir, 'og-small.jpg')) && /og:title" content="Fırın"/.test(r.out) && !/^!/m.test(r.out), r.out + r.err); },
   compare: async () => { const same = await run('compare.mjs', `${host}/`, `${host}/`), far = await run('compare.mjs', `${host}/`, `${host}/baska`); is('compare: tells a twin from another page', same.out !== far.out && same.out.length > 20 && !/Error/.test(same.err + far.err), same.out + same.err + far.out + far.err); },
   snapshot: async () => { writeFileSync(join(dir, 'a.html'), good); const r = await run('snapshot.py', join(dir, 'a.html')); is('snapshot.py runs on a local file', r.code === 0, r.out + r.err); },
+  stretch: async () => { // one page with four faults for longer or mirrored text, one that holds
+    const css = '.serit{display:flex;gap:12px;overflow-x:auto}.serit a{flex:none;width:220px}.gizli{position:absolute;width:1px;height:1px;overflow:hidden}', same = '<div class="serit"><a>Çavdar</a><a>Siyez</a><a>Kepekli</a><a>Zeytinli</a></div><p class="gizli">Sepete eklendi</p><p style="width:64px;border:1px solid;white-space:nowrap">1.249 ₺</p>';
+    const go = async (style, body) => { writeFileSync(join(dir, 'dil.html'), page(css + style, body + same)); const b = await browser(375, 800); try { await b.go(`file://${join(dir, 'dil.html')}`, 400); return JSON.stringify(await b.run(readFileSync(new URL('../skills/premium-ui/scripts/stretch.js', import.meta.url), 'utf8'))); } finally { b.close(); } };
+    const a = await go('.dugme{width:100px;height:50px;font:16px system-ui;padding:0}.kart{width:200px;height:54px;overflow:hidden}.atla{position:absolute;left:-9999px}', '<a class="atla">İçeriğe geç</a><button class="dugme">Yarına ekmek ayırt</button><div class="kart">Ekşi mayalı ekmek her sabah yedide çıkar</div><input placeholder="Adınız ve soyadınız" style="width:140px">');
+    is('stretch: button spills, card and placeholder cut, parked link scrolls the mirrored page', /dugme[^,]*spills out/.test(a) && /kart[^,]*is cut/.test(a) && /placeholder is cut/.test(a) && /"mirrored":\[[^\]]*atla[^\]]*sideways/.test(a), a);
+    const b = await go('.dugme{min-height:50px;padding:10px}.atla{position:absolute;transform:translateY(-200%)}', '<a class="atla">İçeriğe geç</a><button class="dugme">Yarına ekmek ayırt</button>');
+    is('stretch: silent on a strip that scrolls, hidden text, a price and boxes that grow', b === '{"longer":[],"mirrored":[]}', b);
+  },
   webkit: async () => { if (!available()) return lines.push('--   webkit: needs a Mac with swiftc'); const r = await run('webkit.mjs', `${host}/`, '--out', 'w'); is('webkit: two sizes, light and dark', r.code === 0 && ['1440.png', '375.png', '1440-dark.png', '375-dark.png'].every((x) => existsSync(join(dir, 'w', x))), r.out + r.err); },
 };
 await Promise.all(Object.entries(tests).filter(([n]) => n.includes(process.argv[2] || '')).map(([n, t]) => t().catch((e) => is(`${n} ran to the end`, false, e.stack))));

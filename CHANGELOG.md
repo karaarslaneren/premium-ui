@@ -4,6 +4,12 @@
 
 - **Grafik ve hızlı geçişin testleri güçlendi.** Çakışan çizgi adları, sığmayan
   tarihler, bitmemiş gün, yanlış kısayol: bozulunca artık fark ediliyor.
+- **Başka dile dayanıklılık denetimi düzeldi (`scripts/stretch.js`).** Düğmesinden
+  taşan, kartında altta kesilen yazıyı ve kutuya sığmayan ipucu metnini kaçırıyordu;
+  kaydırılan şeridi ve gizli metni ise boşuna sayıyordu. Artık yalnızca uzayan yazının ya da sağdan
+  sola dönüşün bozduğunu yazar. Testi de var.
+- Çok dilli site tarifi: `left: -9999px` ile saklanan "İçeriğe geç" bağlantısı,
+  sağdan sola dönen sayfayı yana kaydırır; yerine ne yazılacağı eklendi.
 
 ## 1.4.0
 
