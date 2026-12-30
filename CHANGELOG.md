@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Zaman ekseni kâğıtta ve yüksek karşıtlıkta da görünüyor (`panel-patterns.md` §7c).** Günü
+  geçmiş çubuklar ve "bugün" çizgisi kayboluyordu; aynı tuzak `pitfalls.md`'ye de yazıldı.
 - **Yeni çizim: kenarı kendini anlatan kutular (`drawing.md` §3l).** Yazar kasa fişi, pul, bilet,
   dükkân tentesi ve fiyat etiketi; resimsiz, birkaç satır CSS ile, Safari'de de tam. Kâğıtta
   ve yüksek karşıtlıkta kenarlar bozuluyordu, orada düz çerçeveye dönüyor.

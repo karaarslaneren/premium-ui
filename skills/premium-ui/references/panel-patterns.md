@@ -279,17 +279,17 @@ function axis(rows, today, { back = 75, ahead = 45 } = {}) { // days shown on bo
   const day = (d) => Math.round((Date.parse(d) - Date.parse(today)) / 864e5), top = Math.max(1, ...rows.flatMap((r) => r.marks.map((m) => m.size ?? 0)));
   const x = (n) => (Math.min(ahead, Math.max(-back, n)) + back) / (back + ahead) * 100; // older than the window: an arrow at its edge
   return { now: x(0), rows: rows.map((r) => ({ id: r.id, marks: r.marks.map((m) => { const n = day(m.on);
-    return { ...m, x: +x(n).toFixed(2), h: m.size ? Math.max(6, Math.round(Math.sqrt(m.size / top) * 28)) : 0, kind: m.kind ?? (n < 0 ? 'late' : 'next'), far: n < -back ? 'once' : n > ahead ? 'sonra' : '' }; }) })) }; // square root: a small debt beside a large one still shows
+    return { ...m, x: +x(n).toFixed(2), h: m.size ? Math.max(8, Math.round(Math.sqrt(m.size / top) * 28)) : 0, kind: m.kind ?? (n < 0 ? 'late' : 'next'), far: n < -back ? 'once' : n > ahead ? 'sonra' : '' }; }) })) }; // square root: a small debt beside a large one still shows
 }
 const strip = (r, now) => `<span class="eksen" aria-hidden="true" style="--now:${now}%">${r.marks.map((m) => `<i class="${m.far || m.kind}" style="left:${m.x}%;height:${m.h}px"></i>`).join('')}</span>`; // hidden from a screen reader: the row says it in words
 ```
 ```css
-.eksen { position: relative; display: block; height: 100%; min-height: 44px; margin-inline: 8px; border-bottom: 1px solid var(--line); }
-.eksen::before { content: ""; position: absolute; inset: -1px auto -1px var(--now); width: 2px; margin-left: -1px; background: var(--accent); } /* rows without a gap: the pieces join into one line */
-.eksen i { position: absolute; bottom: 0; width: 8px; margin-left: -4px; box-sizing: border-box; background: var(--ink); }
-.eksen .next { background: none; border: 2px solid var(--ink); }
-.eksen .word { height: 0 !important; bottom: auto; top: 10px; width: 0; margin-left: -6px; background: none; border: 6px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
-.eksen .once, .eksen .sonra { width: 0; height: 12px !important; background: none; border: 6px solid transparent; border-right: 9px solid var(--ink); border-left: 0; } /* further away than the window */
+.eksen { position: relative; display: block; height: 100%; min-height: 44px; margin-inline: 8px; border-bottom: 1px solid var(--line); } /* all of it drawn with borders: paper and forced colours leave backgrounds out */
+.eksen::before { content: ""; position: absolute; inset: -1px auto -1px var(--now); margin-left: -1px; border-left: 2px solid var(--accent); } /* rows without a gap: the pieces join into one line */
+.eksen i { position: absolute; bottom: 0; width: 8px; margin-left: -4px; box-sizing: border-box; border: 4px solid var(--ink); }
+.eksen .next { border-width: 2px; }
+.eksen .word { width: 12px; height: 6px !important; bottom: auto; top: 10px; margin-left: -6px; border-width: 3px 6px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.eksen .once, .eksen .sonra { width: 9px; height: 12px !important; border-width: 6px 4.5px; clip-path: polygon(100% 0, 0 50%, 100% 100%); } /* further away than the window */
 .eksen .sonra { scale: -1 1; }
 ```
 
