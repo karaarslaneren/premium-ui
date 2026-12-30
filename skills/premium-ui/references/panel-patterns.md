@@ -592,6 +592,37 @@ function weigh(ask, staff, away, need, works = [1, 2, 3, 4, 5, 6], holidays = []
 - Sick is not a request: it is told, not approved, and the reason is seen by nobody who doesn't need it.
 - Asking takes two taps on the phone: first day, last day. The free days show before asking, without names: "14 Ocak dolu".
 
+## 8m. Who owes us, and whom do I call today? (veresiye, open invoices)
+
+A table sorted by amount is read once and closed: calling is unpleasant. The screen makes it three calls, and says whom to leave alone.
+
+```js
+// lines: [{ on: '2026-11-03', what, amount (kuruş; + they took something, − they paid), due?: '2026-12-03' }], of one customer. A payment closes the oldest debt first
+function account(lines, today) {
+  const open = [], by = [...lines].sort((a, b) => a.on.localeCompare(b.on) || b.amount - a.amount); let credit = 0;
+  for (const l of by) { if (l.amount > 0) open.push({ ...l, left: l.amount }); else credit -= l.amount; }
+  for (const d of open) { const p = Math.min(credit, d.left); d.left -= p; credit -= p; }
+  const left = open.filter((d) => d.left), age = (d) => Math.round((Date.parse(today) - Date.parse(d.due ?? d.on)) / 864e5), late = left.filter((d) => age(d) > 0 && d.due);
+  const paid = by.filter((l) => l.amount < 0);
+  return { owes: left.reduce((t, d) => t + d.left, 0), credit, left, late: late.reduce((t, d) => t + d.left, 0), oldest: late.length ? Math.max(...late.map(age)) : 0, last: paid.at(-1) ?? null };
+}
+function whoToCall(people, today, { calm = 7 } = {}) { // people: [{ name, lines, said?: { on, promise: '2026-12-28' }, called?: '2026-12-27' }]
+  return people.map((p) => ({ ...p, ...account(p.lines, today) })).filter((p) => p.late > 0).map((p) => {
+    const kept = !p.said || p.said.promise >= today, days = p.called ? Math.round((Date.parse(today) - Date.parse(p.called)) / 864e5) : Infinity;
+    return { ...p, why: p.said && !kept ? 'söz verdi, geçti' : p.said ? 'söz verdi, bekleniyor' : p.oldest > 60 ? 'iki aydan eski' : 'günü geçti', now: !(p.said && kept) && days >= calm }; // called this week, or a promise still running: leave them alone
+  }).sort((a, b) => b.now - a.now || b.oldest - a.oldest);
+}
+```
+
+- **The title is today's work:** "Bugün 3 kişi aranacak, ₺28.850". Under it what is owed in all and how much of that is late, both from the sum: "çoğunun günü
+  gelmedi" was wrong in the first draft of this very screen.
+- One line of what to say: "27 Aralık için söz vermişti", "77 gün geçti, son ödeme 1 Aralık", "hiç ödeme yok".
+- **"Şimdilik aramayın"** below, with the reason: a promise still running, called two days ago. It keeps a good customer from being asked twice by two people.
+- After the call three buttons: "Söz verdi" (a day), "Ulaşamadım", "İtiraz var". An objection takes the amount out of the list until somebody has looked at it.
+- "Hesabı gönder" sends the page with every line, not only a sum: most questions are "neyin parası bu?". A payment closes the oldest line first, and the page shows it.
+- Words the shop would say across the counter. No red list, no "kötü müşteri" mark; what stands here may be read by the customer one day.
+- What is owed is seen by those who collect, not by everybody at the till. How often and when somebody may be called, interest and legal steps: ask their accountant.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

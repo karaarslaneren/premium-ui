@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: bugün kimi aramalı? (`panel-patterns.md` §8m).** Alacak listesi
+  yerine üç telefon; söz veren ve yeni aranan "şimdilik aramayın" altında durur.
 - **Tekdüze cümle uyarısı yerini söylüyor (`human-look.md`, `verify.js`).** İki sınamada da
   atlanmıştı; artık hangi paragrafın birleştirileceğini yazar. Oranı yeniden ölçüldü.
 - **Fotoğrafsız seramikçi sınaması.** Yeni bir ajan çizimleri ilk adımda bulup kendine
