@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Look at a page in Safari's engine, on a Mac: the WebKit that comes with the system. Nothing is installed and Safari itself isn't opened.
 //   node webkit.mjs <url or file> [--out DIR]     pictures at 1440 and 375 (and in dark, if the page follows the system), and what verify.js finds there but Chrome users wouldn't
-// Needs swiftc (Xcode or its command line tools). First run compiles for a few seconds. Same call names as cdp.mjs, but no
-// real mouse, touch or keys: hover, drag, Tab and the on-screen keyboard still need a hand on a real iPhone.
+// Needs swiftc (Xcode or its command line tools). First run compiles for a few seconds. Same call names as cdp.mjs, real
+// keys too, but no mouse or touch: hover, drag and the on-screen keyboard still need a hand on a real iPhone.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';

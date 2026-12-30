@@ -808,7 +808,7 @@ await Promise.all(Array.from({ length: lanes }, async () => {
       const files = async (sel, ...names) => { const { result } = await b.send('Runtime.evaluate', { expression: `document.querySelector('${sel}')` }); await b.send('DOM.setFileInputFiles', { files: names.map((n) => join(dir, n)), objectId: result.objectId }); await sleep(120); };
       await t.run?.({ b, key, type, mouse, files, is });
       if (t.audit) { const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r?.checks || { missing: { status: 'fail' } }).filter(([, c]) => c.status === 'fail').map(([k]) => k).join(), ''); }
-    } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs real keys or pointer: by hand'); else is('ran to the end', String(e.message || e), ''); if (!own) { b.close(); shared = null; } } finally { if (own) b.close(); }
+    } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs a real pointer: by hand'); else is('ran to the end', String(e.message || e), ''); if (!own) { b.close(); shared = null; } } finally { if (own) b.close(); }
     console.log(`${name}\n${out.join('\n')}`);
   }
   shared?.close();
