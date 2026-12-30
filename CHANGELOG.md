@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Müzik okulu paneli sınaması.** Gün bir enstrüman sapı oldu: dersler basılan tuş, gelmeyen
+  boş kalan yer. Düzelen: geri alınan ödeme silinmiyor, iptal satırı yazılıyor (`undo-log.js`);
+  birebir derste yoklama; adresi `#` ile değişen sayfalarda `jumpLinks` yanlış alarmı.
 - **Yalnız fareyle görünen bilgi ve kendiliğinden çalan ses (`verify.js` `hoverOnly`, `autoSound`).**
   Telefonda hiç okunamayan fiyat ya da açıklama; klavyeyle de açılanlara dokunmuyor.
 - **Dokunulamayan telefon numarası ve yanlış telefon alanı yakalanıyor (`verify.js`).** Düz yazı

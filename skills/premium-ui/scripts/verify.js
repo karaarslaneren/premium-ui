@@ -1476,6 +1476,7 @@
 
     // Links to a spot on this page: is the spot there, and does the bar on top cover its first line on arrival?
     const jumps = [], spots = new Map(), here = location.href.split('#')[0];
+    const routed = typeof onhashchange === 'function' || [...document.scripts].some((s) => /hashchange|location\.hash/.test(s.textContent)); // "#odeme" opens a screen: there is no such spot, and none is missing
     for (const a of document.querySelectorAll('a[href*="#"]')) {
       if (typeof a.href !== 'string' || a.href.split('#')[0] !== here || a.matches('[role=tab], [role=button], [aria-controls], [data-bs-toggle], [onclick]')) continue;
       let id = a.hash.slice(1).split(':~:')[0]; try { id = decodeURIComponent(id); } catch {}
@@ -1484,6 +1485,7 @@
       if (spot) continue;
       const plain = (t) => t.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9]/g, '');
       const near = plain(id) && [...document.querySelectorAll('[id]')].find((e) => plain(e.id) === plain(id));
+      if (routed && !near) continue;
       jumps.push(`${sel(a)}: nothing on the page has id="${id}"${near ? ` (there is "${near.id}")` : ''}`);
     }
     // A script that scrolls for the page brings its own offset, and margins on :target only count on a real jump.

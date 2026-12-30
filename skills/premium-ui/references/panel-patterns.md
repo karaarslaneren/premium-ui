@@ -297,7 +297,7 @@ const strip = (r, now) => `<span class="eksen" aria-hidden="true" style="--now:$
   Arrow at the edge: further away than the window. A line of legend the first time, no colour needed.
 - The row stays complete without it: "48 gün önce bitti", the amount, the button. The drawing is for the eye that runs down, the words for the one that stops.
 - Height from the amount, by square root, and only where the amount matters. Otherwise all the same.
-- Rows without a gap, or the line breaks into dashes. On a phone the strip goes under the words, across the whole width; there the pieces stay apart, and it still reads.
+- Rows without a gap, or the line breaks into dashes; the strip's column equally wide in all, also where the button is gone, or the days no longer stand under each other. On a phone the strip goes under the words, across the whole width; there the pieces stay apart, and it still reads.
 - Not for lengths of time (jobs, stays, shifts): those are lanes, §8b.
 
 ## 8. Tables are the product
@@ -728,6 +728,7 @@ function roll(people, marks, { warn = 3, limit } = {}) { // warn: away so many t
 const next = (now) => ({ '+': '-', '-': 'g', g: 'i', i: '+' })[now]; // one button, one tap for the common case
 ```
 
+- One pupil, one lesson (music, driving, therapy): "Geldi" and "Gelmedi" on the lesson itself; the ones left open are gathered: "Eksik 5 derse geldi yaz". The list below is for groups.
 - **Everybody starts as "burada"; "Gelmeyene dokunun".** The whole row is the button, 56 px, with the state in words at its end: yok, geç, izinli. Filled, framed, dashed: told apart without colour.
 - The button says what it saves: "Kaydet, 1 kişi yok"; over it "8 kişiden 6 kişi burada", to count heads against.
 - **Not taken is not "all here".** Until it is saved the lesson says "yoklama alınmadı", in the list of lessons too, and nobody gets a message because of it.
@@ -860,7 +861,7 @@ function fixDays(text, at) { // "yarın" is wrong tomorrow: the day is written i
   since. Keep the touched records before and after; undo only if they still look like "after" ("Bu
   kayıt sonradan değişti.") and the old place is free ("Geri alınamadı: 12:10 artık dolu (Gece).").
   Code: `assets/undo-log.js`; keep the history outside the record it puts back. `undoKey()` answers Ctrl Z and ⌘ Z, which people
-  press without looking for a button. **Then show what came back:** scroll to the row (`block: 'nearest'`) and mark it for a moment. Undone out of sight looks like nothing happened, and they press again.
+  press without looking for a button. **Then show what came back:** scroll to the row (`block: 'nearest'`), mark it for a moment, and take away the old toast: its "Geri al" is spent. Undone out of sight looks like nothing happened, and they press again.
 - **Money is never un-written.** Undoing a payment adds a cancellation: the line stays, struck
   through, with its time ("11:20 iptal"), and the debt opens again. The card terminal's refund is a
   separate job; say so.
