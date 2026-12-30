@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Kesit alınmış 3B cisim sınandı (`webgl.md` §1b).** İnce ve kalın duvarlı iki tencere
+  örneği eklendi: dışı aynı, dilim alınınca "neden daha pahalı?" sorusu yazısız cevaplanıyor.
 - **Yüksek karşıtlıkta kaybolan seçim artık yakalanıyor (`probe.mjs` `forcedColors`).** Seçim yalnızca
   zemin rengiyle gösterilince denetim sekiz örneğin yedisini kaçırıyordu; çoklu seçim kutusu, adım
   listesi ve tablo satırı da eklendi. Kenarlık, alt çizgi ya da kalın yazıyla belli olan seçimde susuyor.

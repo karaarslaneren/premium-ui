@@ -59,6 +59,11 @@ export function sliced(THREE, outline, skin, cut, open, seg = 96) {   // open = 
 }
 ```
 
+The slice opens towards `+z`, the camera's side; `open` of about 100° (`Math.PI * .55`) shows both walls and the floor. A pot with a wall of `w`:
+`[[0,0],[1.35,0],[1.5,.15],[1.5,1.9],[1.5-w,1.9],[1.5-w,w+.12],[1.5-w-.12,w],[0,w]]`. Two of them side by side, thin and thick, answer "neden bu daha pahalı?"
+without a word: the same from outside, the wall in one loud colour. Cut faces with `MeshBasicMaterial`, so no light changes them. Fine stripes on the skin are
+the shadow falling on itself: in a scene of your own `light.shadow.normalBias = .04`.
+
 ## 2. Art direction: a photograph, not a demo
 
 - **One lamp, one sky.** Hard single shadows and a glossy default material are the demo look.
