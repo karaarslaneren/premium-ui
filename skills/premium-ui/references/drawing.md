@@ -439,13 +439,15 @@ Every generated card has the same rounded corners. A thing from the trade has an
   mask: radial-gradient(circle calc(var(--t) / 2) at 50% 0, #000 98%, #0000) 0 100% / var(--t) calc(var(--t) / 2) repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--t) / 2 + .5px) no-repeat; }
 .k-etiket { --t: 26px; padding-left: calc(var(--t) + 24px); /* price tag: two corners off, a hole for the string */
   clip-path: polygon(var(--t) 0, 100% 0, 100% 100%, var(--t) 100%, 0 calc(100% - var(--t)), 0 var(--t)); mask: radial-gradient(circle 6px at var(--t) 50%, #0000 95%, #000); }
+/* Paper and forced colours: the ground is left out, white words go grey, and a mask may print as holes all over. A plain frame instead */
+@media print, (forced-colors: active) { :is(.k-fis, .k-pul, .k-bilet, .k-etiket) { mask: none; clip-path: none; background: none !important; color: #000 !important; border: 1px solid; } .k-tente { display: none; } }
 ```
 
 - One kind of edge on a site, on the one thing it belongs to: the ticket on the booking, the tag on the price, the awning over the shop's first screen. All five together is a scrapbook.
 - **What sits near the edge is cut too:** focus rings, shadows, borders. Buttons stay well inside; a shadow goes on the parent, `filter: drop-shadow(0 2px 3px #0003)`.
 - The ticket's stub needs content: seat, date, code. An empty stub is costume.
 - Others from the same two tools (a tooth, a bite): a saw blade, a cookie, a calendar page with holes at the top, a film strip, a key. Teeth in the size of the real thing, 3 to 6 mm (`interaction.md` §7).
-- Printed, they hold. In forced colours the shape stays and the ground goes: give it a border there.
+- Something that is really taken along on paper (a ticket to show at the door) gets a print page of its own: `panel-patterns.md` §15b.
 
 ## 4. Delivery
 

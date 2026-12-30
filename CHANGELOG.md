@@ -3,7 +3,8 @@
 ## Yayımlanmamış
 
 - **Yeni çizim: kenarı kendini anlatan kutular (`drawing.md` §3l).** Yazar kasa fişi, pul, bilet,
-  dükkân tentesi ve fiyat etiketi; resimsiz, birkaç satır CSS ile, Safari'de de tam.
+  dükkân tentesi ve fiyat etiketi; resimsiz, birkaç satır CSS ile, Safari'de de tam. Kâğıtta
+  ve yüksek karşıtlıkta kenarlar bozuluyordu, orada düz çerçeveye dönüyor.
 - **Yeni araç: site simgesi (`icons.mjs`).** Tek çizimden sekme, yer imi ve telefon ana ekranı
   dosyalarını ve etiketlerini üretiyor; 16 pikselde çamura dönen işareti söylüyor.
 - **İşi kendisi kanıt olan firmalar: mimar, iç mimar, fotoğrafçı (`recipes.md`, "Jobs done").** İki güçlü site
