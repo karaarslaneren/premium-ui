@@ -52,6 +52,11 @@ const tests = {
     const k = await run('scenes.mjs', `${host}/kutu`, '--out', 'k'), o = JSON.parse(k.out || '{}'), pics = readdirSync(join(dir, 'k')).map((x) => readFileSync(join(dir, 'k', x)).toString('base64'));
     is('scenes: scrolls the box of a panel whose window stands still', o.scrolls === 'main#is' && o.shots === 3 && new Set(pics).size === 3, k.out + k.err);
   },
+  refused: async () => { // a wall answers 403 with a page of its own; nothing listens on port 9
+    const wall = http.createServer((q, s) => { s.writeHead(q.url === '/' ? 403 : 200, { 'content-type': 'text/html' }); s.end(q.url === '/' ? bad : good + '<iframe src="/"></iframe>'); }); await new Promise((ok) => wall.listen(0, '127.0.0.1', ok)); const at = `http://127.0.0.1:${wall.address().port}`;
+    const [a, b, c] = await Promise.all([`${at}/`, 'http://127.0.0.1:9/', `${at}/ic`].map((u, i) => run('scenes.mjs', u, '--stops', '0', '--wait', '300', '--out', `r${i}`))); wall.close(); const z = (r) => JSON.parse(r.out || '{}').notThePage;
+    is('scenes: says that a 403 or a dead address is not the page', /answered 403/.test(z(a)) && /answered 403/.test(a.err) && /did not open/.test(z(b)), a.out + a.err + b.out + b.err); is('scenes: silent when only a frame inside is refused', c.code === 0 && c.out && !z(c) && !c.err, c.out + c.err);
+  },
   share: async () => { const r = await run('share.mjs', `${host}/`, '--out', 'og.jpg'), f = join(dir, 'og.jpg'); is('share: a small JPEG and the tags', r.code === 0 && readFileSync(f).subarray(0, 2).toString('hex') === 'ffd8' && statSync(f).size < 280 * 1024 && existsSync(join(dir, 'og-small.jpg')) && /og:title" content="Fırın"/.test(r.out) && !/^!/m.test(r.out), r.out + r.err); },
   compare: async () => { const same = await run('compare.mjs', `${host}/`, `${host}/`), far = await run('compare.mjs', `${host}/`, `${host}/baska`); is('compare: tells a twin from another page', same.out !== far.out && same.out.length > 20 && !/Error/.test(same.err + far.err), same.out + same.err + far.out + far.err); },
   snapshot: async () => { writeFileSync(join(dir, 'a.html'), good); const r = await run('snapshot.py', join(dir, 'a.html')); is('snapshot.py runs on a local file', r.code === 0, r.out + r.err); },

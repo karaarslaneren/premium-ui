@@ -36,7 +36,7 @@ await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) {
   const [n, url] = queue.shift(), b = await browser(1440, 900);
   try {
     await Promise.race([(async () => { await b.go(url, 2500); await b.settle(4000); let shot = await b.shot(); for (let i = 0; i < 2 && flat(shot) > 0.97; i++) { await sleep(2500); shot = await b.shot(); } const r = await b.run(READ), blank = flat(shot) > 0.97; // Chrome's own error page and bot walls are not neighbours
-      if (!r || r.words < 8 || /^(chrome-error|about):/.test(await b.run('location.href'))) throw new Error('empty or blocked'); writeFileSync(join(out, `${n}.png`), shot); rows.push({ n, ...r, blank }); })(), new Promise((_, no) => setTimeout(() => no(new Error('took too long')), 19000))]);
+      if (!r || r.words < 8 || await b.refused() || /^about:/.test(await b.run('location.href'))) throw new Error('empty or blocked'); writeFileSync(join(out, `${n}.png`), shot); rows.push({ n, ...r, blank }); })(), new Promise((_, no) => setTimeout(() => no(new Error('took too long')), 19000))]);
   } catch (e) { rows.push({ n, error: e.message }); } finally { b.close(); }
   console.error(`${rows.length}/${urls.length}`);
 } }));

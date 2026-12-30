@@ -27,7 +27,9 @@ Write down what it teaches, row by row of the level check below ("8 sahne,
 3'ü sabitlenmiş; ölçek sıçraması 5×; Lenis + ScrollTrigger; 155 hover
 kuralı"), and what you will *not* take (palette, fonts, layout, its
 metaphors). Without a browser tool, fetch the HTML and its CSS and read
-them for the same facts; say the study was partial.
+them for the same facts; say the study was partial. If a script says the server
+answered 403 (`notThePage`), a bot wall was photographed: don't work around it,
+study another page or ask the user for screenshots.
 
 ## 1. Scenes, not sections
 

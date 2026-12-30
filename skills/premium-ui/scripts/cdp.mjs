@@ -30,6 +30,7 @@ const chromePath = () => [process.env.CHROME, ...shells(),
 
 for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, () => process.exit(1)); // so the exit handlers run
 
+const told = new Set(); // one warning per address, however many browsers open it
 const reaps = new Set(); process.on('exit', () => reaps.forEach((f) => f())); // one listener, however many browsers
 
 // Start a headless browser with one page at width×height.
@@ -50,11 +51,13 @@ export const browser = async (width, height) => {
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
   let id = 0; const pending = new Map();
+  let main = null; // how the server answered for the page itself; its frame carries the target's id
   const errors = [], lost = [], kinds = new Map(), open = new Map(); // requests still running → start time (streams never finish, so they don't count)
   ws.onmessage = (m) => { const d = JSON.parse(m.data);
     if (d.method === 'Network.requestWillBeSent' && !/EventSource|WebSocket|Ping|Media/.test(d.params.type || '')) open.set(d.params.requestId, Date.now());
     if (d.method === 'Network.requestWillBeSent' && /Stylesheet|Script|Font/.test(d.params.type || '')) kinds.set(d.params.requestId, { type: d.params.type, url: d.params.request.url, page: d.params.documentURL });
     if (d.method === 'Network.loadingFailed' && !d.params.canceled && kinds.has(d.params.requestId)) { const k = kinds.get(d.params.requestId); try { if (new URL(k.url).host === new URL(k.page).host) lost.push(`${k.type.toLowerCase()} did not arrive: ${k.url.slice(-90)} (${d.params.errorText})`); } catch {} } // the site's own CSS, script or font: a page without it is not the page
+    if (d.method === 'Network.responseReceived' && d.params.type === 'Document' && d.params.frameId === target.id) main = d.params.response;
     if (d.method === 'Runtime.exceptionThrown') { const x = d.params.exceptionDetails; errors.push(`${(x.exception?.description || x.text || '').split('\n')[0].slice(0, 160)}${x.url ? ` (${x.url.split('/').pop()}:${x.lineNumber + 1})` : ''}`); }
     else if (d.method === 'Network.responseReceived' && d.params.response.status >= 400 && !/favicon/.test(d.params.response.url)) errors.push(`${d.params.type === 'Image' ? 'picture ' : ''}${d.params.response.status} ${d.params.response.url.slice(-90)}`);
     if (d.method === 'Network.loadingFinished' || d.method === 'Network.loadingFailed') open.delete(d.params.requestId);
@@ -74,7 +77,8 @@ export const browser = async (width, height) => {
   await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // :focus styles paint as in a front window
   // Wait until the page has really arrived: no request running and the same content for ~1 s.
   // A request over 10 s old is a long poll. Returns false when `max` ms pass first.
-  const settle = async (max = 20000) => {
+  const settle = async (max) => { const calm = await still(max), no = await refused(); if (no && !told.has(no)) { told.add(no); console.error(no); } return calm; };
+  const still = async (max = 20000) => {
     const end = Date.now() + max; let last = '', same = 0;
     while (Date.now() < end) {
       const now = await run(`document.readyState + document.documentElement.scrollHeight + '|' + document.getElementsByTagName('*').length`);
@@ -85,8 +89,11 @@ export const browser = async (width, height) => {
     }
     return false;
   };
+  // An error page or a bot wall loads as calmly as the real thing. '' when the page itself arrived.
+  const refused = async () => (/^chrome-error:/.test(await run('location.href')) ? 'the page did not open (no server, no network?): what follows describes the browser\'s own error page'
+    : main?.status >= 400 ? `the server answered ${main.status} for ${main.url.slice(0, 90)}: what follows describes that error page or bot wall, not the page you asked for` : '');
   return {
-    send, run, settle, errors, lost,
+    send, run, settle, refused, errors, lost,
     go: async (url, wait) => { await send('Page.navigate', { url }); await sleep(wait); },
     shot: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
     // Scroll in steps so scroll-linked code (ScrollTrigger, Lenis, observers) sees the path.

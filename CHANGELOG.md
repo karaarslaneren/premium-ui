@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Engel sayfası artık asıl sayfa sanılmıyor (`cdp.mjs`, `scenes.mjs`, `neighbours.mjs`).** Site
+  ziyareti reddedince ya da adres açılmayınca görüntü araçları hata sayfasını uyarmadan çekiyordu;
+  şimdi söylüyor, komşu taraması da onu saymıyor.
 - **Paketle satılan ürün (`high-end.md`, sepet tarifi).** Ölçülen bir dükkânda ikili satılan
   ürünün tek fiyatı büyük yazıyordu; büyük fiyat ödenecek olan olmalı, sepet paketi tamamlıyor.
 - **Üç yanlış alarm düzeldi (`verify.js`).** Sefer cetveline "sayıları sağa yasla", bölümsüz

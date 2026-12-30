@@ -53,6 +53,6 @@ try {
       await sleep(1400); // let scroll-linked code settle
       writeFileSync(join(out, `${String(++n).padStart(2, '0')}-${y}.png`), await b.shot());
     }
-    console.log(JSON.stringify({ height: H, ...(box && { scrolls: box.name }), shots: n, out }));
+    console.log(JSON.stringify({ height: H, ...(box && { scrolls: box.name }), shots: n, out, ...(await b.refused() && { notThePage: await b.refused() }) }));
   }
 } finally { b.close(); }
