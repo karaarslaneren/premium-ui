@@ -130,22 +130,49 @@
   };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-  // 1. Horizontal overflow
+  // 1. Horizontal overflow, and who causes it: a box, a hidden label that left its scroller, a long word, a ::before / ::after
   {
     const items = [];
-    const clipped = (el) => {
-      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-        if (/(hidden|auto|scroll|clip)/.test(getComputedStyle(p).overflowX)) return true;
+    const holds = (s, fixed) => s.transform !== 'none' || s.translate !== 'none' || s.scale !== 'none' || s.rotate !== 'none' || s.filter !== 'none' || s.perspective !== 'none'
+      || /paint|layout|strict|content/.test(s.contain) || /transform|filter|perspective/.test(s.willChange) || (!fixed && s.position !== 'static');
+    // An absolute box is cut only by ancestors that hold it: a scroller without `position` lets it out.
+    const cutBy = (el, pos = getComputedStyle(el).position) => {
+      let escaped = null;
+      for (let p = el; (p = p.parentElement) && p !== document.body;) {
+        const s = getComputedStyle(p), out = /absolute|fixed/.test(pos) && !holds(s, pos === 'fixed'), cuts = /(hidden|auto|scroll|clip)/.test(s.overflowX);
+        if (cuts && !out) return { cut: true };
+        if (cuts) escaped ||= p;
+        if (!out) pos = s.position;
       }
-      return false;
+      return { cut: pos === 'fixed', escaped }; // a fixed box never widens the page
     };
     if (document.documentElement.scrollWidth > vw) {
-      const seen = new Set();
-      for (const el of document.body.querySelectorAll('*')) {
+      const seen = new Set(), all = document.body.querySelectorAll('*');
+      for (const el of all) {
         if (items.length >= MAX) break;
         if ([...seen].some((s) => s.contains(el))) continue;
-        const r = el.getBoundingClientRect();
-        if (r.width && r.right > vw + 1 && !clipped(el)) { seen.add(el); items.push(`${sel(el)} right=${Math.round(r.right)} > ${vw}`); }
+        const r = el.getBoundingClientRect(); if (!r.width || r.right <= vw + 1) continue;
+        const { cut, escaped } = cutBy(el); if (cut) continue;
+        seen.add(el); items.push(`${sel(el)} right=${Math.round(r.right)} > ${vw}${escaped ? `: absolute, so ${sel(escaped)} doesn't cut it; give that box position: relative` : ''}`);
+      }
+      if (!items.length) for (const el of all) { // every box fits: something inside one sticks out
+        if (items.length >= MAX) break;
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect(); if (cs.display === 'none') continue;
+        const open = cs.overflowX === 'visible' || cs.display === 'inline';
+        if (open && !cutBy(el).cut) for (const t of el.childNodes) {
+          if (t.nodeType !== 3 || !t.data.trim()) continue;
+          const range = document.createRange(); range.selectNodeContents(t);
+          const right = Math.max(...[...range.getClientRects()].map((q) => q.right));
+          if (right > vw + 1) { items.push(`${sel(el)}: its text reaches ${Math.round(right)} > ${vw} (a long word, or nowrap)`); break; }
+        }
+        for (const w of ['::before', '::after']) {
+          const s = getComputedStyle(el, w); if (s.content === 'none' || s.display === 'none' || s.position !== 'absolute') continue;
+          let box = el; while (box && box !== document.body && !holds(getComputedStyle(box))) box = box.parentElement;
+          if (!box || (box !== document.body && (getComputedStyle(box).overflowX !== 'visible' || cutBy(box).cut))) continue;
+          const wide = parseFloat(s.width), high = parseFloat(s.height), m = new DOMMatrix(s.transform === 'none' ? '' : s.transform);
+          const right = (box === el ? r : box.getBoundingClientRect()).left + box.clientLeft + parseFloat(s.left) + wide / 2 + m.e + (Math.abs(m.a) * wide + Math.abs(m.c) * high) / 2;
+          if (right > vw + 1) items.push(`${sel(el)}${w} right=${Math.round(right)} > ${vw}: overflow: clip on the section that holds it`);
+        }
       }
     }
     add('horizontalOverflow', document.documentElement.scrollWidth > vw ? 'fail' : 'pass', items,

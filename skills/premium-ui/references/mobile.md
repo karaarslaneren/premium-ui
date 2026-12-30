@@ -304,8 +304,9 @@ the lowest rows first. No form: row 8 scores menu and sheets.
 
 ## Test list (360×640, 375×812, 430×932)
 
-1. `document.documentElement.scrollWidth <= innerWidth`; if not, suspect the
-   longest word or a `100vw` box.
+1. `document.documentElement.scrollWidth <= innerWidth`; if not, `verify.js`
+   (`horizontalOverflow`) names the cause. When nothing visible sticks out it is a
+   hidden label in a swipe strip: `position: relative` on every scroller.
 2. First screen again at 375×640 and 360×520: claim and action visible.
 3. Scroll to the middle and end: each fixed bar's rect hasn't moved, and it
    doesn't cover the footer's last link.

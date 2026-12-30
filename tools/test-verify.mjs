@@ -159,6 +159,18 @@ const cases = [
   ['videoCaptions', 'a film with sound and no captions', '<video controls src="/tanitim.mp4"></video>', 'tanitim.mp4'],
   ['videoCaptions', 'a chapter list is no caption', '<video controls src="/tanitim.mp4"><track kind="chapters" src="data:text/vtt,WEBVTT"></video>', 'tanitim.mp4'],
   ['videoCaptions', 'captions, a muted film, a moving picture', '<video controls src="/a.mp4"><track kind="captions" srclang="tr" src="data:text/vtt,WEBVTT"></video><video controls muted src="/b.mp4"></video><video autoplay loop muted playsinline src="/c.mp4"></video>', null],
+  ...(() => {
+    const hide = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)', strip = (css) => `<div style="overflow-x:auto;${css}"><div style="display:flex;width:1600px"><a href="/a" style="flex:none;width:1500px">Boya</a><a href="/b"><i style="${hide}" class="gizli">Yeni</i>Cila</a></div></div>`;
+    return [
+      ['a hidden label that escapes a strip', strip(''), 'gizli'], ['the same strip, positioned', strip('position:relative'), null],
+      ['a word wider than the screen', '<h1 style="font-size:90px">Afyonkarahisarlılaştıramadıklarımız</h1>', 'Afyonkarahisarl'],
+      ['decoration drawn on ::after', '<style>.sus{position:relative}.sus::after{content:"";position:absolute;left:0;top:0;width:1700px;height:9px;background:red}</style><p class="sus">Metin</p>', '::after'],
+      ['a plain box that is too wide', '<div class="genis" style="width:1700px">Metin</div>', 'genis'],
+      ['a plain box beside a parked fixed drawer', '<div style="position:fixed;top:0;left:100%;width:300px" class="cekmece">Menü</div><div class="genis" style="width:1700px">Metin</div>', 'genis'],
+      ['decoration turned and moved', '<style>.sus{position:relative}.sus::before{content:"";position:absolute;right:0;top:0;width:300px;height:300px;transform:translateX(50%) rotate(45deg);background:red}</style><p class="sus">Metin</p>', '::before'],
+      ['decoration cut by its section', '<style>.sus{position:relative;overflow:clip}.sus::after{content:"";position:absolute;left:0;top:0;width:1700px;height:9px;background:red}</style><p class="sus">Metin</p>', null],
+    ].map(([what, html, want]) => ['horizontalOverflow', what, html, want]);
+  })(),
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
 let bad = 0, n = 0; const b = await browser(1280, 800);

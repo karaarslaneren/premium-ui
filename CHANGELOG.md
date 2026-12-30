@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **"Sayfa yana kayıyor" uyarısı artık suçluyu gösteriyor (`verify.js` `horizontalOverflow`).**
+  Kaydırılan şeritten kaçan gizli etiket, uzun kelime ve `::before`/`::after` süsü bulunuyordu
+  ama adı yazmıyordu; artık yazıyor, etikette çaresini de söylüyor. Sekiz durumda, iki motorda sınandı.
 - **Fiyat tablosu olan site artık panel sanılmıyor (`verify.js`).** Uçtan uca sınama buldu:
   altı satırlık bir tablo, yapay görünüm denetimini sessizce kapatıyordu. Panel sayılınca da söylüyor.
 - **Yeni tarif: "Nasıl oldu?" (`recipes.md`).** Anket yerine işten sonra tek dokunuşluk soru;
