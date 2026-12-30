@@ -1198,6 +1198,45 @@ wa.addEventListener('submit', (e) => {
   template's version; on a phone use the bar in `mobile.md` §4.
 - Check: send yourself the message from a phone; look at ş, ğ, & and the line breaks.
 
+## Timetable: boats, shuttles, buses
+
+Somebody stands at the pier or in the kitchen with one question: when is the next one, and do I make it? The answer is the page.
+
+```js
+// times: { hafta: ['06:40', …], cumartesi: […], pazar: […] }; other: { '2027-01-01': 'pazar' } for holidays. After midnight stays with its evening: '24:15'
+const DAYS = ['pazar', 'hafta', 'hafta', 'hafta', 'hafta', 'hafta', 'cumartesi'], mins = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const plan = (table, day) => table.other?.[day] ?? DAYS[new Date(`${day}T12:00Z`).getUTCDay()];
+function next(table, now, count = 3) { // now: '2026-12-30 12:55', the time at the stop, not on the visitor's phone abroad
+  const [day, clock] = now.split(' '), at = mins(clock), out = [];
+  for (let d = -1; d < 8 && out.length < count; d++) { // from yesterday: its last boat may still be coming
+    const on = new Date(Date.parse(`${day}T12:00Z`) + d * 864e5).toISOString().slice(0, 10);
+    for (const t of table[plan(table, on)] ?? []) { const inMin = mins(t) + d * 1440 - at; if (inMin >= 0) out.push({ time: `${String(Math.floor(mins(t) / 60) % 24).padStart(2, '0')}:${t.slice(-2)}`, inMin, on }); }
+  }
+  return out.sort((a, b) => a.inMin - b.inMin).slice(0, count);
+}
+const byHour = (list) => Object.entries(Object.groupBy(list, (t) => t.slice(0, 2))).sort(([a], [b]) => a - b); // [['06', ['06:40']], …]
+const dayName = (on, today) => on === today ? 'bugün' : Date.parse(on) - Date.parse(today) === 864e5 ? 'yarın' : new Date(on).toLocaleDateString('tr', { weekday: 'long', timeZone: 'UTC' });
+const wait = ({ inMin: m, on }, today) => m === 0 ? 'şimdi kalkıyor' : m < 60 ? `${m} dakika sonra` : on > today ? `${dayName(on, today)}, ilk sefer` : `${Math.floor(m / 60)} saat${m % 60 ? ` ${m % 60} dakika` : ''} sonra`;
+function board(table, first, now) { // rows of the day the next one belongs to: after the last boat that is tomorrow, at 00:05 still yesterday
+  const [day, clock] = now.split(' '), at = mins(clock) + (Date.parse(day) - Date.parse(first.on)) / 6e4;
+  return byHour(table[plan(table, first.on)]).map(([h, list]) => `<tr><th scope="row">${String(h % 24).padStart(2, '0')}</th><td>${list.map((t) =>
+    `<span class="${mins(t) < at ? 'gecti' : mins(t) === at + first.inMin ? 'ilk' : ''}">${t.slice(-2)}</span>`).join('')}</td></tr>`).join('');
+}
+```
+```css
+.sefer{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.sefer th{width:3.2rem;text-align:left;font-weight:700;padding:9px 0;vertical-align:top}.sefer td{padding:9px 0}.sefer tr{border-top:1px solid var(--line)}
+.sefer td span{display:inline-block;min-width:2.6rem}.sefer .gecti{color:var(--muted)}.sefer .ilk{font-weight:700;color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:3px}
+```
+
+- **The next departure as large as the screen allows** (88 px on a phone), under it "35 dakika sonra" and the two after it. No hero picture above; it is the hero.
+- **The day as hours and minutes,** the old board at a stop: hour at the left, minutes beside it. Twenty-three departures fit one phone screen, a card for each would take six. What has gone is pale,
+  the next one underlined, not only coloured.
+- "Bugün, hafta içi" over the board, from `plan()`: holidays run another table, and the page knows it before the visitor asks. The other days stay one tap away.
+- Clock of the place, sent by the server or taken with `timeZone: 'Europe/Istanbul'`; the phone's own is wrong for a guest who hasn't landed yet. Count again every minute and when the tab comes back.
+- A cancelled one stays, struck through, with the reason; today's change stands above the big time. How sure the page is in one line: "Rüzgârda sefer kalkmayabilir: 0232 …".
+- Both directions as two buttons at the top, the last choice kept. Where exactly it leaves from, and how long before to be there, under the time.
+- Works on paper: the board prints black on white, one page, with "1 Kasım 2026'dan beri geçerli".
+
 ## Paying in instalments (taksit)
 
 "12 aya varan taksit" says neither what a month costs nor what it costs in all. Four rows say both.

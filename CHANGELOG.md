@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: sefer saatleri (`recipes.md`).** Sıradaki sefer ekranın en büyük yazısı,
+  günün kalanı durak levhası gibi saat ve dakika; tatili ve gece yarısını biliyor.
 - **Yeni tarif: taksit seçimi (`recipes.md`).** Her satırda aylık tutar, toplam ve
   "₺1.476 fazla" ya da "fark yok"; en uzun taksit değil, tek çekim seçili geliyor.
 - **İşin başında daha az okuma (`learn.py`).** İşle ilgili dersler tam, kalanlar ilk
