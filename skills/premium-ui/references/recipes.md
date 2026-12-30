@@ -96,6 +96,38 @@ page.querySelector('#sonan').textContent = { open: `Ücretsiz değişiklik için
 - The address holds a long random key, not the booking number; the page shows no phone number or address of the customer.
 - Check: open the link twice, press cancel twice, open it after the time has passed.
 
+## When is it quiet? (walk-ins: barber, clinic counter, café, car wash)
+
+Two people gain: the customer who doesn't wait, and the shop whose empty Tuesday fills up. The till already knows the answer.
+
+```js
+// log: [{ day: '2026-12-28', hour: 14, count: 9 }] from the till or the booking list, about eight weeks; open: { 1: [9, 19], … }, 0 = Pazar; seats: how many can be served in an hour
+function rhythm(log, open, seats, { least = 4 } = {}) { // least: fewer days than this say nothing about an hour
+  const week = {};
+  for (const [d, [from, to]] of Object.entries(open)) week[d] = Array.from({ length: to - from }, (_, i) => {
+    const all = log.filter((l) => new Date(`${l.day}T12:00Z`).getUTCDay() === +d && l.hour === from + i).map((l) => l.count).sort((a, b) => a - b), mid = all.length >> 1;
+    return { hour: from + i, full: all.length < least ? null : Math.min(1, (all.length % 2 ? all[mid] : (all[mid - 1] + all[mid]) / 2) / seats) }; }); // the median: one wedding party isn't a habit
+  return week;
+}
+const level = (full) => (full === null ? 'bilmiyoruz' : full < .4 ? 'sakin' : full < .75 ? 'orta' : 'dolu');
+function quietest(hours, now = 0) { // the longest calm stretch still ahead today, or null
+  let best = null, run = null; for (const h of [...hours, { hour: 99, full: null }]) { if (h.hour >= now && h.full !== null && h.full < .4) run = run ? { ...run, to: h.hour + 1 } : { from: h.hour, to: h.hour + 1 }; else { if (run && (!best || run.to - run.from > best.to - best.from)) best = run; run = null; } } return best;
+}
+function dayInWords(hours) { // says no more than the numbers do
+  const known = hours.filter((h) => h.full !== null), q = quietest(hours); if (known.length < hours.length / 2) return ''; // nothing at all rather than a guess
+  return q ? `${q.from}.00-${q.to}.00 genelde sakin` : known.every((h) => h.full >= .75) ? 'genelde bütün gün dolu' : 'belirgin bir sakin saati yok';
+}
+```
+
+- **The headline is today's hour:** "Bugün en sakini 14.00-16.00". Under it ten bars, this hour in the accent colour, then the next days in words.
+- **"Genelde", never "şu an":** these are the last eight weeks, not a camera. "Şu an 2 kişi bekliyor" only if somebody or something counts them now.
+- "Dolu" and "sakin saati yok" are different sentences (`dayInWords`); an hour with fewer than four days behind it is hatched, not zero.
+- The median, not the mean, and without the weeks that weren't ordinary (bayram, renovation). Newly opened: leave it out for two months.
+- What it means in minutes only from measured waits. Otherwise say how many are served in an hour.
+- The bars are decoration for a screen reader: give the list of hours with their word ("14.00 sakin") as text.
+- Beside it the two ways out: "Randevu al" for the full days, the phone number for today.
+- The owner decides whether it is shown at all: some don't want an empty Monday on the page. Then it stays in the panel, for the staff plan.
+
 ## A course or a tour: fixed dates, few places
 
 One radio group of dates, one of people. Every date says its places left; full dates stay in the list with the reason. Changing the date must

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: ne zaman sakin? (`recipes.md`).** Berber, kafe, yıkama: kasanın son sekiz
+  haftasından bugünün en sakin saati. "Şu an" demez, bilmediği saati boş bırakır.
 - **Yeni panel kalıbı: toplu mesaj (`panel-patterns.md` §12c).** Kaç kişiye, kişi başı
   kaç SMS ve kimlere gitmediği baştan görünür; "istemiyorum" diyen numaraya gitmez.
 - **Yeni çizim: stoğun kendisi olan raf (`drawing.md` §3h).** Eşit kareler yerine her
