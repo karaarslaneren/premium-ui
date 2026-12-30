@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Panelde Ctrl Z ve ⌘ Z (`undo-log.js`).** Son işlemi geri alıyor; yazı alanında ve açık pencerede
+  karışmıyor. Kural: geri alınan satır ekrana getirilip kısa süre işaretlenir.
 - **Form açılır açılmaz kızarmasın (`verify.js` `formFields`, `component-craft.md`).** `:invalid`
   boş zorunlu alanı daha kimse yazmadan kırmızı gösteriyor; denetim artık yakalıyor. Rehber
   `:user-invalid` öneriyor: iki motorda denendi, alandan çıkınca uyarıyor, yazarken bekliyor.

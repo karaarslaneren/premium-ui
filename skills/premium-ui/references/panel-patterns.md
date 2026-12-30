@@ -859,7 +859,8 @@ function fixDays(text, at) { // "yarın" is wrong tomorrow: the day is written i
 - **Undo one action, not the state.** Putting back a copy of everything also erases what was done
   since. Keep the touched records before and after; undo only if they still look like "after" ("Bu
   kayıt sonradan değişti.") and the old place is free ("Geri alınamadı: 12:10 artık dolu (Gece).").
-  Code: `assets/undo-log.js`; keep the history outside the record it puts back.
+  Code: `assets/undo-log.js`; keep the history outside the record it puts back. `undoKey()` answers Ctrl Z and ⌘ Z, which people
+  press without looking for a button. **Then show what came back:** scroll to the row (`block: 'nearest'`) and mark it for a moment. Undone out of sight looks like nothing happened, and they press again.
 - **Money is never un-written.** Undoing a payment adds a cancellation: the line stays, struck
   through, with its time ("11:20 iptal"), and the debt opens again. The card terminal's refund is a
   separate job; say so.
