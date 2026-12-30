@@ -2,12 +2,14 @@
 import Cocoa
 import WebKit
 
+final class Quiet: NSWindow { override var canBecomeKey: Bool { true } } // may hold the keyboard focus of its own page; it is never brought to the front
+
 final class Page: NSObject, WKNavigationDelegate {
   let view: WKWebView, window: NSWindow; var waiting: Int?
   init(_ size: NSRect) {
-    let c = WKWebViewConfiguration(); c.websiteDataStore = .nonPersistent() // no cookies, no history: nothing of the user's Safari
+    let c = WKWebViewConfiguration(); c.preferences.tabFocusesLinks = true; c.websiteDataStore = .nonPersistent() // no cookies, no history: nothing of the user's Safari
     view = WKWebView(frame: size, configuration: c)
-    window = NSWindow(contentRect: size, styleMask: [.borderless], backing: .buffered, defer: false)
+    window = Quiet(contentRect: size, styleMask: [.borderless], backing: .buffered, defer: false)
     super.init(); view.navigationDelegate = self; window.contentView = view; window.ignoresMouseEvents = true
     window.setFrameOrigin(NSPoint(x: -20000, y: -20000)); window.orderBack(nil)
     let still = Selector(("_setWindowOcclusionDetectionEnabled:")) // or WebKit stops timers and animations of a window nobody sees
@@ -34,6 +36,13 @@ final class Page: NSObject, WKNavigationDelegate {
       window.setContentSize(NSSize(width: s[0], height: s[1])); view.setFrameSize(NSSize(width: s[0], height: s[1])); answer(id, "value", "null")
     } else if let d = m["dark"] as? Bool {
       window.appearance = NSAppearance(named: d ? .darkAqua : .aqua); answer(id, "value", "null")
+    } else if let k = m["key"] as? String, let code = m["code"] as? Int { // handed to this window only, never to the system: no other program can get it
+      window.makeFirstResponder(view)
+      let flags = NSEvent.ModifierFlags(rawValue: UInt(m["flags"] as? Int ?? 0))
+      for type in [NSEvent.EventType.keyDown, .keyUp] {
+        if let e = NSEvent.keyEvent(with: type, location: .zero, modifierFlags: flags, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil, characters: k, charactersIgnoringModifiers: k, isARepeat: false, keyCode: UInt16(code)) { if type == .keyDown { view.keyDown(with: e) } else { view.keyUp(with: e) } }
+      }
+      answer(id, "value", "null")
     } else if m["shot"] != nil {
       view.takeSnapshot(with: nil) { img, e in
         if let t = img?.tiffRepresentation, let p = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) { self.answer(id, "value", "\"\(p.base64EncodedString())\"") } else { self.answer(id, "error", "no picture") } }

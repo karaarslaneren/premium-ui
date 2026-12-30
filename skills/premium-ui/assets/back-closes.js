@@ -16,7 +16,7 @@ export function backCloses(dialog) {
   addEventListener('popstate', () => { if (dialog.open && held && !mine(dialog)) dialog.close(); });
   dialog.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download') || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented || !/^https?:|^file:/.test(a.href) || !mine(dialog)) return;
-    e.preventDefault(); leaving = true; dialog.close(); location.replace(a.href);
+    e.preventDefault(); leaving = true; dialog.close(); history.replaceState({ ...history.state, dialog: undefined }, ''); location.replace(a.href); // Safari keeps the old state under a #address: the next opening would think its entry is there
   });
   if (mine(dialog) && !dialog.open) history.replaceState({ ...history.state, dialog: undefined }, ''); // reloaded while it was open
 }

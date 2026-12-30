@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Safari'nin motorunda artık gerçek tuşlara basılıyor (`webkit.mjs`).** Klavye isteyen
+  adımda yarıda kalan 36 testten 18'i sonuna kadar çalışıyor; fare isteyenler hâlâ Chrome'da.
+- **Düzeltme: Safari'de menüdeki bağlantıdan sonra Geri (`back-closes.js`).** Menü yeniden
+  açılınca Geri menüyü kapatmakla kalmıyor, bir önceki yere de dönüyordu.
 - **Yeni tarif: formdan gelen çöp mesaj (`recipes.md`).** "Robot değilim" sormadan ayırır;
   hiçbir mesajı silmez, şüphelileri nedeniyle birlikte ayrı kutuya koyar.
 - **Yeni panel kalıbı: bugün kimi aramalı? (`panel-patterns.md` §8m).** Alacak listesi

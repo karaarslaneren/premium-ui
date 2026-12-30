@@ -19,6 +19,7 @@ const program = () => { // compiled once per version of the source
   if (!existsSync(bin)) { mkdirSync(dir, { recursive: true }); execFileSync('xcrun', ['swiftc', '-O', '-suppress-warnings', '-o', bin, src]); }
   return bin;
 };
+const KEYS = { Tab: ['\t', 48], Enter: ['\r', 36], Escape: ['\u001b', 53], ' ': [' ', 49], Backspace: ['\u007f', 51], Delete: ['\uf728', 117], ArrowUp: ['\uf700', 126], ArrowDown: ['\uf701', 125], ArrowLeft: ['\uf702', 123], ArrowRight: ['\uf703', 124], Home: ['\uf729', 115], End: ['\uf72b', 119], PageUp: ['\uf72c', 116], PageDown: ['\uf72d', 121] }, LETTERS = { a: 0, s: 1, d: 2, f: 3, c: 8, v: 9, k: 40, z: 6 };
 export const browser = async (width, height) => {
   const p = spawn(program(), [width, height].map(String), { stdio: ['pipe', 'pipe', 'ignore'] }), open = new Map(); let id = 0;
   createInterface({ input: p.stdout }).on('line', (l) => { const m = JSON.parse(l), q = open.get(m.id); open.delete(m.id); if (!q) return; if ('error' in m) q.no(new Error(m.error)); else q.ok(JSON.parse(m.value)); });
@@ -28,7 +29,12 @@ export const browser = async (width, height) => {
   return {
     run, go: async (url, wait = 300) => { await ask({ go: url }); await sleep(wait); }, size: (w, h) => ask({ size: [w, h] }), dark: (on) => ask({ dark: on }), shot: async () => Buffer.from(await ask({ shot: 1 }), 'base64'),
     settle: async (max = 15000) => { const end = Date.now() + max; let last = '', same = 0; while (Date.now() < end) { const now = await run('document.readyState + document.documentElement.outerHTML.length + document.fonts.status'); same = now === last && /^complete.*loaded$/.test(now) ? same + 1 : 0; last = now; if (same > 3) return true; await sleep(200); } return false; },
-    scroll: (y) => run(`scrollTo(0, ${y})`), send: async (m) => { throw new Error(`not possible in webkit.mjs: ${m}`); }, close: () => { p.stdin.end(); p.kill(); },
+    scroll: (y) => run(`scrollTo(0, ${y})`), // Real keys, in the words of the DevTools protocol so that a script for cdp.mjs runs here too. The page gets trusted events; no mouse yet.
+    send: async (m, o = {}) => {
+      if (m === 'Input.insertText') { for (const c of o.text) await ask({ key: c, code: 0 }); return; }
+      if (m === 'Input.dispatchKeyEvent') { if (o.type === 'keyUp' || o.type === 'char') return; const [ch, code] = KEYS[o.key] ?? [o.key, LETTERS[o.key?.toLowerCase()] ?? 0], f = o.modifiers ?? 0; // keyDown presses and lets go
+        await ask({ key: ch, code, flags: (f & 8 ? 1 << 17 : 0) | (f & 2 ? 1 << 18 : 0) | (f & 1 ? 1 << 19 : 0) | (f & 4 ? 1 << 20 : 0) }); return; }
+      throw new Error(`not possible in webkit.mjs: ${m}`); }, close: () => { p.stdin.end(); p.kill(); },
   };
 };
 
