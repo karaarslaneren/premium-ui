@@ -1198,6 +1198,38 @@ wa.addEventListener('submit', (e) => {
   template's version; on a phone use the bar in `mobile.md` §4.
 - Check: send yourself the message from a phone; look at ş, ğ, & and the line breaks.
 
+## Junk through the form, without "Ben robot değilim"
+
+Every open form gets it sooner or later. Picking traffic lights keeps out the customer on an old phone as well; much of the junk gives itself away
+without anybody having to do anything.
+
+```html
+<div class="trap" aria-hidden="true"><label>Bu alanı boş bırakın <input name="ikinci_adres" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="acildi" value=""> <!-- the server writes the time here, signed -->
+```
+```css
+.trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* not display: none: many programs skip those fields */
+```
+```js
+// on the server. msg: { text, name, trap, seconds: since the page was opened, same: how often this text came in the last days }
+function junk({ text = '', name = '', trap = '', seconds = 60, same = 0 }) {
+  const why = [], links = (text.match(/https?:\/\/|www\.|\[url/gi) ?? []).length, letters = [...text].filter((c) => /\p{L}/u.test(c)), foreign = letters.filter((c) => !/\p{Script=Latin}/u.test(c)).length;
+  if (trap.trim()) why.push([3, 'gizli alan dolu']); if (seconds < 3) why.push([2, `${seconds} saniyede gönderildi`]);
+  if (links > 1) why.push([2, `${links} bağlantı`]); else if (links) why.push([1, 'bağlantı var']);
+  if (letters.length > 20 && foreign / letters.length > .5) why.push([1, 'başka alfabe']); if (same > 2) why.push([2, `aynı metin ${same} kez geldi`]);
+  if (/\b(seo|backlink|casino|crypto|bitcoin|viagra|guest post|ranking)\b/i.test(text)) why.push([1, 'reklam sözü']); if (/https?:|www\./i.test(name)) why.push([3, 'adında bağlantı']);
+  const points = why.reduce((t, [p]) => t + p, 0); return { to: points >= 3 ? 'supheli' : 'gelen', points, why: why.map(([, w]) => w) };
+}
+```
+
+- **Nothing is thrown away.** From three points it goes into "Şüpheli", with the reasons, no ring on the phone; a real customer among them is found, and one tap
+  moves it to the inbox. The sender sees the same "Mesajınız ulaştı" either way.
+- One sign alone is never enough, except the trap: fast typists exist (autofill), Arabic-speaking guests write in Arabic, a customer sends the link of a photo.
+- The trap has an ordinary name, no `email` or `url` in it, or the browser fills it for honest people. It is out of the Tab order and unread by screen readers.
+- At most five messages in an hour from one address (server), and a size limit. That stops the flood; the points stop the trickle.
+- Only if that isn't enough: a check that asks nothing of most people, and then name it in the privacy text, because it hands the visitor to another company.
+- The mail address on the page stays clickable. Hidden behind a picture it is lost to the customer as well.
+
 ## After sending: the page that says it worked
 
 Usually a green tick and "Teşekkürler!". But this is where people take a screenshot, look for the

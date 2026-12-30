@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: formdan gelen çöp mesaj (`recipes.md`).** "Robot değilim" sormadan ayırır;
+  hiçbir mesajı silmez, şüphelileri nedeniyle birlikte ayrı kutuya koyar.
 - **Yeni panel kalıbı: bugün kimi aramalı? (`panel-patterns.md` §8m).** Alacak listesi
   yerine üç telefon; söz veren ve yeni aranan "şimdilik aramayın" altında durur.
 - **Tekdüze cümle uyarısı yerini söylüyor (`human-look.md`, `verify.js`).** İki sınamada da
