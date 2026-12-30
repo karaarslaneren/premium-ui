@@ -605,6 +605,38 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
 - The coupon field is a small link: an open box sends people off to search for a code.
 - The server computes the total again. What the page sends is ids and quantities, never prices.
 
+## It is a present
+
+Flowers, cake, a book, ceramics: the one who pays and the one who opens the parcel are two people, and most checkouts know
+only one. Three things decide it: the note, the day, and what must not be in the box.
+
+```js
+// Does the note fit the card that is really put in the parcel? The largest size at which it does; wraps by words, keeps the writer's own line breaks
+function fitNote(text, { width, height, font, sizes = [26, 23, 20, 18, 16], leading = 1.3 }, measure = noteWidth) {
+  for (const size of sizes) {
+    const lines = []; let whole = true;
+    for (const part of text.trim().split('\n')) { let line = '';
+      for (const word of part.split(/\s+/)) { const next = line ? `${line} ${word}` : word; if (measure(next, size, font) <= width) { line = next; continue; } if (line) lines.push(line); line = word; if (measure(word, size, font) > width) whole = false; }
+      lines.push(line); }
+    if (whole && lines.length * size * leading <= height) return { size, lines, fits: true };
+  }
+  return { size: sizes.at(-1), lines: [], fits: false };
+}
+const noteWidth = (s, size, font) => { const g = (noteWidth.g ??= document.createElement('canvas').getContext('2d')); g.font = `${size}px ${font}`; return g.measureText(s).width; };
+```
+
+- **The note stands on its card while they type,** in the card's real proportions and at the size at which it fits. "Karta sığmıyor,
+  biraz kısaltın" comes from measuring (`fitNote`), not from a letter count: 90 letters with four line breaks need more room than 120 without.
+- Wait for the font before the first measurement (`document.fonts.load`), and check that it has ş, ğ, İ. The caption says who writes it:
+  "Nurten Hanım elle yazar". Printed: then in the very font of the preview.
+- The field grows with the text (`field-sizing: content`, `rows="4"` for the others), or the signature disappears.
+- **"Paketin içine fiyat konmasın"** is ticked beforehand. The receipt goes to the buyer by mail; don't promise a receipt without a price.
+- Two addresses, two phone numbers, named by role: "Kime gidiyor?" and "Size nereden ulaşalım?". The courier calls the giver first
+  if nobody opens, or the surprise is over. No message goes to the receiver, unless they ask for it.
+- The day comes before the address: "14 Şubat Pazar, 10:00-13:00". What can't arrive that day is said here, not after paying.
+- "Kimden geldiğini söylemeyin" is an option, but the shop knows the sender and says so.
+- Afterwards a photo of the parcel as it left, and "Teslim edildi, 11:40". The giver never sees it otherwise.
+
 ## A quote the customer can say yes to
 
 A PDF on WhatsApp is read by pinching, can't be answered, and nobody knows if it was opened. A page of

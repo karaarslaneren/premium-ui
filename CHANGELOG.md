@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: hediye olarak gönder (`recipes.md`).** Not, yazarken kartın üstünde
+  görünür ve sığıp sığmadığı ölçülür; fiyat pakete konmaz, kurye önce göndereni arar.
 - **Yeni çizim: mevsim şeridi (`drawing.md` §3d).** Manav, çiftlik, tekne turu: şimdi ne
   var, sırada ne var. Takvim ocakta değil bugünden bir ay önce başlar.
 - **Yeni panel kalıbı: vardiya devri (`panel-patterns.md` §10b).** Otel, klinik, fabrika:
