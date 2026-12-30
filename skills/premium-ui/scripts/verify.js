@@ -636,6 +636,17 @@
     const spoken = [...document.querySelectorAll('video[controls]')].filter((v) => !v.muted && !v.defaultMuted && ![...v.textTracks].some((t) => /captions|subtitles/.test(t.kind)))
       .map((v) => `${sel(v)} ${(v.currentSrc || v.src || v.querySelector('source')?.src || '').split(/[?#]/)[0].split('/').pop().slice(0, 40)}`.trim());
     add('videoCaptions', spoken.length ? 'warn' : 'pass', spoken, 'add <track kind="captions" srclang="tr" label="Türkçe" src="….vtt" default>; no sound in it: muted; captions burned into the picture: a waiver (craft-baseline.md §2)');
+    const loud = [...document.querySelectorAll('audio, video')].filter((m) => m.autoplay && !m.muted && !m.defaultMuted);
+    add('autoSound', loud.length ? 'warn' : 'pass', loud.map((m) => `${sel(m)} starts by itself with sound`), 'browsers block it, and where they don\'t it is the reason people close the page: a play button, or muted');
+
+    // Words that only a mouse can bring out: on a phone nobody ever reads them.
+    const bring = [], other = []; walkRules((r) => { if (!r.selectorText || !/:hover|:focus|:active/.test(r.selectorText)) return; const s = r.style; if (!(parseFloat(s.opacity) > .5 || s.visibility === 'visible' || s.display && s.display !== 'none')) return;
+      for (let p = r.parentRule; p; p = p.parentRule) if (/hover|pointer/.test(p.conditionText || '')) return; // made for mice only, on purpose
+      for (const part of r.selectorText.split(/,(?![^(]*\))/)) if (!/::/.test(part)) (/:hover/.test(part) && !/:focus|:active/.test(part) ? bring : other).push(part.replace(/:(hover|focus-within|focus-visible|focus|active)/g, '').trim()); });
+    const find = (q) => { try { return [...document.querySelectorAll(q)]; } catch { return []; } }, also = new Set(other.flatMap(find)), mice = new Set();
+    for (const el of new Set(bring.flatMap(find))) { const s = getComputedStyle(el), words = el.textContent.trim().replace(/\s+/g, ' '); if (words.length < 3 || !(+s.opacity < .1 || s.visibility === 'hidden' || s.display === 'none') || also.has(el) || el.closest('nav, header, [aria-hidden="true"], [role="tooltip"], .tooltip')) continue;
+      if (![...document.querySelectorAll('[aria-label], [title]')].some((x) => [x.ariaLabel, x.title].includes(words))) mice.add(`${sel(el)} "${words.slice(0, 40)}"`); }
+    add('hoverOnly', mice.size ? 'warn' : 'pass', [...mice].slice(0, MAX), 'shown by :hover alone: a phone has none. Always visible, or on a tap as well (:focus-within on something that takes focus)');
     add('shareCard', card.length ? 'warn' : 'pass', card, 'recipes.md "When the link is shared"');
   }
 

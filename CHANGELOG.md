@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yalnız fareyle görünen bilgi ve kendiliğinden çalan ses (`verify.js` `hoverOnly`, `autoSound`).**
+  Telefonda hiç okunamayan fiyat ya da açıklama; klavyeyle de açılanlara dokunmuyor.
 - **Dokunulamayan telefon numarası ve yanlış telefon alanı yakalanıyor (`verify.js`).** Düz yazı
   kalan numara (faks ve paneldeki müşteri listesi hariç); rakam klavyesi açmayan telefon alanı.
 - **Boş tablo ve iki kez kullanılan kimlik yakalanıyor (`verify.js` `emptyTable`, `sameId`).**
