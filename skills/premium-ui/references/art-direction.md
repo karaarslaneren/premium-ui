@@ -141,31 +141,50 @@ A gallery of product clips (templates, case studies, UI loops) can carry a
 page, if only what's visible costs anything:
 
 ```html
-<video muted playsinline loop preload="none" poster="clip-first-frame.avif" data-src="clip.mp4" width="640" height="400"></video>
+<figure class="clip">
+  <video muted playsinline loop preload="none" poster="clip-first-frame.avif" data-src="clip.mp4" width="640" height="400"></video>
+  <button type="button" hidden data-stop="Dalga animasyonunu durdur" data-play="Dalga animasyonunu oynat" data-again="Dalga animasyonunu baştan oynat"></button>
+</figure>
+```
+```css
+.clip { position: relative; margin: 0; }
+.clip video { display: block; width: 100%; height: auto; }
+.clip button { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 14px; border: 0; background: var(--ink); color: var(--bg); font: inherit; }
 ```
 ```js
-const io = new IntersectionObserver((entries) => entries.forEach(({ target: v, isIntersecting }) => {
-  if (isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
-}), { rootMargin: '200px 0px' });
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video[data-src]').forEach((v) => io.observe(v));
+const start = (v) => { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); };
+const io = new IntersectionObserver((entries) => entries.forEach(({ target: v, intersectionRatio: seen }) => {
+  if (!seen) v.pause(); else if (seen >= .4 && !v.dataset.held) start(v);
+}), { threshold: [0, .4] });
+document.querySelectorAll('.clip').forEach((clip) => {
+  const v = clip.querySelector('video'), b = clip.querySelector('button');
+  const say = () => { b.textContent = v.ended ? b.dataset.again : v.paused ? b.dataset.play : b.dataset.stop; };
+  for (const e of ['play', 'pause', 'ended']) v.addEventListener(e, say);
+  v.addEventListener('ended', () => { v.dataset.held = 1; }); // no loop: rests on its last frame
+  b.onclick = () => { if (v.paused) { delete v.dataset.held; start(v); } else { v.dataset.held = 1; v.pause(); } };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.dataset.held = 1; // poster, until asked
+  b.hidden = false; say(); io.observe(v);
+});
 ```
 
+- **`held` is the visitor's word.** An observer that only knows "in view" starts a stopped clip again
+  on the next scroll. Starting at 40 % seen, not 200 px early, also keeps a play-once film from
+  ending below the fold.
+- **The label follows the video's own events,** never the click: a phone saving battery refuses
+  `play()`, and the button must then still say "oynat". `:paused` and `:playing` reached the last
+  engine in Nov 2026 (Chrome 158): use them for looks only, older phones ignore the whole rule.
 - Always a poster (the first frame, AVIF/WebP): screenshots, reduced motion
-  and slow networks see it. Under reduced motion only the poster shows; offer
-  play on hover/tap.
+  and slow networks see it.
 - Clips are short (4–8 s), silent, ≤ 1–2 MB, 720p at most, H.264 + a
   WebM/AV1 source; no `autoplay` attribute on more than the first screen.
 - With dozens of clips, cap how many play at once (≈ 4) and pause the rest.
 - **Product films play once, ambient clips loop.** A clip that shows
   something happening (the case opens, the sound ripple spreads) plays once
-  when it enters the view and rests on its last frame; drop `loop` and
-  `play()` only on the first intersection. Only textures (smoke, water, a UI
-  idling) loop.
-- **Every moving clip gets a pause button.** It needs a label that says
-  what moves ("Dalga animasyonunu durdur", not "Pause"). It turns into
-  Replay when a play-once clip ends. WCAG 2.2.2 asks for a pause on
-  anything that moves for more than 5 s, and the best product pages put one
-  on every film.
+  when it enters the view and rests on its last frame: drop `loop`. Only
+  textures (smoke, water, a UI idling) loop.
+- **Every moving clip gets the button,** and its label says what moves, not
+  "Pause". WCAG 2.2.2 asks for one on anything that starts by itself and
+  moves for more than 5 s.
 
 ## 6. Check
 

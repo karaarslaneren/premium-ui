@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Durdurulan video durmuş kalır (`art-direction.md` §5).** Ziyaretçinin durdurduğu klip, sayfa
+  kaydırılınca yeniden başlıyordu; bir kez oynayan film de ekrana girmeden bitebiliyordu. Durdur /
+  oynat / baştan oynat düğmesinin kodu eklendi; az hareket isteyen de artık isterse oynatabilir.
 - **Yeni tarif: cihazın karnesi (`recipes.md`).** Kombinin üstündeki koddan açılan sayfa:
   ne yapıldı, bakıma kaç gün var, garanti ne zaman bitiyor. Kişi bilgisi göstermez.
 - **Karanlık ya da bulanık fotoğraf gönderilmeden fark edilir (`recipes.md` "Photo
