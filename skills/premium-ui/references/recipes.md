@@ -125,7 +125,7 @@ const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} saat`, m % 60 
 - "Fark etmez" is the first choice for the person, and the button still says who: "Yarın 11:30, Sevgi yapsın". If prices differ by person, the person comes before the hours.
 - What can only be said on the spot gets a range and its reason: "₺1.700-2.300, saçın durumuna göre, başlamadan söyleriz".
 - What must happen before: a skin test two days earlier if the salon does one, no make-up, papers of the car. On this page, and again in the reminder.
-- Showing the hours: "Booking" above. Moving it later: "Changing or cancelling a booking". The server runs `starts()` once more when it is sent.
+- When it is sent the server runs `starts()` again.
 
 ## Changing or cancelling a booking (the link in the message)
 
@@ -1318,9 +1318,7 @@ function nextFree(item, taken, from, to, look = 60) { // the same number of days
 - **Not free: that comes before the price,** with the nearest start for the same length, and the button takes it: "8 Ocak için ayırt". Never a grey calendar to search through.
 - Say how days are counted, in one line: "Aldığınız ve getirdiğiniz gün sayılır" or "24 saat bir gün". `length()` counts both days; change it there if the shop doesn't.
 - The deposit apart from the price, with when it comes back and what is taken from it. Fuel, delivery, cleaning, insurance: in the sum or named beside it, never first at the counter.
-- What to bring (licence, identity card), and what happens on a late return, as an amount per day.
-- On the server: `free()` again at the moment of booking, in one transaction. Two people look at the last machine at the same time.
-- In the shop's panel the same rows are lanes: `panel-patterns.md` §8b.
+- When it is sent the server asks `free()` again: two people look at the last machine at the same time.
 
 ## Timetable: boats, shuttles, buses
 
@@ -1358,8 +1356,6 @@ function board(table, first, now) { // rows of the day the next one belongs to: 
 - "Bugün, hafta içi" over the board, from `plan()`: holidays run another table, and the page knows it before the visitor asks. The other days stay one tap away.
 - Clock of the place, sent by the server or taken with `timeZone: 'Europe/Istanbul'`; the phone's own is wrong for a guest who hasn't landed yet. Count again every minute and when the tab comes back.
 - A cancelled one stays, struck through, with the reason; today's change stands above the big time. How sure the page is in one line: "Rüzgârda sefer kalkmayabilir: 0232 …".
-- Both directions as two buttons at the top, the last choice kept. Where exactly it leaves from, and how long before to be there, under the time.
-- Works on paper: the board prints black on white, one page, with "1 Kasım 2026'dan beri geçerli".
 
 ## Paying in instalments (taksit)
 
@@ -1388,7 +1384,6 @@ const row = (r) => `<label><input type="radio" name="taksit" value="${r.n}" ${r.
 - **Both numbers in every row:** what is paid a month, and in all with the difference in words, "₺1.476 fazla" or "fark yok". A monthly sum alone hides the price.
 - "Tek çekim" is chosen at the start, never the longest plan. The button repeats the choice: "₺19.926 öde, 6 taksit".
 - Beside the price on the product page one line, only from `free()`: "3 taksit yapılır, fark alınmaz: ayda ₺6.150". Nothing when there is none.
-- Which cards, in words under the list; after the card number only the plans of that card stay. If the chosen one goes, say so and go back to "Tek çekim".
 - What is charged is what the payment company answers, not this calculation: ask it for the rows where it can give them, and keep the function for a plain price list.
 - How many months may be offered for which goods is set by rules that change (phones, jewellery, food): the bank or the payment company tells the shop, not this file.
 
@@ -1423,11 +1418,11 @@ const byTime = (list, now) => { // what is coming, nearest first; what is over, 
 | bitti | what it was like: two photos, how many came | the next one |
 
 - **Called off stays on the page,** struck through in the list. A page that vanishes sends people to a locked door. Whoever booked is written to; the page alone reaches nobody.
-- The address stays after the day: links to it live on. It says "bitti" and shows the next one, never a booking button.
 - The day with its weekday, start and end, in the event's own time zone. "Kapı 19:30, konser 20:30" when the two differ.
 - Beside the price what is in it, and the small worries: age, step-free or not, parking, what to bring, until when it can be cancelled.
 - After booking: "Takvime ekle" (an .ics file with the address in it) and one message the day before.
 - For search, `Event` data with `eventStatus` (`EventCancelled`, `EventPostponed`), from the same record as the page.
+- The address stays after the day, with "bitti" and the next one.
 
 ## Is this certificate real?
 
@@ -1457,7 +1452,6 @@ function answer(doc, today) { // doc: { name, what, hours, on, until?, cancelled
 - A typing slip is told apart from "yok" before the server is asked: `mark()` notices every single wrong sign and every two swapped neighbours.
 - No search by name, no list, no number that counts up: `?k=1042` shows everybody's papers to whoever adds one. Code from random bytes, a few tries a minute from one address, the page out of the search engines (`noindex`).
 - The page shows no more than the paper does: no identity number, birth date, mark or photo. Who may show what for how long: whoever answers for personal data in that business.
-- It must open in ten years: a short address of its own, and what happens to it written down when the site is rebuilt.
 
 ## Subscription: the box that comes every week
 
@@ -1486,7 +1480,7 @@ function deliveries(sub, today, { show = 4, notice = 2 } = {}) { // notice: unti
 - **"Aboneliği bitir" stands beside the others, same size.** One page says which box is the last and what comes back, one button ends it, a message confirms it.
   Offer the pause once, there, as a second button; no "Emin misiniz?" chain, no phone call to make.
 - Before signing up, in one place: price of one box, how often, first day, how to stop. "İstediğiniz zaman bırakın" only if this page does it.
-- On the server the same function decides what is packed and charged. What the law asks of subscriptions (renewal, notice, refund): their lawyer, before launch.
+- What the law asks of subscriptions (renewal, notice, refund): their lawyer, before launch.
 
 ## A form in a dialog, closed by mistake
 
@@ -1514,7 +1508,6 @@ function keepTyped(dialog, strip) { // strip: <p hidden role="status"><span></sp
 ```
 
 - `const f = keepTyped(document.getElementById('yeni'), document.getElementById('duruyor'))`; with `backCloses(dialog)` (`assets/back-closes.js`) for the phone's Back. Call `f.clear()` when the server has said yes.
-- An untouched form closes silently, a sent one too. The strip stays until it is used; no countdown.
 - "Forma dön" lands in the field where the writing stopped, or in the one that was wrong.
 - If the way back must survive a closed tab: `draft()` in "The owner adds from the phone". Not for passwords, card or health data.
 - Ask only where closing itself destroys something: a recording, a running upload. Then the buttons say what happens: "Kaydı sil", "Kayda dön".
@@ -1549,7 +1542,6 @@ function junk({ text = '', name = '', trap = '', seconds = 60, same = 0 }) {
 - The trap has an ordinary name, no `email` or `url` in it, or the browser fills it for honest people. It is out of the Tab order and unread by screen readers.
 - At most five messages in an hour from one address (server), and a size limit. That stops the flood; the points stop the trickle.
 - Only if that isn't enough: a check that asks nothing of most people, and then name it in the privacy text, because it hands the visitor to another company.
-- The mail address on the page stays clickable. Hidden behind a picture it is lost to the customer as well.
 
 ## After sending: the page that says it worked
 
@@ -1850,7 +1842,6 @@ const draw = (r) => `<div class="omur" aria-hidden="true">${r.people.map((p, i) 
 - **Every year is checked or left out.** Ask for the paper: the register entry, a photo with a date, the first invoice. Not known exactly: "1970'lerin başı", no invented day.
 - The people who are there today in the accent colour. Who died is not a bar that stops with a date of death; "bıraktı" is enough, and the family reads it first.
 - Young business: two years are a story too, in months. No history at all: then this page is who opens the door, one photo, one sentence, the phone number.
-- No mission, vision, values. No row of round portraits with job titles unless customers ask for one of them by name; then what each is good at, and the days they are in.
 - `least` is the height of your longest entry at 375 px plus a little, or two close years overlap. Look at it on the phone with the real sentences.
 
 ## Contact: where, when, open now
@@ -1912,7 +1903,6 @@ function nearest(branches, { from, side, words = '', need, now = new Date() } = 
 - **As the crow flies lies where water lies between.** Across the bay 3 km are 15 by road: give the branches a `side`, or take road distances from the map service. Then "karşı yakada" stands beside the kilometres.
 - What a branch can't do is said before the trip: "Servis yok, yalnızca satış". `need` leaves those out when somebody came for a repair.
 - "Yol tarifi" opens the maps app, "Ara" calls that branch, not the head office. Every branch has a page and an address of its own, with its hours and its own photo of the door.
-- Two or three branches need none of this: put them side by side.
 
 ## "Eleman arıyoruz": a job opening
 
@@ -2146,7 +2136,6 @@ function mood(answers, today, { asked = 0, days = 90, few = 10 } = {}) {
 - **The question is about the thing,** not about feelings: "Kombiniz şimdi ısıtıyor mu?", "Saçınız istediğiniz gibi oldu mu?". A day after the job, for paint or a sofa a week.
 - The first tap is the answer and is kept, even if nothing is typed. No stars, no "1-10", no name to fill in: the link knows the job.
 - "Hayır" promises something with a time, "Bugün 18.00'e kadar arıyoruz", and only if somebody does. The person who did the job sees it too, before anybody talks about it.
-- In the panel the open ones stand first, the longest waiting at the top, each closed with what was done. The share comes after, in words; under ten answers none.
 - **Asking for a public review: everybody or nobody.** Sending only the pleased ones to the map listing gives a false picture, and the big platforms forbid it.
 - What is written here is private. Quoted on the site only after asking, with the words as they were (`"What customers say"`). Doctors and clinics never.
 - One message, no reminder. Whether it may be sent at all: messages about the job itself and advertising are treated differently; their lawyer.

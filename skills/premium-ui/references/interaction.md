@@ -193,4 +193,3 @@ form.addEventListener('input', say); say();
 - **The answer is a sentence as well,** and says something at every combination, also "Dış cepheyi kışın boyamıyoruz, martta arayalım".
 - The gaps look different from the text by more than colour: a line under them, an arrow at the ones that open.
 - `field-sizing: content` makes a gap as wide as its word. An older browser shows the width of the longest choice: a wide gap, nothing broken.
-- Not for ten questions, not for a sign-in, and once on a site.

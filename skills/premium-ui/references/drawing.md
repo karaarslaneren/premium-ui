@@ -392,7 +392,6 @@ function lock({ id, tone, wave = 0, seed = 7, w = 90, h = 220, n = 110 }) { // w
 - Name and the salon's own number under it, what it costs beside it. Order as on the chart, dark to light, then reds; not by "popular".
 - The screen is not the hair: "Rengi salonda, kendi saçınızda gösteriyoruz" stands with the chart. A drawing shows which direction, never what somebody's result will be, and never as "sonrası".
 - 3 KB of script draws them all; as finished SVG each is about 23 KB, then §4 `picture()`. Over twelve on a page: draw what is near the screen.
-- The same function hangs yarn, tassels, a paint brush, a horse's tail.
 
 ## 3k. A mark and a border nobody else has: from the shop's own numbers
 
@@ -446,8 +445,6 @@ Every generated card has the same rounded corners. A thing from the trade has an
 - One kind of edge on a site, on the one thing it belongs to: the ticket on the booking, the tag on the price, the awning over the shop's first screen. All five together is a scrapbook.
 - **What sits near the edge is cut too:** focus rings, shadows, borders. Buttons stay well inside; a shadow goes on the parent, `filter: drop-shadow(0 2px 3px #0003)`.
 - The ticket's stub needs content: seat, date, code. An empty stub is costume.
-- Others from the same two tools (a tooth, a bite): a saw blade, a cookie, a calendar page with holes at the top, a film strip, a key. Teeth in the size of the real thing, 3 to 6 mm (`interaction.md` §7).
-- Something that is really taken along on paper (a ticket to show at the door) gets a print page of its own: `panel-patterns.md` §15b.
 
 ## 4. Delivery
 

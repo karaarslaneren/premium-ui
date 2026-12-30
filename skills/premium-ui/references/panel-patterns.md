@@ -298,7 +298,6 @@ const strip = (r, now) => `<span class="eksen" aria-hidden="true" style="--now:$
 - The row stays complete without it: "48 gün önce bitti", the amount, the button. The drawing is for the eye that runs down, the words for the one that stops.
 - Height from the amount, by square root, and only where the amount matters. Otherwise all the same.
 - Rows without a gap, or the line breaks into dashes. On a phone the strip goes under the words, across the whole width; there the pieces stay apart, and it still reads.
-- Choose the window from the data: most marks inside it, today not in the middle when nearly everything lies on one side.
 - Not for lengths of time (jobs, stays, shifts): those are lanes, §8b.
 
 ## 8. Tables are the product
@@ -708,7 +707,6 @@ function orderFor(items, supplier, o) {
 - Each line says why: "3 paket var, 1 gün yeter, haftada 15". If it runs out before the delivery, the consequence in words: "perşembe boş kalır". Those stand first.
 - A week in which the shelf was empty is no week without buyers: store it as `null`, or the page orders less and less of what sells best.
 - `keeps` for milk, bread, flowers. If `spoils`, say it: "bozulmadan satılacak kadarı; pazartesi biter", and suggest a second delivery day instead of a bigger box.
-- Below, folded: what is enough, and what hasn't sold for weeks. No order for it, a question: "Bir aydır satılmadı, kalsın mı?"
 - At the bottom the sum, and "En az siparişe ₺520 kaldı" while it is too small. Don't fill it up unasked: waiting two days may be cheaper.
 - Then the message to the supplier in their words (boxes, their article number), opened, not sent. Afterwards the lines are `coming`, with the day, or somebody orders twice.
 - An average can't know Ramadan, a holiday or the school year; the owner does. Three fields, "8 Şubat'tan 9 Mart'a kadar, yüzde 60 fazla", go into `busy`, and each line says what they did: "4 koli, 1'i Ramazan için".
@@ -734,10 +732,8 @@ const next = (now) => ({ '+': '-', '-': 'g', g: 'i', i: '+' })[now]; // one butt
 - The button says what it saves: "Kaydet, 1 kişi yok"; over it "8 kişiden 6 kişi burada", to count heads against.
 - **Not taken is not "all here".** Until it is saved the lesson says "yoklama alınmadı", in the list of lessons too, and nobody gets a message because of it.
 - Under the name only what matters now: "3 derstir gelmiyor". No percentages, no red.
-- Order as they sit or by first name, always the same; the hand learns it. A photo only where the teacher changes often, and only with consent.
 - No signal in the basement: saved on the phone first, "Gönderilecek" beside it (`recipes.md`, "When a save doesn't go through").
 - Corrected later with who and when ("16:20, geç yazıldı"). A message to the parents goes out after ten minutes, not at the tap: the child is often still in the corridor.
-- Shuttle and kindergarten: who got off, too, and to whom. That list ends only at zero, and says so.
 
 ## 9. Finding things
 
