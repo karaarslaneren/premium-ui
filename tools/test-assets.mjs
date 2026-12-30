@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, w
 import { cpus, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { sleep } from '../skills/premium-ui/scripts/cdp.mjs';
+import { decodePng, sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 const { browser } = await import(process.env.ENGINE === 'webkit' ? '../skills/premium-ui/scripts/webkit.mjs' : '../skills/premium-ui/scripts/cdp.mjs');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui'), asset = (n) => readFileSync(join(root, 'assets', n), 'utf8');
@@ -709,6 +709,14 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
     run: async ({ b, is }) => {
       is('closed monday, past midnight, two spans on sunday', await b.run('a()'), '7,false,true,true,false,false,true,false,true,false'); is('round the clock, inside its picture, noon at the bottom, never open', await b.run('b()'), '7,true,true,true,true,true,0');
       is('one piece per price, inside, none over another, the dearest full height', await b.run('f([100, 400, 25, 100])'), '4,true,true,true,20+40+10+20'); is('one price only', await b.run('f([90])'), '1,true,true,true,40');
+    } },
+  'drawing: the edge says what it is': { page: () => doc(['fis', 'pul', 'bilet', 'tente', 'etiket'].map((k) => `<div class="k-${k}"></div>`).join(''), '', code('drawing', '3l. The edge', 'css')[0] + 'body{margin:0;padding:10px 20px;background:#fff;width:331px;box-sizing:content-box}div{box-sizing:border-box;margin-bottom:12px;background-color:#c00;color:#c00}.k-fis{height:70px}.k-bilet{height:100px}.k-tente{height:60px}.k-etiket{height:60px}'),
+    run: async ({ b, is }) => { // by its pixels: is there red at this place of the box? x and y from the left or top, negative from the right or bottom
+      const img = decodePng(await b.shot()), k = img.width / await b.run('innerWidth'), box = JSON.parse(await b.run('JSON.stringify([...document.querySelectorAll("div")].map((d) => { const r = d.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }))'));
+      const red = (n, x, y) => { const [l, t, w, h] = box[n], X = Math.floor((x < 0 ? l + w + x : l + x) * k), Y = Math.floor((y < 0 ? t + h + y : t + y) * k), i = (Y * img.width + X) * img.bpp; return img.px[i] > 150 && img.px[i + 1] < 90 ? 1 : 0; }, at = (n, ...p) => p.map(([x, y]) => red(n, x, y)).join('');
+      const mid = box[0][2] / 2; is('receipt: teeth above and below, whole in the middle', at(0, [mid, 1.5], [mid + 6, 1.5], [mid, -1.5], [mid + 6, -1.5], [mid, 35], [2, 35]), '101011');
+      is('stamp: whole teeth, bitten alike on all four sides', `${box[1][2] % 14} ${at(1, [1.5, 14], [1.5, 21], [-1.5, 14], [-1.5, 21], [14, 1.5], [21, 1.5], [14, -1.5], [21, -1.5], [-1.5, -28], [-1.5, -21], [-14, -1.5], [-21, -1.5], [40, 40])}`, '0 0101010101011');
+      is('ticket: two bites at the line', at(2, [4, 70], [-4, 70], [4, 40], [-4, 40], [4, 90], [60, 85]), '001111'); is('awning: round below, last scallop whole', at(3, [18, -2], [1, -2], [35, -2], [-18, -2], [-1, -2], [1, 20]), '100101'); is('tag: corners off, a hole', at(4, [3, 3], [3, -3], [3, 30], [26, 30], [40, 30], [-2, 2]), '001011');
     } },
   'panel-patterns.md: wall': { page: () => { const g = readFileSync(join(root, 'references', 'panel-patterns.md'), 'utf8'), p = g.slice(g.indexOf('## 15c.')); return doc('<p id="durum"></p>', `{ const now = Date.now; let add = 0; Date.now = () => now() + add; window.later = () => { add = 180e3; }; const every = setInterval; window.setInterval = (f) => every(f, 30); }\n${p.match(/```js\n([\s\S]*?)```/)[1]}`); },
     run: async ({ b, is }) => { is('32 mm capitals at 5 m', await b.run("Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) * .7 * 43 * 25.4 * .8716 / innerWidth)"), 32); is('quiet while fresh', await b.run('durum.textContent'), ''); await b.run('later()'); await sleep(120); is('says that it is old', await b.run('/^Bağlantı yok\\. \\d\\d:\\d\\d hali$/.test(durum.textContent) && document.body.hasAttribute("data-old")'), true); } },

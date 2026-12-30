@@ -422,6 +422,31 @@ function priceFrieze(prices, { height = 40, unit = 10, gap = 5, turn = true } = 
   Take what the owner would recognise with the name covered.
 - Too even (every day 9 to 19, one price)? Then it says nothing: take another list.
 
+## 3l. The edge says what it is: receipt, stamp, ticket, awning, tag
+
+Every generated card has the same rounded corners. A thing from the trade has an edge of its own, and four lines of CSS cut it.
+
+```css
+/* The edge says what the thing is. Each class cuts the box itself, so any ground, photo or colour runs up to it. --t: size of one tooth */
+.k-fis { --t: 12px; padding-block: calc(var(--t) + 16px); /* till roll: torn at the serrated bar, top and bottom */
+  mask: conic-gradient(from 135deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / var(--t) 51% repeat-x, conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--t) 51% repeat-x; }
+.k-pul { --t: 14px; padding: calc(var(--t) + 10px); inline-size: round(down, 100%, var(--t)); block-size: calc(var(--t) * 14); /* stamp: round bites all along. Both sides a whole number of teeth: Safari rounds a tile to pixels, "round" drifts */
+  mask: radial-gradient(circle, #0000 calc(var(--t) * .33), #000 calc(var(--t) * .33 + .5px)) calc(var(--t) / -2) calc(var(--t) / -2) / var(--t) var(--t), linear-gradient(#000 0 0) center / calc(100% - var(--t)) calc(100% - var(--t)) no-repeat; }
+.k-bilet { --y: 70%; --t: 12px; /* ticket: two bites where the stub comes off, a dashed line between them */
+  mask: radial-gradient(circle var(--t) at 0 var(--y), #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle var(--t) at 100% var(--y), #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  background-image: linear-gradient(90deg, currentColor 50%, #0000 0); background-size: 10px 2px; background-position: 0 var(--y); background-repeat: repeat-x; }
+.k-tente { --t: 36px; padding-bottom: calc(var(--t) * .7); inline-size: round(down, 100%, var(--t)); /* shop awning: one scallop to a stripe: repeating-linear-gradient(90deg, a 0 36px, b 36px 72px) */
+  mask: radial-gradient(circle calc(var(--t) / 2) at 50% 0, #000 98%, #0000) 0 100% / var(--t) calc(var(--t) / 2) repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--t) / 2 + .5px) no-repeat; }
+.k-etiket { --t: 26px; padding-left: calc(var(--t) + 24px); /* price tag: two corners off, a hole for the string */
+  clip-path: polygon(var(--t) 0, 100% 0, 100% 100%, var(--t) 100%, 0 calc(100% - var(--t)), 0 var(--t)); mask: radial-gradient(circle 6px at var(--t) 50%, #0000 95%, #000); }
+```
+
+- One kind of edge on a site, on the one thing it belongs to: the ticket on the booking, the tag on the price, the awning over the shop's first screen. All five together is a scrapbook.
+- **What sits near the edge is cut too:** focus rings, shadows, borders. Buttons stay well inside; a shadow goes on the parent, `filter: drop-shadow(0 2px 3px #0003)`.
+- The ticket's stub needs content: seat, date, code. An empty stub is costume.
+- Others from the same two tools (a tooth, a bite): a saw blade, a cookie, a calendar page with holes at the top, a film strip, a key. Teeth in the size of the real thing, 3 to 6 mm (`interaction.md` §7).
+- Printed, they hold. In forced colours the shape stays and the ground goes: give it a border there.
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings
