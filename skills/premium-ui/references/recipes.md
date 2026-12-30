@@ -1387,6 +1387,36 @@ const byTime = (list, now) => { // what is coming, nearest first; what is over, 
 - After booking: "Takvime ekle" (an .ics file with the address in it) and one message the day before.
 - For search, `Event` data with `eventStatus` (`EventCancelled`, `EventPostponed`), from the same record as the page.
 
+## Is this certificate real?
+
+An employer holds a paper and doubts it. One field, one answer; no account, no "Sorgulama Portalı".
+
+```js
+const SET = '23456789ABCDEFGHJKMNPRSTVWXYZ', LOOKS = { 0: 'D', O: 'D', Q: 'D', 1: '7', I: 'J', İ: 'J', L: 'J', U: 'V' }; // 29 signs, none that are taken for each other on paper
+const mark = (body) => SET[[...body].reduce((s, c, i) => s + SET.indexOf(c) * (i + 1), 0) % 29]; // 29 is prime: one wrong sign or two swapped neighbours never fit
+const newCode = (bytes) => { const b = [...bytes].map((n) => SET[n % 29]).join(''); return (b + mark(b)).replace(/.{4}(?=.)/g, '$&-'); }; // bytes: crypto.getRandomValues(new Uint8Array(11)), on the server. Never a running number
+function readCode(typed) { // what people type, or the whole address behind the QR
+  const raw = (typed.match(/[?&]k=([^&#]+)/)?.[1] ?? typed).toUpperCase().replace(/[^\p{L}\d]/gu, ''), odd = [...raw].find((c) => !SET.includes(c));
+  if (!raw) return { error: 'Kodu yazın. Belgenin sağ altında, 12 harf ve rakam.' };
+  if (odd) return { error: `Kodlarda ${odd} kullanılmaz${LOOKS[odd] ? `, ${LOOKS[odd]} olabilir mi?` : '.'}` };
+  if (raw.length !== 12) return { error: `Kod 12 harf ve rakam, siz ${raw.length} yazdınız.` };
+  return mark(raw.slice(0, 11)) === raw[11] ? { code: raw } : { error: 'Bir harf ya da rakam yanlış. Belgedekiyle karşılaştırın.' };
+}
+function answer(doc, today) { // doc: { name, what, hours, on, until?, cancelled? } or null
+  if (!doc) return { is: 'yok', says: 'Bu kodla verilmiş belgemiz yok' };
+  if (doc.cancelled) return { is: 'iptal', says: 'Bu belge iptal edildi', day: doc.cancelled };
+  return doc.until && doc.until < today ? { is: 'süresi doldu', says: 'Belge gerçek, süresi doldu', day: doc.until } : { is: 'geçerli', says: 'Belge geçerli' };
+}
+```
+
+- **The answer as a sentence, large,** then what must match the paper: whose, what for, how many hours, which day, until when. Under it: "Elinizdeki kâğıtta ad ya da tarih farklıysa belge değiştirilmiş olabilir", and whom to ask.
+- "Süresi doldu" and "iptal edildi" are answers of their own, with the day. "Geçersiz" for all three makes a liar of an honest person.
+- **The QR on the paper opens this page with the code in it,** and the answer is there without a tap. Under the QR the address and the code in print, in groups of four: scanners fail, copies get pale.
+- A typing slip is told apart from "yok" before the server is asked: `mark()` notices every single wrong sign and every two swapped neighbours.
+- No search by name, no list, no number that counts up: `?k=1042` shows everybody's papers to whoever adds one. Code from random bytes, a few tries a minute from one address, the page out of the search engines (`noindex`).
+- The page shows no more than the paper does: no identity number, birth date, mark or photo. Who may show what for how long: whoever answers for personal data in that business.
+- It must open in ten years: a short address of its own, and what happens to it written down when the site is rebuilt.
+
 ## Subscription: the box that comes every week
 
 Vegetables, coffee, flowers, water. What people come back to the page for is not the plan but one date: "I'm away that week."

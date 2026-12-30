@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: bu belge gerçek mi? (`recipes.md`).** Kod ya da karekodla sertifika sorgulama;
+  yazım hatasını "belge yok"tan ayırıyor, sayı artırarak başkalarının belgesi görülemiyor.
 - **Yeni panel kalıbı: bugün ne, kaç koli sipariş etmeli? (`panel-patterns.md` §8n).** Satış
   hızına, teslim gününe ve raf ömrüne göre hazır sipariş; rafın boş kaldığı haftayı satışsız saymıyor.
 - **Kaydırınca bir kez oynayan giriş artık betiksiz de yazılabiliyor (`motion-engine.md` §5).**
