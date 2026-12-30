@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni çizim: ahşap (`drawing.md` §3f).** Kapak, masa, parke: damar her parçanın
+  boyunca gider, parçalar gerçekte birleştiği gibi birleşir, her tahta farklıdır.
 - **Yeni çizim: dikilmiş kumaş (`drawing.md` §3e).** Düz dolgulu gömlek yerine kıvrımı,
   ipliği ve dikişi olan keten; rengi tek değerle değişir, fotoğraf ve kütüphane istemez.
 - **Yeni tarif: hangi gün gelir? (`recipes.md`).** "2-4 iş günü" yerine gün adı: hafta

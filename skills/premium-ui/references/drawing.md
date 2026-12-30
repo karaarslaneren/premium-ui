@@ -16,6 +16,7 @@ could say it, choose again.
 | specified and cut (machining, joinery, building) | a standard technical drawing with real dimensions | tolerances, the visitor's own size |
 | woven, tiled, knitted | the grid itself, one cell = one knot | how much work it is |
 | sewn (shirts, curtains, cushions) | the cloth: folds, threads, stitches (§3e) | what it feels like |
+| joined of wood (doors, tables, floors) | board by board, grain along each (§3f) | how it is put together |
 | a word people shout or read on a sign | the word is the picture | nothing to add |
 
 Keep text off the patterned part: compose a plain area for it, and give the phone its own
@@ -211,6 +212,41 @@ document.querySelector('#gomlek').innerHTML = cloth({ ...shirt, id: 'gomlek-civi
 - `weave` 1 is linen, .4 cotton, 0 leather or felt. Changing the colour is one argument, so every choice of "Colour and size" has its picture.
 - The filters are costly to scroll: more than three on a page are drawn once and stored as pictures (WebP at twice the size).
 - It stays a drawing: say so beside it, and ask for the photo (§3 of `art-direction.md`, `.slot`).
+
+## 3f. Wood: every board its own
+
+Doors, kitchens, tables, parquet, boxes. A brown rectangle is a colour; grain that runs the right way says a joiner drew it.
+
+```js
+// One board: grain that runs along it, a cathedral where the log was cut through its middle, an edge that catches light. seed: another number for every board, or they look printed
+function board({ id, x, y, w, h, colour, seed = 1, flat = .5, along = w > h ? 'x' : 'y' }) { // flat: 0 straight grain (quarter-sawn), 1 tall arches
+  const L = along === 'x' ? w : h, T = along === 'x' ? h : w, rnd = (n) => { const v = Math.sin(seed * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const mid = T * (.32 + .36 * rnd(1)), wide = T * .44 * flat, deep = .55 + .3 * rnd(2), wob = (n, much = .03) => (rnd(n) - .5) * T * much; let lines = '';
+  for (let off = T * .03, i = 0; off < T; off += T * (.035 + .05 * rnd(i + 40)), i++) if (Math.abs(off - mid) > wide * (flat > .6 ? 1.5 : 1)) lines += `M0 ${off + wob(i)}C${L * .3} ${off + wob(i + 9)} ${L * .65} ${off + wob(i + 19)} ${L} ${off + wob(i + 29)}`;
+  const arches = Math.round(wide / T * 16); // nested, open to one end, as the saw meets the year rings
+  for (let k = 1; k <= arches * (flat > .6 ? 1.5 : 1); k++) { const half = wide * k / arches * (.93 + .14 * rnd(k + 60)), tip = L * (deep + .22 - deep * 1.05 * k / arches + .05 * rnd(k + 70)), m = mid + wob(k + 80, .05), near = tip + (L - tip) * .3;
+    lines += `M${L} ${m - half}C${near} ${m - half * .86} ${tip + L * .02} ${m - half * .3} ${tip} ${m}C${tip + L * .02} ${m + half * .3} ${near} ${m + half * .86} ${L} ${m + half}`; }
+  const turn = along === 'x' ? '' : ` transform="matrix(0 1 1 0 0 0)"`, f = along === 'x' ? '.006 .55' : '.55 .006';
+  return `<g transform="translate(${x} ${y})"><defs><filter id="${id}-p" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="3" seed="${seed}"/><feColorMatrix values="0 0 0 0 .2  0 0 0 0 .09  0 0 0 0 .03  0 0 0 2 -.85"/></filter><clipPath id="${id}-c"><path d="M0 0h${w}v${h}H0z"/></clipPath></defs>
+<path d="M0 0h${w}v${h}H0z" fill="${colour}"/><g clip-path="url(#${id}-c)"><g fill="none" stroke="#2a1405" stroke-opacity=".26"${turn}><path d="${lines}" stroke-width="${Math.max(.6, T / 90)}"/></g><path d="M0 0h${w}v${h}H0z" filter="url(#${id}-p)" opacity=".42"/></g>
+<path d="M.5 ${h}V.5H${w}" fill="none" stroke="#fff" stroke-opacity=".45"/><path d="M${w - .5} 0V${h - .5}H0" fill="none" stroke="#000" stroke-opacity=".5"/></g>`;
+}
+```
+
+```js
+const door = (id, colour) => { const s = (n, o) => board({ id: `${id}-${n}`, colour, seed: n + id.length * 7, flat: 0, ...o });
+  return `<svg viewBox="0 0 160 300" role="img" aria-label="Çerçeveli dolap kapağı">${s(1, { x: 0, y: 0, w: 34, h: 300 })}${s(2, { x: 126, y: 0, w: 34, h: 300 })}${s(3, { x: 34, y: 0, w: 92, h: 40 })}${s(4, { x: 34, y: 260, w: 92, h: 40 })}${s(5, { x: 34, y: 40, w: 92, h: 220, flat: 1 })}</svg>`; };
+document.querySelector('#kapak').innerHTML = door('kapak', '#c99a62');
+```
+
+- **The grain runs along the piece, and pieces meet as they are joined:** uprights full height, crosspieces between them, the panel
+  inside. One texture over the whole door is what printed foil looks like, and foil is a fair answer too: then say "folyo kapak".
+- Arches (`flat: 1`) on wide panels and some boards, straight grain on narrow parts. In a floor mix them, about one in three with arches.
+- Every board another `seed` and a colour a shade apart. Two alike side by side are seen at once.
+- Colour from the finished piece, after oiling: walnut `#7a4b2c`, oak `#c99a62`, ash and maple `#e3c795` are starting points only.
+- Light from one side: the top and left edge bright, the others dark. The same light for the handle and the shadow.
+- Dimensions in the drawing's own unit (1 = 2 mm or so), one scale for every door on the page.
+- Costly to scroll like cloth (§3e): a kitchen of twenty doors is drawn once and stored as a picture.
 
 ## 4. Delivery
 
