@@ -1,6 +1,6 @@
 # Değişiklik günlüğü
 
-## Yayımlanmamış
+## 1.4.0
 
 ### Kısaca
 
