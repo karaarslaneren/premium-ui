@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: cihazın karnesi (`recipes.md`).** Kombinin üstündeki koddan açılan sayfa:
+  ne yapıldı, bakıma kaç gün var, garanti ne zaman bitiyor. Kişi bilgisi göstermez.
 - **Karanlık ya da bulanık fotoğraf gönderilmeden fark edilir (`recipes.md` "Photo
   upload").** Sınırı 16 gerçek fotoğrafta ölçüldü; uyarır ama engellemez.
 - **Çizimler koyu temada denendi.** Mevsim şeridi ve fiyat kesitinin yazıları koyu

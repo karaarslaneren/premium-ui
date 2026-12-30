@@ -1103,6 +1103,32 @@ never a wall in front of the page.
 - Say who answers ("Asistan", a name) and how to reach a person. An unsent message
   stays in place with "Tekrar dene".
 
+## The device's own page (boiler, lift, car, air conditioner)
+
+A sticker with a code on the boiler, and behind it one page: what was done, by whom, what comes next. It replaces the paper
+that is lost in the drawer, and it is why they call the same firm again.
+
+```js
+// device: { installed: '2024-11-12', warranty: 36 (months), every: 12 (months between services) }; visits: [{ on: '2025-11-20', kind: 'service' | 'repair', what, by, parts?: [{ name, warranty: 24 }] }]
+const months = (day, n) => { const [y, m, d] = day.split('-').map(Number), last = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m - 1 + n, Math.min(d, last))).toISOString().slice(0, 10); }; // 31 August + 6 months is the last of February
+function passport(device, visits, today) {
+  const by = [...visits].sort((a, b) => b.on.localeCompare(a.on)), service = by.find((v) => v.kind === 'service'), due = months(service?.on ?? device.installed, device.every), days = Math.round((Date.parse(due) - Date.parse(today)) / 864e5);
+  const until = device.warranty ? months(device.installed, device.warranty) : null, parts = by.flatMap((v) => (v.parts ?? []).filter((p) => p.warranty).map((p) => ({ name: p.name, until: months(v.on, p.warranty) }))).filter((p) => p.until >= today);
+  return { due, days, state: days < 0 ? 'overdue' : days <= 30 ? 'soon' : 'fine', warranty: until && until >= today ? until : null, ended: until && until < today ? until : null,
+    ending: until && until >= today ? Math.round((Date.parse(until) - Date.parse(today)) / 864e5) : null, parts, history: by };
+}
+```
+
+- **The title is the next thing:** "Bakımına 15 gün kaldı", "Bakımı 40 gün geçti". Counted from the last service, not from the day it was put in.
+- **What ends is said while it still helps:** under 60 days `ending` reads "Garantisi 19 gün sonra bitiyor. Bir şikâyetiniz varsa şimdi
+  söyleyin." It may cost the firm a visit; it is what they tell the neighbours.
+- A changed part has its own warranty and stands with its own date. (How long, and on what terms, is the maker's paper and the law; the shop fills it in.)
+- One line of time: put in, services as dots, repairs as rings, today, the next one dashed. The list below says the same in words.
+- **Whoever stands before the boiler can scan it:** no name, no phone, no full address on the page, and `noindex`. The code holds a long random key.
+- In front of the device the technician sees more, signed in on the same address: codes, measurements, "Bitti" and a photo.
+- "Bakım günü al" sends the device along, nobody types the model again ("Something is broken", "Booking").
+- One reminder three weeks before, one after; with consent (`panel-patterns.md` §12c). Not every month.
+
 ## Something is broken (boiler, washing machine, car, lift)
 
 Whoever comes to this page is cold, wet or stuck. "Hizmetlerimiz" doesn't help; the page asks what they see.
