@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Mağaza parçaları bir arada sınandı.** Yeni bir ajan üç sayfalık dükkân yaptı,
+  tutarlar her sayfada aynı çıktı. Düzelen: siparişe göre yapılan ürün sepette
+  "tükendi" sayılıyordu; bedenler karışık sıralanabiliyordu; hediye alan değişim yapamıyordu.
 - **Yeni panel kalıbı: yoldaki ustanın günü (`panel-patterns.md` §8j).** Sıradaki iş
   büyük; geç kalınacak müşteriyi saatler önceden hesaplar, tek dokunuşla haber verdirir.
 - **Düzeltildi (`reorder.js`):** satır sürüklenirken parmak ya da fare listenin yanına

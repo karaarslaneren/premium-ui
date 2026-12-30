@@ -106,7 +106,7 @@ Decide what was asked, and do only that:
 | "site lazım", "landing", "tanıtım sayfası" | whole page(s) | steps 0–7 |
 | an existing page or panel: "yeniden tasarla", "toparla", "polish", "daha profesyonel" | depth decided by looking | `redesign.md` §1 first (rebuild / polish / sound), record the keeps (§3), then a rebuild takes steps 0–7 with its board; restyle, polish and sound get no board, only the fixes |
 | "panel", "dashboard" | app screens | steps 0–7, `panel-patterns.md` |
-| "mağaza", "e-ticaret", ürün ya da arama sayfası, katalog | shop screens | steps 0–7; `high-end.md` "Shops: …" (`grep -n Shops`), `recipes.md` "Filtered list" and "Does it fit mine?", `mobile.md` §4 (buy bar) |
+| "mağaza", "e-ticaret", ürün ya da arama sayfası, katalog | shop screens | steps 0–7; `high-end.md` "Shops: …" (`grep -n Shops`), `recipes.md` "Filtered list" and "Does it fit mine?", `mobile.md` §4 (buy bar); a small shop: `recipes.md` "Colour and size", "Which size", "Basket", "It is a present", "Sending something back", in one shape of data ("Basket") |
 | "şu bölüm", "hero'yu" | one section | skip the board unless no direction exists; build that section only |
 | "yapay zekâ yapmış gibi", "her yerde gördüğüm gibi" | a finished page | `human-look.md` and `visual-critique.md` §2b first; if it needs another composition, `redesign.md` |
 | one page piece: randevu, giriş, checkout, filtre, e-posta, dil seçimi, grafik | that piece, every state | no board: the section in `recipes.md` (checkout and forms: `component-craft.md` "Form flow"; chart, table: `panel-patterns.md` §7–8) plus the ready-made file, in the project's existing look |

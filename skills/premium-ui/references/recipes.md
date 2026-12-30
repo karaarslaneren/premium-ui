@@ -442,8 +442,9 @@ something that turns out not to exist in the basket.
 
 ```js
 // goods: [{ renk: 'Ceviz', boy: '120', stock: 4, price: 640000 }], one row for each combination that is made; chosen: { renk: 'Ceviz', boy: '160' }
-function choices(goods, chosen, last) { // last: the option the visitor touched just now, it is never changed under their hand
-  const keys = Object.keys(chosen), fits = (g, c) => Object.entries(c).every(([k, v]) => g[k] === v), values = Object.fromEntries(keys.map((k) => [k, [...new Set(goods.map((g) => g[k]))]]));
+function choices(goods, chosen, last, order = {}) { // last: the option the visitor touched just now, it is never changed under their hand
+  // order: { beden: ['S', 'M', 'L'] }; without it the values come as the rows have them: M, L, S when the first colour isn't made in S
+  const keys = Object.keys(chosen), fits = (g, c) => Object.entries(c).every(([k, v]) => g[k] === v), values = Object.fromEntries(keys.map((k) => [k, [...new Set(order[k] ?? goods.map((g) => g[k]))].filter((v) => goods.some((g) => g[k] === v))]));
   let now = { ...chosen }, item = goods.find((g) => fits(g, now)), moved = [];
   if (!item && last) { // not made together: keep what was touched, change as little else as possible, and say it
     const near = goods.filter((g) => g[last] === chosen[last]).map((g) => ({ g, off: keys.filter((k) => g[k] !== chosen[k]), far: keys.reduce((t, k) => t + Math.abs(values[k].indexOf(g[k]) - values[k].indexOf(chosen[k])), 0) }))
@@ -571,13 +572,13 @@ People leave things in it for days. In the meantime prices move and stock runs o
 to learn that is the payment page. On every opening compare it with the shop, and say what changed.
 
 ```js
-// prices in whole kuruş. now = { id: { price, stock } } from the server, asked when the basket opens and again before payment
+// prices in whole kuruş. now = { id: { price, stock, days? } } from the server (days: made in so many days when the shelf is empty), asked when the basket opens and again before payment
 const lira = (k) => '₺' + (k / 100).toLocaleString('tr', { minimumFractionDigits: k % 100 ? 2 : 0 });
 function settle(lines, now) {
   const said = [], out = lines.map((l) => {
-    const { price = l.price, stock = 0 } = now[l.id] ?? {}, next = { ...l, price, gone: stock < 1 };
+    const { price = l.price, stock = 0, days = 0 } = now[l.id] ?? {}, next = { ...l, price, gone: stock < 1 && !days, days: l.qty > stock ? days : 0 };
     if (next.gone) { said.push(`${l.name} tükendi, toplama katılmadı.`); return next; }
-    if (l.qty > stock) { next.qty = stock; said.push(`${l.name}: ${stock} tane kaldı, ${l.qty} yerine ${stock} yazdık.`); }
+    if (l.qty > stock && !days) { next.qty = stock; said.push(`${l.name}: ${stock} tane kaldı, ${l.qty} yerine ${stock} yazdık.`); }
     if (price !== l.price) said.push(`${l.name}: ${lira(l.price)} idi, ${lira(price)} oldu.`);
     return next;
   });
@@ -589,6 +590,9 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
 }
 ```
 
+- **One shape for all pages:** a line is `{ id: 'gomlek|civit|m', name: 'Keten gömlek, Çivit, M', price, qty }`; the order that
+  "Sending something back" reads is `{ delivered, paid: sum(lines).goods, lines }`. What the product page offers as "Yaptır, 3 hafta"
+  stays in the basket with its `days`, and the delivery day counts from there.
 - The changes stand above the list, in sentences, a lower price too. Nothing disappears by itself: a sold-out
   line stays, greyed, with "Benzerleri" or "Gelince haber ver".
 - **The whole cost before the button:** goods, delivery, total. "₺120 daha alırsanız kargo bizden" once, under
@@ -1227,6 +1231,10 @@ const paidFor = (order, line) => Math.round(order.paid * line.price / order.line
 - The last day is a date ("3 Ocak Pazar akşamına kadar"). What can't come back says why beside it, and said so before it was bought.
 - Then: the parcel code large, where to drop it, what to put in the box; the same steps as "Siparişim nerede?" going
   the other way ("Bize ulaştı, 2 Ocak", "Paranız yatırıldı, 4 Ocak").
+- **It was a present:** the parcel carries the order number and no price. With it the receiver changes size or colour without seeing an
+  amount; money goes back only to the buyer. Say so on the card's back.
+- `refund` is about the goods. Delivery is separate: when it is paid back, and what happens if a part return falls under the free limit.
+  Ask the shop and check the law.
 - The shop's side: a list by reason. Eight times "Küçük geldi" on one shoe is a line to add to its size table.
 - Periods, exceptions and the cost of the parcel are the law's and the shop's: ask, don't write them from memory.
 
