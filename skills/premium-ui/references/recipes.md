@@ -1878,8 +1878,9 @@ function openText(hours, closed = [], now = new Date()) {
 
 - Print the hours as a table too: that is what works without JavaScript. Both come
   from one source (settings), or they will disagree.
-- The address in words people use ("saat kulesinin karşısı") before the postal one,
-  as text that can be copied; the phone as `tel:`.
+- **Not "Adres | Saatler | İletişim" in three columns:** in two of our tests that block was what still looked like a template. It is the end of the visit, so it answers: the heading says
+  "Açığız, 18:30'a kadar" (from `openText()`), one sentence leads to the door ("Saat kulesinin karşısındaki sokak, soldan üçüncü kapı, mavi tabela"), the number stands large enough to
+  read out, `tel:`. The postal address to copy and the week's table come small below.
 - "Yol tarifi al" links to the maps app. An embedded map is heavy and sets cookies:
   load it on a tap, or draw the way with two landmarks (`drawing.md` §3c, kroki).
 - A form only if someone answers it: say who and by when ("Hafta içi aynı gün").

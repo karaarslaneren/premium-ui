@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **İletişim bölümü şablon gibi durmasın (`recipes.md` "Contact").** İki sınamada da göze batan üç
+  sütun yerine cevap: "Açığız, 18:30'a kadar", kapıyı tarif eden cümle, büyük telefon.
 - **Süreleri tarayıcı yazsın (`copy.md` §7).** "2 saat 15 dakika" hazır geliyor; en kısa biçimi
   Türkçede kullanılmamalı, çünkü orada "2h" iki hafta demek.
 - **Panelde Ctrl Z ve ⌘ Z (`undo-log.js`).** Son işlemi geri alıyor; yazı alanında ve açık pencerede
