@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: arıza bildirme (`recipes.md`).** Müşterinin kelimesiyle başlar, tehlikede
+  dükkânı değil acil hattı aratır, ustaya hangi parçayı alacağını yazar.
 - **Grafik ve hızlı geçişin testleri güçlendi.** Çakışan çizgi adları, sığmayan
   tarihler, bitmemiş gün, yanlış kısayol: bozulunca artık fark ediliyor.
 - **Başka dile dayanıklılık denetimi düzeldi (`scripts/stretch.js`).** Düğmesinden

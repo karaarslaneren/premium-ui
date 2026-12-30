@@ -975,6 +975,37 @@ never a wall in front of the page.
 - Say who answers ("Asistan", a name) and how to reach a person. An unsent message
   stays in place with "Tekrar dene".
 
+## Something is broken (boiler, washing machine, car, lift)
+
+Whoever comes to this page is cold, wet or stuck. "Hizmetlerimiz" doesn't help; the page asks what they see.
+
+```js
+// faults: [{ id, name, danger?: 'what to do now', first?: [{ do, solves }], ask?: ['model', 'kod'] }]. Written with the technician, never guessed
+function nextStep(fault, tried = []) { // tried: ids or numbers of the hints that didn't help
+  if (fault.danger) return { step: 'stop', say: fault.danger }; // no form, no hint, no price before this
+  const hint = (fault.first ?? []).findIndex((_, i) => !tried.includes(i));
+  return hint >= 0 && tried.length < 2 ? { step: 'try', hint, ...fault.first[hint] } : { step: 'visit', ask: fault.ask ?? [] }; // two hints, then somebody comes: it is their boiler, not their trade
+}
+function forTheVan({ fault, tried = [], answers = {}, name, phone, district }) { // what the technician reads before leaving: decides which part goes along
+  const lines = [fault.name, ...Object.entries(answers).filter(([, v]) => String(v ?? '').trim()).map(([k, v]) => `${k}: ${String(v).trim()}`)];
+  if (tried.length) lines.push(`Denendi, olmadı: ${tried.map((i) => fault.first[i].do).join('; ')}`);
+  return [...lines, `${name}, ${phone}, ${district}`].join('\n');
+}
+```
+
+- **The list is in the words of the caller:** "Çalışıyor, petekler soğuk", "Su akıtıyor", "Ekranda kod yazıyor", "Başka bir
+  şey". Not parts, not error classes. Tapping one is the whole first step.
+- **Danger stands first and leaves the shop out of it.** Gas: "Bizi değil, 187'yi arayın": touch no switch or bell, go out with
+  everybody, call from outside (187 is the gas emergency line in Turkey, day and night). A full page, no form, no price.
+  The wording comes from the local gas company or the technician, checked by them before it goes live.
+- One hint at a time, two at most, only what cannot hurt anybody, with a drawing of the thing they look at. "Düzeldi" is a good
+  end: say thanks and leave the number. "Olmadı, usta gelsin" is on every hint, from the first one.
+- Then the visit: what the technician needs to bring the right part (model, code, a photo of the label with a drawing of where it is),
+  name, phone, district. `forTheVan` writes it in one message, with what was tried already.
+- **When and how much on the first screen:** "Bugün 16:00'ya kadar yazana bugün geliriz. Geliş ₺600, tamir ettirirseniz alınmaz."
+  Only as true as it is today; after 16:00 it says tomorrow ("Contact", `openText`).
+- The phone number stays in sight on every step. Somebody standing in water doesn't fill in a form.
+
 ## Hand over to WhatsApp
 
 For many small firms this is the real contact form. A bare "WhatsApp" bubble opens an empty chat and
