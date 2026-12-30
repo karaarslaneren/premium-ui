@@ -54,6 +54,37 @@ fields. One calendar, two clicks; a taken night can still be the morning of leav
 said when a range isn't possible ("14 Oca dolu, aralık onu geçemez."). Show the total beside it from
 the `range` event ("2 gece, ₺6.400"), and nearby free dates when the wanted ones are taken.
 
+## How long, how much, and does it still fit? (hairdresser, beauty, clinic, garage)
+
+Colour on shoulder-length hair takes two hours and a quarter, a fringe ten minutes. A list of free hours that doesn't know this offers 17:30 for a job that ends after closing, and somebody has to phone.
+
+```js
+// services: { kesim: { name, min: [45, 45, 60], price: [90000, 90000, 110000] } }: one figure per length (kısa, omuz, uzun), or one number for all
+const at = (v, len) => Array.isArray(v) ? v[len] : v, sum = (list, f) => list.reduce((t, x) => t + f(x), 0);
+const visit = (services, chosen, len) => ({ min: sum(chosen, (k) => at(services[k].min, len)), price: sum(chosen, (k) => at(services[k].price, len)) });
+const min = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; }, clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+function starts(day, need, { step = 15, from = '00:00' } = {}) { // day: { open: '09:00', close: '19:00', taken: [['12:00', '13:00'], …] } of one person; from: not earlier than this (today: now, plus the way there)
+  const out = []; if (!day?.open) return out;
+  for (let s = min(day.open); s + need <= min(day.close); s += step) if (s >= min(from) && day.taken.every(([a, b]) => s + need <= min(a) || s >= min(b))) out.push(clock(s));
+  return out;
+}
+const anyone = (people, need, o) => { // "fark etmez": every start, with who is free; the one with the least work first
+  const load = (p) => sum(p.day.taken, ([a, b]) => min(b) - min(a)), all = new Map();
+  for (const p of [...people].sort((a, b) => load(a) - load(b))) for (const s of starts(p.day, need, o)) if (!all.has(s)) all.set(s, p.name);
+  return [...all].sort(([a], [b]) => a.localeCompare(b));
+};
+const long = (m) => [Math.floor(m / 60) && `${Math.floor(m / 60)} saat`, m % 60 && `${m % 60} dakika`].filter(Boolean).join(' ');
+```
+
+- **The order of the questions:** what changes everything first (hair length, size of the car), then the jobs, several at once, then the hours. Hours before jobs are guesses.
+- Every job shows its own minutes and price **for the chosen length**. "Fiyat saç boyuna göre değişir" is what the page is there to replace.
+- **One bar at the bottom:** "2 saat 15 dakika, biter 13:45" and the sum. When it ends matters as much as when it starts: school, parking, lunch break.
+- Over the hours stands what they are: "Yarın 2 saat 15 dakika boş yer olan saatler". Another job ticked, and they change; a chosen hour that no longer fits is named and dropped, never silently moved.
+- "Fark etmez" is the first choice for the person, and the button still says who: "Yarın 11:30, Sevgi yapsın". If prices differ by person, the person comes before the hours.
+- What can only be said on the spot gets a range and its reason: "₺1.700-2.300, saçın durumuna göre, başlamadan söyleriz".
+- What must happen before: a skin test two days earlier if the salon does one, no make-up, papers of the car. On this page, and again in the reminder.
+- Showing the hours: "Booking" above. Moving it later: "Changing or cancelling a booking". The server runs `starts()` once more when it is sent.
+
 ## Changing or cancelling a booking (the link in the message)
 
 Someone who can't come and can't say so easily simply doesn't come. The page behind "Saati değiştir" and

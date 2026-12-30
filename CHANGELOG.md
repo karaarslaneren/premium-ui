@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni tarif: ne kadar sürer, ne tutar, o saate sığar mı? (`recipes.md`).** Kuaför, güzellik,
+  oto servis: saç boyu ve işlemler seçilince süre, tutar ve gerçekten sığan saatler değişiyor.
 - **Arama meslek adlarını tanıyor (`guide.py find`).** "Lokanta", "otel", "kuaför", "tesisatçı"
   artık ilgili rehbere ve tariflere götürüyor; rehberi olmayan meslekte bunu söylüyor.
 - **Yeni tarif: kiralama (`recipes.md`).** İki tarih, tek tutar: gün, hafta ve ayın en ucuz
