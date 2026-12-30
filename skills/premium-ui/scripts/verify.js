@@ -1084,6 +1084,7 @@
         form.push(`${id}: no label${first && first !== el ? ` (id="${el.id}" is used twice: its label goes to the first one)` : lost ? ` (label for="${lost.htmlFor}" points at nothing)` : el.placeholder ? ' (a placeholder is not one)' : ''}`);
       }
       if (/^(email|tel|password)$/.test(el.type) && !el.getAttribute('autocomplete')) form.push(`${id}: ${el.type} field without autocomplete`);
+      if (el.type === 'text' && !/tel|numeric/.test(el.inputMode) && /telefon|phone|gsm|cep (no|numara)|whatsapp/i.test(`${el.name} ${el.id} ${el.autocomplete} ${el.labels?.[0]?.innerText || ''}`)) form.push(`${id}: a phone number: type="tel" autocomplete="tel" brings the number pad`);
       if (el.type === 'number' && /kart|card|iban|cvc|cvv|otp|kod|code|zip|posta|tckn|vergi|phone|telefon/i.test(`${el.name} ${el.id} ${el.autocomplete}`)) form.push(`${id}: an identifier, not a quantity: type="text" inputmode="numeric"`);
       if (vw <= 480 && parseFloat(cs.fontSize) < 16) zoom.push(`${id} ${cs.fontSize}`);
       // The frame may be drawn by a wrapper (icon + input in one box) or as a shadow ring.
@@ -1509,6 +1510,10 @@
         if (tops.size > 1 && getComputedStyle(h).hyphens !== 'auto') phone.push(`${sel(h)}: "${w[0]}" is cut without a hyphen`);
       }
     }
+    // A number to call that can't be tapped. Written once as a link is enough; a fax isn't called, a panel lists numbers of customers.
+    if (!app) { const digits = (s) => s.replace(/\D/g, '').replace(/^(90|0)(?=\d{10}$)/, ''), linked = new Set([...document.querySelectorAll('a[href^="tel:"], a[href*="wa.me/"], a[href*="whatsapp.com/"]')].map((a) => digits(decodeURIComponent(a.getAttribute('href'))))), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) { const n = w.currentNode, el = n.parentElement; if (!/\d{2}/.test(n.data) || el.closest('a, button, script, style, textarea, label, svg') || !visible(el)) continue;
+        for (const m of n.data.matchAll(/(faks|fax)?[^\d+(]{0,4}((?:\+90\s?|0\s?)\(?[2-5]\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2})(?!\d)/gi)) if (!m[1] && !linked.has(digits(m[2]))) { linked.add(digits(m[2])); phone.push(`"${m[2].trim()}" can't be tapped: <a href="tel:+90${digits(m[2])}">`); } } }
     add('phoneBasics', phone.length ? 'warn' : 'pass', uniq(phone), 'zoom allowed, viewport-fit=cover when safe areas are used, long heading words with &shy; or a smaller size (mobile.md)');
 
     // A dark page without color-scheme keeps white scrollbars, selects and autofill.

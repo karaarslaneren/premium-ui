@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Dokunulamayan telefon numarası ve yanlış telefon alanı yakalanıyor (`verify.js`).** Düz yazı
+  kalan numara (faks ve paneldeki müşteri listesi hariç); rakam klavyesi açmayan telefon alanı.
 - **Boş tablo ve iki kez kullanılan kimlik yakalanıyor (`verify.js` `emptyTable`, `sameId`).**
   Yalnızca başlıkları duran tablo; ikinci satırın etiketi birinci alana giden formlar.
 - **Kart resmi gereğinden büyük inmesin (`craft-baseline.md`, "Images").** `sizes="auto"` artık üç
