@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni panel kalıbı: yoldaki ustanın günü (`panel-patterns.md` §8j).** Sıradaki iş
+  büyük; geç kalınacak müşteriyi saatler önceden hesaplar, tek dokunuşla haber verdirir.
 - **Düzeltildi (`reorder.js`):** satır sürüklenirken parmak ya da fare listenin yanına
   kayınca bırakış duyulmuyor, satır elde asılı kalıyor ve yeni sürükleme başlamıyordu.
   Artık tutulan satır yerinde durur, komşuları onun çevresinden geçer. Testi ve kuralı

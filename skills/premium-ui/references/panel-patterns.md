@@ -505,6 +505,38 @@ function alike(a, b) {
 - `maybe` is only shown side by side, never merged in bulk: father and son, a firm and its owner.
 - On a phone the row's name stands above its two values, or "yok" says nothing.
 
+## 8j. The day on the road (technician, courier, home care)
+
+One hand on the phone, gloves, sun on the glass. The office sees a table; the person driving needs one name, one address
+and what to bring.
+
+```js
+// visits in driving order: { id, name, place, from: '10:00', to: '12:00' (what the customer was told), work: minutes, drive: minutes from the one before, done?: '10:55' }
+const min = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; }, clock = (m) => { const r = Math.round(m); return `${String(Math.floor(r / 60) % 24).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`; };
+function dayPlan(visits, now, here = null) { // here: id of the visit they are working at, with since: '11:05'
+  let t = min(now); const out = [];
+  for (const v of visits) {
+    if (v.done) { out.push({ ...v, state: 'done' }); continue; }
+    if (here?.id === v.id) { t = Math.max(t, min(here.since) + v.work); out.push({ ...v, state: 'here', until: clock(t) }); continue; }
+    const arrive = t + v.drive, start = Math.max(arrive, min(v.from)), late = Math.max(0, start - min(v.to)); // too early is waiting, not a win
+    out.push({ ...v, state: 'ahead', at: clock(start), wait: start - arrive, late }); t = start + v.work;
+  }
+  const ahead = out.filter((v) => v.state === 'ahead');
+  return { list: out, next: ahead[0] ?? null, tell: ahead.filter((v) => v.late >= 10), home: clock(t) }; // tell: call these now, not when they are already waiting
+}
+```
+
+- **The next one fills the top:** hour, name, place, the job and the part ("parça arabada"), then two buttons a glove can hit (56 px):
+  "Yola çık", "Ara". At the door the same place turns into "Başladım", then "Bitti".
+- **Lateness is worked out ahead.** One job runs over and `tell` names who has to hear it now: "Hasan Demir 12:00'ye kadar
+  bekliyordu, 12:10 olur", one tap sends the message. Called before the hour it is service, after it an excuse.
+- If two visits changed places and nobody were late, offer it; don't do it silently, the van is loaded in that order.
+- Gaps are shown too ("50 dk boşluk"): lunch, or one more job from the waiting list.
+- What the last one learned stands with the address: "çocuklar uyurken girilmez", "zil çalışmıyor". The customer may read it one day, so write it that way.
+- No signal in the basement: the whole day is on the phone in the morning, what is done is sent later, and it says so ("2 kayıt bekliyor").
+- Large text, dark on white, no thin grey: check it outside at noon.
+- Their position is followed only while they are on a job, and they can see that it is.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back
