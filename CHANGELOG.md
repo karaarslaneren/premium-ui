@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Fotoğrafsız seramikçi sınaması.** Yeni bir ajan çizimleri ilk adımda bulup kendine
+  özgü bir site yaptı. Düzelen: raf JavaScript olmadan da duruyor, çömlek kendi
+  ölçüsünü veriyor, kulp çiziliyor, parlaklık ve çark izi her parçada başka.
 - **Yeni panel kalıbı: izin isteği (`panel-patterns.md` §8l).** Renkli takvim yerine
   asıl soru: o gün kasada kaç kişi kalıyor? Kısmen "evet" demeyi de önerir.
 - **Durdurulan video durmuş kalır (`art-direction.md` §5).** Ziyaretçinin durdurduğu klip, sayfa

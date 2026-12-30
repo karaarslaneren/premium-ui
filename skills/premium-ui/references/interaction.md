@@ -139,7 +139,7 @@ picture. A bank card has the same width everywhere, so two lines moved to its ed
 ```js
 // Bank and identity cards are 53.98 mm wide everywhere (ISO/IEC 7810, ID-1). A CSS "mm" is not a millimetre on a screen.
 document.querySelectorAll('.true-size').forEach((box) => {
-  const tool = box.querySelector('details'), range = box.querySelector('input'), state = box.querySelector('.state'), guess = Math.min(parseFloat(box.style.getPropertyValue('--mm')), box.clientWidth / 55); // the two lines fit a narrow window too
+  const tool = box.querySelector('details'), range = box.querySelector('input'), state = box.querySelector('.state'), guess = Math.min(innerWidth < 600 ? parseFloat(box.style.getPropertyValue('--mm')) : 4, box.clientWidth / 55); // a millimetre is about 6 px on a phone, 4 on a desk; // the two lines fit a narrow window too
   const here = () => [...[screen.width, screen.height].sort((a, b) => a - b), devicePixelRatio].join('x'); // another screen or another zoom: the old answer is wrong
   const draw = (perMm) => box.style.setProperty('--mm', `${perMm}px`);
   box.querySelectorAll('[data-mm]').forEach((el) => { const [w, h] = el.dataset.mm.split(' '); el.style.width = `calc(${w} * var(--mm))`; el.style.height = `calc(${h} * var(--mm))`; });

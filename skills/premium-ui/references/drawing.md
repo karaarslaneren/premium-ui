@@ -255,21 +255,29 @@ One line, foot to rim, is all a potter needs to draw, and all this function need
 on the piece with a ruler. Throwing marks, bare foot, running glaze and light come from the way it is made.
 
 ```js
+// The space a pot needs, in mm: what the shelf and the real-size view ask for. foot: from the lower edge up to where it stands
+function potBox(profile, handle, pad = 4) {
+  const top = Math.max(...profile.map(([, y]) => y)), R = Math.max(...profile.map(([r]) => r)), up = pad + profile.at(-1)[0] * .16, down = pad + profile[0][0] * .16, out = handle ? (handle.out ?? R * .7) + 6 : 0;
+  return { top, R, up, W: R * 2 + pad * 2 + out, H: top + up + down, cx: pad + R, w: R * 2 + pad * 2 + out, h: top + up + down, foot: pad + profile[0][0] * .1 };
+}
 // A thrown pot: profile as [radius, height] from foot to rim; glaze runs down and breaks at the edges, the clay stays bare at the foot. glaze === clay: unglazed, no shine
-function pot({ id, profile, clay, glaze, bare = .12, name, seed = 3 }) {
-  const top = Math.max(...profile.map(([, y]) => y)), R = Math.max(...profile.map(([r]) => r)), W = R * 2 + 60, H = top + 60, cx = W / 2, Y = (y) => 30 + top - y, tilt = .16, p = [...profile];
+function pot({ id, profile, clay, glaze, bare = .12, name, seed = 3, handle }) { // handle: { from, to, out, thick } in mm: where it leaves the wall, where it returns, how far it stands out
+  const { top, R, W, H, cx, up } = potBox(profile, handle), Y = (y) => up + top - y, tilt = .16, p = [...profile];
   const flow = (q) => q.map(([x, y], i) => { if (!i) return `${x} ${y}`; const a = q[i - 2] ?? q[i - 1], b = q[i - 1], c = q[i + 1] ?? q[i]; return `C${b[0] + (x - a[0]) / 6} ${b[1] + (y - a[1]) / 6} ${x - (c[0] - b[0]) / 6} ${y - (c[1] - b[1]) / 6} ${x} ${y}`; }).join(''); // one smooth line through the points
   const side = (s, list) => flow(list.map(([r, y]) => [cx + s * r, Y(y)]));
+  const wall = (y) => { for (let i = 1; i < p.length; i++) if (y <= p[i][1]) { const [a, b] = p[i - 1], [c, d] = p[i]; return a + (c - a) * (y - b) / (d - b || 1); } return p.at(-1)[0]; };
   const [r0, y0] = p[0], [r1, y1] = p.at(-1), body = `M${side(-1, p)}A${r1} ${r1 * tilt} 0 0 1 ${cx + r1} ${Y(y1)}${side(1, [...p].reverse()).replace(/^[^C]+/, '')}A${r0} ${r0 * tilt} 0 0 1 ${cx - r0} ${Y(y0)}z`;
   const rnd = (n) => { const v = Math.sin(seed * 91.7 + n * 47.3) * 9999; return v - Math.floor(v); }, line = Y(top * bare),
     edge = Array.from({ length: 12 }, (_, i) => [W * (11 - i) / 11, line + (rnd(i) ** 2 * top * .09 - top * .02)]), run = `M0 0H${W}L${flow(edge)}z`; // the glaze runs, a few drops farther than the rest
-  let rings = ''; for (let i = 1; i < 26; i++) { const y = top * i / 26 + rnd(i) * 3; rings += `<path d="M${cx - R - 4} ${Y(y)}A${R + 4} ${(R + 4) * tilt} 0 0 0 ${cx + R + 4} ${Y(y)}" stroke-opacity="${.05 + .13 * rnd(i + 9)}"/>`; }
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name}"><defs><clipPath id="${id}-b"><path d="${body}"/></clipPath><clipPath id="${id}-g"><path d="${run}"/></clipPath>
+  let rings = ''; for (let i = 1; i < 26; i++) { const y = top * i / 26 + rnd(i) * 3; rings += `<path d="M${cx - R - 4} ${Y(y)}A${R + 4} ${(R + 4) * tilt} 0 0 0 ${cx + R + 4} ${Y(y)}" stroke-opacity="${(.05 + .13 * rnd(i + 9)) * (.35 + 1.1 * rnd(83))}"/>`; }
+  let arm = ''; if (handle) { const { from, to, out = R * .7, thick = 9 } = handle, a = wall(from) - 3, b = wall(to) - 3, d = `M${cx + a} ${Y(from)}C${cx + R + out * 1.25} ${Y(from) - 6} ${cx + R + out * 1.1} ${Y(to) + 4} ${cx + b} ${Y(to)}`, line = (w, c, o = 1, dx = 0) => `<path d="${d}" transform="translate(${dx} 0)" fill="none" stroke="${c}" stroke-opacity="${o}" stroke-width="${w}" stroke-linecap="round"/>`;
+    arm = line(thick + 1.4, '#000', .45) + line(thick, glaze) + line(thick * .45, '#000', .22, thick * .22) + line(thick * .22, '#fff', .3 + .25 * rnd(80), -thick * .2); }
+  return `<svg viewBox="0 0 ${W} ${H}" style="overflow: visible" role="img" aria-label="${name}"><defs><clipPath id="${id}-b"><path d="${body}"/></clipPath><clipPath id="${id}-g"><path d="${run}"/></clipPath>
 <linearGradient id="${id}-l"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".2" stop-color="#000" stop-opacity=".04"/><stop offset=".34" stop-color="#fff" stop-opacity=".2"/><stop offset=".55" stop-color="#000" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
 <filter id="${id}-n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="${seed}"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .06  0 0 0 0 .02  0 0 0 3 -1.9"/></filter><filter id="${id}-s" x="-.5" y="-1" width="2" height="3"><feGaussianBlur stdDeviation="${R / 12}"/></filter></defs>
 <ellipse cx="${cx + R * .16}" cy="${Y(0) + r0 * tilt * .9}" rx="${r0 * 1.25}" ry="${r0 * .2}" opacity=".4" filter="url(#${id}-s)"/>
-<g clip-path="url(#${id}-b)"><path d="M0 0h${W}v${H}H0z" fill="${clay}"/><g clip-path="url(#${id}-g)"><path d="M0 0h${W}v${H}H0z" fill="${glaze}"/></g>${clay === glaze ? '' : `<path d="${run}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>`}<g fill="none" stroke="#000">${rings}</g><path d="M0 0h${W}v${H}H0z" filter="url(#${id}-n)" opacity=".5"/><path d="M0 0h${W}v${H}H0z" fill="url(#${id}-l)"/>
-${clay === glaze ? '' : `<path d="M${side(-1, p.slice(1).map(([r, y]) => [r * .62, y]))}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="${R / 14}" stroke-linecap="round" filter="url(#${id}-s)"/>`}</g>
+${arm}<g clip-path="url(#${id}-b)"><path d="M0 0h${W}v${H}H0z" fill="${clay}"/><g clip-path="url(#${id}-g)"><path d="M0 0h${W}v${H}H0z" fill="${glaze}"/></g>${clay === glaze ? '' : `<path d="${run}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1.4"/>`}<g fill="none" stroke="#000">${rings}</g><path d="M0 0h${W}v${H}H0z" filter="url(#${id}-n)" opacity=".5"/><path d="M0 0h${W}v${H}H0z" fill="url(#${id}-l)"/>
+${clay === glaze ? '' : `<path d="M${side(-1, p.slice(1).map(([r, y]) => [r * .62, y]))}" fill="none" stroke="#fff" stroke-opacity="${.3 + .35 * rnd(81)}" stroke-width="${R / (22 - 13 * rnd(82))}" stroke-linecap="round" filter="url(#${id}-s)"/>`}</g>
 <ellipse cx="${cx}" cy="${Y(y1)}" rx="${r1}" ry="${r1 * tilt}" fill="${glaze}"/><ellipse cx="${cx}" cy="${Y(y1) + 1.5}" rx="${r1 - 5}" ry="${(r1 - 5) * tilt}" fill="url(#${id}-l)"/><ellipse cx="${cx}" cy="${Y(y1) + 1.5}" rx="${r1 - 5}" ry="${(r1 - 5) * tilt}" fill="#000" fill-opacity=".42"/><ellipse cx="${cx}" cy="${Y(y1)}" rx="${r1 - 1}" ry="${(r1 - 1) * tilt}" fill="none" stroke="${clay}" stroke-width="1.8"/></svg>`;
 }
 ```
@@ -282,7 +290,8 @@ document.querySelector('#fincan').innerHTML = pot({ id: 'fincan', profile: [[30,
   all stand on one shelf at one scale (`interaction.md` §7 for the real size).
 - Another `seed` for each piece: the glaze ran differently on every one. That is the reason to buy it by hand, so the drawing says it.
 - Glaze in its fired colour, `clay` in the colour of the bare foot. The rim shows the clay too, where the glaze thins.
-- Handles, spouts and lids are paths of your own over it, with the light from the same side (left) and a dark right edge.
+- A cup's handle: `handle: { from: 84, to: 22, out: 30, thick: 11 }` in millimetres, measured, and different from cup to cup. Spouts and lids are paths of your own, with the light from the left.
+- `potBox(profile, handle)` gives the width, height and foot of the drawing for the shelf (§3h) and the real-size view.
 - Copper, glass, turned wood: engraved lines (§3) say more than this shine does.
 - A drawing beside a price says that it is one, and what differs ("Sırın akışı her parçada başka").
 
@@ -292,35 +301,31 @@ For the maker of single pieces (ceramics, candles, spoons, jars, bottles): not a
 one scale, so a cup is small beside a vase; what is sold leaves its mark on the board, and that says "each only once" better than a badge.
 
 ```js
-// pieces: [{ id, draw: '<svg …>', w, h (mm, of what the drawing shows), foot: mm from its lower edge to where it stands, name, price, sold?: '29 Ara' }]
-function shelves(pieces, wide, { gap = 34, edge = 26 } = {}) { // wide: how many mm of shelf fit the screen; pieces keep their order, a new shelf when one is full
-  const rows = [[]]; let x = edge;
-  for (const p of pieces) { if (rows.at(-1).length && x + p.w > wide - edge) { rows.push([]); x = edge; } rows.at(-1).push(p); x += p.w + gap; }
-  return rows.map((r) => ({ pieces: r, tall: Math.max(0, ...r.filter((p) => !p.sold).map((p) => p.h - (p.foot ?? 0))) }));
-}
-function shelfHTML(pieces, wide) {
-  const u = (mm) => `calc(${mm} * var(--u))`; // --u: one millimetre of the shelf in pixels
-  return shelves(pieces, wide).map((r) => `<ul class="shelf">${r.pieces.map((p) => `<li style="width:${u(p.w)}">${p.sold
-    ? `<span class="gone" style="width:${u(p.w * .5)}"></span><p>${p.name}<br>gitti, ${p.sold}</p>`
-    : `<a href="#${p.id}"><span class="piece" style="height:${u(r.tall + 14)}"><span style="width:${u(p.w)};margin-bottom:${u(-(p.foot ?? 0))}">${p.draw}</span></span><p>${p.name}<br><b>${p.price}</b></p></a>`}</li>`).join('')}</ul>`).join('');
-}
+// pieces: [{ id, draw: '<svg …>', w, h, foot (mm, from potBox, or measured on the photo), name, price, sold?: '29 Ara' }]. Written into the HTML once, by the server or while building: the shelf stands there without JavaScript
+const shelfHTML = (pieces) => `<div class="shelves"><ul class="shelf">${pieces.map((p) => `<li style="--w:${p.w};--foot:${p.foot ?? 0}">${p.sold
+  ? `<span class="gone"></span><p>${p.name}<br>gitti, ${p.sold}</p>`
+  : `<a href="#${p.id}"><span class="piece">${p.draw}</span><p>${p.name}<br><b>${p.price}</b></p></a>`}</li>`).join('')}</ul></div>`;
 ```
 ```css
-.shelf { --words: 62px; list-style: none; margin: 0 0 34px; padding: 0 calc(26 * var(--u)); display: flex; gap: calc(34 * var(--u)); align-items: flex-end; position: relative; }
-.shelf::after { content: ''; position: absolute; inset: auto 0 var(--words); height: 30px; background: linear-gradient(#d8b283 0 19px, #a5733f 19px, #80552a); box-shadow: 0 12px 14px -8px #0007; } /* 19 px of the board seen from above, then its front edge */
-.shelf li { flex: none; text-align: center; } .shelf a { color: inherit; text-decoration: none; display: block; }
-.piece { display: flex; align-items: flex-end; margin-bottom: 20px; } .piece > span { display: block; position: relative; z-index: 1; transition: transform .25s; } .piece svg { display: block; width: 100%; }
-.shelf p { box-sizing: border-box; height: var(--words); margin: 0; padding-top: 10px; font-size: .9375rem; line-height: 1.3; }
-.gone { display: block; height: 9px; margin: 0 auto 13px; border-radius: 50%; background: #0000001f; position: relative; z-index: 1; } .gone + p { opacity: .7; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .shelf a:hover .piece > span { transform: translateY(-5px); } }
+.shelves { container-type: inline-size; } /* --u: one millimetre of the shelf. 1150 mm of it fit a desk, 480 a phone */
+.shelf { --u: calc(100cqw / 1150); --words: 62px; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 34px; align-items: flex-end; }
+@container (max-width: 640px) { .shelf { --u: calc(100cqw / 480); } }
+.shelf li { flex: 1 0 calc((var(--w) + 34) * var(--u)); position: relative; text-align: center; } .shelf a { color: inherit; text-decoration: none; display: block; }
+.shelf li::before { content: ''; position: absolute; inset: auto 0 calc(var(--words) - 10px); height: 40px; background: linear-gradient(#d8b283 0 19px, #a5733f 19px, #80552a 30px, #0005 30px, #0000); } /* each piece brings its bit of board: 19 px seen from above, then the front edge and its shadow */
+.piece { display: block; position: relative; width: calc(var(--w) * var(--u)); margin: 0 auto calc(20px - var(--foot) * var(--u)); } .piece > * { display: block; width: 100%; height: auto; transition: transform .25s; }
+.shelf p { position: relative; box-sizing: border-box; height: var(--words); margin: 0; padding-top: 10px; font-size: .9375rem; line-height: 1.3; }
+.gone { display: block; position: relative; width: calc(var(--w) * .5 * var(--u)); height: 9px; margin: 0 auto 13px; border-radius: 50%; background: #0000001f; } .gone + p { opacity: .7; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .shelf a:hover .piece > * { transform: translateY(-5px); } }
 ```
 ```js
-const box = document.querySelector('#raf'), fit = () => { const mm = box.clientWidth < 560 ? 560 : 1150; box.style.setProperty('--u', `${box.clientWidth / mm}px`); box.innerHTML = shelfHTML(pieces, mm); };
-fit(); addEventListener('resize', fit); // two or three pieces a shelf on a phone, five or six on a desk
+const piece = (id, o) => ({ id, ...o, ...potBox(o.profile, o.handle), draw: pot({ id, ...o }) }); // { profile, handle, clay, glaze, seed, name, price, sold }
+document.querySelector('#raf').innerHTML = shelfHTML(goods.map((o, i) => piece(`parca-${i + 1}`, o))); // while building: write the result into the page
 ```
 
-- `pieces` comes from `pot` (§3g), cloth or cut-out photos of the real pieces taken from the same height: `w` and `h` in millimetres, measured. With photos it is better still.
+- `pieces` comes from `pot` (§3g), cloth or cut-out photos of the real pieces taken from the same height: `w` and `h` in millimetres, measured. With photos it is better still:
+  `foto/12.png` for piece 12, cut out, all taken from the same height and distance; `w`, `h` stay the measured ones, so the scale holds.
 - The headline counts: "Rafta 7 parça var, 2'si dün gitti". The numbers come from the list.
+- **Somebody has to take them off.** After market day the owner ticks what is gone on the phone (`recipes.md` "The owner adds it from the phone"); "Ayırttım" holds until a day that is written there.
 - A gone piece stays about two weeks, is no link, and says when it went. Then the shelf closes up. More than a third gone looks like a shop
   that is closing: show fewer.
 - The words under the board have two lines at most (`--words`): name, price. Everything else is on the piece's own page.
