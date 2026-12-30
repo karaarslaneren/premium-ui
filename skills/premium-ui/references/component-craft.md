@@ -130,6 +130,10 @@ Three colour swaps of one input are one variant. Vary on these axes:
   (il/ilçe, tarih/CVC). Easy fields first.
 - **Validate late, forgive early:** first check when the user *leaves* a
   filled field, then on every keystroke until it is fixed.
+  Colour it with `:is([aria-invalid=true], :user-invalid)`, never `:invalid`: that one paints every
+  required field red before anyone has typed. `:user-invalid` keeps this same timing without a script
+  (all engines since late 2023; tried in Chrome and Safari's engine), but stays silent on a wrong
+  value the server sent back: print `aria-invalid="true"` and the message there yourself.
 - **Submit stays enabled.** A grey button can't say what is missing. On
   submit check everything, show every error, move focus to the first invalid
   field; if the form is longer than a screen, focus a summary on top

@@ -1099,6 +1099,17 @@
       }
       if (known && best < 3) faint.push(`${id} ${best.toFixed(2)}:1`);
     }
+    // An empty field already painted wrong (or right) by :invalid / :valid: switch those rules off for a moment and see whether its colours change.
+    const early = []; walkRules((r) => { if (/:(in)?valid\b/.test(r.selectorText || '')) early.push([r, r.selectorText]); });
+    const empty = early.length ? fields.filter((el) => !el.value && !el.matches('[aria-invalid=true]')) : [];
+    if (empty.length) {
+      const near = (el) => [el, el.nextElementSibling, el.parentElement].filter(Boolean), was = new Map(empty.flatMap(near).map((el) => [el, el.getAttribute('style')]));
+      const look = () => empty.map((el) => near(el).map((n) => { const c = getComputedStyle(n); return [c.borderColor, c.outline, c.boxShadow, c.color, c.backgroundColor, c.backgroundImage, c.display, c.visibility, c.opacity].join(); }).join('|'));
+      let on, off;
+      try { was.forEach((_, el) => el.style.setProperty('transition', 'none', 'important')); on = look(); early.forEach(([r]) => { r.selectorText = 'x-off'; }); off = look(); }
+      finally { early.forEach(([r, t]) => { r.selectorText = t; }); look(); was.forEach((v, el) => { el.setAttribute('style', v ?? ''); if (v === null) el.removeAttribute('style'); }); }
+      empty.forEach((el, i) => { if (on[i] !== off[i]) form.push(`${sel(el)}${el.name ? ` [${el.name}]` : ''}: marked ${el.validity.valid ? 'right' : 'wrong'} while still empty and untouched: use :user-${el.validity.valid ? '' : 'in'}valid`); });
+    }
     add('fieldBorder', faint.length ? 'warn' : 'pass', uniq(faint), 'the edge that shows where a field is needs 3:1; a divider colour is too faint for it'); // first: its marks need the names registered above
     add('formFields', form.length ? 'warn' : 'pass', uniq(form), 'every field: a label, the right type, autocomplete (component-craft.md)');
     add('inputZoom', zoom.length ? 'warn' : 'pass', uniq(zoom), vw <= 480 ? 'iOS zooms the page when a focused field is under 16px' : 'checked only at ≤ 480px wide');

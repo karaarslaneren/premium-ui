@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Form açılır açılmaz kızarmasın (`verify.js` `formFields`, `component-craft.md`).** `:invalid`
+  boş zorunlu alanı daha kimse yazmadan kırmızı gösteriyor; denetim artık yakalıyor. Rehber
+  `:user-invalid` öneriyor: iki motorda denendi, alandan çıkınca uyarıyor, yazarken bekliyor.
 - **"Kâğıtta açık yazı" yanlış alarmı düzeldi (`probe.mjs`).** Zemini `print-color-adjust: exact`
   ile basılan yazıyı artık kayıp saymıyor; uyarı ne yapılacağını da söylüyor.
 - **Yorgancı sınaması: "başka hiçbir siteye benzemesin".** Yeni ajan kendi sayılarından imza
