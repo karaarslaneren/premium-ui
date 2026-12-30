@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **"Kâğıtta açık yazı" yanlış alarmı düzeldi (`probe.mjs`).** Zemini `print-color-adjust: exact`
+  ile basılan yazıyı artık kayıp saymıyor; uyarı ne yapılacağını da söylüyor.
 - **Yorgancı sınaması: "başka hiçbir siteye benzemesin".** Yeni ajan kendi sayılarından imza
   buldu: açıldığı yıldan beri her yıla bir dikiş sırası. Bulduğu eksikler: önündeki sırayla
   bitiş günü (`recipes.md`), cümle seçeneklerinde 20 harf (ölçüldü), "onarım" araması.

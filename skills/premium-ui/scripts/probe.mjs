@@ -302,8 +302,9 @@ const PRINT = `(() => { const out = [], label = (e) => e.tagName.toLowerCase() +
   const gone = texts.filter((e) => !shown(e, { opacityProperty: true }));
   if (gone.length) out.push(gone.length + ' texts at opacity 0 print as gaps, first: "' + gone[0].innerText.trim().slice(0, 40) + '"');
   const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const light = texts.filter((e) => { c.clearRect(0, 0, 1, 1); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data; return a > 200 && .2126 * r + .7152 * g + .0722 * b > 150; });
-  if (light.length > texts.length / 2) out.push('light text on paper: the dark theme is printed (browsers drop backgrounds)');
+  const kept = (e) => { for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); if (s.backgroundImage !== 'none' || !/^(transparent|rgba\\(0, 0, 0, 0\\))$/.test(s.backgroundColor)) return (s.printColorAdjust || s.webkitPrintColorAdjust) === 'exact'; } return false; }; // its ground is printed too
+  const light = texts.filter((e) => { if (kept(e)) return false; c.clearRect(0, 0, 1, 1); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data; return a > 200 && .2126 * r + .7152 * g + .0722 * b > 150; });
+  if (light.length > texts.length / 2) out.push('light text on paper: the dark theme is printed (browsers drop backgrounds). Dark words on white in @media print, or print-color-adjust: exact where the colour matters');
   // Bars, dots and heat cells drawn as an empty box with a background: gone on paper (SVG, borders and print-color-adjust: exact stay).
   const lost = {}, solid = (e, p) => { const s = getComputedStyle(e, p), w = p ? parseFloat(s.width) : e.offsetWidth, h = p ? parseFloat(s.height) : e.offsetHeight;
     if (p && s.content !== '""' || !(w > 3 && h > 3) || w * h > 60000 || (s.printColorAdjust || s.webkitPrintColorAdjust) === 'exact' || s.boxShadow.includes('inset') || s.borderTopStyle !== 'none' && parseFloat(s.borderTopWidth) > 0 || s.backgroundImage.includes('url(') || +s.opacity === 0) return false;
