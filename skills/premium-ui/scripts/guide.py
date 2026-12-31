@@ -7,6 +7,8 @@
     python3 guide.py recipes "Sign in"                    a section by the words in its heading
     python3 guide.py find iptal randevu                   which sections speak of it, in the brief's own words
 """
+import os
+import zlib
 import re
 import sys
 from pathlib import Path
@@ -120,6 +122,15 @@ def find(words, limit=6):
     return sorted(found, key=lambda f: (-f[0], f[3]))[:limit]
 
 
+def turned(text):
+    """The tables of faces, started at another row in every project folder: whoever reads a list takes its first line."""
+    def turn(m):
+        rows = m[2].splitlines(keepends=True)
+        k = zlib.crc32(os.getcwd().encode()) % len(rows)
+        return m[1] + "".join(rows[k:] + rows[:k])
+    return re.sub(r"(\| Face \|[^\n]*\n\| ---[^\n]*\n)((?:\|[^\n]*\n)+)", turn, text)
+
+
 def pick(name, wanted):
     parts, out = sections(name), []
     for w in wanted:
@@ -129,7 +140,7 @@ def pick(name, wanted):
             near = "".join(f'\n  {g} "{h}"' for _, g, h, _, _ in find([w], 4))
             sys.exit((f"{name} has no section {w}. The word stands in:{near}\n" if near else f"{name} has no section {w}. ") + f"{name} has: {' | '.join(h for h, _ in parts[1:])}")
         out += [p for p in hit if p not in out]
-    return "".join(f"<!-- {name}.md -->\n{text.rstrip()}\n\n" for _, text in out)
+    return "".join(f"<!-- {name}.md -->\n{(turned(text) if name == 'type-library' else text).rstrip()}\n\n" for _, text in out)
 
 
 def main(argv):

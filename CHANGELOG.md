@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Aynı yazı tipi herkese (`guide.py type-library`, `type-library.md`).** Üç ayrı ajanın yaptığı üç site de listenin ilk
+  satırını, Alegreya Sans'ı seçmişti. Liste artık her proje klasöründe başka satırdan başlıyor.
 - **Kod, havale indirimi ve bedava kargo tek hesapta (`coupon.js` `total`).** Sıra, işletme sahibinin üç cevabı.
   Aynı sepet 499,31 ya da 496,64 TL edebiliyor. `boxes` ürünleri kutuya sığdırıyor, kalan yeri söylüyor.
 - **Rehber araması yirmiden fazla mesleği daha tanıyor (`guide.py find`).** Matbaa, balıkçı, kırtasiye, optik, tiyatro, apartman

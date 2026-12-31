@@ -79,6 +79,14 @@ def main():
         if want and (len(got) != 1 or want not in got[0]):
             broken.append(f"guide.py find {brief}: trade {got}, want one with {want}")
     broken += [f"guide.py find: '{s}' names no trade, got {guide.trade(s)}" for s in ("çiçekli elbise", "ürünleri sergilemek", "apartman dairesi", "randevu iptal ekranı", "park yeri", "dönerken sepete ekle", "yemek odası", "stok sayımı paneli") if guide.trade(s)]
+    # The first face of an alphabetical list gets picked every time: each project folder starts the list elsewhere, and none is lost.
+    import tempfile
+    seen = []
+    for k in range(6):
+        with tempfile.TemporaryDirectory(suffix=f"-proje{k}") as d:
+            seen.append([x for x in subprocess.run([sys.executable, "-B", str(reader), "type-library", "3"], capture_output=True, text=True, cwd=d).stdout.splitlines() if x.startswith("| ") and not x.startswith(("| Face", "| ---"))])
+    if len({s[0] for s in seen}) < 2 or len({tuple(sorted(s)) for s in seen}) != 1 or len(seen[0]) < 8:
+        broken.append(f"guide.py type-library 3: the same face stands first in every project, or one is missing: {[s[0][:24] for s in seen]}")
     # and the sections it names for later, "tables: panel-patterns 8 · schedule: 8b"
     names = {q.stem for q in guide.GUIDES.rglob("*.md")}
     for kind, later in [(k, v[1]) for k, v in guide.SETS.items()] + [("trade " + k.split()[0], v) for k, v in guide.TRADES.items()]:

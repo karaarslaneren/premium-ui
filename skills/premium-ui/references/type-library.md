@@ -21,7 +21,9 @@ Passing a glyph list isn't enough: Golos Text ships ğ and Ğ without the breve
    one family in two weights.
 2. In that genre, read the notes and pick the face whose note matches the
    metaphor ("signage", "ledger", "chalkboard"), not the one you recognise.
-   If two fit, prefer the one not used in this conversation or project.
+   If two fit, prefer the one not used in this conversation or project. Write three down with a reason from this trade before
+   choosing: three sites by three readers of this list (carpets, a school, pickles) all wore Alegreya Sans, then its first line.
+   Read the groups through `guide.py type-library 3`: it starts them at another row in every project folder.
 3. Pair across genres, not within: a grotesk with a slab or a serif, a
    humanist sans with a mono. Two similar sans faces look like a mistake.
 4. Panels are read for hours: the UI face comes from groups 1–3, 7 or
