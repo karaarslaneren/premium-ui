@@ -3,7 +3,7 @@
 ## Yayımlanmamış
 
 - **Yeniden tasarım sınaması: arıcı.** Beş eski sayfadaki bilgilerin hepsi yeni sitede. Düzelen: uzun
-  cümle kuralı uydurma "çünkü"ye itiyordu (`human-look.md`); birleşen iki bağlantı ve "2001'de"
+  cümle ve "bir sınırını yaz" kuralları uydurmaya itiyordu (`human-look.md`); birleşen iki bağlantı ve "2001'de"
   kayıp sayılmıyor (`inventory.js`); ziyaretçi sayacı gibi bilgi olmayanlar için kural (`redesign.md`).
 - **Klavye tuzağı yakalanıyor (`probe.mjs`).** Tab tuşu iki düğme arasında dönüp sayfadan çıkamıyorsa
   adlarıyla söylüyor; eskiden yalnızca "60 durak" yazıp geçiyordu. Açık pencerede dönmek serbest.

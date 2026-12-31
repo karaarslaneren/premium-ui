@@ -16,11 +16,11 @@ sentence the same length. Do this pass on every finished page, after `visual-cri
 3. **Read the headings as a list.** At most half are finished sentences with a full stop. One is a
    plain label ("Elimizde kalanlar"), one a question customers really ask ("Dolapta donar mı?").
 4. **Replace one trio of cards** with the owner's own record: the stock, the days, the batches.
-5. **Admit one limit:** "Bitti", "Pazartesi kapalıyız", "Salatada bunu isteyen de var, istemeyen de".
+5. **Admit one limit from the list of step 1** (none there: ask, or leave the step out): "Bitti", "Pazartesi kapalıyız", "Salatada bunu isteyen de var, istemeyen de".
 6. **About one sentence in twenty has 20 words or more,** and joins what belongs together. The caps in `copy.md` hold elsewhere: short is normal, 8 words is
    the middle on established pages too. "Tek başıma çalışıyorum. Fırın iki haftada bir yanar. Az parça çıkar." → "Tek başıma çalıştığım ve fırını iki haftada bir
    yakabildiğim için az parça çıkıyor, o yüzden beğendiğinizi ayırtmadan önce rafta kalıp kalmadığını sormanız iyi olur."
-   **A reason only if the owner gave it.** A "çünkü" invented for the rhythm is a false claim: it happened in a test. None known: join with "ve", "ama", "oysa", or ask.
+   **A reason only if the owner gave it.** A "çünkü" for the rhythm is a false claim: it happened in a test. None known: join with "ve", "ama", "oysa".
 7. **Give every link a real destination,** and link out: the map, the price list, the register
    entry, the news item, one message link per kind of request. A one-page shop may have few: don't
    pad. End on a fact still needed (the full street address, not the district; delivery day, who answers), not on
