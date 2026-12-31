@@ -181,6 +181,10 @@ const cases = [
     ['small letters under small letters', '1.1', 'Küçük bir<br>avlu sessiz', null], ['lines in blocks of their own', '.95', '<span style="display:block">çok</span><span style="display:block">Üçüncü</span>', 'touches'],
     ['set in capitals by CSS', '1', '<span style="text-transform:uppercase">küçük<br>üçüncü</span>', 'touches'],
   ].map(([what, lh, html, want]) => ['linesTouch', what, `<h1 style="font:700 80px/${lh} Helvetica,Arial;margin:0">${html}</h1>`, want]),
+  ...[
+    ['a lazy picture on the first screen', '', 'data:image'], ['the next slides of a carousel', 'position:absolute;left:3000px', null], ['a slide gone past', 'position:absolute;left:-900px', null], ['inside a closed menu', 'visibility:hidden', null], ['closed with opacity', 'opacity:0', null],
+  ].map(([what, css, want]) => ['lazyAboveFold', what, `<div style="overflow:clip"><div style="${css}"><img loading="lazy" width="300" height="200" alt="Kilim" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'/%3E"></div></div>`, want]),
+  ['layoutAnimations', 'a skip link that slides in on focus', '<style>.gec{position:absolute;top:-60px;left:0;transition:top .2s}.gec:focus{top:0}</style><a class="gec" href="#icerik">İçeriğe geç</a><main id="icerik">Metin</main>', null], ['layoutAnimations', 'a drawer that slides with left', '<style>.c{position:fixed;left:0;transition:left .3s}</style><div class="c">Menü</div>', 'left'],
   ['contrast', 'the ground comes from the table row', '<table><tr style="background:#123"><td style="color:#fff">Seçili</td></tr></table>', null],
   ['contrast', 'dark text on a dark row', '<table><tr style="background:#123"><td style="color:#234">Seçili</td></tr></table>', 'Seçili'],
   ['fontMatch', 'a face that prints ₺ as another currency', '<style>@font-face{font-family:"PT Sans";src:local("Arial")}</style><p style="font-family:\'PT Sans\'">₺1.250</p>', 'rouble'],

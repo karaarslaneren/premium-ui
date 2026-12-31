@@ -487,6 +487,7 @@
     walkRules((r) => { if (r instanceof CSSKeyframesRule) { const bad = [...new Set([...r.cssRules].flatMap((k) => [...k.style]).filter((k) => LAYOUT.test(k)))]; if (bad.length) frames.set(r.name, bad); } });
     const told = new Set();
     for (const el of document.body.querySelectorAll('*')) {
+      if (el.matches('a[href^="#"]') && el.getBoundingClientRect().bottom <= 0) continue; // a skip link comes in once, on focus
       const cs = getComputedStyle(el), times = cs.transitionDuration.split(', ').map(parseFloat);
       const bad = cs.transitionProperty.split(', ').filter((k, i) => LAYOUT.test(k) && times[i % times.length] > 0);
       for (const n of cs.animationName.split(', ')) if (frames.has(n)) bad.push(...frames.get(n));
@@ -517,7 +518,7 @@
     const held = (i) => { if (/absolute|fixed/.test(getComputedStyle(i).position)) return true; const m = i.computedStyleMap?.(), side = (k) => String(m?.get(k) ?? 'auto'); return side('width') !== 'auto' && !/auto|content|%/.test(side('height')); };
     const unsized = imgs.filter((i) => !held(i) && !(i.getAttribute('width') && i.getAttribute('height')) && !getComputedStyle(i).aspectRatio.match(/\d/) && visible(i));
     add('imageSize', unsized.length ? 'warn' : 'pass', unsized.map((i) => i.currentSrc || i.src), 'set width/height or aspect-ratio to avoid layout shift');
-    const lazyAbove = imgs.filter((i) => i.loading === 'lazy' && i.getBoundingClientRect().top < innerHeight && visible(i));
+    const lazyAbove = imgs.filter((i) => { const r = i.getBoundingClientRect(); return i.loading === 'lazy' && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0 && visible(i) && i.checkVisibility({ opacityProperty: true }); }); // the next slides of a carousel may wait
     // Blurry (drawn larger than the file's pixels) and squashed pictures. naturalWidth is already divided by the srcset density.
     const poor = [];
     for (const i of imgs) {

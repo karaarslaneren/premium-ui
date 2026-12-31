@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`verify.js`: iki yanlış alarm daha düzeldi.** Kayan şeridin sıradaki resimlerine ve kapalı menüdekilere "ilk ekranda tembel yükleniyor"
+  demiyor; "içeriğe geç" bağlantısının kayarak gelmesini de kusur saymıyor.
 - **"100 tanesi kaça?" (`recipes.md` "How many pieces").** Adet kademesi, bir kerelik kalıp, en az adet; 90 adet 100 adetten pahalı
   çıkıyorsa sayfa bunu kendisi söylüyor.
 - **Telefonun "düzelttiği" kodlar.** Kupon, plaka, takip numarası ve kullanıcı adı alanında `autocorrect="off"` (eylülden beri her tarayıcıda):
