@@ -50,10 +50,12 @@ export const browser = async (width, height) => {
   const reap = () => { try { proc.kill('SIGKILL'); } catch {} wipe(); }; reaps.add(reap);
   proc.once('exit', () => setTimeout(() => { wipe(); reaps.delete(reap); }, 150));
   let target;
-  for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { const port = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} }
+  for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { const port = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(5000) })).json()).find((x) => x.type === 'page'); } catch {} }
   if (!target) { proc.kill(); throw new Error('Chrome did not open a debugging port'); }
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((r) => (ws.onopen = r));
+  // Three tries, each with an end: on a busy computer the first connection may be refused, and an open that never comes would hold the script for ever.
+  const connect = () => new Promise((ok) => { const s = new WebSocket(target.webSocketDebuggerUrl), done = (v) => { clearTimeout(late); s.onopen = s.onerror = s.onclose = null; if (!v) try { s.close(); } catch {} ok(v); }, late = setTimeout(() => done(null), 8000); s.onopen = () => done(s); s.onerror = s.onclose = () => done(null); });
+  let ws = null; for (let t = 0; t < 3 && !ws; t++) { if (t) await sleep(500); ws = await connect(); }
+  if (!ws) { proc.kill(); throw new Error('Chrome opened its port but takes no connection'); }
   let id = 0; const pending = new Map();
   let main = null; // how the server answered for the page itself; its frame carries the target's id
   const errors = [], lost = [], kinds = new Map(), open = new Map(); // requests still running → start time (streams never finish, so they don't count)

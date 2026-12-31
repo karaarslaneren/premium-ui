@@ -74,7 +74,7 @@ def main():
         got = [h for _, _, h, _, _ in guide.find([q], 3)]
         if not any(want in h for h in got):
             broken.append(f"guide.py find {q}: no '{want}' in {got}")
-    for brief, want in {"Lokantamıza site istiyoruz": "restaurants", "butik otel": "boutique-hotels", "KUAFÖR": "Booking", "diş hekimi": "womens-health 4", "Fırın": "3i", "klima": "Something is broken", "çiçekçi": "present", "e-ticaret sitesi": "shop", "arıcılık": "3d", "yorgancı": "drawing 3e", "bakırcı ustası": "Who are you", "mimarlık ofisi": "Jobs done", "avukat": "Contact"}.items():
+    for brief, want in {"Lokantamıza site istiyoruz": "restaurants", "dil kursu": "courses", "sürekli eğitim merkezi": "courses", "yoga stüdyosu": "course", "butik otel": "boutique-hotels", "KUAFÖR": "Booking", "diş hekimi": "womens-health 4", "Fırın": "3i", "klima": "Something is broken", "çiçekçi": "present", "e-ticaret sitesi": "shop", "arıcılık": "3d", "yorgancı": "drawing 3e", "bakırcı ustası": "Who are you", "mimarlık ofisi": "Jobs done", "avukat": "Contact"}.items():
         got = [w for _, w in guide.trade(brief)]
         if want and (len(got) != 1 or want not in got[0]):
             broken.append(f"guide.py find {brief}: trade {got}, want one with {want}")

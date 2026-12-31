@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Donan denetim (`cdp.mjs`).** Tarayıcı bağlantıyı kabul etmezse betikler sonsuza dek bekliyordu; artık üç kez
+  deneyip nedenini söyleyerek duruyor.
+- **Yeni sektör rehberi: kurs ve sertifika programları (`sectors/courses.md`).** 15 ana sayfa ölçüldü:
+  hiçbirinin ilk ekranında fiyat ya da başlama günü yok, beşi 5 saniye sonra hâlâ boş.
 - **Başlangıç setleri bütün bölümleri anıyor (`guide.py panel`, `landing`, `shop`).** Panel setinde on iki,
   site setinde iki bölümün adı geçmiyordu, oradan başlayan onları bilmiyordu. Unutulursa test kalıyor.
 - **Hangi araç götürür (`panel-patterns.md` 8r).** Sipariş mahallesine göre kuryeye düşüyor; araç yoldaysa ve

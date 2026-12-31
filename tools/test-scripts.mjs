@@ -1,7 +1,7 @@
 // Do the command-line scripts still run and say the right thing? One small site, every tool once, side by side.
 //   node tools/test-scripts.mjs [name]      ~40 s; exit code 1 when something changes. check-fonts.py and neighbours.mjs need the network: not here.
 import { spawn } from 'node:child_process';
-import { mkdirSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -109,6 +109,13 @@ const tests = {
   trap: async () => { // two buttons that keep Tab to themselves
     const [a, b] = await Promise.all(['tuzak', 'tuzaksiz'].map((p) => run('probe.mjs', `${host}/${p}`, '--wait', '300', '--out', join(dir, p)))), i = (r) => JSON.stringify(JSON.parse(r.out).keyboard?.desktop?.issues ?? []);
     is('probe: a keyboard trap is named', /keyboard trap.*C.*D/.test(i(a)), i(a) + a.err); is('probe: an ordinary row of buttons is not', !/trap/.test(i(b)), i(b) + b.err); is('probe: a slider held by its thumb only is not covered', !/covered/.test(i(b)), i(b));
+  },
+  deaf: async () => { // a browser that opens its port and then takes no connection: say so and stop, don't wait for ever
+    const fake = join(dir, 'sagir.mjs'); writeFileSync(fake, `#!${process.execPath}
+import { createServer } from 'node:http'; import { writeFileSync } from 'node:fs'; const at = process.argv.find((a) => a.startsWith('--user-data-dir=')).slice(16);
+const s = createServer((q, r) => r.end(JSON.stringify([{ type: 'page', id: 'x', webSocketDebuggerUrl: 'ws://127.0.0.1:' + s.address().port + '/x' }]))); s.on('upgrade', (q, k) => k.destroy()); setTimeout(() => process.exit(), 45000); s.listen(0, '127.0.0.1', () => writeFileSync(at + '/DevToolsActivePort', s.address().port + '\\n/x'));`); chmodSync(fake, 0o755);
+    const t = Date.now(), end = await Promise.race([new Promise((ok) => { const p = spawn(process.execPath, [fileURLToPath(new URL('../skills/premium-ui/scripts/probe.mjs', import.meta.url)), `${host}/`, '--quick', '--out', join(dir, 'sagir')], { cwd: dir, env: { ...process.env, CHROME: fake } }); let o = ''; p.stdout.on('data', (d) => { o += d; }); p.stderr.on('data', (d) => { o += d; }); p.on('close', (c) => ok(`${c} ${o}`)); setTimeout(() => p.kill('SIGKILL'), 40000); }), new Promise((r) => setTimeout(r, 41000, 'hung'))]);
+    is('probe: a browser that takes no connection ends the run with a reason', /takes no connection/.test(end) && Date.now() - t < 39000, String(end).slice(0, 300));
   },
   size: async () => { // the size the work is really done at, and a field that waits for typing
     const [q, f] = await Promise.all([run('probe.mjs', `${host}/ekran`, '--quick', '--size', '1366x768', '--wait', '300', '--out', join(dir, 'ek')), run('probe.mjs', `${host}/ekran`, '--wait', '300', '--out', join(dir, 'et'))]), a = JSON.parse(q.out), c = JSON.parse(f.out).conditions;
