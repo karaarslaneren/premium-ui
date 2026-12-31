@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Kapalı menüye giren klavye odağı yakalanıyor (`probe.mjs`).** Kapsayıcısı saydam ya da ekranın soluna çekilmiş
+  menüyü klavye turu görmüyordu. `cures` satırları on örnek sayfada uygulanıp sınandı.
+  `snapshot.py` çok yüklü bilgisayarda çökmüyor, bir kez daha deniyor.
 - **Tarih alanı olan sayfada denetim yarıda kalmıyor (`probe.mjs`).** Gün, ay ve yıl ayrı Tab durağı; gezinti bunu
   "takıldı" sanıp duruyor, alttaki düğmenin örtüldüğünü görmüyordu. Oynatıcı ve gömülü harita için de düzeldi.
 - **Formda üç kaçak daha (`verify.js` `formFields`).** Üstteki alanı gösteren etiket, son günü geçmiş randevu

@@ -63,11 +63,16 @@ def find_chrome():
 EXTRA = []  # emulation flags from --dark / --reduced
 
 
-def run(chrome, profile, args, timeout=90):
+def run(chrome, profile, args, timeout=float(os.environ.get("PUI_CHROME_WAIT", 90))):
     cmd = [chrome, *EXTRA, "--headless=new", "--disable-gpu", "--hide-scrollbars",
            "--no-first-run", "--no-default-browser-check",
            f"--user-data-dir={profile}", *args]
-    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    for _ in range(2):  # a computer with a hundred jobs is slow, not broken: once more before giving up
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            pass
+    sys.exit(f"Chrome did not finish in {timeout:.0f} s, twice: the computer is very busy, or the page never comes to rest. Try again, or use probe.mjs")
 
 
 def frame_page(target, width, height):

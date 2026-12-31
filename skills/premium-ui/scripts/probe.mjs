@@ -196,9 +196,11 @@ const tab = async (w, h, media) => {
         return { n: __n.get(e), id: __id(e), room: e.matches('iframe') ? 25 : e.matches('video, audio, input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])') ? 12 : 1, modal: !!e.closest('dialog:modal, [aria-modal="true"]'),
           changed: !__rest.has(e) || __rest.get(e).some(([p, was, w]) => __look(p, w) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
           hidden: r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true }) || (+getComputedStyle(e).opacity < .1 && !/^(radio|checkbox|range|file)$/.test(e.type || '')),
-          off: r.bottom < 0 || r.top > innerHeight, covered: __cover(e), dead: __dead(e),
+          off: r.bottom < 0 || r.top > innerHeight, away: /^(radio|checkbox|range|file)$/.test(e.type || '') ? '' : !e.checkVisibility({ opacityProperty: true }) ? 'hidden' : r.right <= 0 || r.left >= innerWidth ? 'off' : '', covered: __cover(e), dead: __dead(e),
           y: r.top + scrollY, x: r.left, fixed: !!(function f(p) { return p && p !== document.body && (/fixed|sticky/.test(getComputedStyle(p).position) || f(p.parentElement)); })(e) }; })()`);
       if (!s) break; // left the page: done
+      if (s.away) { await sleep(600); // a menu may slide or fade in when focus arrives
+        if (await b.run(`(() => { const e = document.activeElement, r = e.getBoundingClientRect(); return ${s.away === 'off' ? 'r.right <= 0 || r.left >= innerWidth' : '!e.checkVisibility({ opacityProperty: true })'}; })()`)) s[s.away] = true; }
       const last = steps.at(-1);
       if (last && s.n === last.n) { if (++stuck > s.room) { issues.add(s.room === 25 ? `${s.id}: the walk ended inside this embed after 25 stops; Tab past it by hand` : `${s.id}: focus is stuck here`); break; } if (s.room > 1) inner++; continue; }
       stuck = 0;
