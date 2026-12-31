@@ -1485,6 +1485,33 @@
         if (new Set([...range.getClientRects()].map((q) => Math.round(q.top))).size > 1) caps.push(`${sel(el)}: multi-line capitals at line-height ${(parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)).toFixed(2)}`);
       }
     }
+    // A tail (ç ş ğ g y) drawn into the dots of the line below (İ Ö Ü Ğ): compare the ink itself, not the line boxes.
+    {
+      const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }), touch = [];
+      for (const el of deep('h1, h2, h3, h4, p, blockquote, div, span, a, strong, li')) {
+        if (touch.length >= MAX || !visible(el) || parseFloat(getComputedStyle(el).fontSize) < 28 || el.parentElement?.closest('h1, h2, h3, h4')) continue;
+        if (!/^H[1-4]$/.test(el.tagName) && ![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
+        const marks = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode() && marks.length < 200) {
+          const n = walk.currentNode, c = getComputedStyle(n.parentElement), size = parseFloat(c.fontSize); if (size < 28 || c.writingMode !== 'horizontal-tb' || !visible(n.parentElement)) continue;
+          const font = `${c.fontStyle} ${c.fontWeight} ${size}px ${c.fontFamily}`; pen.font = font; let at = 0;
+          for (const ch of n.data) {
+            const range = document.createRange(); range.setStart(n, at); range.setEnd(n, at += ch.length); if (!ch.trim()) continue;
+            const q = range.getClientRects()[0], shown = c.textTransform === 'uppercase' ? ch.toLocaleUpperCase(n.parentElement.closest('[lang]')?.lang || 'en') : ch, m = pen.measureText(shown);
+            if (!q || Math.abs(q.height - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) > size * 0.15) continue; // scaled, or a face the canvas doesn't have
+            const base = q.top + m.fontBoundingBoxAscent; marks.push({ ch: shown, font, size, x: q.left, base, l: q.left - m.actualBoundingBoxLeft, r: q.left + m.actualBoundingBoxRight, t: base - m.actualBoundingBoxAscent, b: base + m.actualBoundingBoxDescent });
+          }
+        }
+        const inked = (a, b) => { // both glyphs drawn where they stand: is any pixel painted by both?
+          const x = Math.max(a.l, b.l), y = b.t, w = Math.ceil(Math.min(a.r, b.r) - x), h = Math.ceil(a.b - b.t); if (w < 1 || h < 1 || w > 400 || h > 400) return false;
+          const px = [a, b].map((g) => { pen.canvas.width = w; pen.canvas.height = h; pen.font = g.font; pen.fillText(g.ch, g.x - x, g.base - y); return pen.getImageData(0, 0, w, h).data; });
+          let n = 0; for (let i = 3; i < px[0].length; i += 4) if (px[0][i] > 127 && px[1][i] > 127) n++; return n > 2;
+        };
+        const pair = marks.flatMap((a) => marks.filter((b) => b.base - a.base > a.size * 0.4 && b.base - a.base < a.size * 2 && a.b > b.t && a.r > b.l && a.l < b.r).map((b) => [a, b])).find(([a, b]) => inked(a, b));
+        if (pair) touch.push(`${sel(el)}: "${pair[0].ch}" touches "${pair[1].ch}" on the line below, line-height ${(parseFloat(getComputedStyle(el).lineHeight) / parseFloat(getComputedStyle(el).fontSize)).toFixed(2)}`);
+      }
+      add('linesTouch', touch.length ? 'warn' : 'pass', uniq(touch), 'a line with İ Ö Ü Ğ under ç ş ğ g needs about 1.15 to 1.2, some faces 1.3; or break the line elsewhere');
+    }
     add('turkishCaps', caps.length ? 'warn' : 'pass', uniq(caps), 'lang="tr" on <html> (brand names: <span lang="en">), and line-height ≥ 1.2 for multi-line capitals');
 
     // Turkish that reads translated or bureaucratic (copy.md §8).

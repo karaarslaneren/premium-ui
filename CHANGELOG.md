@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`verify.js` `linesTouch`: büyük başlıkta alt satıra değen harf.** "ç"nin kuyruğu alttaki "Ü"nün noktasına değince söylüyor; satır
+  kutusuna değil, boyanan piksele bakıyor. Gereken satır aralığı 24 yazı tipinde ölçüldü (`craft-baseline.md` §1).
 - **Taze ajan sınaması: matbaa sitesi ve veteriner paneli.** İçerideki kişiyi iki dokunuşla kaydeden ekran (`panel-patterns.md` §8u),
   aynı adlı on bir kayıt, müşterinin onayıyla başlayan süre, "Kaydet"in üstüne gelmeyen "Geri al".
 - **Aynı panel iki sekmede (`panel-patterns.md` §12).** Birinde kaydedilen, ötekinde kendiliğinden yenileniyor; yazılmakta olan

@@ -171,6 +171,11 @@ const cases = [
     ['a caption on a photo, waiting outside the slider', true, null], ['a pale caption with no photo, outside the slider', false, 'Tencere'],
   ].map(([what, photo, want]) => ['contrast', what, `<style>body{background:#fff}.s{overflow:clip;width:400px}.r{display:flex;width:3200px}.k{position:relative;width:400px;height:300px;flex:none}.k img,.k canvas{position:absolute;inset:0;width:100%;height:100%}.k p{position:absolute;left:20px;bottom:20px;margin:0;color:#fff}</style><div class="s"><div class="r">${'<div class="k"></div>'.repeat(5)}<div class="k">${photo ? '<canvas></canvas>' : ''}<p>Tencere hediye</p></div></div></div>`, want]),
   ['hitAreas', 'a card whose photo has not come yet', '<style>a{display:block;width:300px}img{display:block;height:auto}</style><a href="/a"><img loading="lazy" src="/yok-a.webp" alt=""></a><a href="/b" style="border-top:2px solid"><img loading="lazy" src="/yok-b.webp" alt="" style="height:0"></a>', null],
+  ...[
+    ['a tail on the dots below', '1', 'çok<br>Üçüncü', '"ç" touches "Ü"'], ['the same with room', '1.3', 'çok<br>Üçüncü', null], ['a tail beside the dots, not on them', '1', 'çim<br>nem Ümit', null],
+    ['small letters under small letters', '1.1', 'Küçük bir<br>avlu sessiz', null], ['lines in blocks of their own', '.95', '<span style="display:block">çok</span><span style="display:block">Üçüncü</span>', 'touches'],
+    ['set in capitals by CSS', '1', '<span style="text-transform:uppercase">küçük<br>üçüncü</span>', 'touches'],
+  ].map(([what, lh, html, want]) => ['linesTouch', what, `<h1 style="font:700 80px/${lh} Helvetica,Arial;margin:0">${html}</h1>`, want]),
   ['contrast', 'the ground comes from the table row', '<table><tr style="background:#123"><td style="color:#fff">Seçili</td></tr></table>', null],
   ['contrast', 'dark text on a dark row', '<table><tr style="background:#123"><td style="color:#234">Seçili</td></tr></table>', 'Seçili'],
   ['fontMatch', 'a face that prints ₺ as another currency', '<style>@font-face{font-family:"PT Sans";src:local("Arial")}</style><p style="font-family:\'PT Sans\'">₺1.250</p>', 'rouble'],

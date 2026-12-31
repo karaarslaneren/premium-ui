@@ -21,8 +21,9 @@ set in `rem` so the user's text size applies):
 - Tracking follows the face: about −0.03em on large grotesks, 0 or looser
   on condensed, mono and serif text; 0 in body; +0.04–0.08em on small caps labels.
 - Display line-height 1.0–1.1, but **≥ 1.2 for multi-line Turkish capitals**:
-  the İ and Ğ of one line hit the Ş and Ç above (measured 1.06–1.18 em in six
-  common faces, 1.3 in Futura).
+  the İ and Ğ of one line hit the Ş and Ç above. **A sentence-case headline needs it too** as soon as a lower line holds İ Ö Ü Ğ
+  under a ç ş ğ g y. In 24 web faces: small letters alone clear at 0.97 (median; Besley 1.08, Sora 1.09), with a dotted capital below at 1.15,
+  Bodoni Moda and Besley 1.3, Anton 1.4. `linesTouch` compares the ink; the line break changes on a phone, so look there too.
 - Prose 60–75ch (`max-width: 65ch`). `text-wrap: balance` on headings,
   `pretty` on paragraphs (no effect in Firefox, harmless).
 - Test the longest Turkish word at 375 px: at 40 px bold about 17 letters
