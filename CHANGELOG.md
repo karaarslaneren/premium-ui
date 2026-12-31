@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Haftalık kurs (`recipes.md` "A course or a tour").** Kurs başlayınca sayfa kendini düzeltiyor: "Başladı, 2. derse
+  yetişirsiniz: 19 Ocak Salı", bitince yenisinin günü. Tatil bir dersi yutmuyor, sonu kaydırıyor.
 - **Cümle ya da program olan ilk ekran artık kurala aykırı sayılmıyor (`visual-critique.md`, `verify.js`).**
   Kurs satırları bölüm, fiyat sırası boş kart, alt alta ders günleri miktar sanılmıyor.
 - **Taze ajan sınaması: akşam okulu.** Fiyatta dalgalanan eski biçim rakamlar yakalanıyor (`oldFigures`);

@@ -231,6 +231,24 @@ not silently change the group.
 Beside the button: what holds the place (deposit, by when), what is included, and what happens if
 too few people come. The server counts the places again.
 
+**An evening a week for eight weeks.** The page is right on every day of the year, or it says "12 Ocak'ta başlıyor" in March:
+
+```js
+// c: { start: '2027-01-12', weeks: 8, left: 4, from: '19:00', to: '21:00', join: 2 (may still come in up to this lesson), closed: ['2027-02-02'], next?: '2027-03-16' }
+function series(c, now = new Date()) {
+  const [today, hour] = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }).format(now).split(' '), days = [];
+  for (let t = Date.parse(`${c.start}T00:00Z`); days.length < c.weeks; t += 6048e5) { const d = new Date(t).toISOString().slice(0, 10); if (!c.closed?.includes(d)) days.push(d); } // a holiday moves the end, no lesson is lost
+  const say = (d) => new Intl.DateTimeFormat('tr', { timeZone: 'UTC', day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(`${d}T00:00Z`)), at = days.findIndex((d) => d > today || d === today && hour < c.to); // the lesson that comes, or runs
+  const later = c.next && c.next > today ? `Yenisi ${say(c.next)}.` : 'Yenisi için yazın.', out = (state, open, text) => ({ state, open, text, days, last: days.at(-1), n: at + 1 });
+  if (at < 0) return out('over', false, later);
+  if (!at && !(days[0] === today && hour >= c.from)) return out('ahead', c.left > 0, `${days[0] === today ? `Bu akşam ${c.from}` : say(days[0])} başlıyor, ${c.left ? `${c.left} yer kaldı` : 'doldu'}.`);
+  const may = c.left > 0 && at + 1 <= (c.join ?? 1) && !(days[at] === today && hour >= c.from); return out('running', may, may ? `Başladı, ${at + 1}. derse yetişirsiniz: ${say(days[at])}.` : `${at + 1}. ders ${say(days[at])}. ${later}`);
+}
+```
+
+Print all the dates, not "8 hafta": people look for the evening they can't. Instalments hang on a lesson ("5. derste"), so they move with it.
+Several courses: one row each, sorted by the evening, the running ones below those that still open.
+
 ## Full: the waiting list
 
 "Kontenjan dolmuştur" ends the visit. Three pages carry it on: asking, waiting, the place is yours.
