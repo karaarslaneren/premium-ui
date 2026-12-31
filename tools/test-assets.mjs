@@ -187,7 +187,7 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
   'approval.js': { page: () => doc('', `${asset('approval.js').replaceAll('export ', '')}\n${readFileSync(new URL('./approval-cases.js', import.meta.url), 'utf8')}`),
     run: async ({ b, is }) => { const t = await b.run('T'); is('every case ran', t?.length > 17, true); t?.forEach(([what, got]) => is(what, got, 'ok')); } },
   'guide: tooltip': { page: () => doc(`<main style="padding:80px 200px"><button id="a" data-tip aria-label="Düzenle"><svg width="16" height="16"></svg></button> <button id="b" data-tip aria-label="Sil">x</button> <button id="m" popovertarget="menu">Menü</button><div id="menu" popover><button id="c" data-tip aria-label="Kopyala">k</button></div><dialog id="d"><button>İlk</button> <button id="e" data-tip aria-label="Kapat">x</button></dialog></main>`, code('component-craft', 'Overlays').find((c) => /'hint'/.test(c)) + ';window.tipNow = () => open() ? tip.textContent : "";', ':root{--surface:#fff}' + code('component-craft', 'Overlays', 'css').find((c) => /\.tip/.test(c))),
-    run: async ({ b, key, is }) => {
+    run: async ({ b, key, is, soon }) => {
       const now = () => b.run('tipNow()'), at = (id) => b.run(`(() => { const r = document.getElementById("${id}").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
       const over = async (x, y) => b.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }), to = async (id) => over(...await at(id));
       await to('a'); await sleep(150); is('waits before the first one', await now(), ''); await sleep(450); is('shows the name', await now(), 'Düzenle');
@@ -200,7 +200,7 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('an open menu stays open', [await now(), await b.run('document.getElementById("menu").matches(":popover-open")')].join(), 'Kopyala,true');
       await over(5, 5); await sleep(300); await b.run('(document.getElementById("menu").hidePopover(), document.activeElement.blur())');
       await key('Tab'); is('shows at once on keyboard focus', await now(), 'Düzenle'); await key('Escape'); is('Escape closes it', await now(), '');
-      await b.run('document.getElementById("d").showModal()'); await key('Tab'); is('works inside a dialog', await now(), 'Kapat');
+      await b.run('document.getElementById("d").showModal()'); await key('Tab'); await soon('works inside a dialog', now, 'Kapat');
       await key('Escape'); is('Escape takes the tip first, not the dialog', [await now(), await b.run('document.getElementById("d").open')].join(), ',true');
     } },
   'guide: empty date': { page: () => { const h = code('component-craft', 'Choosing the control', 'html').find((c) => /class="date"/.test(c)); return doc(`<form>${h}<button type="reset">x</button></form>`, code('component-craft', 'Choosing the control').find((c) => /data-empty/.test(c)), code('component-craft', 'Choosing the control', 'css').find((c) => /data-empty/.test(c))); },

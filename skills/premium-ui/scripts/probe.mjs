@@ -398,7 +398,7 @@ const forced = async () => {
     writeFileSync(join(out, 'forced-colors.png'), await b.shot());
     return [...now.spots.filter((s, i) => s.range < 1.5 && was.spots[i]?.range >= 1.5).map((s) => `${s.id}: vanishes`),
       ...now.same.filter((l) => !was.same.includes(l)).map((l) => `${l}: selected looks like the others`),
-      ...now.hidden.map((l) => `${l}: text has the colour of its backplate`),
+      ...now.hidden.map((l) => (/ texts in the drawing /.test(l) ? `${l}: unreadable, the page under it is black now. @media (forced-colors: active) { text { fill: CanvasText } } for words outside a painted shape; forced-color-adjust: none is what keeps them dark` : `${l}: text has the colour of its backplate`)),
       ...keys.issues.filter((i) => /no visible change/.test(i))];
   } finally { b.close(); }
 };

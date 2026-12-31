@@ -190,7 +190,8 @@ motif, one shape or letter of it: `scripts/icons.mjs mark.svg --ground … --ink
     ```
     Without `forced-color-adjust: none` the browser paints a page-coloured
     plate behind the text, and `HighlightText` on it is unreadable.
-  - SVG icons use `currentColor`; a fixed dark `fill` disappears on black.
+  - SVG icons use `currentColor`; a fixed dark `fill` disappears on black, and so does a word drawn beside a shape:
+    `text { fill: CanvasText }` in the same query. `forced-color-adjust: none` on it is the fault, not the cure.
 - **More contrast** (the macOS / iOS "Increase contrast" switch; all engines): the
   quiet greys are what these visitors can't see. Raise only the tokens; text on a
   surface reaches 7:1, dividers and control borders 4.5:1.

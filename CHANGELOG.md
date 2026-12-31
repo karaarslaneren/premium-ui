@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yüksek kontrastta okunmayan çizim yazısı: uyarı artık çareyi de söylüyor (`probe.mjs` `forcedColors`).**
+  Bir ajan eski uyarıyı yanlış anlayıp kusuru büyütmüştü.
 - **Haftalık kurs (`recipes.md` "A course or a tour").** Kurs başlayınca sayfa kendini düzeltiyor: "Başladı, 2. derse
   yetişirsiniz: 19 Ocak Salı", bitince yenisinin günü. Tatil bir dersi yutmuyor, sonu kaydırıyor.
 - **Cümle ya da program olan ilk ekran artık kurala aykırı sayılmıyor (`visual-critique.md`, `verify.js`).**
