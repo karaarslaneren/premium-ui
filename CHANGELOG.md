@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Bitmiş sayfa bozularak bulunan altı kaçak (`verify.js`).** Ezilmiş fotoğraf (`squeezed`), "₺250" ile "350 TL",
+  "sen" ile "siz" (`oneVoice`), iki yana yaslı dar metin (`justified`), virgülden önce boşluk, "tıklayınız" bağlantısı.
 - **Yazan numarayla aranan numara farklıysa yakalanıyor (`verify.js` `wrongNumber`).** Düğmede yeni numara yazıyor,
   bağlantı eskisini arıyordu; e-posta ve WhatsApp için de bakıyor, başında 0 olan `wa.me` adresini de söylüyor.
   `sampleData` artık "NaN" yazısını ve Instagram'ın kendi ana sayfasına giden hazır simgeleri de görüyor.

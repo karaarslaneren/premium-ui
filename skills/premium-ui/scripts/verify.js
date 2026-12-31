@@ -499,6 +499,8 @@
     const imgs = deep('img');
     const nothing = imgs.filter((i) => /^(img|dsc|dscn|pxl|screenshot|ekran[ _-]?görüntüsü|whatsapp image)[ _-]?\d|\.(jpe?g|png|webp|avif|gif|svg|heic)$|^(image|picture|photo|resim|görsel|foto(ğraf)?|untitled|adsız)\s?\d*$/i.test((i.alt || '').trim())); // read aloud: "IMG 2034 nokta jpg"
     add('imageAlt', imgs.some((i) => !i.hasAttribute('alt')) ? 'fail' : nothing.length ? 'warn' : 'pass', [...imgs.filter((i) => !i.hasAttribute('alt')).map((i) => i.currentSrc || i.src), ...nothing.map((i) => `alt="${i.alt.trim().slice(0, 40)}" says nothing about the picture`)], 'decorative images need alt=""; the others what is to be seen');
+    const squeezed = imgs.filter((i) => { const c = getComputedStyle(i), w = i.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight), h = i.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom); return c.objectFit === 'fill' && i.naturalWidth > 8 && i.naturalHeight > 8 && w > 40 && h > 24 && Math.abs(w / h / (i.naturalWidth / i.naturalHeight) - 1) > .1 && visible(i); });
+    add('squeezed', squeezed.length ? 'warn' : 'pass', squeezed.slice(0, MAX).map((i) => `${sel(i)} "${(i.alt || i.src.split('/').pop()).slice(0, 40)}": ${i.naturalWidth}×${i.naturalHeight} shown as ${i.clientWidth}×${i.clientHeight}`), 'height: auto, or object-fit: cover: people and products look pressed flat');
     const unsized = imgs.filter((i) => !(i.getAttribute('width') && i.getAttribute('height')) && !getComputedStyle(i).aspectRatio.match(/\d/) && visible(i));
     add('imageSize', unsized.length ? 'warn' : 'pass', unsized.map((i) => i.currentSrc || i.src), 'set width/height or aspect-ratio to avoid layout shift');
     const lazyAbove = imgs.filter((i) => i.loading === 'lazy' && i.getBoundingClientRect().top < innerHeight && visible(i));
@@ -1419,17 +1421,32 @@
         [/(?<!\p{L})tarafımızca[^\n.]{0,30}/giu, 'say "we": Hazırlıyoruz'],
         [/(?<!\p{L})emin misiniz\s*\?/giu, 'name what happens: "Fatura silinsin mi?"'],
         [/(?<!\p{L})daha fazla (öğren(in)?|bilgi edin(in)?)(?!\p{L})/giu, 'say what is behind the link'],
+        [/\p{L}{2,}[ \t]+[,;!?](?=\s|$)|\p{L}{2,}[ \t]+\.(?=\s|$)/gu, 'no space before the mark'],
+        [/\p{L}+[`´]\p{L}+/gu, 'the apostrophe is ’ (or \')'],
         // Written for another country: a library's default, or toLocaleString() without 'tr'.
         [/(?:₺\s?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?\s?(?:₺|TL(?!\p{L})))(?!\d)/gu, 'thousands with a dot, kuruş with a comma: ₺1.250,00'],
         [/(?:₺\s?\d+\.\d{2}|(?<![\d.,])\d+\.\d{2}\s?(?:₺|TL(?!\p{L})))(?![\d.,])/gu, 'kuruş with a comma: ₺12,50'],
         [/(?<![\d/])(?:0?[1-9]|1[0-2])\/(?:1[3-9]|2\d|3[01])\/(?:19|20)\d\d(?!\d)/g, 'month before day: 30.12.2026'],
       ]) for (const m of text.match(re) || []) stiff.push(`"${m.trim().slice(0, 48)}": ${why}`);
+      for (const a of document.querySelectorAll('a[href]')) if (/^(buraya|buradan|burası|bura|tıkla|tıklayın|tıklayınız|(lütfen )?buraya tıklayın(ız)?)[.…]?$/i.test(a.textContent.trim()) && shown(a)) stiff.push(`"${a.textContent.trim()}": the link's own words say where it leads: "Fiyat listesi"`);
       // A component's own English: only where the whole text is such a phrase, so names and quotes pass.
       const left = /^(submit|cancel|save( changes)?|delete|edit|close|next|previous|prev|search( here)?|loading|no data( available)?|no results?( found)?|no records found|select( an? option)?|choose file|showing \d+ (to|-) \d+ of \d+( entries| results)?|(log|sign) ?(in|out|up)|read more|learn more|view all|show more|add to cart|required|this field is required|(next|previous) (slide|page|month)|toggle (navigation|menu)|(open|close) menu|((main|primary|tool|footer|user|mobile) )?(navigation|menu)( button)?|link|button|image|dialog|breadcrumbs?|pagination|carousel|go to slide \d+|skip to (main )?content|rows per page:?|clear( all)?|apply|back to top)[.…!]*$/i;
       const foreign = (e) => e.closest('[lang]:not([lang^="tr"]), [translate="no"], .notranslate, code, pre, kbd');
       for (const e of document.querySelectorAll('button, a, th, td, p, span, label, li, div, option, h1, h2, h3, h4, input, textarea, [aria-label]')) { if (foreign(e)) continue;
         for (const [t, seen] of [[e.children.length ? '' : e.textContent, true], [e.placeholder, true], [e.matches('input[type=submit], input[type=button]') ? e.value : '', true], [e.getAttribute('aria-label'), false]]) if (t && left.test(t.trim()) && (e.tagName === 'OPTION' ? shown(e.parentElement) : visible(e))) stiff.push(`"${t.trim().slice(0, 48)}": left in English${seen ? '' : ' for screen readers'}`); }
     }
+    // One way to write money, one way to speak to the reader. Quotes, reviews and other languages speak for themselves.
+    const kinds = new Map(), spoke = { sen: [], siz: [] };
+    if (turkish) { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) {
+      const p = n.parentElement, t = n.data; if (!/\p{L}|₺/u.test(t) || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|TITLE)$/.test(p.tagName) || !shown(p) || p.closest('blockquote, q, cite, svg, [lang]:not([lang^="tr"]), [class*="review" i], [class*="testimonial" i], [class*="yorum" i], [class*="quote" i]')) continue;
+      for (const [k, re] of [['₺350', /₺\s?\d[\d.,]*/g], ['350₺', /(?<![₺\d.,]\s?)\d[\d.,]*\s?₺(?!\s?\d)/g], ['350 TL', /\d[\d.,]*\s?TL(?!\p{L})/gu]]) for (const m of t.match(re) || []) if (!kinds.has(k)) kinds.set(k, m.trim());
+      const plain = t.replace(/["“”„«»][^"“”„«»]*["“”„«»]/g, ' ');
+      spoke.sen.push(...plain.match(/(?<!\p{L})(sen|senin|sana|seni|senden|seninle)(?!\p{L})|(?<!\p{L})\p{L}+[ıiuüae]rs[ıiuü]n(?!\p{L})/giu) || []); spoke.siz.push(...plain.match(/(?<!\p{L})(siz|sizin|size|sizi|sizden|sizinle)(?!\p{L})|(?<!\p{L})\p{L}+[ıiuü]n[ıiuü]z(?:[ıiuüae]|d[ae]n?|[ıiuü]n|[ae])?(?!\p{L})/giu) || []); } }
+    const both = spoke.sen.length && spoke.siz.length > 1 ? [`"${uniq(spoke.sen).slice(0, 3).join('", "')}" and "${uniq(spoke.siz).slice(0, 3).join('", "')}": sen and siz on one page`] : [];
+    add('oneVoice', kinds.size > 1 || both.length ? 'warn' : 'pass', [...(kinds.size > 1 ? [`money written ${kinds.size} ways: ${[...kinds.values()].map((x) => `"${x}"`).join(', ')}`] : []), ...both], 'choose one and keep it: ₺350 or 350 TL, sen or siz (copy.md)');
+    // Justified without hyphenation (browsers have none for Turkish): rivers of white in every narrow column.
+    const even = [...document.querySelectorAll('p, li, dd, td, div')].filter((e) => { if (getComputedStyle(e).textAlign !== 'justify' || ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim().length > 60) || !shown(e)) return false; const r = e.getBoundingClientRect(); return r.width < 640 && r.height > parseFloat(getComputedStyle(e).fontSize) * 3.6; });
+    if (turkish) add('justified', even.length ? 'warn' : 'pass', uniq(even.slice(0, MAX).map((e) => `${sel(e)} "${e.innerText.trim().slice(0, 40)}"`)), 'text-align: left; browsers don\'t hyphenate Turkish, so the gaps between words grow');
     add('turkishCopy', stiff.length ? 'warn' : 'pass', uniq(stiff), 'phrases that sound translated; legal text may keep them');
     // The ending after a number follows its last spoken word: 14'te, 10:40'ta, 13:20'de. A template that prints one ending for all gets most of them wrong.
     const endings = [];
