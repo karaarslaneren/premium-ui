@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Cümle içindeki ikinci yazı tipi küçük kalmıyor (`type-library.md`, `verify.js` `fontMatch`).** Aynı
+  boyda yazılan ince tırnaklı bir kelime cümlenin içinde yüzde 22 küçük görünüyordu; tek satır CSS eşitliyor,
+  denetim gereken sayıyı söylüyor. Safari'de işe yaramayan kısa yolu da yazıldı; iki motorda denendi.
 - **Nedenini söylemeyen kilitli düğme yakalanıyor (`verify.js` `lockedButton`).** Boş formun basılamayan
   "Gönder"i ve beden seçilmeden kilitli "Sepete ekle"; yanında nedeni yazıyorsa uyarı yok.
 - **Hafızadaki iki ders rehbere geçti (`pitfalls.md`).** "Bugün, yarın, öbür gün" takvim gününden ve

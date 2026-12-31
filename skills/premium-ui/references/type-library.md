@@ -276,6 +276,12 @@ browser:
 7. **Declared but absent.** A family name in CSS that isn't loaded or
    installed (a brand face not added yet, a typo) silently renders the
    fallback. Load it, or remove the name.
+8. **A second face inside a line.** At the same size a Cormorant word in a
+   Hanken Grotesk sentence looks 22 % smaller. Give the second face the
+   first one's letter height: `p em { font-size-adjust: .49 }` (capitals or
+   digits: `cap-height .70`); `verify.js` names the number. Never
+   `from-font` on the parent (nothing happens in Safari), nor any value on
+   `body`: it undoes the scaled fallback of point 5.
 
 Plain HTML: `check-fonts.py --save <folder> "Family:wght@400;700"` downloads the
 files and prints their `@font-face` rules, so no CDN decides when the text appears.
