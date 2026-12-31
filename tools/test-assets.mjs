@@ -443,6 +443,15 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('no "-0"', await b.run('footed([-.3, .2]).terms.concat(footed([-.3, .2]).total).map((v) => v.toLocaleString("tr-TR")).join()'), '0,0,0');
       is('random signed terms always foot', await b.run('(() => { let bad = 0; for (let n = 0; n < 5000; n++) { const k = 10 ** (n % 3), a = Array.from({ length: 2 + n % 7 }, () => Math.random() * 200 - 60), r = footed(a, n % 3); if (r.terms.reduce((s, v) => s + Math.round(v * k), 0) !== Math.round(r.total * k) || r.terms.some((v, i) => Math.abs(v - a[i]) * k > 1.0001)) bad++; } return bad; })()'), 0);
       is('phone: one under the other, line above the result', await b.run('(() => { const d = [...document.querySelectorAll(".sum div")], y = d.map((x) => x.getBoundingClientRect().top); return y.every((v, i) => !i || v > y[i - 1]) && getComputedStyle(d[3]).borderTopWidth === "1px" && document.documentElement.scrollWidth <= innerWidth; })()'), true); } },
+  'panel: two tabs': { page: () => doc('', `${code('panel-patterns', '12. Live data')[0]}
+      window.log = []; const tab = (n, key, dirty) => sameRecord({ key, dirty: () => dirty, refresh: () => log.push(n + ' yeniler'), say: (t) => log.push(n + ': ' + t), out: () => log.push(n + ' çıkar') });
+      window.A = tab('A', 'urun/7', false); tab('B', 'urun/7', false); tab('C', 'urun/7', true); tab('D', 'urun/8', false); tab('L', 'urun/', false); tab('M', 'urunler/', false);
+      window.hide = (v) => { Object.defineProperty(document, 'hidden', { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); };`),
+    run: async ({ b, is }) => { if (process.env.ENGINE === 'webkit') return; // Safari passes no messages between pages opened as files; on a real address it was tried and does
+      const read = async () => { await sleep(150); return (await b.run('log.splice(0).sort().join(" | ")')).replace(/\d\d:\d\d/, 'SS:DD'); };
+      await b.run('A.saved()'); is('the reader and the list refresh, the writer keeps the text, others stay', await read(), "B yeniler | C: Bu kaydı öbür sekmede değiştirdiniz (SS:DD). Yazdıklarınız burada duruyor. | L yeniler");
+      await b.run('hide(true), A.saved(), A.saved()'); is('a hidden tab waits', (await read()).includes('yeniler'), false); await b.run('hide(false)'); is('and catches up once when it is shown', await read(), 'B yeniler | L yeniler');
+      await b.run('hide(true), hide(false)'); is('nothing new, nothing to do', await read(), ''); await b.run('A.leave()'); is('signing out empties every other tab', await read(), 'B çıkar | C çıkar | D çıkar | L çıkar | M çıkar'); } },
   'panel: ordinary day': { page: () => doc('', `${code('panel-patterns', '7. Charts')[0]}\nObject.assign(window, { ordinary });`),
     run: async ({ b, is }) => {
       const o = (n, w) => b.run(`(() => { const r = ordinary(${n}, ${w}); return [r.total, r.day, r.agree, r.now.join('+') || '-', r.was.join('+') || '-'].join(' '); })()`), days = (v, put = '') => `Array(28).fill(${v})${put}`;

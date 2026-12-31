@@ -1002,7 +1002,7 @@ function fixDays(text, at) { // "yarın" is wrong tomorrow: the day is written i
   irreversible; the button repeats the verb ("Mağazayı sil").
 - Limits before they block: "3 bağlantıdan 1'i kullanımda", next to "Ekle".
 
-## 12. Live data, optimistic updates, undo
+## 12. Live data, optimistic updates, undo, two tabs
 
 - **Freshness follows the decision:** ~30s polling suits most operations, only
   for parts that move. Pause in a hidden tab, refresh on return.
@@ -1030,6 +1030,25 @@ function fixDays(text, at) { // "yarın" is wrong tomorrow: the day is written i
 - "Bunu kim değiştirdi?" is answered on the record: `recipes.md` "Who changed it?".
 - On an edit conflict show both values and who saved; never let the last save
   win silently.
+- **The same person in two tabs** is the everyday conflict: the price changes in one, the order is written from the old
+  one in the other. Tell the other tabs; what is being typed is never replaced. The server's version check stays, for other people:
+
+```js
+const sameRecord = ({ key, dirty, refresh, say, out }) => { // key: 'urun/7' on a record, 'urun/' on its list
+  const tabs = new BroadcastChannel('panel'); let behind = false; // same browser, same address; the sender doesn't hear itself
+  const catchUp = () => { if (behind && !document.hidden) { behind = false; refresh(); } };
+  tabs.onmessage = ({ data }) => {
+    if (data.out) return out(); // location.replace('/giris'): a shared computer keeps no open customer list
+    if (data.key !== key && !(key.endsWith('/') && data.key.startsWith(key))) return;
+    if (dirty()) return say(`Bu kaydı öbür sekmede değiştirdiniz (${data.at}). Yazdıklarınız burada duruyor.`);
+    behind = true; catchUp();
+  };
+  document.addEventListener('visibilitychange', catchUp);
+  return { saved: () => tabs.postMessage({ key, at: new Date().toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' }) }), leave: () => tabs.postMessage({ out: true }) };
+};
+```
+
+  Call `saved()` after the server's yes. Changing the branch or firm in one tab must not move the other: each form carries its own (§13).
 - Work over ~10s runs in the background with real progress.
 
 ## 12b. Notifications
