@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yalnızca renkle konuşan nokta yakalanıyor (`verify.js` `colourOnly`).** Listede yeşil ve kırmızı
+  noktalar var, yanında "Ödedi" yazmıyorsa; gösterge açıklaması ve biçimi de değişen işaret sayılmıyor.
 - **Tıklanamayan düğme yakalanıyor (`probe.mjs`).** Kartın üstüne serilen süs katmanı ya da bütün kartı kaplayan
   bağlantı, altındaki düğmeye tıklamayı yutuyordu; klavyeyle çalıştığı için denetim susuyordu. Artık örten katmanı söylüyor.
 - **Sorularda bir cevap öne çıkıyor (`recipes.md` "Accordion").** Eş boyda dört cevap alt alta gelince

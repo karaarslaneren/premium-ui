@@ -1270,6 +1270,20 @@
     });
     add('quietScroll', quiet.length ? 'warn' : 'pass', quiet.slice(0, MAX).map((s) => `${sel(s)} goes on for ${s.scrollWidth - s.clientWidth}px to the right and ends cleanly at the edge`), 'let a column or card be cut in half there (change its width), or fade the edge; phones show no scrollbar (panel-patterns.md §8)');
 
+    // Dots that say something by colour alone: green paid, red not. A legend, a dot beside its word, a named one are fine.
+    const dots = new Map();
+    for (const d of document.querySelectorAll('tr span, tr i, tr div, tr b, li span, li i, li div, li b, [role=row] span, [role=row] i')) {
+      if (d.childElementCount || d.textContent.trim() || d.ariaLabel || d.title || d.getAttribute('role') === 'img') continue;
+      const r = d.getBoundingClientRect(); if (r.width < 5 || r.width > 22 || Math.abs(r.width - r.height) > 2 || !shown(d)) continue;
+      const c = getComputedStyle(d), fill = c.backgroundColor; if (/, 0\)$|transparent/.test(fill) || c.backgroundImage !== 'none' || c.maskImage !== 'none' && c.maskImage) continue; // a picture or a cut shape is more than a colour
+      const row = d.closest('tr, li, [role=row]'), at = `${sel(row.parentElement)} ${[...row.querySelectorAll('span, i, div, b')].indexOf(d)}`;
+      const seen = `${Math.round(r.width)} ${c.borderRadius} ${c.borderTopWidth}`, cell = d.closest('td, th, [role=cell]') || row; if (!dots.has(at)) dots.set(at, []); dots.get(at).push({ d, fill, seen, word: cell.innerText.trim().replace(/\s+/g, ' ') });
+    }
+    const mute = [...dots.values()].filter((l) => { const fills = new Set(l.map((x) => x.fill)), words = (f) => new Set(l.filter((x) => x.fill === f).map((x) => x.word));
+      if (l.length < 4 || fills.size < 2 || fills.size > 6 || new Set(l.map((x) => x.seen)).size > 1) return false; // a ring and a disc differ in shape too
+      return [...fills].every((f) => words(f).size === 1 && words(f).has('')) || [...fills].some((f) => words(f).size > 1); }); // empty cells, or names beside the dot: the colour is all there is
+    add('colourOnly', mute.length ? 'warn' : 'pass', mute.slice(0, MAX).map((l) => `${sel(l[0].d)}: ${l.length} dots in ${new Set(l.map((x) => x.fill)).size} colours, nothing else says what they mean`), 'a word beside it ("Ödedi", "3 gün geçti"), or a different shape and an aria-label: one man in twelve can\'t tell red from green (panel-patterns.md §8)');
+
     // Headings over nothing: is it loading, broken, or is there really none?
     const bare = [...document.querySelectorAll('table')].filter((t) => shown(t) && t.tHead && t.querySelector('th') && !t.closest('[aria-busy=true]') && ![...t.tBodies].some((b) => b.innerText.trim() || b.querySelector('img, svg, input, progress')));
     add('emptyTable', bare.length ? 'warn' : 'pass', bare.map((t) => `${sel(t)} "${[...t.querySelectorAll('th')].slice(0, 3).map((h) => h.innerText.trim()).join(' | ').slice(0, 40)}": only headings`), 'say what is missing and offer the next step: "Bu hafta sipariş yok" (panel-patterns.md); aria-busy="true" while it loads');
