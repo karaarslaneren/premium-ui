@@ -823,6 +823,31 @@ const doors = (stops, counted) => { const off = counted - stops.reduce((t, s) =>
 - A deposit is their money: its own line in the till (8k), never in the sales. `bare`: those without one.
 - To the customer in one sentence, with the day: "Sizde 9 boşumuz var, en eskisi 3 Ekim'den. Yarın gelince alalım mı?"
 
+## 8r. Which van takes it? (fifty doors, two vans)
+
+Each district has its driver, so an order falls into place by itself. The office only looks at what doesn't fit.
+
+```js
+// orders in the order they came: { id, area, n, van?: 'murat' (moved by hand), at?: 1 (kept for a later trip) }; vans: { id, areas, fits: 48, out: true, spare: 23 (full ones on board nobody has ordered) }
+function load(orders, vans) {
+  const nobody = [], plan = new Map(vans.map((v) => [v.id, { id: v.id, now: [], trips: [], spare: v.out ? v.spare ?? 0 : 0 }]));
+  for (const o of orders) {
+    const v = vans.find((x) => x.id === o.van) ?? vans.find((x) => x.areas.includes(o.area)); if (!v || o.n > v.fits) { nobody.push(o); continue; } // no such district, or more than a whole van: a person decides
+    const p = plan.get(v.id); if (!o.at && o.n <= p.spare) { p.spare -= o.n; p.now.push(o); continue; } // on the road and it is on board
+    let t = o.at ?? 0; while (sum(p.trips[t] ?? []) + o.n > v.fits) t++; // never split between two trips; a small one may still fill an earlier gap
+    while (p.trips.length <= t) p.trips.push([]); p.trips[t].push(o);
+  }
+  return { vans: [...plan.values()].map((p) => ({ ...p, trips: p.trips.filter((t) => t.length).map((list) => ({ list, n: sum(list) })) })), nobody };
+}
+const sum = (list) => list.reduce((t, o) => t + o.n, 0);
+```
+
+- **Draw the van from above with its real number of places:** ordered, spare, empties, free. The four add up to `fits`; "38 / 48 dolu" beside it. One look answers "sığar mı?".
+- One column a van, under it the doors in driving order. `nobody` stands above both, in words: "Kemerdere kimsenin bölgesi değil".
+- Moving by hand: "Murat'a ver", "sonraki tura", also by keyboard, with "Geri al". The driver's phone says what was added ("+2, Ova Cd."), a door never vanishes silently.
+- "2. tura çıkar" is the one button. Pressed, that load is fixed; later orders go into the spare ones or the next trip.
+- One van has three trips, the other one: offer a district, don't move it.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

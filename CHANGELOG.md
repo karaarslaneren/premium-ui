@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Hangi araç götürür (`panel-patterns.md` 8r).** Sipariş mahallesine göre kuryeye düşüyor; araç yoldaysa ve
+  yedeği varsa o tura, yoksa sonrakine. Araç üstten, gerçek göz sayısıyla çiziliyor.
 - **Tarayıcı desteği yeniden denetlendi (MDN verisi, Aralık 2026).** Klavyenin üstünde duran mesaj kutusu artık
   Safari 27.3'te de tek satır ayarla oluyor (`mobile.md` §5). İki tuzak yazıldı: Safari `sizes="auto"` verilen SVG'yi
   basık çiziyor (denendi); dışına dokununca kapanan pencere bazı telefonlarda alttaki düğmeye de basıyor.
