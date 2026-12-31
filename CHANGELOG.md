@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Sık sorulan sorularda büyük olan cevap (`recipes.md` "Accordion").** Sekiz soruya kadar açılır
+  kapanır liste yok: soru küçük, "Hayır, 1 yaşına kadar verilmez" büyük; uyarı ürünün yanında da durur.
 - **İlk ekran denetiminde üç yanlış alarm düzeldi (`verify.js`).** Geniş sipariş düğmesini görüyor,
   sipariş kutusunun içindeki yazıları kalabalık saymıyor, iç sayfadan ana düğme istemiyor.
 - **Yeniden tasarım sınaması: arıcı.** Beş eski sayfadaki bilgilerin hepsi yeni sitede. Düzelen: uzun
