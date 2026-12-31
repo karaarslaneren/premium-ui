@@ -5,6 +5,8 @@
 - **Tarayıcı desteği yeniden denetlendi (MDN verisi, Aralık 2026).** Klavyenin üstünde duran mesaj kutusu artık
   Safari 27.3'te de tek satır ayarla oluyor (`mobile.md` §5). İki tuzak yazıldı: Safari `sizes="auto"` verilen SVG'yi
   basık çiziyor (denendi); dışına dokununca kapanan pencere bazı telefonlarda alttaki düğmeye de basıyor.
+- **Bizim ama onda duran kaplar (`panel-patterns.md` 8q).** Damacana, tüp, kasa: kimde kaç tane var, en
+  eskisi hangi günden, akşam sayım tutmazsa hangi kapılara sorulacağı. Depozito satışa karışmıyor.
 - **Telefonla sipariş (`panel-patterns.md` 8p).** Arayan bulunuyor, "her zamanki" sipariş dolu geliyor:
   iki Enter. Alışkanlık yoksa "Geçen sefer" yazıyor, tahmin kesinmiş gibi durmuyor.
 - **Taze ajan sınaması: su bayisi paneli.** Denetim artık işin gerçek ekranını da ölçüyor (`probe.mjs --size

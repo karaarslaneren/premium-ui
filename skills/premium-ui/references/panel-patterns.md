@@ -800,6 +800,29 @@ function usual(orders, of = 5) { // sure: at least three of the last five were t
 - Two people with one name: the street stands as large as the name. An unknown number is already in the new form.
 - A second call: the half order stays as a tab ("Yarım: Fatma Yıldız"). What was written shows for 10 s, with "Geri al".
 
+## 8q. Ours, but at their place (empty bottles, gas cylinders, crates, trays)
+
+"Sizde dokuz boşumuz var" starts a quarrel unless every one has a day beside it.
+
+```js
+// moves of one customer, oldest first: [{ on: '2026-12-01', out: 2, back: 1, paid: 1 }]; paid: deposits taken (given back: minus)
+function held(moves) {
+  const there = []; let over = 0, paid = 0; // there: the day of each one still out; the oldest goes back first
+  for (const m of moves) { for (let i = 0; i < (m.back || 0); i++) if (there.length) there.shift(); else over++; for (let i = 0; i < (m.out || 0); i++) there.push(m.on); paid += m.paid || 0; }
+  const outs = moves.map((m) => m.out || 0).filter(Boolean).slice(-5).sort((a, b) => a - b), normal = outs[Math.floor((outs.length - 1) / 2)] ?? 0; // what stands there between two visits
+  return { at: there.length, normal, extra: Math.max(0, there.length - normal), since: there[0] ?? null, over, paid, bare: Math.max(0, there.length - paid) };
+}
+// evening, when the yard's count is not what was written: the doors to ask about
+const doors = (stops, counted) => { const off = counted - stops.reduce((t, s) => t + s.back, 0); return { off, ask: !off ? [] : stops.filter((s) => off < 0 ? s.back > 0 : s.back < s.out).sort((a, b) => off < 0 ? b.back - b.out - (a.back - a.out) : a.back - a.out - (b.back - b.out)) }; };
+```
+
+- Sorted by `extra`, not `at`: a café with six in use owes nothing. Drawn as circles, normal ones hollow, extra ones filled, with `since`.
+- **At the door both numbers stand ready:** "3 dolu bırak, 3 boş al", − and +, one button. He counts there, not in the evening.
+- Fewer in the yard than written: the slip is at a door written **full**, not at a short one.
+- `over`: they gave back more than they had, so one was never written, or it is another dealer's.
+- A deposit is their money: its own line in the till (8k), never in the sales. `bare`: those without one.
+- To the customer in one sentence, with the day: "Sizde 9 boşumuz var, en eskisi 3 Ekim'den. Yarın gelince alalım mı?"
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back
