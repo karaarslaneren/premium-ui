@@ -9,7 +9,7 @@ import { browser, outDir } from './cdp.mjs';
 
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
 const ground = opt('ground', '#ffffff'), ink = opt('ink', '#111111'), name = opt('name', ''), out = opt('out', 'icons');
-if (!args[0]) { console.error('node icons.mjs mark.svg --ground "#f2c14e" [--ink "#3b1f0b"] [--name "Taş Fırın"] [--out icons]'); process.exit(2); }
+if (!args[0] || /^--?h/.test(args[0])) { console.error('node icons.mjs mark.svg --ground "#f2c14e" [--ink "#3b1f0b"] [--name "Taş Fırın"] [--out icons]'); process.exit(args[0] ? 0 : 2); }
 const raw = readFileSync(args[0]), photo = raw.subarray(0, 4).toString('hex') === '89504e47' ? 'png' : raw[0] === 0xff && raw[1] === 0xd8 ? 'jpeg' : null; // a client's logo is often a picture
 const jpegSize = () => { for (let i = 2; i < raw.length;) { const m = raw[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [raw.readUInt16BE(i + 7), raw.readUInt16BE(i + 5)]; i += 2 + raw.readUInt16BE(i + 2); } return [0, 0]; };
 const [rw, rh] = photo === 'png' ? [raw.readUInt32BE(16), raw.readUInt32BE(20)] : photo ? jpegSize() : [];

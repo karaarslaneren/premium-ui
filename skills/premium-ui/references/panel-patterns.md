@@ -797,7 +797,8 @@ function usual(orders, of = 5) { // sure: at least three of the last five were t
 - **Enter opens the caller, Enter writes the usual order.** It stands there filled in; a digit changes the count, one letter the payment. Not `sure`: the last
   order, called "Geçen sefer". In a test 2 keys, 6 with a change, 24 for a new customer.
 - One sentence to read back: "İki damacana, Ova Caddesi 40/6, nakit." The customer hears the mistake.
-- Two people with one name: the street stands as large as the name. An unknown number is already in the new form.
+- **One name, eleven records** ("Pamuk" at a vet's): what tells them apart goes bold instead (owner, street), the line says what to add
+  ("11 Pamuk var. Sahibinin adını ekleyin"), and while more than one is left Enter first asks: "Ayşe Kaya ise bir daha Enter". An unknown number is already in the new form.
 - A second call: the half order stays as a tab ("Yarım: Fatma Yıldız"). What was written shows for 10 s, with "Geri al".
 
 ## 8q. Ours, but at their place (empty bottles, gas cylinders, crates, trays)
@@ -897,6 +898,16 @@ function put(item, x, y, others, room, { near = 12, grid = 10, gap = 60 } = {}) 
 - The side box belongs to the selected item: its name, its problem, its few settings. Nothing selected: the room's sum.
 - A tight passage warns, it doesn't refuse. One drag is one undo (§12).
 - Phone: an 8 m room makes an 80 cm table 34 px. Tap selects, four 44 px arrows under the plan move it.
+
+## 8u. The one in the room: a visit noted in two taps (vet, clinic, service counter)
+
+Gloves on, tablet at arm's length, the next one waits.
+
+- **Left, what must be known before touching:** the warning in words ("ısırır", "penisiline alerjisi var"), the last note as it was written,
+  the measure that matters as a line with today's empty place on it; the point lands while the number is typed.
+- **Right, what was done:** 6 to 9 sentences the owner of the job uses, as buttons of at least 64 px. A tap writes the sentence, a second takes it out; own words below.
+- **One button saves and calls:** "Kaydet, sıradaki: Minnoş". Two taps for the ordinary visit, and the name says who comes in.
+- A number starts from the last one with − and +, and a jump is asked about ("3,6 idi, 36 mı?"). The screen shows what the doctor wrote and never suggests a diagnosis or a drug.
 
 ## 9. Finding things
 
@@ -1023,7 +1034,8 @@ function fixDays(text, at) { // "yarın" is wrong tomorrow: the day is written i
   since. Keep the touched records before and after; undo only if they still look like "after" ("Bu
   kayıt sonradan değişti.") and the old place is free ("Geri alınamadı: 12:10 artık dolu (Gece).").
   Code: `assets/undo-log.js`; keep the history outside the record it puts back. `undoKey()` answers Ctrl Z and ⌘ Z, which people
-  press without looking for a button. **Then show what came back:** scroll to the row (`block: 'nearest'`), mark it for a moment, and take away the old toast: its "Geri al" is spent. Undone out of sight looks like nothing happened, and they press again.
+  press without looking for a button. **The toast keeps a place of its own**, on a tablet too, never over the main button: in a test
+  the "Geri al" came up on top of "Kaydet, sıradaki", and the next tap threw away the last patient's note. **Then show what came back:** scroll to the row (`block: 'nearest'`), mark it for a moment, and take away the old toast: its "Geri al" is spent. Undone out of sight looks like nothing happened, and they press again.
 - **Money is never un-written.** Undoing a payment adds a cancellation: the line stays, struck
   through, with its time ("11:20 iptal"), and the debt opens again. The card terminal's refund is a
   separate job; say so.

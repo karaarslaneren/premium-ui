@@ -1174,7 +1174,8 @@
         form.push(`${id}: no label${first && first !== el ? ` (id="${el.id}" is used twice: its label goes to the first one)` : lost ? ` (label for="${lost.htmlFor}" points at nothing)` : el.placeholder ? ' (a placeholder is not one)' : ''}`);
       }
       if (/^(email|tel|password)$/.test(el.type) && !el.getAttribute('autocomplete')) form.push(`${id}: ${el.type} field without autocomplete`);
-      if (el.type === 'text' && !/tel|numeric/.test(el.inputMode) && /telefon|phone|gsm|cep (no|numara)|whatsapp/i.test(`${el.name} ${el.id} ${el.autocomplete} ${el.labels?.[0]?.innerText || ''}`)) form.push(`${id}: a phone number: type="tel" autocomplete="tel" brings the number pad`);
+      if (el.type === 'text' && !/tel|numeric/.test(el.inputMode) && /telefon|phone|gsm|cep (no|numara)|whatsapp/i.test(`${el.name} ${el.id} ${el.autocomplete} ${el.labels?.[0]?.innerText || ''}`) && !/,|\b(ya da|veya|or)\b/i.test(el.labels?.[0]?.innerText || '')) // a search box takes the name too
+         form.push(`${id}: a phone number: type="tel" autocomplete="tel" brings the number pad`);
       if (el.type === 'number' && /kart|card|iban|cvc|cvv|otp|kod|code|zip|posta|tckn|vergi|phone|telefon/i.test(`${el.name} ${el.id} ${el.autocomplete}`)) form.push(`${id}: an identifier, not a quantity: type="text" inputmode="numeric"`);
       if (vw <= 480 && parseFloat(cs.fontSize) < 16) zoom.push(`${id} ${cs.fontSize}`);
       // The frame may be drawn by a wrapper (icon + input in one box) or as a shadow ring.

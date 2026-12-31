@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Taze ajan sınaması: matbaa sitesi ve veteriner paneli.** İçerideki kişiyi iki dokunuşla kaydeden ekran (`panel-patterns.md` §8u),
+  aynı adlı on bir kayıt, müşterinin onayıyla başlayan süre, "Kaydet"in üstüne gelmeyen "Geri al".
 - **Aynı panel iki sekmede (`panel-patterns.md` §12).** Birinde kaydedilen, ötekinde kendiliğinden yenileniyor; yazılmakta olan
   metne dokunulmuyor, yalnızca haber veriliyor. Bir sekmede çıkış yapılınca öbürleri de kapanıyor.
 - **`verify.js`: kayan şeritte bekleyen resimli kartlarda iki yanlış alarm düzeldi.** Resmin üstündeki beyaz yazıya "beyaz üstünde
