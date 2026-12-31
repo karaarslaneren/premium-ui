@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs` daha çabuk.** İlk açılış sayfanın ne zaman durulduğunu izliyor, öbür 29 iş o kadar bekliyor. Üç sayfada bulgular
+  birebir aynı, süre beşte bir kısa. `--wait` verilirse o süre geçerli.
 - **`verify.js` `wrongDate`: gününü tutmayan tarih.** "12 Ocak 2027 Pazartesi" (o gün salı) ve "31 Nisan" artık yakalanıyor. "20%", "6:00 PM",
   "ve ve" ile sekmede kalan "Vite App" başlığı da.
 - **`verify.js`: iki yanlış alarm daha düzeldi.** Kayan şeridin sıradaki resimlerine ve kapalı menüdekilere "ilk ekranda tembel yükleniyor"

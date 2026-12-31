@@ -3,7 +3,7 @@
 // Loads the page in several conditions at once and reports only what is wrong.
 //
 //   node probe.mjs <url> --quick      while building: verify.js at 1440 and 375 (and dark), under 15 s
-//   node probe.mjs <url> [more urls] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait 2500] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
+//   node probe.mjs <url> [more urls] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait MS] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
 //   Give one URL per screen or state (hash and query count); --panel: an app screen, landing-page rules off.
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
@@ -49,7 +49,7 @@ const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i
 args.forEach((a, i) => { if (/\.html?([?#].*)?$/.test(a) && !/^\w+:/.test(a) && !/^--/.test(args[i - 1] ?? '') && existsSync(a.replace(/[?#].*$/, ''))) args[i] = pathToFileURL(resolve(a.replace(/[?#].*$/, ''))).href + (a.match(/[?#].*$/)?.[0] ?? ''); }); // a plain path will do
 const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel'), storage = opt('storage') && JSON.parse(readFileSync(opt('storage'), 'utf8')), // { "localStorage": { "sepet": [...] } }: a full basket, a signed-in shop
    size = /^(\d{3,4})x(\d{3,4})$/.exec(opt('size', '')); // --size 1366x768: the screen the work is really done on
-if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
+if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait MS] [--waivers FILE]'); process.exit(2); }
 const out = opt('out', '.premium-ui/probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
 const waivers = (() => { const f = opt('waivers', existsSync('.premium-ui/waivers.json') && '.premium-ui/waivers.json'); return f ? JSON.parse(readFileSync(f, 'utf8')) : []; })();
@@ -73,6 +73,8 @@ const open = async (w, h, media) => { // a small dev server drops connections wh
 const WIDEST = `(() => { const W = document.documentElement.clientWidth, over = (e) => e.getBoundingClientRect().right > W + 1; let hit = null;
   for (const e of document.querySelectorAll('body *')) { if (!over(e) || !e.checkVisibility() || getComputedStyle(e).position === 'fixed') continue; let cut = false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') { cut = true; break; } if (!cut && (!hit || hit.contains(e))) hit = e; }
   return hit ? ': ' + hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : [...hit.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + (hit.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 24) + '" is ' + Math.round(hit.getBoundingClientRect().width) + 'px wide and reaches ' + Math.round(hit.getBoundingClientRect().right) : ''; })()`;
+const STIR = `[document.querySelector('canvas, video')?.tagName.toLowerCase(), document.body?.innerHTML.length, document.body?.innerHTML.match(/style="[^"]*"/g)?.join('').slice(0, 20000), document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length, document.fonts.status, [...document.images].filter((i) => i.complete).length].join('|')`;
+let pause = opt('wait') || args.includes('--quick') ? wait : undefined; // an asked-for wait is kept
 const arrive = async (w, h, { dark, reduced, noJs, forced, zoomed } = {}) => {
   const b = await browser(w, h);
   if (zoomed) await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); // a narrow desktop window, not a phone
@@ -84,7 +86,12 @@ const arrive = async (w, h, { dark, reduced, noJs, forced, zoomed } = {}) => {
   if (storage) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const [k, v] of Object.entries(${JSON.stringify(storage)})) if (k === 'localStorage' || k === 'sessionStorage') for (const [n, x] of Object.entries(v)) try { window[k].setItem(n, typeof x === 'string' ? x : JSON.stringify(x)); } catch {}` });
   await b.go(url, 100);
   for (let i = 0; i < 80 && !(await b.run('location.href !== "about:blank" && document.readyState === "complete"')); i++) await sleep(150); // slow CDN fonts
-  await sleep(wait);
+  if (pause !== undefined || noJs || reduced) await sleep(pause ?? wait);
+  else { // the first visit watches the page for the whole wait: when did it last change by itself? The others wait that long and half a second more
+    const t0 = Date.now(); let last = '', at = 0;
+    while (Date.now() - t0 < wait) { const now = await b.run(STIR); if (now !== last) { last = now; at = Date.now() - t0; } await sleep(80); }
+    pause = /canvas|video/.test(last) ? wait : Math.min(wait, Math.max(600, at + 500));
+  }
   b.settled = noJs || await b.settle(); // an app shell is "complete" long before its data is there
   if (!noJs) await b.run('Promise.race([document.fonts.ready.then(() => 1), new Promise((r) => setTimeout(r, 6000))])');
   return b;
