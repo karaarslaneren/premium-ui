@@ -37,6 +37,10 @@ input[type=range]::-moz-range-thumb { pointer-events: auto; width: 44px; height:
 
   A range's thumb stops half its width before each end: hence the input 44 px wider than the
   drawing. Without it the edge drifts off the pointer.
+  The lower edge (a rug, a table top): the same with `writing-mode: vertical-lr`, height + 44 px. On a phone `touch-action: pan-y` on the
+  side handle, `none` on the lower one, and that one short (76 px): along the whole edge it would swallow the scroll.
+- **The owner's smallest job belongs to the tool:** "En az 600 TL'lik iş alıyoruz, 60 TL eksik" beside the total. Don't open on a size
+  that falls under it: 2 × 3 m at 90 TL is 540.
 
 ## 3. The consequence appears during the drag
 

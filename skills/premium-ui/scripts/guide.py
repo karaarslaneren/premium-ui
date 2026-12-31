@@ -58,7 +58,7 @@ TRADES = {
     "doktor hekim klinik kadin.dogum muayenehane dis.hekim disci psikolog fizyoterap diyetisyen": 'womens-health 4 · recipes "Booking" "Changing or cancelling"',
     "kuafor berber guzellik masaj tirnak dovme": 'no sector guide · drawing 3j · recipes "How long, how much" "Menu and price list" "Booking" "Changing or cancelling"',
     "tesisat elektrikci kombi klima beyaz.esya oto.servis oto.tamir asansor cilingir": 'no sector guide · recipes "Something is broken" "What is inside this price?" "The device\'s own page" "Jobs done" · panel-patterns 8j',
-    "nakliyat temizlik boyaci badana bahcivan": 'no sector guide · recipes "What is inside this price?" "How much do I need?" "Jobs done" · panel-patterns 8j',
+    "nakliyat temizlik hali.yika kuru.temizleme boyaci badana bahcivan": 'no sector guide · recipes "What is inside this price?" "How much do I need?" "Jobs done" · panel-patterns 8j',
     "marangoz mobilya dograma parke": 'no sector guide · drawing 3f · interaction 7 · recipes "What is inside this price?"',
     "terzi giyim butik(?!.otel) ayakkabi perde yorganci dosemeci": 'no sector guide · drawing 3e · recipes "Which size?" "Colour and size"',
     "bakirci demirci kunduraci sarac saatci ciltci hattat cinici": 'no sector guide · recipes "Jobs done" "Who are you?" "Which day will it arrive?" · art-direction 3',

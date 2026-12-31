@@ -60,6 +60,7 @@ const cases = [
     ['corner-shape leaves the ring whole', 'button{border-radius:12px;corner-shape:bevel}', null], ['an absolute control escapes a static parent', 'div{overflow:hidden;width:60px;height:22px}button{position:absolute;width:60px;height:22px}', null],
   ].map(([what, css, want]) => ['focusStyles', `ring: ${what}`, `<style>button{border:1px solid;background:#eee}button:focus{outline:3px solid red;outline-offset:2px}${css}</style><div><button>Gönder</button></div>`, want]),
   ['splitText', 'a heading cut into letters', '<h1><span>D</span><span>e</span><span>n</span><span>i</span><span>z</span></h1>', 'Deniz'],
+  ['splitText', 'a stepper', '<div><span>Yorgan</span><button>−</button><output>0</output><button>+</button><i>x</i></div>', null],
   ['splitText', 'a list of 1 to 5', `<select aria-label="Sıra">${options}</select>`, null],
   ['aiDashSeparators', 'dash as decoration', '<p>Hızlı – güvenli – kolay</p>', 'Hızlı'],
   ['aiDashSeparators', 'a range of dates, hours, prices', '<p>6 Oca – 9 Oca</p><p>09:00 – 18:00</p><p>₺400 – ₺600</p>', null],

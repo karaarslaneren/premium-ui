@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Taze ajan sınaması: halı yıkama.** Kenarından çekilen tutamak ve adet sayacı artık yanlış uyarı
+  almıyor; alt kenardan çekme ve en az iş tutarı `interaction.md` §2'de.
 - **Yanlış yazılan e-posta soruluyor (`assets/tr-fields.js` `data-tr="email"`).** "gmial.com", "gmail,com",
   "aydın@": "Şunu mu demek istediniz: ayse@gmail.com". Kendisi değiştirmiyor, ymail.com gerçek.
 - **Damga kartı (`recipes.md` "The tenth coffee is free").** "1.240 puanınız var" yerine çizilmiş kart:

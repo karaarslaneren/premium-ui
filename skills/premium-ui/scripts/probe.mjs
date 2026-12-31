@@ -164,7 +164,7 @@ const tab = async (w, h, media) => {
         // The ring may be drawn on ::before/::after, on a child or on the label beside it.
         for (const w of ['::before', '::after']) at.push([e, __look(e, w), w]); for (const p of [...[...e.querySelectorAll('*')].slice(0, 8), e.nextElementSibling]) if (p) at.push([p, __look(p)]);
         __rest.set(e, at); });
-      window.__cover = (e) => { const r = e.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1), top = document.elementFromPoint(x, y);
+      window.__cover = (e) => { if (e.type === 'range' && getComputedStyle(e).pointerEvents === 'none') return false; const r = e.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1), top = document.elementFromPoint(x, y);
         return !!top && !e.contains(top) && !top.contains(e) && ![...(e.labels || [])].some((l) => l.contains(top)) && !e.parentElement?.contains(top); };
       window.__id = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' "' + (e.getAttribute('aria-label') || e.innerText || e.labels?.[0]?.innerText || e.name || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'; })()`);
     const press = async (back, ms) => {

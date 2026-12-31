@@ -946,7 +946,7 @@
     for (const el of document.querySelectorAll('body *')) {
       const kids = [...el.children];
       if (kids.length < 4 || /^(TR|SELECT|OPTGROUP|DATALIST)$/.test(el.tagName) || !visible(el)) continue; // a row or a list of 1, 6, 20 is data
-      const single = kids.filter((k) => !k.children.length && (k.textContent || '').trim().length === 1).length;
+      const single = kids.filter((k) => !k.children.length && !/^(BUTTON|INPUT|OUTPUT)$/.test(k.tagName) && (k.textContent || '').trim().length === 1).length;
       if (single / kids.length < 0.6) continue;
       if (el.closest('[aria-hidden="true"]') || kids.every((k) => k.getAttribute('aria-hidden') === 'true')) continue;
       // Report the phrase (heading, link, paragraph), not every split word inside it.

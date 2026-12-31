@@ -1647,6 +1647,7 @@ html.share :is(header nav, .cta, footer, .bar) { display: none; } html.share h1 
 
 - One fact and the thing itself: the headline, the drawing or photo, the name. No button, no menu, no
   address list: nobody can press or read them there. Text under 56 px is lost.
+- A drawing measured by script was measured before `share` was set: draw it again then, or half the card stays empty.
 - **A page people send on its own has its own card:** a flat ("3+1, 118 m², ₺7,4 milyon"), a course date, a
   product. The server fills title and picture; one card for the whole site says nothing.
 - `og:title` is a sentence to a person, up to ~60 characters; `og:description` answers the next question
