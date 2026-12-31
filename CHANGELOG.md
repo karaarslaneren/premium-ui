@@ -2,6 +2,11 @@
 
 ## Yayımlanmamış
 
+- **Tek bir çılgın gün grafiği ezmiyor (`assets/chart.js`).** Kural yazılıydı ama hazır grafik uygulamıyordu: 28 günün 26'sı düz
+  çizgiye dönüyordu. Eksen artık olağan günlerin üstünde bitiyor, taşan gün kırık çiziliyor ve değeri üstünde yazıyor
+  (`cap: false` kapatır). Çubuk grafikte son tarihin sağdan kesilmesi de düzeldi.
+- **Resim boyutu uyarısı yanlış alarm vermiyor (`verify.js` `imageSize`).** Eni ve boyu CSS'te sabit olan ya da akışın dışında duran
+  resim sayfayı kaydırmaz. Canlı bir panelde 12 uyarı 2'ye indi, kalan ikisi gerçek.
 - **Paneller için ikinci renk merdiveni (`craft-baseline.md` §1).** Üç panelin ikisi örnek bloğu olduğu gibi bırakıp aynı
   beyazda kalmıştı. Zemini işin malzemesinden alan yol da artık hazır; kontrastı 72 tonda ölçüldü.
 - **Öğle arası ve cuma arası (`recipes.md` "Contact").** "Şu an açık" hesabı günde birden çok aralık biliyor:

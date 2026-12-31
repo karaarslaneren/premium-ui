@@ -247,7 +247,7 @@ project: `assets/chart.js` draws the line and the bar chart by the rules below.
   arrow, and can be sorted by the change: that order answers "why".
 - Today is compared up to the same clock time, a week earlier, and says so ("geçen salı, 11:20'ye kadar").
 - One freak day flattens the other 27. Cap the axis just above the normal range,
-  break the mark and label it with its value ("24 Ara: 140 B").
+  break the mark and label it with its value ("24 Ara: 140 B"). `assets/chart.js` does it by itself.
 - **It also turns the headline around.** Measured: the total said 8 % up, yet 26 of 28 days were
   lower than before and the ordinary day was down 11 %. Two days had made the rise. Ask before
   printing an arrow; from two weeks of days on, whole weeks on both sides:
