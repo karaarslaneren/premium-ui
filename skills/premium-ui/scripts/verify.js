@@ -749,7 +749,7 @@
       const cs = getComputedStyle(el), t = textOf(el);
       // Button-sized only: a whole clickable card (bento tile) isn't a CTA label.
       const r = el.getBoundingClientRect();
-      return t && t.length <= 40 && /\p{L}{2}/u.test(t) && r.height <= 72 && r.width <= 480 && (el.tagName === 'BUTTON' || rgba(cs.backgroundColor).a > 0.5 || parseFloat(cs.borderTopWidth) >= 1 || cs.display.includes('flex') || cs.display === 'inline-block');
+      return t && t.length <= 40 && /\p{L}{2}/u.test(t) && r.height <= 72 && (r.width <= 480 || rgba(cs.backgroundColor).a > .5 && (el.tagName === 'BUTTON' || /center/.test(cs.textAlign + cs.justifyContent + cs.justifyItems))) /* a wide one with its words in the middle is still a button */ && (el.tagName === 'BUTTON' || rgba(cs.backgroundColor).a > 0.5 || parseFloat(cs.borderTopWidth) >= 1 || cs.display.includes('flex') || cs.display === 'inline-block');
     });
     // A name over a detail (calendar block, thumbnail button) is two lines by design: only a
     // block of text that itself runs over one line has wrapped.
@@ -796,6 +796,7 @@
     // Three or more linked goods with a price: a shop window. It is one thing to look at, and the goods are the way in.
     const priced = (li) => /(₺|€|\$)\s?\d|\d\s?(₺|€|TL\b)/.test(textOf(li)) && (li.matches('a[href]') || li.querySelector('a[href]'));
     const goodsIn = (root) => [...root.querySelectorAll('ul, ol, div')].find((l) => l.children.length > 2 && [...l.children].filter((c) => shown(c) && priced(c)).length > 2);
+    const inner = !/\/(index\.\w+)?$/.test(location.pathname) && document.querySelector('a[href="/"], a[href="./"], a[href$="index.html"], a[rel=home]'); // questions, about us: read, not sold
     const heroItems = [];
     if (h1 && shown(h1)) {
       const n = lines(h1);
@@ -807,8 +808,10 @@
       if (words > 20) heroItems.push(`hero sub-text ${words} words (≤ 20)`);
       // No section around the headline: its hero ends where the page's content begins, or a whole list counts as clutter.
       const ends = hero.matches('body, main') && [...hero.querySelectorAll('h2, ul, ol, table, form')].find((e) => (e.matches('h2, table, form') || e.children.length > 2) && h1.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p') && !goods?.contains(e) && !(ends && (ends.contains(e) || ends.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)));
-      if (texts.length > 4) heroItems.push(`${texts.length} text elements in the first screen's hero (≤ 4)`);
+      // An order box, a calculator: the words between its controls belong to the tool.
+      const tools = [...hero.querySelectorAll('form, div, section, ul, fieldset')].filter((x) => !x.contains(h1) && x.querySelectorAll('button, input, select').length > 2);
+      const texts = [...hero.querySelectorAll('h1, h2, h3, p, li, small, [class*=eyebrow], [class*=badge], [class*=pill]')].filter((e) => shown(e) && textOf(e) && e.getBoundingClientRect().top < innerHeight && !e.querySelector('h1, h2, h3, p') && !goods?.contains(e) && !tools.some((x) => x.contains(e)) && !(ends && (ends.contains(e) || ends.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)));
+      if (texts.length > 4 && !inner) heroItems.push(`${texts.length} text elements in the first screen's hero (≤ 4)`);
     }
     // A checkout, sign-up or settings form has a task on its first screen, not a hero.
     const task = scenes <= 3 && [...document.forms].some((f) => { const r = f.getBoundingClientRect(); return r.top + scrollY < innerHeight && [...f.elements].filter((x) => /^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && visible(x) && x.type !== 'submit').length >= 4; });
@@ -827,7 +830,7 @@
       if (bottom(h1) > innerHeight) foldItems.push(`headline ends at ${Math.round(bottom(h1))}px, below the ${innerHeight}px fold`);
       if (sub && !goods?.contains(sub) && bottom(sub) > innerHeight) foldItems.push(`first sentence ends at ${Math.round(bottom(sub))}px (${sel(sub)})`);
       if (goods && !cta) { const top = Math.round(goods.getBoundingClientRect().top + scrollY); if (top > innerHeight - 80) foldItems.push(`the goods start at ${top}px, below the ${innerHeight}px fold (${sel(goods)})`); }
-      else if (!cta) foldItems.push('no primary action found near the headline');
+      else if (!cta) inner || foldItems.push('no primary action found near the headline');
       else if (bottom(cta) > innerHeight) foldItems.push(`primary action ends at ${Math.round(bottom(cta))}px (${sel(cta)})`);
     }
     if (task || app) foldItems.length = 0;

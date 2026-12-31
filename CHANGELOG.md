@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **İlk ekran denetiminde üç yanlış alarm düzeldi (`verify.js`).** Geniş sipariş düğmesini görüyor,
+  sipariş kutusunun içindeki yazıları kalabalık saymıyor, iç sayfadan ana düğme istemiyor.
 - **Yeniden tasarım sınaması: arıcı.** Beş eski sayfadaki bilgilerin hepsi yeni sitede. Düzelen: uzun
   cümle ve "bir sınırını yaz" kuralları uydurmaya itiyordu (`human-look.md`); birleşen iki bağlantı ve "2001'de"
   kayıp sayılmıyor (`inventory.js`); ziyaretçi sayacı gibi bilgi olmayanlar için kural (`redesign.md`).

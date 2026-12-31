@@ -381,10 +381,10 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('narrow: values side by side under the fact', await b.run('(() => { const [t, p, q] = [document.querySelector("tbody th"), x, y].map((e) => e.getBoundingClientRect()); return [t.bottom <= p.top + 1, p.top === q.top, p.right <= q.left + 1].join(); })()'), 'true,true,true');
     } },
   'depth: taken apart': { page: () => { const [js, use] = code('depth', '8. Taken apart'); return doc('<div style="height:1200px"></div><div id="kat"></div><div style="height:1200px"></div>', `${js}\n${use}`, code('depth', '8. Taken apart', 'css')[0]); },
-    run: async ({ b, is }) => {
+    run: async ({ b, is, soon }) => {
       const open = () => b.run(`+getComputedStyle(document.querySelector('.stack')).getPropertyValue('--open')`), to = async (y) => { await b.run(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(250); };
       is('named for those who cannot see it', await b.run(`document.querySelector('.stack').getAttribute('aria-label')`), 'Meşe parke, 14 mm; Şap, 50 mm, ısıyı tutar'); is('50 mm are drawn 50/14 as thick', await b.run(`(() => { const t = [...document.querySelectorAll('.layer > path:first-child')].map((p) => +p.getAttribute('d').match(/v([\\d.]+)/)[1]); return (t[0] / t[1]).toFixed(2); })()`), '3.57');
-      if (await b.run(`CSS.supports('animation-timeline: view()')`)) { await to(480); const shut = await open(); await to(1250); is('together below, apart once it is in view', `${shut < .3} ${await open()}`, 'true 1'); }
+      if (await b.run(`CSS.supports('animation-timeline: view()')`)) { await to(480); await soon('together below', async () => (await open()) < .3, true); await to(1250); await soon('apart once it is in view', async () => `${await open()}`, '1'); }
       await b.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await to(480); is('less motion: open from the start', await open(), 1); await b.send('Emulation.setEmulatedMedia', { features: [] });
     } },
   'panel: month in one page': { page: () => doc('', `${code('panel-patterns', '7b. The month')[0]}\nObject.assign(window, { sameDays, because });`),
@@ -895,18 +895,18 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       await b.run('location.reload()').catch(() => {}); await sleep(400); is('and it is remembered', await now(), 'gizli 0'); await b.run('localStorage.clear(); location.reload()').catch(() => {}); await sleep(400); await b.run('document.querySelector("[data-cerez=evet]").click()'); is('yes counts once', await now(), 'gizli 1');
     } },
   'recipe: gallery': { page: () => { const px = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='20'/%3E", h = recipe('Photo gallery').html, li = h.match(/<li>.*?<\/li>/)[0].replace(/(href|src)="[^"]+"/g, `$1="${px}"`); return doc(h.replace(/<ul class="gallery">.*?<\/ul>/, `<ul class="gallery">${li.replace(/alt="[^"]*"/, 'alt="Bir"')}${li.replace(/alt="[^"]*"/, 'alt="İki"')}</ul>`)); },
-    run: async ({ b, key, is }) => {
-      await b.run('document.querySelector(".gallery a").click()'); await key('ArrowRight'); is('arrow key: next photo', await b.run('document.querySelector(".viewer p").textContent + document.querySelector(".viewer span").textContent'), 'İki2 / 2'); await key('ArrowRight'); is('and round again', await b.run('document.querySelector(".viewer p").textContent'), 'Bir');
-      await key('ArrowLeft'); await key('Escape'); is('focus returns to the photo last seen', await b.run('document.querySelector(".viewer").open + document.activeElement.querySelector("img")?.alt'), 'falseİki');
+    run: async ({ b, key, is, soon }) => {
+      await b.run('document.querySelector(".gallery a").click()'); await key('ArrowRight'); is('arrow key: next photo', await b.run('document.querySelector(".viewer p").textContent + document.querySelector(".viewer span").textContent'), 'İki2 / 2'); await key('ArrowRight'); const name = () => b.run('document.querySelector(".viewer p").textContent'); await soon('and round again', name, 'Bir');
+      await key('ArrowLeft'); await soon('back', name, 'İki'); await key('Escape'); await soon('focus returns to the photo last seen', () => b.run('document.querySelector(".viewer").open + document.activeElement.querySelector("img")?.alt'), 'falseİki');
     } },
   'recipe: contact': { page: () => doc('', `${recipe('Contact').js}\nconst h = { 1: ['09:00', '18:30'], 2: ['09:00', '18:30'], 5: ['09:00', '18:30'], 6: ['09:00', '12:30'] }; window.T = ['2026-12-28T07:00Z', '2026-12-28T15:30Z', '2026-12-26T10:00Z', '2026-12-28T05:59Z'].map((d) => openText(h, ['2026-12-29'], new Date(d)));`),
     run: async ({ b, is }) => { const t = await b.run('T'); is('open: says until when', t[0], 'Şu an açık, 18:30 kapanış'); is('closing minute counts as closed, a holiday is skipped', t[1], 'Şu an kapalı. Cuma 09:00 açılış'); is('Saturday afternoon', t[2], 'Şu an kapalı. Pazartesi 09:00 açılış'); is('before opening', t[3], 'Şu an kapalı. Bugün 09:00 açılış'); } },
   'recipe: not found': { page: () => doc('', `${recipe('Page not found').js}\nconst p = [{ url: '/urunler/mese-masa', title: 'Meşe masa' }, { url: '/iletisim', title: 'İletişim' }, { url: '/kargo-iade', title: 'Kargo ve iade' }]; window.T = ['/meşe-masa-6', '/iletişm', '/iadeler', '/makine', '/%E0%A4%A'].map((a) => nearest(a, p).map((x) => x.url).join() || '-').join(' ');`),
     run: async ({ b, is }) => is('nearest pages', await b.run('T'), '/urunler/mese-masa /iletisim /kargo-iade - -') },
   'section-nav.js (recipe: menu)': { page: () => doc(recipe('Menu and price list').html.replace('</section>', `<div style="height:700px"></div></section>${['izgara', 'tatli'].map((id) => `<section id="${id}"><h2>${id}</h2><div style="height:${id === 'tatli' ? 200 : 700}px"></div></section>`).join('')}`), asset('section-nav.js'), '.cat a{padding:0 60px!important}'),
-    run: async ({ b, is }) => {
+    run: async ({ b, is, soon }) => {
       const now = () => b.run('document.querySelector(".cat [aria-current]").textContent + document.querySelectorAll(".cat [aria-current]").length'), to = async (y) => { await b.run(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(120); };
-      is('starts at the first', await now(), 'Çorbalar1'); await to(1000); is('follows the page', await now(), 'Izgaralar1'); is('its name is in view', await b.run('(() => { const a = document.querySelector(".cat [aria-current]").getBoundingClientRect(); return a.left >= 0 && a.right <= innerWidth; })()'), true); await to(9999); is('a short last section counts at the end', await now(), 'Tatlılar1');
+      is('starts at the first', await now(), 'Çorbalar1'); await to(1000); await soon('follows the page', now, 'Izgaralar1'); is('its name is in view', await b.run('(() => { const a = document.querySelector(".cat [aria-current]").getBoundingClientRect(); return a.left >= 0 && a.right <= innerWidth; })()'), true); await to(9999); is('a short last section counts at the end', await now(), 'Tatlılar1');
       await b.run('document.querySelector(".cat a").click()'); await sleep(200); is('a tap lands below the bar', await b.run('document.querySelector("#corba h2").getBoundingClientRect().top >= document.querySelector(".cat").getBoundingClientRect().bottom - 1'), true); is('no sideways overflow', await b.run('document.documentElement.scrollWidth <= innerWidth'), true);
       if (process.env.SHOT) writeFileSync(process.env.SHOT, await b.shot());
     } },
@@ -1026,7 +1026,8 @@ await Promise.all(Array.from({ length: lanes }, async () => {
       const type = async (s) => { for (const text of s) await b.send('Input.insertText', { text }); await sleep(60); };
       const mouse = (type, x, y) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: 1, clickCount: 1 });
       const files = async (sel, ...names) => { const { result } = await b.send('Runtime.evaluate', { expression: `document.querySelector('${sel}')` }); await b.send('DOM.setFileInputFiles', { files: names.map((n) => join(dir, n)), objectId: result.objectId }); await sleep(120); };
-      await t.run?.({ b, key, type, mouse, files, is });
+      const soon = async (what, look, want) => { let got; for (let i = 0; i < 60; i++) { got = await look(); if (got === want) break; await sleep(50); } is(what, got, want); }; // for what follows a scroll or a transition: a busy computer is late, a broken page never gets there
+      await t.run?.({ b, key, type, mouse, files, is, soon });
       if (t.audit) { const r = await b.run(`eval(${JSON.stringify(verify)})`); is('verify.js finds no fail', Object.entries(r?.checks || { missing: { status: 'fail' } }).filter(([, c]) => c.status === 'fail').map(([k]) => k).join(), ''); }
     } catch (e) { if (/^not possible in webkit/.test(e.message)) out.push('  --   the rest needs touch, a phone screen or a file picker: Chrome only'); else is('ran to the end', String(e.message || e), ''); if (!own) { b.close(); shared = null; } } finally { if (own) b.close(); }
     console.log(`${name}\n${out.join('\n')}`);
