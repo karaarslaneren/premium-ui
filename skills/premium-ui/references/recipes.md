@@ -663,6 +663,32 @@ const cm = (text) => { const n = parseFloat(String(text).replace(/\s/g, '').repl
 - **Tight is said:** under about 5 % left over, "kıl payı yetiyor, bir küçük kutu ister misiniz?". Can they bring back a closed pack? Say that too.
 - Then "Bu hesabı gönder": the measures and the packs in one message (WhatsApp recipe), or straight into the basket.
 
+## Put aside (favori, beğendiklerim)
+
+People save a thing to show it to somebody. So: no account, and the list is a link.
+
+```html
+<button type="button" class="ayir" data-id="gomlek" data-price="40000" aria-pressed="false" aria-label="Keten gömlek, listeme ekle">♡</button>
+<a href="/listem" id="listem" hidden></a>
+```
+```js
+// kept as { id: { price, on } }, kuruş; ids without dots. A list that came by link (?liste=gomlek.havlu) is shown, never mixed into one's own
+const KEY = 'liste', read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return window.kept ??= {}; } }; // storage closed
+const write = (l) => { window.kept = l; try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {} paint(); };
+function paint() {
+  const l = read(), n = Object.keys(l).length, a = document.querySelector('#listem'); a.hidden = !n; a.textContent = `Listem, ${n}`;
+  for (const b of document.querySelectorAll('.ayir')) { const on = b.dataset.id in l; b.setAttribute('aria-pressed', on); b.textContent = on ? '♥\uFE0E' : '♡'; } // \uFE0E: or iPhones draw an emoji
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('.ayir'); if (!b) return; const l = { ...read() }; if (b.dataset.id in l) delete l[b.dataset.id]; else l[b.dataset.id] = { price: +b.dataset.price, on: new Date().toISOString().slice(0, 10) }; write(l); });
+addEventListener('storage', paint); addEventListener('pageshow', paint); paint(); // another tab, the way back
+const link = () => `${location.origin}/listem?liste=${Object.keys(read()).map(encodeURIComponent).join('.')}`;
+```
+
+- On the list page what changed stands first: "₺400 idi, ₺350 oldu", "Son 1 tane", "Tükendi, benzerleri". Today's price comes from the server.
+- "Listeyi gönder" opens WhatsApp with one sentence and `link()`. Whoever gets it sees the things and may add them all.
+- The button's name stays, `aria-pressed` changes. 44 px, in a corner of the picture.
+- Never "Kaydetmek için üye olun". Offer an account later, on the list.
+
 ## Two or three side by side (compare)
 
 Somebody who compares has nearly decided. A table of forty rows with ticks sends them back to the search engine.

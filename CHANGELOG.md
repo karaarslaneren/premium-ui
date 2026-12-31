@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Favori listesi (`recipes.md` "Put aside").** Üyelik istemiyor; liste bir bağlantı, WhatsApp'tan
+  gönderiliyor. Sayfada önce değişen şey yazıyor: "₺400 idi, ₺350 oldu".
 - **Skill kendi denetiminden geçirildi.** Bütün hazır parçalar tarandı: grafiğin "Tablo olarak göster"i 18
   pikseldi, "Nasıl oldu?" alanı ekrandan taşıyordu; numaralı liste ve kapalı tablo yanlış uyarı alıyordu.
 - **Tablette bakınca çıkan iki kusur.** "Kargo 120" satır sonunda, "TL" altta: `verify.js` `tornUnit`.
