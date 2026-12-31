@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yeni sipariş zili (`assets/sound.js`).** Kimse almadıkça 25 saniyede bir çalıyor. Gece yenilenen ekran dokunulana dek
+  sessizdir; bunu artık ekran söylüyor, siparişler sessizce birikmiyor.
 - **Taze ajan sınaması: piyano akortçusu ve ayakkabı tamircisi.** İkisi de eski alışkanlıkları kırdı, ama aynı köşeye
   kaçtı: beyaz zemin, tırnaklı yazı. Rehberden örnek kaçış yolları çıkarıldı. "Dursun" artık "sen" sayılmıyor.
 - **Dört sitede aynı cümle (`recipes.md`).** Ajanlar WhatsApp düğmesinin altındaki örnek cümleyi olduğu gibi almıştı; örnek

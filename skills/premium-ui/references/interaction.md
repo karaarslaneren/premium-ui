@@ -88,7 +88,7 @@ addEventListener('pagereveal', (e) => { const u = globalThis.navigation?.activat
 
 - `navigator.vibrate(8)` once, on touch, only where letting go changes meaning (a threshold). Chrome
   on Android only, so never the only signal.
-- Sound is off by default, starts after an action, has a visible switch; what it says is also seen (a tuner's beat as a wave), for those with the sound off.
+- Sound is off by default, starts after an action, has a visible switch; what it says is also seen (a tuner's beat as a wave), for those with the sound off. Notes without a file: `assets/sound.js` (`tone`); a second press stops it.
 
 ## 6. A page that knows today
 

@@ -1268,7 +1268,8 @@ setTimeout(async function again() { // reload only once the server answers: offl
 ```
 
 - Waiting rooms: number or first name with an initial, never the reason for the visit or a full name.
-- New work makes one short sound, chosen with the people who hear it all day.
+- New work makes one short sound, chosen with the people who hear it all day, and again every 25 s until somebody takes it: `assets/sound.js` (`bell`).
+  **A screen that reloaded by itself is mute until it is touched.** It says so across its whole width ("Ses kapalı, dokunun"), or orders pile up in silence.
 - Dark ground in a dim room, light by a window. Move the layout by a few pixels every hour on OLED.
 - Check on the spot: stand at the farthest place and read the last row aloud.
 
