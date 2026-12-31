@@ -1071,6 +1071,13 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('the fringe is on the short sides', await go(`const v = (w, h) => { cells(w, h); const s = h_.querySelector('svg').viewBox.baseVal; return s.x < 0 ? 'sides' : 'ends'; }; return v(120, 84) + ' ' + v(60, 90)`), 'sides ends');
       is('a word woven in', await go(`return cells(60, 90, { at: (x, y) => x === 3 && y === 4 ? '#123456' : null })[4][3]`), '#123456'); is('nothing broken', await go(`cells(34, 30); return /NaN|undefined|Infinity/.test(h_.innerHTML)`), false);
     } },
+  'ink.mjs: crate': { page: () => doc('<div id="h" style="width:300px"></div>', `${asset('ink.mjs')}\nwindow.crate = crate;`),
+    run: async ({ b, is }) => {
+      const go = (o) => b.run(`(() => { h.innerHTML = crate(${JSON.stringify(o)}); const s = h.querySelector('svg'); return [s.querySelectorAll('ellipse[fill="url(#x)"]').length, s.viewBox.baseVal.height, /NaN|undefined|Infinity/.test(h.innerHTML), s.getAttribute('aria-label') ?? '-'].join(); })()`);
+      const full = await go({ id: 'x', n: 24, full: 24, label: '24 portakal' }), few = await go({ id: 'x', n: 5, full: 24 }), none = await go({ id: 'x', n: 0, full: 24 }), size = full.split(',')[1];
+      is('as many as there are', [full, few, none].map((x) => x.split(',')[0]).join(), '24,5,0'); is('the crate keeps its size', few.split(',')[1] === size && none.split(',')[1] === size, true); is('named when asked', `${full.split(',')[3]} ${few.split(',')[3]}`, '24 portakal -');
+      is('every kind, and one of your own', (await Promise.all(['limon', 'elma', 'domates', 'incir', { a: '#fff', b: '#e8d2b0', c: '#a98', r: .85 }].map((kind) => go({ id: 'x', kind, n: 7 })))).map((x) => x.split(',')[0] + x.split(',')[2]).join(), '7false,7false,7false,7false,7false');
+    } },
   'ink.mjs': { page: () => doc('<canvas id="c" width="80" height="40"></canvas>', `${asset('ink.mjs')}\nconst x = c.getContext('2d'); weave(x, { cols: 4, rows: 2, cell: 20, color: (i) => (i === 3 ? null : '#a62c24') }); window.P = [x.getImageData(6, 6, 1, 1).data[3], x.getImageData(72, 10, 1, 1).data[3], engraveSolid({ cx: 100, cy: 200, profile: (t) => [50, 100 * t], tone: () => 0.5, rings: 10 }).length > 100];`),
     run: async ({ b, is }) => is('knots drawn, gap left empty, engraving returns a path', JSON.stringify(await b.run('P')), '[255,0,true]') },
   // The scene of references/webgl.md §2, read from the guide itself, with three.js: skipped when it was never downloaded and can't be now.

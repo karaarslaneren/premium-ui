@@ -466,6 +466,16 @@ knots, both even; five colours make another rug of it (ground, dark, light, gold
 - The pattern is made up. Never write a region or a motif's name under it ("Uşak", "eli belinde"): people who know rugs will see it.
 - About 45 KB as SVG, 11 KB gzipped: one or two on a page, more as `picture()` (§4).
 
+## 3n. The crate at the greengrocer's: as many as there are
+
+`crate({ kind: 'portakal', n: 5, full: 24, id, label })` in `assets/ink.mjs` returns the SVG: `portakal`, `limon`, `elma`, `domates`, `incir`, or colours of your own for anything
+round (egg, onion, walnut, peach). **n is the stock.** The crate keeps its size and empties: five oranges in a crate of 24 say "bitiyor" without a badge. None: the empty crate, "yarın sabah".
+
+- One light for the whole stall: the shine sits top left on every fruit, only the stems turn. Shine that turns with the fruit makes marbles.
+- One `id` and `seed` for each crate. Eight crates side by side are the first screen; the price stands on a card in the crate, large, with its unit ("₺45 / kg").
+- Sold by weight: draw what an average kilo is ("1 kg, 5 portakal"), it answers the question people ask.
+- A photo from this morning beats it. About 54 KB each as SVG, 6 gzipped: more than two go through `picture()` (§4).
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

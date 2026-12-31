@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Manav kasası çizimi (`ink.mjs` `crate()`, `drawing.md` 3n).** Portakal, limon, elma, domates, incir: kasadaki
+  sayı gerçek stok. Beş tane kalınca kasa küçülmüyor, boşalıyor.
 - **Tam denetim artık çareyi de yazıyor (`probe.mjs` `cures`).** Çıkan her uyarı türü için bir satır: ne yapılacağı.
   "Focus is stuck here" ya da "selected looks like the others" yalnızca kusuru söylüyordu.
 - **Kimse görmezken çalışan hareket yakalanıyor (`probe.mjs` `busyAtRest`, `motion-engine.md` §7).** Yukarıda kalan
