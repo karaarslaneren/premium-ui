@@ -896,7 +896,7 @@ function fixDays(text, at) { // "yarın" is wrong tomorrow: the day is written i
   failure put the value back *and* say why.
 - **Undo beats a confirm** when reversible. Panel toasts stay ≥ 10s, pause on
   hover and focus, and cover the whole bulk action; keep a second way back
-  (Arşiv).
+  (Arşiv). On a phone they stand at the top: below, one hid the next stop's buttons for 12 s in a test.
 - **Undo one action, not the state.** Putting back a copy of everything also erases what was done
   since. Keep the touched records before and after; undo only if they still look like "after" ("Bu
   kayıt sonradan değişti.") and the old place is free ("Geri alınamadı: 12:10 artık dolu (Gece).").

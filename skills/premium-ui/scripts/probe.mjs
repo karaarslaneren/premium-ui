@@ -3,7 +3,7 @@
 // Loads the page in several conditions at once and reports only what is wrong.
 //
 //   node probe.mjs <url> --quick      while building: verify.js at 1440 and 375 (and dark), under 15 s
-//   node probe.mjs <url> [more urls] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
+//   node probe.mjs <url> [more urls] [--panel] [--size 1366x768] [--out DIR] [--wait 2500] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
 //   Give one URL per screen or state (hash and query count); --panel: an app screen, landing-page rules off.
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
@@ -42,8 +42,8 @@ import { browser, decodePng, outDir, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
-const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel');
-if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
+const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel'), size = /^(\d{3,4})x(\d{3,4})$/.exec(opt('size', '')); // --size 1366x768: the screen the work is really done on
+if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--size 1366x768] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
 const out = opt('out', '.premium-ui/probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
 const waivers = (() => { const f = opt('waivers', existsSync('.premium-ui/waivers.json') && '.premium-ui/waivers.json'); return f ? JSON.parse(readFileSync(f, 'utf8')) : []; })();
@@ -118,7 +118,7 @@ const moving = async (b) => {
   return own.length ? own : [...by];
 };
 const movesReduced = async (b, h) => {
-  const found = new Map(), H = await b.run('document.documentElement.scrollHeight');
+  const found = new Map(), H = await b.run('document.documentElement.scrollHeight'); await b.run('document.head.append(Object.assign(document.createElement("style"), { textContent: "*{caret-color:transparent!important}" }))'); // the caret blinks everywhere
   for (let i = 0; i < 8 && i * h < H; i++) {
     await b.scroll(i * h); await sleep(700);
     for (const [id, n] of await moving(b)) if (!found.has(id)) found.set(id, `${id} keeps moving at scroll ${i * h}px (~${n * 576} px² per half second)`);
@@ -508,6 +508,7 @@ const between = async () => { const all = {}; for (const [w, h] of [[1280, 800],
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
+  ...(size && { size: () => audit(size[0], +size[1], +size[2]) }),
   pixels: () => pixels(1440, 900), pixelsPhone: () => pixels(375, 812),
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
@@ -517,10 +518,10 @@ const jobs = {
 };
 const res = {};
 if (args.includes('--quick')) { // while building: the audit at two sizes (and dark, if the page has it), seconds instead of minutes
-  const [d, p, k] = await Promise.all(['desktop', 'phone', 'dark'].map((n) => jobs[n]().catch((e) => ({ name: n, error: String(e.message || e) }))));
+  const [d, p, k, z] = await Promise.all(['desktop', 'phone', 'dark', ...(size ? ['size'] : [])].map((n) => jobs[n]().catch((e) => ({ name: n, error: String(e.message || e) }))));
   const brief = ({ name, look, whole, ...r }) => { for (const s of ['warn', 'unverified']) delete r[s]?.performance; for (const s of ['fail', 'warn', 'unverified']) if (r[s] && !Object.keys(r[s]).length) delete r[s]; return Object.keys(r).length ? r : 'nothing to fix'; };
-  writeFileSync(1, JSON.stringify({ ...(d.whole?.tells.length ? { aiWhole: d.whole } : {}), desktop: brief(d), phone: brief(p), ...(k.look !== d.look ? { dark: brief(k) } : {}), screenshots: out, next: 'before showing the result, run once without --quick' }, null, 2) + '\n');
-  process.exit([d, p, k].some((r) => r.error || Object.keys(r.fail || {}).length) ? 1 : 0);
+  writeFileSync(1, JSON.stringify({ ...(d.whole?.tells.length ? { aiWhole: d.whole } : {}), desktop: brief(d), phone: brief(p), ...(z && { [size[0]]: brief(z) }), ...(k.look !== d.look ? { dark: brief(k) } : {}), screenshots: out, next: 'before showing the result, run once without --quick' }, null, 2) + '\n');
+  process.exit([d, p, k, ...(z ? [z] : [])].some((r) => r.error || Object.keys(r.fail || {}).length) ? 1 : 0);
 }
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
 // Longest first, so none of them runs alone at the end. More at once only on an idle machine: a busy one gives late frames and false results.
@@ -546,12 +547,12 @@ const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res
 if (lostForced.error || lostForced.length) report.forcedColors = lostForced;
 const themed = res.dark.look !== res.desktop.look;
 if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, probe.mjs could not find it: set it and run again';
-for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small']) {
+for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small', ...(size ? ['size'] : [])]) {
   if (!themed && /dark/i.test(k)) continue;
   const { name, look, whole, ...r } = res[k];
   if (k !== 'desktop') delete r.warn?.performance;
   // Repeat only what this condition adds to its light, full-motion twin.
-  const twin = { dark: 'desktop', reduced: 'desktop', phoneDark: 'phone', small: 'phone' }[k];
+  const twin = { dark: 'desktop', reduced: 'desktop', phoneDark: 'phone', small: 'phone', size: 'desktop' }[k];
   if (twin) for (const s of ['fail', 'warn', 'unverified']) for (const c of Object.keys(r[s] || {})) if (JSON.stringify(r[s][c]) === JSON.stringify(res[twin][s]?.[c])) delete r[s][c];
   report.conditions[name || k] = Object.fromEntries(Object.entries(r).filter(([, v]) => typeof v === 'string' || Object.keys(v).length));
 }

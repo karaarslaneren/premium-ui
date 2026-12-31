@@ -278,10 +278,10 @@ pieces with real drags and clicks: setting `.value` in JS can pass while a real 
 **Before showing the result,** once, in the background (one section, piece or component: 1, 2 and 4 on its
 page are enough):
 
-1. `node scripts/probe.mjs <url> [more urls]` (1–3 minutes a URL; `--panel` for app screens): every
+1. `node scripts/probe.mjs <url> [more urls]` (1–3 minutes a URL; `--panel` for app screens; `--size 1366x768`: the screen the work is done on): every
    condition, the Tab walk, text over pictures, print, no JavaScript. One URL per screen or state. It sees
    only what is open on load: photograph every dialog and sheet on a phone yourself.
-2. On a Mac `node scripts/webkit.mjs <url>`: the same page in Safari's engine.
+2. On a Mac `node scripts/webkit.mjs <url>` (`--panel` too): the same page in Safari's engine.
 3. A redesign: the comparison with the before record (`redesign.md` §3). If a before → after video is
    wanted, the before screen is captured ahead of the first edit (§6).
 4. Your own eyes: the screenshots and the seven questions of `visual-critique.md`. The tools judge nothing
