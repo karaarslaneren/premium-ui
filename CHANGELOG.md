@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Canlı sayfalarda üç yanlış alarm düzeldi (`verify.js`).** Barkod telefon sayılmıyor; dokununca da
+  açılan kart ve başka nedenle gizli duran düğme "yalnızca fareyle görünür" sayılmıyor.
 - **Cümle içindeki ikinci yazı tipi küçük kalmıyor (`type-library.md`, `verify.js` `fontMatch`).** Aynı
   boyda yazılan ince tırnaklı bir kelime cümlenin içinde yüzde 22 küçük görünüyordu; tek satır CSS eşitliyor,
   denetim gereken sayıyı söylüyor. Safari'de işe yaramayan kısa yolu da yazıldı; iki motorda denendi.

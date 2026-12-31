@@ -658,11 +658,13 @@
     add('autoSound', loud.length ? 'warn' : 'pass', loud.map((m) => `${sel(m)} starts by itself with sound`), 'browsers block it, and where they don\'t it is the reason people close the page: a play button, or muted');
 
     // Words that only a mouse can bring out: on a phone nobody ever reads them.
-    const bring = [], other = []; walkRules((r) => { if (!r.selectorText || !/:hover|:focus|:active/.test(r.selectorText)) return; const s = r.style; if (!(parseFloat(s.opacity) > .5 || s.visibility === 'visible' || s.display && s.display !== 'none')) return;
+    const OPEN = /\.(?:is-|has-|js-)?(?:open|opened|active|show|shown|visible|expanded)(?![\w-])|\[(?:open|aria-expanded|data-(?:state|open))[^\]]*\]/g; // a script opens it on a tap
+    const bring = [], own = [], other = []; walkRules((r) => { if (!r.selectorText || !/:hover|:focus|:active/.test(r.selectorText) && r.selectorText.search(OPEN) < 0) return; const s = r.style; if (!(parseFloat(s.opacity) > .5 || s.visibility === 'visible' || s.display && s.display !== 'none')) return;
       for (let p = r.parentRule; p; p = p.parentRule) if (/hover|pointer/.test(p.conditionText || '')) return; // made for mice only, on purpose
-      for (const part of r.selectorText.split(/,(?![^(]*\))/)) if (!/::/.test(part)) (/:hover/.test(part) && !/:focus|:active/.test(part) ? bring : other).push(part.replace(/:(hover|focus-within|focus-visible|focus|active)/g, '').trim()); });
+      for (const part of r.selectorText.split(/,(?![^(]*\))/)) if (!/::/.test(part)) (!/:hover/.test(part) || /:focus|:active/.test(part) ? other : /:hover[^\s>+~]*$/.test(part.trim()) ? own : bring).push((/:hover/.test(part) ? part : part.replace(OPEN, '')).replace(/:(hover|focus-within|focus-visible|focus|active)/g, '').trim()); });
     const find = (q) => { try { return [...document.querySelectorAll(q)]; } catch { return []; } }, also = new Set(other.flatMap(find)), mice = new Set();
-    for (const el of new Set(bring.flatMap(find))) { const s = getComputedStyle(el), words = el.textContent.trim().replace(/\s+/g, ' '); if (words.length < 3 || !(+s.opacity < .1 || s.visibility === 'hidden' || s.display === 'none') || also.has(el) || el.closest('nav, header, [aria-hidden="true"], [role="tooltip"], .tooltip')) continue;
+    const by = new Set(bring.flatMap(find)); for (const el of new Set([...by, ...own.flatMap(find)])) { const s = getComputedStyle(el); if (!by.has(el) && (s.visibility === 'hidden' || s.display === 'none')) continue; // nobody can point at what isn't there
+      const words = el.textContent.trim().replace(/\s+/g, ' '); if (words.length < 3 || !(+s.opacity < .1 || s.visibility === 'hidden' || s.display === 'none') || also.has(el) || el.closest('nav, header, [aria-hidden="true"], [role="tooltip"], .tooltip')) continue;
       if (![...document.querySelectorAll('[aria-label], [title]')].some((x) => [x.ariaLabel, x.title].includes(words))) mice.add(`${sel(el)} "${words.slice(0, 40)}"`); }
     add('hoverOnly', mice.size ? 'warn' : 'pass', [...mice].slice(0, MAX), 'shown by :hover alone: a phone has none. Always visible, or on a tap as well (:focus-within on something that takes focus)');
     add('shareCard', card.length ? 'warn' : 'pass', card, 'recipes.md "When the link is shared"');
@@ -1586,7 +1588,7 @@
     // A number to call that can't be tapped. Written once as a link is enough; a fax isn't called, a panel lists numbers of customers.
     if (!app) { const digits = (s) => s.replace(/\D/g, '').replace(/^(90|0)(?=\d{10}$)/, ''), linked = new Set([...document.querySelectorAll('a[href^="tel:"], a[href*="wa.me/"], a[href*="whatsapp.com/"]')].map((a) => digits(decodeURIComponent(a.getAttribute('href'))))), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) { const n = w.currentNode, el = n.parentElement; if (!/\d{2}/.test(n.data) || el.closest('a, button, script, style, textarea, label, svg') || !visible(el)) continue;
-        for (const m of n.data.matchAll(/(faks|fax)?[^\d+(]{0,4}((?:\+90\s?|0\s?)\(?[2-5]\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2})(?!\d)/gi)) if (!m[1] && !/(faks|fax)\W*$/i.test(`${el.previousElementSibling?.textContent || ''} ${n.previousSibling?.textContent || ''}`.trim()) && !linked.has(digits(m[2]))) { linked.add(digits(m[2])); phone.push(`"${m[2].trim()}" can't be tapped: <a href="tel:+90${digits(m[2])}">`); } } }
+        for (const m of n.data.matchAll(/(faks|fax)?[^\d+(]{0,4}(?<!\d)((?:\+90\s?|0\s?)\(?[2-5]\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2})(?!\d)/gi)) if (!m[1] && !/(faks|fax)\W*$/i.test(`${el.previousElementSibling?.textContent || ''} ${n.previousSibling?.textContent || ''}`.trim()) && !linked.has(digits(m[2]))) { linked.add(digits(m[2])); phone.push(`"${m[2].trim()}" can't be tapped: <a href="tel:+90${digits(m[2])}">`); } } }
     add('phoneBasics', phone.length ? 'warn' : 'pass', uniq(phone), 'zoom allowed, viewport-fit=cover when safe areas are used, long heading words with &shy; or a smaller size (mobile.md)');
 
     // A dark page without color-scheme keeps white scrollbars, selects and autofill.
