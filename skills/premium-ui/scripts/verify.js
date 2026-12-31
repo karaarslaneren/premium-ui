@@ -6,7 +6,7 @@
 // Deterministic checks: horizontal overflow, centred content cut at its start
 // (`outOfReach`), small hit areas, text contrast
 // (WCAG AA), infinite animations under reduced motion, non-composited
-// animated properties, images without alt / size, blurry or squashed, fonts without swap,
+// animated properties, large areas redrawn without end (`endlessPaint`), images without alt / size, blurry or squashed, fonts without swap,
 // document basics, performance (LCP, CLS, weight, long frames; lab numbers, warn only).
 // Font match (`fontMatch`): weights used but not loaded, letters outside the
 // loaded subset, form controls on the system face, a second face that looks
@@ -448,11 +448,24 @@
     // Composited or paint-only properties; anything else (width, height, top, margin, max-height…) causes layout.
     const ok = new Set(['offset', 'composite', 'easing', 'computedOffset', 'transform', 'opacity', 'filter', 'backdropFilter', 'translate', 'scale', 'rotate', 'offsetDistance', 'offsetRotate', 'strokeDashoffset', 'strokeDasharray', 'clipPath', 'fill', 'stroke', 'boxShadow', 'textShadow', 'visibility', 'backgroundPosition', 'backgroundImage', 'maskPosition', 'display', 'overlay', 'contentVisibility']);
     const paintOnly = (k) => ok.has(k) || /^outline|Radius$|^(background|mask)Position/.test(k) || /Color$/.test(k) || k === 'color' || k === 'all';
-    const layout = [];
+    const layout = [], repaint = [];
+    // A custom property has no cost of its own: what counts is where it is used, and how many inherit it.
+    const setsLayout = (k) => { let hit = false; const use = new RegExp(`(^|[;{\\s])((min-|max-)?(width|height)|top|right|bottom|left|inset|margin|padding|font-size|flex-basis|gap)[a-z-]*\\s*:[^;}]*var\\(\\s*${k}\\s*[,)]`);
+      walkRules((r) => { if (!hit && r.style && !(r instanceof CSSKeyframesRule) && use.test(r.cssText)) hit = true; }); return hit; };
+    const handedDown = new Set(); walkRules((r) => { if (window.CSSPropertyRule && r instanceof CSSPropertyRule && r.inherits) handedDown.add(r.name); });
+    const own = new Map(); // @keyframes name → custom properties it changes: getKeyframes() leaves them out
+    walkRules((r) => { if (r instanceof CSSKeyframesRule) own.set(r.name, [...new Set([...r.cssRules].flatMap((k) => [...k.style]).filter((k) => /^--/.test(k)))]); });
+    for (const a of loops) {
+      const el = a.effect?.target, frames = a.effect?.getKeyframes?.() || []; if (!el || !frames.length || frames.every((f) => /^steps?\b|step-/.test(f.easing))) continue; // a few jumps, not 60 a second
+      const drawn = [...new Set([...frames.flatMap(Object.keys), ...(own.get(a.animationName) || [])])].filter((k) => /^(--|background|mask|clipPath|boxShadow$)/.test(k)), q = el.getBoundingClientRect();
+      const share = Math.min(q.width, innerWidth) * Math.min(q.height, innerHeight) / (innerWidth * innerHeight), heirs = el.querySelectorAll('*').length;
+      if (drawn.length && share > 0.25) repaint.push(`${sel(el)} redraws ${Math.round(share * 100)}% of the screen without end (${drawn.join(', ')})`);
+      else if (heirs > 300 && drawn.some((k) => handedDown.has(k))) repaint.push(`${sel(el)}: ${heirs} elements inherit ${drawn.find((k) => handedDown.has(k))} and are restyled every frame; inherits: false`);
+    }
     for (const a of anims) {
-      const keys = new Set((a.effect?.getKeyframes?.() || []).flatMap(Object.keys));
+      const keys = new Set([...(a.effect?.getKeyframes?.() || []).flatMap(Object.keys), ...(own.get(a.animationName) || [])]);
       if (a.transitionProperty) keys.add(a.transitionProperty.replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
-      const bad = [...keys].filter((k) => !paintOnly(k));
+      const bad = [...keys].filter((k) => (/^--/.test(k) ? setsLayout(k) : !paintOnly(k)));
       if (bad.length) layout.push(`${sel(a.effect?.target)} animates ${bad.join(', ')}`);
     }
     // Declared but idle: a hover, an accordion or a progress bar isn't running while we look.
@@ -476,6 +489,7 @@
     add('reducedMotion', report.reducedMotion && (loops.length || smil.length) ? 'fail' : (noRule ? (unreadable ? 'unverified' : 'warn') : 'pass'),
       [...loops.map((a) => `${sel(a.effect?.target)} ${a.animationName || a.transitionProperty || 'WAAPI'} (infinite)`), ...smil.map((a) => `${sel(a.ownerSVGElement)} <${a.tagName}> SMIL (infinite; svg.pauseAnimations() under reduced motion)`)],
       `${reducedRule ? 'has' : 'no readable'} prefers-reduced-motion rule${unreadable ? ` (${unreadable} cross-origin stylesheets unreadable)` : ''}; ${anims.length} running animations, ${loops.length + smil.length} infinite. Re-run with reduced motion emulated: infinite loops must be 0.`);
+    add('endlessPaint', repaint.length ? 'warn' : 'pass', [...new Set(repaint)].slice(0, MAX), 'the same look moved with transform costs a quarter (motion-engine.md §7)');
     add('layoutAnimations', layout.length ? 'warn' : 'pass', layout, 'animate transform/opacity/filter/stroke-dash only');
   }
 

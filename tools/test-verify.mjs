@@ -216,6 +216,23 @@ const cases = [
   ['jumpLinks', 'a target in a closed panel', '<style>header{position:fixed;inset:0 0 auto;height:80px;background:#fff}section{height:900px}</style><header><a href="#fiyat">Fiyatlar</a></header><section>Giriş</section><section id="fiyat" hidden><h2>Fiyatlar</h2></section><section>Son</section>', null],
   ['optionValues', 'words without value', '<select name="bolge" aria-label="Bölge"><option>Güney</option><option>Kuzey</option></select>', 'bolge'],
   ['optionValues', 'values, numbers, nothing sent, not translated', '<select name="a" aria-label="A"><option value="">Seçin</option><option value="g">Güney</option></select><select name="b" aria-label="B"><option>10</option><option>20</option></select><select aria-label="C"><option>Güney</option></select><select name="d" translate="no" aria-label="D"><option>Güney</option></select>', null],
+  ...(() => {
+    const loop = (css, to, more = '', time = '9s linear infinite') => `<style>@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}@property --m{syntax:"<angle>";inherits:true;initial-value:0deg}@property --w{syntax:"<length>";inherits:false;initial-value:0px}@keyframes k{to{${to}}}.k{height:600px;background:linear-gradient(var(--a),#edc,#bcc);${css};animation:k ${time}}</style><div class="k">${more}</div>`;
+    const kids = '<i>a</i>'.repeat(400), pos = 'background-position:400% 0';
+    return [
+      ['endlessPaint', 'a hero whose gradient drifts for ever', loop('background-size:400% 100%', pos), 'backgroundPosition'],
+      ['endlessPaint', 'a hero whose gradient turns through a custom property', loop('', '--a:360deg'), '(--a)'],
+      ['endlessPaint', 'an inherited property over many elements', loop('height:40px', '--m:360deg', kids), '400 elements inherit --m'],
+      ['endlessPaint', 'the same property, not inherited', loop('height:40px', '--a:360deg', kids), null],
+      ['endlessPaint', 'a button with a turning edge', loop('width:200px;height:48px', '--a:360deg'), null],
+      ['endlessPaint', 'the layer moved with transform', loop('', 'transform:translateX(-50%)'), null],
+      ['endlessPaint', 'once, not for ever', loop('', pos, '', '9s linear'), null],
+      ['endlessPaint', 'a sprite that jumps in steps', loop('', pos, '', '9s steps(4) infinite'), null],
+      ['layoutAnimations', 'a custom property that only paints', loop('', '--a:360deg'), null],
+      ['layoutAnimations', 'a custom property that sets a width', loop('width:var(--w)', '--w:300px'), '--w'],
+      ['layoutAnimations', 'a width', loop('', 'width:300px'), 'width'],
+    ];
+  })(),
   ['videoCaptions', 'a film with sound and no captions', '<video controls src="/tanitim.mp4"></video>', 'tanitim.mp4'],
   ['videoCaptions', 'a chapter list is no caption', '<video controls src="/tanitim.mp4"><track kind="chapters" src="data:text/vtt,WEBVTT"></video>', 'tanitim.mp4'],
   ['videoCaptions', 'captions, a muted film, a moving picture', '<video controls src="/a.mp4"><track kind="captions" srclang="tr" src="data:text/vtt,WEBVTT"></video><video controls muted src="/b.mp4"></video><video autoplay loop muted playsinline src="/c.mp4"></video>', null],

@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Durmadan yeniden boyanan zemin yakalanıyor (`verify.js` `endlessPaint`, `motion-engine.md` §7).** Başlığın
+  arkasında hiç durmadan akan renk geçişi, aynı görüntünün kaydırılan hâlinden dört kat çok işlemci harcıyor
+  (ölçüldü). Özel CSS değişkeniyle genişlik değiştiren hareket de artık gözden kaçmıyor.
 - **İndirim kodu (`recipes.md` "A discount code", `assets/coupon.js`).** "Geçersiz kod" yerine nedeni:
   "₺200 daha eklerseniz bu kod geçerli olur". İndirim ürünlere kuruşu kuruşuna bölünüyor, iadede gerekiyor.
 - **Rehber araması 25 kelimeyi daha tanıyor (`guide.py find`).** "Rezervasyon", "istatistik", "yükleniyor",

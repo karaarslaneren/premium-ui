@@ -280,8 +280,14 @@ forth quickly or drag.
   never read `getBoundingClientRect` inside a scroll/frame loop. If a frame
   must do both, do all reads first, then all writes.
 - `will-change` only while animating; every promoted layer costs memory
-  (width × height × 4 bytes × DPR²). Don't animate a custom property that
-  many descendants inherit: each frame restyles the whole subtree.
+  (width × height × 4 bytes × DPR²).
+- Animate a custom property only when registered with `inherits: false`. With 1,500
+  descendants, `inherits: true` cost 139 ms of restyling a second; `false` cost 7.
+- A gradient that drifts behind the hero for ever repaints the screen for ever.
+  Measured at 1440 px, browser CPU per second: `background-position`
+  167 ms, a turning `@property` angle 187, a wider layer moved with `transform` 43, a
+  still picture 0. So first ask what the drift says about the product; usually still wins.
+  If it stays: `transform` in an `overflow: clip` box, paused off-screen (`verify.js` `endlessPaint`).
 - Every `requestAnimationFrame` loop has a stop condition: settled,
   off-screen, or tab hidden (§10 stops when settled).
 - One animation system per component tree: GSAP and Motion both measure
