@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Başlangıç setleri bütün bölümleri anıyor (`guide.py panel`, `landing`, `shop`).** Panel setinde on iki,
+  site setinde iki bölümün adı geçmiyordu, oradan başlayan onları bilmiyordu. Unutulursa test kalıyor.
 - **Hangi araç götürür (`panel-patterns.md` 8r).** Sipariş mahallesine göre kuryeye düşüyor; araç yoldaysa ve
   yedeği varsa o tura, yoksa sonrakine. Araç üstten, gerçek göz sayısıyla çiziliyor.
 - **Tarayıcı desteği yeniden denetlendi (MDN verisi, Aralık 2026).** Klavyenin üstünde duran mesaj kutusu artık

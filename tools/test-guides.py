@@ -90,6 +90,10 @@ def main():
                 word = w.strip('"')
                 if not any(h.startswith(word + ".") if word[0].isdigit() else word.lower() in h.lower() for h, _ in guide.sections(current)):
                     broken.append(f"guide.py {kind}, later: {current} has no {w}")
+    # Every panel section and every drawing is named in its set, or nobody who starts there learns that it exists.
+    for kind, name, like in (("panel", "panel-patterns", r"\d+[a-z]?"), ("landing", "drawing", r"3[a-z]")):
+        now, later = guide.SETS[kind]; mine = " ".join(x for x in now if x.startswith(name)) + " " + later
+        broken += [f"guide.py {kind}: {name} {n} is in neither list" for n in [h.split(".")[0] for h, _ in guide.sections(name)] if re.fullmatch(like, n) and not re.search(rf"(?<![\w.]){n}(?!\w)", mine)]
     # Code in a guide that no test runs. New code gets a case in test-assets.mjs, or stands here with the reason.
     tests = (ROOT / "tools" / "test-assets.mjs").read_text(encoding="utf-8")
     used = [("recipes", q) for _, q in re.findall(r"recipe\((['\"])(.+?)\1\)", tests)] + re.findall(r"code\('([\w-]+)', '(.*?)'", tests)
