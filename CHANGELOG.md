@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Damga kartı (`recipes.md` "The tenth coffee is free").** "1.240 puanınız var" yerine çizilmiş kart:
+  "3 kahve daha, sonraki bizden". Artan damga sonraki karta geçiyor.
 - **Yana kaydığı belli olmayan tablo yakalanıyor (`verify.js` `quietScroll`).** Telefonda kaydırma çubuğu
   görünmez; sütunlar tam kenarda bitince tablo bitmiş sanılıyor.
 - **Durmadan yeniden boyanan zemin yakalanıyor (`verify.js` `endlessPaint`, `motion-engine.md` §7).** Başlığın

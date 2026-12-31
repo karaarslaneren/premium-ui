@@ -1482,6 +1482,33 @@ function answer(doc, today) { // doc: { name, what, hours, on, until?, cancelled
 - No search by name, no list, no number that counts up: `?k=1042` shows everybody's papers to whoever adds one. Code from random bytes, a few tries a minute from one address, the page out of the search engines (`noindex`).
 - The page shows no more than the paper does: no identity number, birth date, mark or photo. Who may show what for how long: whoever answers for personal data in that business.
 
+## The tenth coffee is free (damga kartı, puan)
+
+"1.240 puanınız var" tells nobody anything. The card in the wallet does: what is left, in cups, haircuts or car washes.
+
+```html
+<section class="kart"><h2></h2><p></p><ol class="damga"></ol></section>
+<style>
+  .damga { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 2vw, 12px); }
+  .damga li { aspect-ratio: 1; border: 2px solid var(--line); border-radius: 50%; display: grid; place-items: center; }
+  .damga .var { border-color: transparent; } .damga svg { width: 100%; rotate: var(--r, 0deg); } .damga .son { color: var(--accent); border: 3px solid; }
+</style>
+```
+```js
+// stamps: ISO days, oldest first; size: how many bring the present; used: presents taken. What is over goes on to the next card
+function draw(el, stamps, size, used = 0) {
+  const on = stamps.slice(used * size, (used + 1) * size), left = size - on.length, day = (d) => new Date(d + 'T12:00').toLocaleDateString('tr', { day: 'numeric', month: 'long' });
+  el.querySelector('h2').textContent = !left ? 'Bu kahve bizden' : `${left} kahve daha, sonraki bizden`;
+  el.querySelector('p').textContent = !left ? 'Kasada söylemeniz yeter.' : on.length ? `Son damga ${day(on.at(-1))}.` : 'İlk damga bir sonraki kahvede.';
+  el.querySelector('ol').innerHTML = Array.from({ length: size + 1 }, (_, i) => i === size ? `<li class="son" aria-label="bizden">${mark(0)}</li>` : on[i] ? `<li class="var" aria-label="${day(on[i])}">${mark(i)}</li>` : `<li aria-label="boş">${i + 1}</li>`).join('');
+}
+```
+
+- `mark(i)` is the shop's own stamp as line art in `currentColor`: a cup, a comb. No two presses are alike: turn (−18 to 17°)
+  and ink (.7 to .95) come from `i`, the same on every visit.
+- The heading is what is left. An end date, if any, stands on the card from the first day.
+- No app, no password: the phone number at the till, or a code that opens the card. The till stamps in one tap, with "Geri al".
+
 ## Subscription: the box that comes every week
 
 Vegetables, coffee, flowers, water. What people come back to the page for is not the plan but one date: "I'm away that week."
