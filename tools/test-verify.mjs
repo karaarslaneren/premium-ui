@@ -166,6 +166,10 @@ const cases = [
   ['tableNumbers', 'plain four digits may be years or codes', `<table><thead><tr><th>Ad</th><th>Model</th></tr></thead><tbody>${[1998, 2004, 2011, 2026].map((n) => `<tr><td>Ürün</td><td>${n}</td></tr>`).join('')}</tbody></table>`, null],
   ['chartNames', 'a name that says nothing', '<svg width="400" height="200" role="img" aria-label="grafik"><text x="9" y="20">1</text><text x="9" y="60">2</text><text x="9" y="90">3</text></svg>', 'svg'],
   ['contrast', 'pale placeholder', '<style>input::placeholder{color:#bbb;opacity:1}</style><input aria-label="Ad" placeholder="Adınız">', 'placeholder'],
+  ...[
+    ['a caption on a photo, waiting outside the slider', true, null], ['a pale caption with no photo, outside the slider', false, 'Tencere'],
+  ].map(([what, photo, want]) => ['contrast', what, `<style>body{background:#fff}.s{overflow:clip;width:400px}.r{display:flex;width:3200px}.k{position:relative;width:400px;height:300px;flex:none}.k img,.k canvas{position:absolute;inset:0;width:100%;height:100%}.k p{position:absolute;left:20px;bottom:20px;margin:0;color:#fff}</style><div class="s"><div class="r">${'<div class="k"></div>'.repeat(5)}<div class="k">${photo ? '<canvas></canvas>' : ''}<p>Tencere hediye</p></div></div></div>`, want]),
+  ['hitAreas', 'a card whose photo has not come yet', '<style>a{display:block;width:300px}img{display:block;height:auto}</style><a href="/a"><img loading="lazy" src="/yok-a.webp" alt=""></a><a href="/b" style="border-top:2px solid"><img loading="lazy" src="/yok-b.webp" alt="" style="height:0"></a>', null],
   ['contrast', 'the ground comes from the table row', '<table><tr style="background:#123"><td style="color:#fff">Seçili</td></tr></table>', null],
   ['contrast', 'dark text on a dark row', '<table><tr style="background:#123"><td style="color:#234">Seçili</td></tr></table>', 'Seçili'],
   ['fontMatch', 'a face that prints ₺ as another currency', '<style>@font-face{font-family:"PT Sans";src:local("Arial")}</style><p style="font-family:\'PT Sans\'">₺1.250</p>', 'rouble'],

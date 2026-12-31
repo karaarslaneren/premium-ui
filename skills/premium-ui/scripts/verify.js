@@ -243,6 +243,7 @@
       if (Math.min(r.width, r.height) >= 24) continue;
       const hit = hitBox(el); if (Math.min(hit.width, hit.height) >= 24) continue;
       if (!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && srOnly(el)) continue;
+      if (r.height < 8 && [...el.querySelectorAll('img')].some((i) => !i.complete || !i.naturalWidth)) continue; // its photo has not come yet
       if (el.tagName === 'A' && getComputedStyle(el).display === 'inline' && (el.parentElement?.innerText || '').length > (el.innerText || '').length + 10) continue;
       if (el.type === 'checkbox' || el.type === 'radio') { const label = el.closest('label') || (el.id && document.querySelector(`label[for="${el.id}"]`)); if (label && Math.min(label.getBoundingClientRect().height, 99) >= 24) continue; }
       (spaced(el, r) || Math.min(r.width, r.height) >= 22 ? roomy : items).push(`${sel(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
@@ -331,6 +332,16 @@
       return { r: ratio(fg, bg), need, text: `${ink ? `rgb(${ink.r} ${ink.g} ${ink.b}${ink.a < 1 ? ` / ${ink.a.toFixed(2)}` : ''})` : cs.color} on rgb(${Math.round(bg.r)} ${Math.round(bg.g)} ${Math.round(bg.b)})` };
     };
     const offScreen = (el) => { const r = el.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; };
+    // A caption in a slide that waits outside its carousel can't be hit-tested, and its photo is a sibling, not an ancestor: look for one by its box.
+    const onPhoto = (el) => {
+      const r = el.getBoundingClientRect(), x = r.left + Math.min(r.width / 2, 12), y = r.top + r.height / 2;
+      if (el.getRootNode().elementsFromPoint(x, y).includes(el)) return false;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        if ([...p.querySelectorAll('img, picture, video, canvas')].some((m) => { const q = m.getBoundingClientRect(); return !el.contains(m) && q.left <= x && q.right >= x && q.top <= y && q.bottom >= y; })) return true;
+        if (rgba(getComputedStyle(p).backgroundColor).a >= 1) return false;
+      }
+      return false;
+    };
     const els = new Set();
     for (const root of roots) {
       const walker = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
@@ -347,6 +358,7 @@
       // An off-screen failure may only look like one because whatever paints its
       // background isn't an ancestor: scroll it into view and measure what's really behind it.
       if (m && m.r < m.need && offScreen(el)) { el.scrollIntoView({ block: 'center', behavior: 'instant' }); m = measure(el); }
+      if (m && m.r < m.need && onPhoto(el)) m = null;
       if (!m) {
         skipped++;
         // Text over an image, gradient or video: hand it to scenes.mjs --contrast,

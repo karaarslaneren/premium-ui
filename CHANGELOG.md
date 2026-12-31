@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`verify.js`: kayan şeritte bekleyen resimli kartlarda iki yanlış alarm düzeldi.** Resmin üstündeki beyaz yazıya "beyaz üstünde
+  beyaz" demiyor; resmi henüz gelmemiş kartı da "2 px dokunma alanı" saymıyor.
 - **Tek bir çılgın gün grafiği ezmiyor (`assets/chart.js`).** Kural yazılıydı ama hazır grafik uygulamıyordu: 28 günün 26'sı düz
   çizgiye dönüyordu. Eksen artık olağan günlerin üstünde bitiyor, taşan gün kırık çiziliyor ve değeri üstünde yazıyor
   (`cap: false` kapatır). Çubuk grafikte son tarihin sağdan kesilmesi de düzeldi.
