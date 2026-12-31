@@ -844,8 +844,8 @@
     // Hero: headline lines, sub-text length, text elements in the first screen.
     const h1 = document.querySelector('h1');
     // Three or more linked goods with a price: a shop window. It is one thing to look at, and the goods are the way in.
-    const priced = (li) => /(₺|€|\$)\s?\d|\d\s?(₺|€|TL\b)/.test(textOf(li)) && (li.matches('a[href]') || li.querySelector('a[href]'));
-    const goodsIn = (root) => [...root.querySelectorAll('ul, ol, div')].find((l) => l.children.length > 2 && [...l.children].filter((c) => shown(c) && priced(c)).length > 2);
+    const priced = (li) => /(₺|€|\$)\s?\d|\d\s?(₺|€|TL\b)/.test(textOf(li)) && (li.matches('a[href], details') || li.querySelector('a[href], summary'));
+    const goodsIn = (root) => [...root.querySelectorAll('ul, ol, div'), root].find((l) => l.children.length > 2 && [...l.children].filter((c) => shown(c) && priced(c)).length > 2);
     const inner = !/\/(index\.\w+)?$/.test(location.pathname) && document.querySelector('a[href="/"], a[href="./"], a[href$="index.html"], a[rel=home]'); // questions, about us: read, not sold
     const heroItems = [];
     if (h1 && shown(h1)) {
@@ -1012,7 +1012,8 @@
       if (screens >= 2.5 && real.size < 12) tells.push(`${real.size} link destinations on ${screens.toFixed(1)} screens: link the map, price list, product, register entry, person`);
       if (dead >= 2 && dead / links.length > 0.1) tells.push(`${dead} links go nowhere`);
       // Headings read as a list.
-      const heads = [...document.querySelectorAll('h1, h2')].filter((e) => shown(e) && outside(e) && parseFloat(getComputedStyle(e).fontSize) >= 24).map(textOf).filter(Boolean);
+      const listed = (e) => { const r = e.closest('li, details, tr, dt'); return !!r && [...r.parentElement.children].filter((x) => x.tagName === r.tagName && x.querySelector('h2')).length > 2; }; // a programme, a menu: rows, not sections
+      const heads = [...document.querySelectorAll('h1, h2')].filter((e) => shown(e) && outside(e) && !listed(e) && parseFloat(getComputedStyle(e).fontSize) >= 24).map(textOf).filter(Boolean);
       if (heads.length >= 3 && heads.filter((h) => /[^.]\.$/.test(h)).length / heads.length >= 0.75) tells.push('nearly every heading is a sentence with a full stop: mix in labels, names, questions');
       const sizes = heads.map((h) => wordsOf(h).length);
       if (heads.length >= 4 && spread(sizes) < 0.25) tells.push(`all headings are the same length (${sizes.join(', ')} words)`);
@@ -1046,7 +1047,7 @@
       const pictured = (e) => [e, ...e.querySelectorAll('*')].some((x) => box(x).width >= 80 && (/^(img|video|canvas|picture|iframe)$/i.test(x.tagName) || (/^svg$/i.test(x.tagName) && box(x).width >= 100) || /url\(/.test(css(x).backgroundImage)));
       const every = [...document.querySelectorAll('body *')].filter((e) => !e.closest('svg'));
       // How each section opens: a bare heading on the left with only text under it, three times running.
-      const tops = [...document.querySelectorAll('h1, h2')].filter((e) => shown(e) && outside(e) && !e.closest('dialog, [role=dialog]') && parseFloat(css(e).fontSize) >= 22), art = [...document.querySelectorAll('img, video, svg, canvas, iframe')].filter((e) => visible(e) && box(e).width > 120).map(box);
+      const tops = [...document.querySelectorAll('h1, h2')].filter((e) => shown(e) && outside(e) && !listed(e) && !e.closest('dialog, [role=dialog]') && parseFloat(css(e).fontSize) >= 22), art = [...document.querySelectorAll('img, video, svg, canvas, iframe')].filter((e) => visible(e) && box(e).width > 120).map(box);
       const bare = tops.map((h, i) => { const g = document.createRange(); g.selectNodeContents(h); const q = g.getBoundingClientRect(), next = tops[i + 1] ? box(tops[i + 1]).top : q.bottom + 700;
         return Math.abs((q.left + q.right) / 2 - vw / 2) >= vw * 0.04 && q.left < vw * 0.35 && !art.some((m) => (m.height > 120 && m.top < q.bottom + 60 && m.bottom > q.top - 20) || (m.top >= q.bottom - 10 && m.top < next)); });
       let row = 0, longest = 0; bare.forEach((x) => { row = x ? row + 1 : 0; longest = Math.max(longest, row); });
@@ -1055,6 +1056,7 @@
         if (p.children.length < 3 || p.children.length > 12 || p.closest('header, table, form, nav, footer')) return false;
         const kids = [...p.children].filter(visible), q = kids.map(box);
         if (kids.length < 3 || q[0].width < 140 || q[0].height < 70 || q.filter((r) => Math.abs(r.top - q[0].top) < 4 && Math.abs(r.width - q[0].width) < 6).length < 3) return false;
+        if (kids.filter((k) => /(₺|€|\$)\s?\d|\d\s?(₺|€|TL)(?!\p{L})/u.test(textOf(k))).length > kids.length / 2) return false; // a price list
         return free(p) && kids.every((k) => { const n = wordsOf(textOf(k)).length; return n >= 2 && n <= 40 && !k.matches('a, button') && !k.querySelector('a[href], button, input, select') && !pictured(k); });
       });
       if (mute.length) tells.push(`${mute.length} card row${mute.length > 1 ? 's' : ''} of words only (${sel(mute[0])}): no picture, no link, nothing to open. Give each a photo, a price list or a page, or write them as a list`);
@@ -1242,11 +1244,13 @@
       // A month grid counts days (28 29 30 31 1 2 3): dates, not quantities.
       const days = rows.filter((row) => { const n = [...row.cells].map((c) => +c.innerText.trim()); return n.length === 7 && n.filter((v, k) => k && (v === n[k - 1] + 1 || (v === 1 && n[k - 1] >= 28))).length >= 5; });
       if (days.length >= rows.length / 2) continue;
+      const runs = (i) => { const n = rows.map((r) => +(r.cells[i]?.innerText.trim().match(/^\d{1,2}(?=\D|$)/)?.[0] ?? NaN)); return n.length > 2 && n.every((v, k) => !k || v === n[k - 1] + 1 || (v === 1 && n[k - 1] >= 28)); }; // 12 13 14 15 down a column: days
       for (let i = 0; i < rows[0].cells.length; i++) {
         const cells = rows.map((row) => row.cells[i]).filter(Boolean);
         // Quantities only: codes, phones, dates and times stay left-aligned.
         const qty = cells.filter((c) => /^[₺$€£%+\-−\s]*\d{1,3}([.,\s]\d{3})*([.,]\d{1,2})?\s*(₺|TL|%|\$|€)?$/.test(c.innerText.trim()));
         if (qty.length < 3 || qty.length < cells.length * 0.7) continue;
+        if (runs(i)) continue;
         if (qty.some((c) => /^0\d/.test(c.innerText.trim())) || cells.some((c) => c.children.length > 1)) continue; // 06, 07: hours or codes; several figures in one cell: a list (a timetable)
         // The lowest heading row names the column (a group heading spans several). Days, slips and ids are names.
         const head = ([...(t.tHead?.rows || [])].at(-1)?.cells[i]?.innerText || '').trim();

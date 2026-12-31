@@ -1,7 +1,7 @@
 // Does verify.js still see what it should, and stay quiet where it should? One small page per case.
 //   ENGINE=webkit node tools/test-verify.mjs     the same in Safari's engine, on a Mac
 //   node tools/test-verify.mjs [word]      a few seconds; exit code 1 when a case changes
-// Every false alarm or missed fault that was fixed gets a case here: [check, what, html, text one item must contain, or null for silence].
+// Every false alarm or missed fault that was fixed gets a case here: [check, what, html, text one item must contain, or null for silence, '!text' when only that text must be missing].
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -109,6 +109,10 @@ const cases = [
   ['sampleData', 'a name from the code', '<p>Durum: ORDER_PENDING_APPROVAL</p>', 'ORDER_PENDING'], ['sampleData', 'a key nobody translated', '<p>siparis.durum.beklemede</p>', 'siparis.durum'], ['sampleData', 'addresses and code', '<p>www.firma.com.tr, bilgi.firma.com</p><code>MAX_ITEM_COUNT</code>', null],
   ['oldFigures', 'a price that dances', '<p style="font-family:Georgia">Toplam ₺4.739</p>', 'Georgia'], ['oldFigures', 'lined up, another face, a year in a sentence', '<p style="font-family:Georgia;font-variant-numeric:lining-nums">₺4.739</p><p>₺4.739</p><p style="font-family:Georgia">1974 yılında kuruldu.</p>', null],
   ['aiWordBudget', 'words in a closed box', `<main><h1>Kurslar</h1><details><summary>Ayrıntı</summary><p>${'kelime '.repeat(200)}</p></details></main>`, null],
+  ...(() => { const row = (a, b) => `<details><summary style="display:flex;justify-content:space-between;padding:20px 60px"><h2 style="font-size:48px;margin:0">${a}</h2><span style="width:300px">${b} Ocak başlıyor, 4 yer kaldı, 4.800 TL</span></summary><p>Sevim Hoca</p></details>`, page = `<main><section><h1 style="font-size:48px;padding:0 60px">Virgül Akşam Okulu’nda</h1>${row('salı Osmanlıca okunur,', 12)}${row('çarşamba mektup yazılır,', 13)}${row('perşembe ebru yapılır,', 14)}${row('cuma yıldızlara bakılır,', 15)}</section><section style="padding:60px;height:1500px"><h2 style="font-size:40px">Sekiz akşamınız boş mu?</h2><p>Ücretin yarısı başlarken ödenir.</p></section></main>`;
+    return [['aiWhole', 'rows of a programme are no sections', page, '!open alike'], ['aiWhole', 'nor a list of headings', page, '!same length'], ['aiHero', 'the first screen is the programme itself', page, null],
+      ['aiWhole', 'a row of prices is a price list', page.replace('</main>', `<dl style="display:grid;grid-template-columns:repeat(4,1fr)">${['Makine halısı', 'Yün el dokuma', 'Uzun tüylü', 'Yorgan yıkama'].map((x, i) => `<div style="height:120px"><dt>${x}</dt><dd>${90 + i * 40} TL</dd></div>`).join('')}</dl></main>`), '!card row']]; })(),
+  ['tableNumbers', 'the evenings of a course, day below day', `<table><thead><tr><th>Kurs</th><th>1. hafta</th><th>2. hafta</th></tr></thead><tbody>${['Salı', 'Çarşamba', 'Perşembe', 'Cuma'].map((d, i) => `<tr><td>${d}</td><td>${12 + i}</td><td>${19 + i}</td></tr>`).join('')}</tbody></table>`, null],
   ['lockedButton', 'an empty form that cannot be sent', '<form><label>Ad <input required></label><button disabled>Gönder</button></form>', 'says why'],
   ['lockedButton', 'a size is missing, nobody says so', '<div><div><b>Kazak</b></div><div><button disabled>Sepete ekle</button></div></div>', 'Sepete ekle'],
   ['lockedButton', 'said, sold out, nothing changed, being sent, a pager', '<form><label>Ad <input required></label><button disabled>Gönder</button><p>Adınızı yazınca açılır</p></form><div><button disabled>Sepete ekle</button> <small>Önce beden seçin</small></div><hr style="margin:90px 0"><div><button disabled>Satın al: tükendi</button></div><form><label>Ad <input value="Ayşe" required></label><button disabled>Kaydet</button></form><form aria-busy="true"><input aria-label="Ad" required><button disabled>Gönder</button></form><button disabled>Önceki</button>', null],
@@ -292,7 +296,7 @@ try {
     const page = `<!doctype html><html ${attr} lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Durum</title></head><body style="font:16px system-ui;background:#fff">${html}</body></html>`;
     if (safari) await b.run(`document.open(); document.write(${JSON.stringify(page)}); document.close()`); else await b.send('Page.setDocumentContent', { frameId: (await b.send('Page.getFrameTree')).frameTree.frame.id, html: page }); await sleep(30);
     const r = await b.run(`eval(${JSON.stringify(src)})`), c = r?.checks?.[check], items = c && c.status !== 'pass' ? c.items : [];
-    const ok = c && (want === null ? !items.length : items.some((i) => want.split('|').some((w) => i.includes(w))));
+    const ok = c && (want === null ? !items.length : want[0] === '!' ? !items.some((i) => i.includes(want.slice(1))) : items.some((i) => want.split('|').some((w) => i.includes(w))));
     if (!ok) { bad++; console.log(`FAIL ${check}: ${what}\n     got ${c ? JSON.stringify(items) : r?.error || 'no such check'}, want ${want ?? 'silence'}`); }
   }
 } finally { b.close(); }

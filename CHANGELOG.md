@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Cümle ya da program olan ilk ekran artık kurala aykırı sayılmıyor (`visual-critique.md`, `verify.js`).**
+  Kurs satırları bölüm, fiyat sırası boş kart, alt alta ders günleri miktar sanılmıyor.
 - **Taze ajan sınaması: akşam okulu.** Fiyatta dalgalanan eski biçim rakamlar yakalanıyor (`oldFigures`);
   `icons.mjs` yolları sayfanın yerine göre yazıyor; kapalı kutudaki yazı kelime sayısına girmiyor.
 - **Bozulmuş panelde bulunan kaçaklar (`verify.js`).** Satırları tutmayan toplam (`tableSum`), boş seçim listesi
