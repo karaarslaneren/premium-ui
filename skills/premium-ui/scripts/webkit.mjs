@@ -24,7 +24,7 @@ export const browser = async (width, height) => {
   const p = spawn(program(), [width, height].map(String), { stdio: ['pipe', 'pipe', 'ignore'] }), open = new Map(); let id = 0;
   createInterface({ input: p.stdout }).on('line', (l) => { const m = JSON.parse(l), q = open.get(m.id); open.delete(m.id); if (!q) return; if ('error' in m) q.no(new Error(m.error)); else q.ok(JSON.parse(m.value)); });
   p.on('exit', () => open.forEach((q) => q.no(new Error('WebKit closed'))));
-  const ask = (m) => new Promise((ok, no) => { const i = ++id, late = setTimeout(() => { open.delete(i); no(new Error('no answer in 40 s')); }, 40000); open.set(i, { ok: (v) => { clearTimeout(late); ok(v); }, no: (e) => { clearTimeout(late); no(e); } }); p.stdin.write(`${JSON.stringify({ id: i, ...m })}\n`); });
+  const ask = (m) => new Promise((ok, no) => { const i = ++id, late = setTimeout(() => { open.delete(i); no(new Error('no answer in 100 s')); }, 100000); open.set(i, { ok: (v) => { clearTimeout(late); ok(v); }, no: (e) => { clearTimeout(late); no(e); } }); p.stdin.write(`${JSON.stringify({ id: i, ...m })}\n`); });
   const run = (js) => ask({ run: js }).catch((e) => { if (/WebKit closed|no answer/.test(e.message)) throw e; return undefined; }); // like cdp.mjs: a script error is undefined
   return {
     run, go: async (url, wait = 300) => { await ask({ go: url }); await sleep(wait); }, size: (w, h) => ask({ size: [w, h] }), dark: (on) => ask({ dark: on }), shot: async () => Buffer.from(await ask({ shot: 1 }), 'base64'),

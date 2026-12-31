@@ -1715,7 +1715,7 @@ function arrives(shop, make = 0, now = new Date()) {
   const [today, hour] = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }).format(now).split(' ');
   const on = (d, week) => week.includes(new Date(`${d}T00:00Z`).getUTCDay()) && !FIXED.includes(d.slice(5)) && !shop.closed?.includes(d), after = (d) => new Date(Date.parse(`${d}T00:00Z`) + 864e5).toISOString().slice(0, 10);
   const walk = (d, n, week) => { for (let i = 0; n > 0; i++) { if (i > 999) throw new Error('no open day in the settings'); d = after(d); if (on(d, week)) n--; } return d; }; // an empty week would freeze the page
-  let ships = today; if (!on(today, shop.open) || hour >= shop.cut) ships = walk(today, 1, shop.open); // too late or closed: the next day the shop works
+  let ships = today; if (!on(today, shop.open) || !shop.cut || hour >= shop.cut) ships = walk(today, 1, shop.open); // too late, closed, or no `cut` known: the next day the shop works
   ships = walk(ships, make, shop.open);
   const [from, to] = shop.road.map((n) => walk(ships, n, shop.carrier));
   const say = (d) => new Intl.DateTimeFormat('tr', { timeZone: 'UTC', day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(`${d}T00:00Z`));

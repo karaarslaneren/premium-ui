@@ -3,7 +3,7 @@
 // Loads the page in several conditions at once and reports only what is wrong.
 //
 //   node probe.mjs <url> --quick      while building: verify.js at 1440 and 375 (and dark), under 15 s
-//   node probe.mjs <url> [more urls] [--panel] [--size 1366x768] [--out DIR] [--wait 2500] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
+//   node probe.mjs <url> [more urls] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait 2500] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
 //   Give one URL per screen or state (hash and query count); --panel: an app screen, landing-page rules off.
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
@@ -44,8 +44,9 @@ import { browser, decodePng, outDir, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
-const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel'), size = /^(\d{3,4})x(\d{3,4})$/.exec(opt('size', '')); // --size 1366x768: the screen the work is really done on
-if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--size 1366x768] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
+const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel'), storage = opt('storage') && JSON.parse(readFileSync(opt('storage'), 'utf8')), // { "localStorage": { "sepet": [...] } }: a full basket, a signed-in shop
+   size = /^(\d{3,4})x(\d{3,4})$/.exec(opt('size', '')); // --size 1366x768: the screen the work is really done on
+if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
 const out = opt('out', '.premium-ui/probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
 const waivers = (() => { const f = opt('waivers', existsSync('.premium-ui/waivers.json') && '.premium-ui/waivers.json'); return f ? JSON.parse(readFileSync(f, 'utf8')) : []; })();
@@ -65,6 +66,10 @@ const open = async (w, h, media) => { // a small dev server drops connections wh
   const b = await arrive(w, h, media); if (!b.lost.length) return b;
   b.close(); await sleep(800); return arrive(w, h, media);
 };
+// Which element pushes the page: the innermost one that reaches past the window, not cut by anything around it.
+const WIDEST = `(() => { const W = document.documentElement.clientWidth, over = (e) => e.getBoundingClientRect().right > W + 1; let hit = null;
+  for (const e of document.querySelectorAll('body *')) { if (!over(e) || !e.checkVisibility() || getComputedStyle(e).position === 'fixed') continue; let cut = false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') { cut = true; break; } if (!cut && (!hit || hit.contains(e))) hit = e; }
+  return hit ? ': ' + hit.tagName.toLowerCase() + (hit.id ? '#' + hit.id : [...hit.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + (hit.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 24) + '" is ' + Math.round(hit.getBoundingClientRect().width) + 'px wide and reaches ' + Math.round(hit.getBoundingClientRect().right) : ''; })()`;
 const arrive = async (w, h, { dark, reduced, noJs, forced, zoomed } = {}) => {
   const b = await browser(w, h);
   if (zoomed) await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); // a narrow desktop window, not a phone
@@ -73,6 +78,7 @@ const arrive = async (w, h, { dark, reduced, noJs, forced, zoomed } = {}) => {
     { name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' },
     { name: 'forced-colors', value: forced ? 'active' : 'none' }] });
   if (noJs) await b.send('Emulation.setScriptExecutionDisabled', { value: true });
+  if (storage) await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const [k, v] of Object.entries(${JSON.stringify(storage)})) if (k === 'localStorage' || k === 'sessionStorage') for (const [n, x] of Object.entries(v)) try { window[k].setItem(n, typeof x === 'string' ? x : JSON.stringify(x)); } catch {}` });
   await b.go(url, 100);
   for (let i = 0; i < 80 && !(await b.run('location.href !== "about:blank" && document.readyState === "complete"')); i++) await sleep(150); // slow CDN fonts
   await sleep(wait);
@@ -242,7 +248,7 @@ const CUT = `(() => { const out = [], own = []; const w = document.createTreeWal
       const clip = /hidden|clip/.test(s.overflowX + s.overflowY), box = clip || s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0;
       if (box && (t.bottom > r.bottom + 3 || t.top < r.top - 3 || t.right > r.right + 3 || t.left < r.left - 3)) { out.push(p.tagName.toLowerCase() + (p.id ? '#' + p.id : [...p.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + n.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40) + '"' + (clip ? ' is cut' : ' spills out')); if ((first || clip && !moved && t.width > r.width + 3) /* a line wider than the section that cuts it: never all of it to be seen */ && t.right > r.left && t.left < r.right && !p.getAnimations({ subtree: true }).length) own.push(out.at(-1)); break; }
       first = false; if (clip) break; } }
-  return { cut: [...new Set(out)], own: [...new Set(own)], wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; })()`;
+  return { cut: [...new Set(out)], own: [...new Set(own)], wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, who: ${WIDEST} }; })()`;
 const spacing = async (w, h) => {
   const b = await open(w, h);
   try {
@@ -250,7 +256,7 @@ const spacing = async (w, h) => {
     await b.run(`(() => { const s = document.createElement('style'); s.textContent = '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; } p { margin-bottom: 2em !important; }'; document.head.append(s); })()`);
     await sleep(500);
     const now = await b.run(CUT);
-    const wider = [...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px`] : [])];
+    const wider = [...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px${now.who}`] : [])];
     return { atRest: was.own.slice(0, 12), wider };
   } finally { b.close(); }
 };
@@ -271,7 +277,7 @@ const larger = async (w, h, size) => {
     const share = Math.round(stuck / (all || 1) * 100);
     writeFileSync(join(out, `larger-text-${w}.png`), await b.shot());
     return [...(share >= 5 ? [`${share}% of the reading text ignores the setting: ${[...fixed].sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k]) => k).join(', ')}`] : []),
-      ...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px`] : [])];
+      ...now.cut.filter((c) => !was.cut.includes(c)).slice(0, 12), ...(now.wide > 1 && was.wide <= 1 ? [`the page scrolls sideways by ${now.wide}px${now.who}`] : [])];
   } finally { b.close(); }
 };
 
@@ -290,7 +296,7 @@ const HELD = `(async () => { const H = innerHeight, W = document.documentElement
     const lost = [...e.querySelectorAll('a[href], button, input, select, textarea')].filter((c) => { const q = c.getBoundingClientRect(); if (!q.width || !c.checkVisibility(seen) || (q.top < H - 4 && q.bottom > 4)) return false;
       for (let p = c.parentElement; p; p = p.parentElement) { if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return false; if (p === e) break; } return true; });
     if (lost.length) out.push(name(e) + ': ' + lost.length + ' of its controls lie outside the window and it does not scroll, first: "' + (lost[0].textContent.trim() || lost[0].getAttribute('aria-label') || lost[0].tagName).replace(/\\s+/g, ' ').slice(0, 40) + '"'); }
-  const wide = document.documentElement.scrollWidth - W; if (wide > 1) out.push('the page scrolls sideways by ' + wide + 'px');
+  const wide = document.documentElement.scrollWidth - W; if (wide > 1) out.push('the page scrolls sideways by ' + wide + 'px' + ${WIDEST});
   return out; })()`;
 const zoomed = async () => {
   const b = await open(320, 256, { zoomed: true });
@@ -506,7 +512,7 @@ const BETWEEN = `(() => { const out = [], name = (e) => e.tagName.toLowerCase() 
     for (let p = e.parentElement, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) { const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowX) || s.transform !== 'none') break;
       const box = s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderLeftWidth) > 0 || /hidden|clip/.test(s.overflowX); if (!box) { if (/absolute|fixed/.test(s.position)) break; continue; }
       const q = p.getBoundingClientRect(), by = Math.round(Math.max(r.right - q.right, q.left - r.left)); if (by > 3) out.push(name(e) + ' "' + says(e) + '" sticks ' + by + 'px out of ' + name(p)); break; } }
-  const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (wide > 1) out.unshift('the page scrolls sideways by ' + wide + 'px'); return [...new Set(out)].slice(0, 6); })()`;
+  const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (wide > 1) out.unshift('the page scrolls sideways by ' + wide + 'px' + ${WIDEST}); return [...new Set(out)].slice(0, 6); })()`;
 const between = async () => { const all = {}; for (const [w, h] of [[1280, 800], [1024, 768], [768, 1024]]) { const b = await open(w, h); try { const r = await b.run(BETWEEN); if (r?.length) all[w] = r; } finally { b.close(); } } return all; };
 
 // Processor time, not clock time (a very busy machine only doubles it), while the reader stands still on a still screen.

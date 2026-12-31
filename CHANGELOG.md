@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Rehber araması yirmiden fazla mesleği daha tanıyor (`guide.py find`).** Matbaa, balıkçı, kırtasiye, optik, tiyatro, apartman
+  yönetimi. "Halı saha" halı dokumaya, "oto kuaför" saç çizimine gitmiyor.
+- **Taze ajan sınaması: turşucu mağazası.** Denetim dolu sepeti görebiliyor (`probe.mjs --storage`), yana kaydıran
+  öğeyi adıyla söylüyor; kargo saati bilinmiyorsa bugün sözü verilmiyor; `icons.mjs` boş kalan yolu yazıyor.
 - **Raporu yazıp kapanmayan denetim (`cdp.mjs`).** Bağlantısı kopan tarayıcı arkada açık kalınca komut asılı
   kalıyordu; artık biten iş beklemiyor, geride tarayıcı da kalmıyor.
 - **Telefonda bozularak bulunan üç kaçak (`verify.js`).** Üç dar sütuna sıkışan yazı (`thinColumns`), alt alta dip
