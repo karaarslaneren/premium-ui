@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Raporu yazıp kapanmayan denetim (`cdp.mjs`).** Bağlantısı kopan tarayıcı arkada açık kalınca komut asılı
+  kalıyordu; artık biten iş beklemiyor, geride tarayıcı da kalmıyor.
 - **Telefonda bozularak bulunan üç kaçak (`verify.js`).** Üç dar sütuna sıkışan yazı (`thinColumns`), alt alta dip
   dibe bağlantılar (`crowdedLinks`), 100vh ile kesilip altına inilemeyen sayfa (`cutPage`).
 - **Masa planı (`panel-patterns.md` 8t).** Masa, stant ya da yatak yerleştirme: sürüklenen parça komşusuyla

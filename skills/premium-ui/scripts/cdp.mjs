@@ -49,6 +49,7 @@ export const browser = async (width, height) => {
   const wipe = () => { for (let i = 0; i < 12 && existsSync(dir); i++) { try { rmSync(dir, { recursive: true, force: true }); } catch {} if (existsSync(dir)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 80); } };
   const reap = () => { try { proc.kill('SIGKILL'); } catch {} wipe(); }; reaps.add(reap);
   proc.once('exit', () => setTimeout(() => { wipe(); reaps.delete(reap); }, 150));
+  proc.unref(); // a browser nobody closed (its connection broke while it was being set up) must not hold a finished script open; the exit handler ends it
   let target;
   for (let t = 0; t < 50 && !target; t++) { await sleep(200); try { const port = readFileSync(join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(5000) })).json()).find((x) => x.type === 'page'); } catch {} }
   if (!target) { proc.kill(); throw new Error('Chrome did not open a debugging port'); }
@@ -72,6 +73,7 @@ export const browser = async (width, height) => {
   ws.onclose = () => drop('Chrome closed the connection');
   // Never wait forever: a sleeping laptop or a crashed tab leaves calls unanswered.
   const send = (method, params = {}) => new Promise((res, rej) => {
+    if (ws.readyState > 1) return rej(new Error('Chrome closed the connection')); // it may break before onclose is set
     const i = ++id, late = setTimeout(() => { pending.delete(i); rej(new Error(`${method}: no answer in 60 s`)); }, 60000);
     pending.set(i, { ok: (v) => { clearTimeout(late); res(v); }, no: (e) => { clearTimeout(late); rej(e); } });
     try { ws.send(JSON.stringify({ id: i, method, params })); } catch (e) { pending.get(i).no(e); pending.delete(i); }
