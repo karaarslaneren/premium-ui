@@ -272,6 +272,8 @@ function line(people, free, now = new Date(), hold = 3) { // hold: hours an offe
 **Eight questions or fewer: no accordion, and the answer is the large line.** The reader knows the question; big questions over small answers is the page every site has. The question stays the
 `<h2>`, 16 px (outline and search keep it), under it at 40 to 56 px the answer in five words that begin with it: "Hayır, 1 yaşına kadar verilmez", "Var, her hasat için", then one small line or the link.
 A warning also stands where it is needed: the one about babies beside the honey, not only here.
+**One answer leads:** the one asked most (ask the owner), twice the size of the others, with its proof beside it: "Karışmaz, numara dikeriz" and the sewn tag "No 417".
+Four alike, one under the other, became a mould of their own in a test.
 
 More of them: use this for answers people pick from, never to hide what everyone needs (price,
 delivery, refund). Native: opens without JavaScript, state is announced, and a

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Sorularda bir cevap öne çıkıyor (`recipes.md` "Accordion").** Eş boyda dört cevap alt alta gelince
+  yeni bir kalıp oluyordu; en çok sorulan iki kat büyük, yanında kanıtı: halıya dikilen numara.
 - **Araç hangi gün gelir (`recipes.md` "Which day does the van come?").** Belli günlerde gidilen yer
   için alma ve dönüş günü: "5 Ocak Salı alırız, 12 Ocak Salı getiririz".
 - **Halı ve kilim çizimi (`ink.mjs` `rug()`, `drawing.md` 3m).** Beş renk ve ilmek sayısından halı:
