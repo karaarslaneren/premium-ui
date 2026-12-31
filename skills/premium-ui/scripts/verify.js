@@ -1270,6 +1270,19 @@
     });
     add('quietScroll', quiet.length ? 'warn' : 'pass', quiet.slice(0, MAX).map((s) => `${sel(s)} goes on for ${s.scrollWidth - s.clientWidth}px to the right and ends cleanly at the edge`), 'let a column or card be cut in half there (change its width), or fade the edge; phones show no scrollbar (panel-patterns.md §8)');
 
+    // The page has long arrived and its first screen still says "Yükleniyor", turns a circle, or shows grey boxes.
+    const seen = (e) => { const r = e.getBoundingClientRect(), w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); return w > 0 && h > 0 && shown(e) ? w * h : 0; }, waiting = []; let grey = 0;
+    for (const el of document.querySelectorAll('[class*="skeleton" i], [class*="shimmer" i], [class*="placeholder-glow"], [class*="animate-pulse"], [aria-busy="true"]')) if (!el.innerText?.trim() && !el.querySelector('img, video, canvas') && !el.parentElement.closest('[class*="skeleton" i], [class*="shimmer" i], [class*="animate-pulse"], [aria-busy="true"]')) grey += seen(el);
+    if (grey > innerWidth * innerHeight * .04) waiting.push(`grey boxes on ${Math.round(grey / innerWidth / innerHeight * 100)} % of the first screen`);
+    for (const el of document.querySelectorAll('body *')) { if (el.childElementCount || waiting.length >= MAX || el.closest('button, a, [role=button], select, template')) continue;
+      if (/^(yükleniyor|yükleniyor lütfen bekleyin|lütfen bekleyin|loading|please wait)[\s.…]*$/i.test(el.textContent.trim()) && seen(el)) waiting.push(`"${el.textContent.trim().slice(0, 30)}" ${sel(el)}`); }
+    for (const a of document.getAnimations?.() || []) { const el = a.effect?.target, k = a.effect?.getKeyframes?.() || []; if (!el || a.effect.pseudoElement || a.effect.getTiming().iterations !== Infinity || !/spin|load|preload|yukle/i.test(`${a.animationName || ''} ${el.className?.baseVal ?? el.className} ${el.id}`) || !k.some((f) => /rotate/.test(f.transform || f.rotate || '')) || el.closest('button, a, [role=button]')) continue; if (seen(el) > 200 && el.getBoundingClientRect().width < 200) waiting.push(`a circle that keeps turning: ${sel(el)}`); }
+    add('stillLoading', waiting.length ? 'warn' : 'pass', uniq(waiting), 'what a visitor sees after seconds of waiting: put the first screen\'s text and picture into the HTML, load the rest after it');
+    // "00 : 00 : 00", or the colons alone: the offer is over, or the script never came.
+    const dead = [...document.querySelectorAll('body *')].filter((el) => { const t = el.innerText?.trim().replace(/\s+/g, ' ') || ''; if (!t || t.length > 90 || !shown(el)) return false; const g = t.match(/\d+/g) || [];
+      return (g.length >= 3 && g.every((x) => !+x) && /:|gün|saat|dakika|day|hour|min/i.test(t) && !/[₺$€%]|TL/.test(t)) || /(kaldı|bitiyor|son|ends? in|left)\W*:\s*:\s*$/i.test(t); });
+    add('deadCountdown', dead.length ? 'warn' : 'pass', uniq(dead.filter((el) => !dead.some((x) => x !== el && el.contains(x))).map((el) => `"${el.innerText.trim().replace(/\s+/g, ' ').slice(0, 50)}" ${sel(el)}`)), 'a countdown at zero: take the offer down on the server when it ends; better, write the day it ends');
+
     // "Kargo 120" at the end of a line, "TL" on the next: the number and its unit are one word.
     const torn = [], texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = texts.nextNode()) && torn.length < MAX;) {

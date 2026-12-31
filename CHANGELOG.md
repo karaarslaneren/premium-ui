@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yüklenmesi bitmeyen ilk ekran ve ölü geri sayım yakalanıyor (`verify.js` `stillLoading`, `deadCountdown`).**
+  Ölçülen 15 kurs sitesinin beşinde ilk ekran 5 saniye sonra eksikti, iki geri sayımın ikisi de sıfır ya da boştu.
 - **Donan denetim (`cdp.mjs`).** Tarayıcı bağlantıyı kabul etmezse betikler sonsuza dek bekliyordu; artık üç kez
   deneyip nedenini söyleyerek duruyor.
 - **Yeni sektör rehberi: kurs ve sertifika programları (`sectors/courses.md`).** 15 ana sayfa ölçüldü:
