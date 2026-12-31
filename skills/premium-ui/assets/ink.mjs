@@ -142,3 +142,21 @@ export function weave(ctx, { x = 0, y = 0, cols, rows, cell, color, shape = 'kno
     }
   }
 }
+
+// 8. RUG: w × h knots (both even), as an SVG string: one corner is worked out, the rest mirrored, as on a loom. ink: ground, dark, light, gold, green.
+// A long rug repeats its medallion, it never stretches it. at(x, y, colour) → another colour or nothing: your own knots on top (a year, a price)
+export function rug(w, h, { k = 8, ink = ['#a61e2e', '#1c2a57', '#eee4cc', '#d8992b', '#2c7a5f'], at = () => {}, id = 'rug', label = '' } = {}) {
+  const [ground, dark, light, gold, green] = ink, W = w - 26, H = h - 26, nx = Math.max(1, Math.round(W / H / 1.3)), ny = Math.max(1, Math.round(H / W / 1.3)), two = (n) => Math.floor(n / 2) * 2;
+  const knot = (x, y) => {
+    const a = Math.min(x, w - 1 - x), b = Math.min(y, h - 1 - y), e = Math.min(a, b);
+    if (e < 2 || e === 12) return e === 1 ? light : dark;
+    if (e < 12) { const len = a < b ? h : w, n = Math.max(1, Math.round((len - 13) / 13)), p = (len - 13) / n, on = (a < b ? b : a) - 6, c = Math.min(Math.round(on / p), n) * p, d = Math.ceil(Math.abs(on - c) - .5) + Math.abs(e - 6); return d < 2 ? gold : d < 4 ? ground : d < 5 ? light : dark; } // stars from corner to corner
+    const s = two(Math.abs((a - 13) % (W / nx) - W / nx / 2 + .5)) / (W / nx / 2 - 1) + two(Math.abs((b - 13) % (H / ny) - H / ny / 2 + .5)) / (H / ny / 2 - 1); // a slant is a staircase, two knots a step
+    if (Math.min(W / nx, H / ny) < 30) return s < .4 ? gold : s < .7 ? dark : s < 1 ? light : ground; // few knots: fewer colours
+    return s < .16 ? gold : s < .32 ? dark : s < .42 ? light : s < .64 ? green : s < .72 ? light : s < .96 ? ground : s < 1.04 ? gold : s < 1.1 ? dark : (a + b) % 8 || (a - b) % 8 ? ground : gold;
+  };
+  const runs = {}, row = Array(w); for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) { const c = knot(x, y); row[x] = at(x, y, c) || c; } for (let x = 0, s = 0; x < w; x++) if (row[x + 1] !== row[x] || x === w - 1) { (runs[row[x]] ??= []).push(`M${s * k} ${y * k}h${(x + 1 - s) * k}v${k}H${s * k}z`); s = x + 1; } }
+  const dye = Array.from({ length: h }, (_, y) => [y, Math.sin(y * 1.7) + Math.sin(y * .37 + 2)]).filter(([, v]) => Math.abs(v) > .7).map(([y, v]) => `<path d="M0 ${y * k}h${w * k}v${k}H0z" fill="${v > 0 ? '#fff' : '#000'}" opacity="${(Math.abs(v) * .045).toFixed(3)}"/>`).join(''); // no two rows took the dye alike
+  const tall = h > w, fringe = Array.from({ length: Math.floor(Math.min(w, h) * 1.5) }, (_, i) => { const u = ((i + .5) * k / 1.5).toFixed(1), d = (Math.sin(i * 2.3) * k * .4).toFixed(1); return tall ? `M${u} 0q${d} ${-k} 0 ${-k * 2}M${u} ${h * k}q${d} ${k} 0 ${k * 2}` : `M0 ${u}q${-k} ${d} ${-k * 2} 0M${w * k} ${u}q${k} ${d} ${k * 2} 0`; }).join(''); // the warp's ends: on the short sides
+  return `<svg viewBox="${tall ? `0 ${-k * 2.2} ${w * k} ${k * (h + 4.4)}` : `${-k * 2.2} 0 ${k * (w + 4.4)} ${h * k}`}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}><defs><pattern id="${id}" width="${k}" height="${k}" patternUnits="userSpaceOnUse"><path d="M0 ${k * .93}h${k}M${k * .93} 0v${k}" stroke="#000" stroke-opacity=".28" stroke-width="${k * .15}"/><path d="M${k * .12} ${k * .18}h${k * .62}" stroke="#fff" stroke-opacity=".16" stroke-width="${k * .18}"/></pattern></defs><path d="${fringe}" fill="none" stroke="${light}" stroke-width="${k * .25}"/>${Object.entries(runs).map(([c, d]) => `<path fill="${c}" d="${d.join('')}"/>`).join('')}${dye}<path d="M0 0h${w * k}v${h * k}H0z" fill="url(#${id})"/></svg>`;
+}

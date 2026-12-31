@@ -1015,6 +1015,14 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       r = await after('document.querySelector("button").remove()'); is('a lost button', r.status, 'fail'); r = await after('document.querySelector("button").textContent = "Gönderi ekle"'); is('a renamed button only warns', r.status, 'warn');
       r = await after('document.querySelector("table").remove()'); is('lost cells are named', r.lost.warn.facts.join(), 'RK-2046,Zeynep'); r = await after('document.querySelector("table").outerHTML = "<p>RK-2046, Zeynep</p>"'); is('a cell may become a sentence', r.status, 'pass');
     } },
+  'ink.mjs: rug': { page: () => doc('<div id="h" style="width:300px"></div>', `${asset('ink.mjs')}\nwindow.rug = rug;`),
+    run: async ({ b, is }) => {
+      const cells = `(w, h, o) => { h_.innerHTML = rug(w, h, o); const g = Array.from({ length: h }, () => Array(w)); for (const p of h_.querySelectorAll('path[fill^="#"]:not([opacity])')) for (const m of p.getAttribute('d').matchAll(/M(\\d+) (\\d+)h(\\d+)v/g)) for (let i = 0; i < m[3] / 8; i++) g[m[2] / 8][m[1] / 8 + i] = p.getAttribute('fill'); return g; }`, go = (js) => b.run(`(() => { const h_ = document.querySelector('#h'), cells = ${cells}; ${js} })()`);
+      is('every knot tied, both halves alike', await go(`return [[120, 84], [60, 90], [180, 50], [40, 40]].map(([w, h]) => { const g = cells(w, h); return g.flat().filter(Boolean).length === w * h && g.every((r, y) => r.every((c, x) => c === r[w - 1 - x] && c === g[h - 1 - y][x])); }).join()`), 'true,true,true,true');
+      is('a runner repeats its medallion', await go(`const g = cells(180, 50), m = g[25].slice(13, 167).map((c) => c === '#d8992b'); return m.filter((c, i) => c && !m[i - 1]).length`), 5);
+      is('the fringe is on the short sides', await go(`const v = (w, h) => { cells(w, h); const s = h_.querySelector('svg').viewBox.baseVal; return s.x < 0 ? 'sides' : 'ends'; }; return v(120, 84) + ' ' + v(60, 90)`), 'sides ends');
+      is('a word woven in', await go(`return cells(60, 90, { at: (x, y) => x === 3 && y === 4 ? '#123456' : null })[4][3]`), '#123456'); is('nothing broken', await go(`cells(34, 30); return /NaN|undefined|Infinity/.test(h_.innerHTML)`), false);
+    } },
   'ink.mjs': { page: () => doc('<canvas id="c" width="80" height="40"></canvas>', `${asset('ink.mjs')}\nconst x = c.getContext('2d'); weave(x, { cols: 4, rows: 2, cell: 20, color: (i) => (i === 3 ? null : '#a62c24') }); window.P = [x.getImageData(6, 6, 1, 1).data[3], x.getImageData(72, 10, 1, 1).data[3], engraveSolid({ cx: 100, cy: 200, profile: (t) => [50, 100 * t], tone: () => 0.5, rings: 10 }).length > 100];`),
     run: async ({ b, is }) => is('knots drawn, gap left empty, engraving returns a path', JSON.stringify(await b.run('P')), '[255,0,true]') },
   // The scene of references/webgl.md §2, read from the guide itself, with three.js: skipped when it was never downloaded and can't be now.

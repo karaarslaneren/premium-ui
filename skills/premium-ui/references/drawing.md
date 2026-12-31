@@ -455,6 +455,17 @@ Every generated card has the same rounded corners. A thing from the trade has an
 - **What sits near the edge is cut too:** focus rings, shadows, borders. Buttons stay well inside; a shadow goes on the parent, `filter: drop-shadow(0 2px 3px #0003)`.
 - The ticket's stub needs content: seat, date, code. An empty stub is costume.
 
+## 3m. A rug: knots, a border, a medallion that repeats
+
+`rug(w, h, { ink, at, id, label })` in `assets/ink.mjs` returns the SVG: `rug(120, 84)` for a room, `rug(180, 50)` for a runner. Sizes in
+knots, both even; five colours make another rug of it (ground, dark, light, gold, green). A photo or `weave()` when single knots are looked at closely.
+
+- **A long rug repeats its medallion, it never stretches it.** Slants are staircases, two knots a step. The fringe is the warp's end: on the short sides.
+- `at(x, y, colour)` weaves in something of the shop: the year, a number, a price. It needs a plain ground of its own: over the
+  medallion's colours "1998" could not be read.
+- The pattern is made up. Never write a region or a motif's name under it ("Uşak", "eli belinde"): people who know rugs will see it.
+- About 45 KB as SVG, 11 KB gzipped: one or two on a page, more as `picture()` (§4).
+
 ## 4. Delivery
 
 - **The phone gets its own file,** not a scaled one: line pitch ≥ 3 CSS px, so fewer rings

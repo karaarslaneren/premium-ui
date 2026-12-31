@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Halı ve kilim çizimi (`ink.mjs` `rug()`, `drawing.md` 3m).** Beş renk ve ilmek sayısından halı:
+  yollukta göbek uzamıyor, tekrar ediyor; saçak kısa uçlarda. Uydurma desene yöre adı yazılmıyor.
 - **Taze ajan sınaması: halı yıkama.** Kenarından çekilen tutamak ve adet sayacı artık yanlış uyarı
   almıyor; alt kenardan çekme ve en az iş tutarı `interaction.md` §2'de.
 - **Yanlış yazılan e-posta soruluyor (`assets/tr-fields.js` `data-tr="email"`).** "gmial.com", "gmail,com",
