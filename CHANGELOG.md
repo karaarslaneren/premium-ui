@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Menülere artık gerçekten basılıyor (`probe.mjs` `menus`).** Denetim menüyü hiç açmıyordu. Fareyle açılıp tıklayınca
+  kapanan menü, ölü düğme, küçük telefonda altı kesilen liste, Esc ile kapanmayan ve "kapalı" diyen açık menü yakalanıyor.
 - **Skill'in kendi el yazısı (`direction-finding.md` §4).** Altı ajanın altı sitesi yan yana ölçüldü: fikirler ayrı,
   düz renkli zemin, 800 kalınlıkta başlık ve sağdaki araç ortak, tırnaklı yazı hiç yok. Her işte en az ikisi bozulur.
 - **Aynı yazı tipi herkese (`guide.py type-library`, `type-library.md`).** Üç ayrı ajanın yaptığı üç site de listenin ilk

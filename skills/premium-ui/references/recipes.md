@@ -501,7 +501,7 @@ price, for whom). Never `role="menu"`: that promises arrow keys. The phone gets 
 ```
 `popover` gives click, Esc, outside click and one open at a time; `assets/site-menu.js` adds hover and closing
 on Tab-out. Its waits are for the hand: 120 ms so crossing the bar opens nothing, 250 ms so a slanted path
-to the panel doesn't lose it. Check with a real mouse: rest on the word, then click it. It must stay open; a plain toggle shuts it.
+to the panel doesn't lose it. Rest on the word, then click it: it must stay open, a plain toggle shuts it (`probe.mjs` presses it: `menus`).
 
 ## Search on the site
 

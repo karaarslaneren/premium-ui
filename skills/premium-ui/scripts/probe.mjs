@@ -32,9 +32,11 @@
 //    more, controls of a fixed box that lie outside it and can't be scrolled to, sideways scroll. Advice.
 // 13. The page at rest, at its end and halfway at 1440: nobody touches it, nothing on the screen moves, and it still
 //    computes. A canvas, a carousel or a timer that never stops when it leaves the screen; costs battery. Advice.
+// 14. The menus at the top, really pressed: mouse at 1440 (rest on it, then click), finger at 375×600. A click that shuts what the
+//    pointer had just opened, a button that does nothing, aria-expanded that lies, links below the edge no scroll reaches, Esc. Advice.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
-// Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
+// Other clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -542,6 +544,55 @@ const atRest = async () => {
   } finally { b.close(); }
 };
 
+// The first screen's menu buttons are pressed like a visitor does; whatever becomes visible is the menu.
+const MENUS = `(() => { const seen = { opacityProperty: true, visibilityProperty: true }, H = innerHeight, W = innerWidth, M = window.__menu = {}, all = 'a[href], button, input, summary, li, p, h2, h3, span, img';
+  const at = (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const hit = (e) => { const r = e.getBoundingClientRect(); if (r.width < 4 || r.height < 4 || !e.checkVisibility(seen)) return false; const [x, y] = at(e); if (x < 0 || y < 0 || x >= W || y >= H) return false; const t = document.elementFromPoint(x, y); return !!t && (e.contains(t) || t.contains(e) && t.closest('a, button, li') !== null); };
+  M.list = [...document.querySelectorAll('button, summary, [role=button], a[aria-haspopup], a[aria-expanded], a[href="#"]')].filter((e) => { const r = e.getBoundingClientRect(); if (r.top > 160 || !hit(e) || e.disabled || (e.type === 'submit' && e.form)) return false;
+    return e.matches('summary, [aria-expanded], [aria-haspopup], [popovertarget]') || /menu|menü|burger|nav-?toggle/i.test([e.id, e.getAttribute('class'), e.getAttribute('aria-label'), e.title, e.textContent.trim().slice(0, 20)].join(' ')); }).slice(0, 6);
+  M.start = () => { M.base = new Set([...document.querySelectorAll(all)].filter(hit)); M.url = location.href; };
+  M.fresh = (i) => [...document.querySelectorAll(all)].filter((e) => !M.base.has(e) && !M.list[i].contains(e) && hit(e));
+  M.at = (i) => { const e = M.list[i]; return e?.isConnected && hit(e) ? at(e) : null; };
+  M.name = (i) => { const e = M.list[i]; return e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join('')) + ' "' + (e.getAttribute('aria-label') || e.innerText || e.title || '').trim().replace(/\\s+/g, ' ').slice(0, 30) + '"'; };
+  M.state = (i) => { const e = M.list[i], now = M.fresh(i), over = now.map((n) => { for (let p = n; p && p !== document.body; p = p.parentElement) if (/fixed|absolute/.test(getComputedStyle(p).position) && !p.contains(e)) return p; return null; }).find(Boolean), lost = [];
+    let host = over; for (let p = now[0]; p && !host; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') host = p; // a list that unfolds inside the fixed bar itself
+    if (host) for (const c of host.querySelectorAll('a[href], button')) { const r = c.getBoundingClientRect(); if (!r.width || r.top < H - 4 || !c.checkVisibility(seen)) continue; let can = false;
+      for (let p = c.parentElement; p && !can; p = p.parentElement) { const s = getComputedStyle(p); if (p !== document.body && p !== document.documentElement && /auto|scroll/.test(s.overflowY) && p.scrollHeight > p.clientHeight + 1) can = true; else if (s.position === 'fixed') break;
+        else if (p === document.documentElement) can = ![p, document.body].some((x) => /hidden|clip/.test(getComputedStyle(x).overflowY)) && p.scrollHeight >= r.bottom + scrollY - 1; }
+      if (!can) lost.push(c); }
+    return { n: now.length, less: [...M.base].filter((x) => !hit(x)).length, over: !!over, says: e.getAttribute('aria-expanded'), moved: location.href !== M.url, lost: lost.length, first: (lost[0]?.innerText || lost[0]?.getAttribute('aria-label') || '').trim().replace(/\\s+/g, ' ').slice(0, 30) }; };
+  return M.list.length; })()`;
+const menus = async (w, h, touch) => {
+  const b = await open(w, h), out = [], end = Date.now() + 40000; // a heavy shop loads again for every menu
+  try {
+    const mouse = (type, x, y, more) => b.send('Input.dispatchMouseEvent', { type, x, y, ...more });
+    if (touch) await b.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    const n = await b.run(MENUS) || 0;
+    for (let i = 0; i < n && Date.now() < end; i++) {
+      if (i) { await b.go(url, 800); await b.settle(6000); await b.run(MENUS); } // the last one may still be open
+      if (!touch) { await mouse('mouseMoved', w / 2, h - 3); await sleep(200); }
+      await b.run('__menu.start()'); const p = await b.run(`__menu.at(${i})`); if (!p) continue;
+      const name = await b.run(`__menu.name(${i})`), state = () => b.run(`__menu.state(${i})`), was = await state(); let rest = was;
+      if (was.n) continue; // something moves here by itself: no telling what the press did
+      if (touch) await b.send('Input.synthesizeTapGesture', { x: p[0], y: p[1] });
+      else {
+        await mouse('mouseMoved', p[0] - 3, p[1]); await mouse('mouseMoved', ...p); await sleep(700); rest = await state();
+        for (const type of ['mousePressed', 'mouseReleased']) await mouse(type, ...p, { button: 'left', clickCount: 1 });
+      }
+      await sleep(700); let now = await state(); if (now && !now.n && !rest.n) { await sleep(1300); now = await state(); } // a menu fetched on the first press
+      if (!now || now.moved) continue; // a link after all
+      if (rest.n && !now.n) { out.push(`${name}: opens under the pointer, and the click shuts it`); continue; }
+      if (!now.n) { if (now.says === was.says && Math.abs(now.less - was.less) < 2) out.push(`${name}: ${touch ? 'a tap' : 'a click'} on it does nothing`); continue; }
+      if (now.says === 'false') out.push(`${name}: open, but aria-expanded still says false`);
+      if (now.lost) out.push(`${name}: ${now.lost} of its links lie below the ${h}px high window and nothing scrolls to them, first: "${now.first}"`);
+      if (!now.over) continue; // it pushes the page down like an accordion: nothing to escape from
+      for (const type of ['keyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await sleep(700); if ((await state())?.n >= now.n / 2) out.push(`${name}: Escape does not close it`);
+    }
+    return out;
+  } finally { b.close(); }
+};
+
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
@@ -550,7 +601,7 @@ const jobs = {
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
   between, empties: () => empties(0), emptiesBelow: () => empties(3), print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
-  larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32), zoomed, atRest,
+  larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32), zoomed, atRest, menus: () => menus(1440, 900), menusPhone: () => menus(375, 600, true),
   forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
@@ -562,7 +613,7 @@ if (args.includes('--quick')) { // while building: the audit at two sizes (and d
 }
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
 // Longest first, so none of them runs alone at the end. More at once only on an idle machine: a busy one gives late frames and false results.
-const slow = ['empties', 'emptiesBelow', 'reduced', 'tab', 'tabPhone', 'forced', 'js', 'blankPhone', 'blank'], rank = (k) => (slow.indexOf(k) + 1) || 99;
+const slow = ['menus', 'empties', 'emptiesBelow', 'reduced', 'tab', 'tabPhone', 'forced', 'js', 'blankPhone', 'blank'], rank = (k) => (slow.indexOf(k) + 1) || 99;
 const queue = Object.entries(jobs).filter(([k]) => k !== 'desktop').sort((x, y) => rank(x[0]) - rank(y[0]));
 const lanes = cpus().length >= 8 && loadavg()[0] < cpus().length / 2 && loadavg()[0] > 0 ? 6 : 4;
 await Promise.all(Array.from({ length: lanes }, async () => { while (queue.length) { const [k, f] = queue.shift(); try { res[k] = await f(); } catch (e) { res[k] = { error: String(e.message || e) }; } console.error(`${Object.keys(res).length}/${Object.keys(jobs).length} ${k}`); } })); // progress on stderr, the report on stdout
@@ -580,6 +631,7 @@ report.textSpacing = part('wider');
 if (res.larger.error || res.larger.length || res.largerPhone.error || res.largerPhone.length) report.largerText = { desktop: res.larger, phone: res.largerPhone };
 if (res.zoomed.error || res.zoomed.length) report.zoom400 = res.zoomed;
 if (res.atRest.error || res.atRest.length) report.busyAtRest = res.atRest;
+if (res.menus.error || res.menus.length || res.menusPhone.error || res.menusPhone.length) report.menus = { desktop: res.menus, phone: res.menusPhone };
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
 const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res.tab.issues?.includes(i)).slice(0, 20); // not what the normal Tab walk already says
 if (lostForced.error || lostForced.length) report.forcedColors = lostForced;
@@ -617,6 +669,11 @@ const cures = Object.fromEntries([
   ['prints over every sheet', '@media print { position: static }, or display: none for a bar nobody needs on paper'],
   ['at opacity 0 print', '@media print { opacity: 1 !important; transform: none !important; animation: none !important } on everything that is revealed by scrolling'],
   ['ignores the setting', 'that size stands in px: rem, and the box in min-height or rem'],
+  ['the click shuts it', 'the hover opened it and the click toggles: a mouse click only opens, a keyboard click (event.detail === 0) toggles (recipes.md "Site menu", assets/site-menu.js)'],
+  ['on it does nothing', 'no listener, its script failed first (look at the console), or a tap opens it as a hover and shuts it as a click; a menu that needs no script: popovertarget'],
+  ['still says false', 'the same line that opens the menu sets aria-expanded; popovertarget and <summary> do it by themselves'],
+  ['nothing scrolls to them', 'the open menu gets max-height: 100dvh (less the bar), overflow-y: auto and overscroll-behavior: contain'],
+  ['Escape does not close it', 'popover or <dialog> bring it; otherwise keydown Escape closes and puts the focus back on the button'],
   ['sideways', 'the child that is too wide: min-width: 0 in flex and grid, flex-wrap, overflow-wrap: anywhere for one long word, overflow: clip on the section for decoration'],
 ].filter(([k]) => said.includes(k)));
 if (any(report.staysBlank)) cures.staysBlank = 'visible without the script: hide only under a class the script itself sets (.js .reveal), show it when it is on screen at load too, and once shown never again';
