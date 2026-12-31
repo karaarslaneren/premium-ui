@@ -1689,6 +1689,28 @@ function arrives(shop, make = 0, now = new Date()) {
   Pazartesi biter. Önünüzde 4 yorgan var, sizinki 3 iş günü sürer". The owner changes one number a day; if it is older than two days, show no date but the phone.
 - It gets later than said: a message before that day, with the new one. A holiday that closes the shop: the notice says the same day ("A notice that takes itself down").
 
+## Which day does the van come? (carpet washing, water, repairs)
+
+The van goes to one side of town every day, to the other on Tuesdays and Fridays, and what it fetches also comes back on such a day.
+
+```js
+// routes: [{ places: ['Hendek', 'Akyazı'], days: [2, 5] }], 0 = Pazar; take(month): days the work lasts, Sundays too; FIXED as in "Which day will it arrive?"
+function van(routes, place, { take = () => 0, cut = '09:00', closed = [] } = {}, now = new Date(), count = 3) {
+  const route = routes.find((r) => r.places.includes(place)); if (!route) return []; // not served: say so
+  const [today, hour] = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' }).format(now).split(' ');
+  const plus = (d, n) => new Date(Date.parse(`${d}T00:00Z`) + n * 864e5).toISOString().slice(0, 10), goes = (d) => route.days.includes(new Date(`${d}T00:00Z`).getUTCDay()) && !FIXED.includes(d.slice(5)) && !closed.includes(d);
+  const first = (d) => { for (let i = 0; i < 99; i++, d = plus(d, 1)) if (goes(d)) return d; throw new Error('the van never goes there'); };
+  const say = (d) => new Intl.DateTimeFormat('tr', { timeZone: 'UTC', day: 'numeric', month: 'long', weekday: 'long' }).format(new Date(`${d}T00:00Z`)), out = [];
+  for (let d = hour < cut ? today : plus(today, 1); out.length < count; d = plus(out.at(-1).comes, 1)) { const comes = first(d), back = first(plus(comes, take(+comes.slice(5, 7)))); out.push({ comes, back, text: `${say(comes)} alırız, ${say(back)} getiririz` }); }
+  return out;
+}
+```
+
+- First only "Nereden alalım?", then the next three days as buttons with both dates, the first one chosen.
+- Drawn: a strip of days, per route one bar from "alırız" to "döner", the days one can still choose visible on top of it.
+- Summer and winter differ (`take: (m) => m > 5 && m < 9 ? 3 : 5`). Ask the owner whether his "5 gün" counts Sundays.
+- The hour is a range the driver keeps, with a message on setting off. "Evde yokuz" is answered before the day: a neighbour, the shop.
+
 ## "Siparişim nerede?"
 
 A call well known to every shop, a workshop, a tailor, a laboratory. The page behind the link in the

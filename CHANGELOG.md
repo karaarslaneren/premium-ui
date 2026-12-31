@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Araç hangi gün gelir (`recipes.md` "Which day does the van come?").** Belli günlerde gidilen yer
+  için alma ve dönüş günü: "5 Ocak Salı alırız, 12 Ocak Salı getiririz".
 - **Halı ve kilim çizimi (`ink.mjs` `rug()`, `drawing.md` 3m).** Beş renk ve ilmek sayısından halı:
   yollukta göbek uzamıyor, tekrar ediyor; saçak kısa uçlarda. Uydurma desene yöre adı yazılmıyor.
 - **Taze ajan sınaması: halı yıkama.** Kenarından çekilen tutamak ve adet sayacı artık yanlış uyarı
