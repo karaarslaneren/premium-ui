@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Paneller için ikinci renk merdiveni (`craft-baseline.md` §1).** Üç panelin ikisi örnek bloğu olduğu gibi bırakıp aynı
+  beyazda kalmıştı. Zemini işin malzemesinden alan yol da artık hazır; kontrastı 72 tonda ölçüldü.
 - **Öğle arası ve cuma arası (`recipes.md` "Contact").** "Şu an açık" hesabı günde birden çok aralık biliyor:
   "Şu an ara, 13:30 açılış". Kapısı kapalı dükkânı açık göstermiyor.
 - **Yeni sipariş zili (`assets/sound.js`).** Kimse almadıkça 25 saniyede bir çalıyor. Gece yenilenen ekran dokunulana dek

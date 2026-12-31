@@ -66,6 +66,21 @@ tint `--bg` only from a source (brand sheet, photo, material), or enough to be a
 }
 ```
 
+**The second ladder: the ground in the trade's own material** (felt, enamel, kraft, a delivery van), the records on paper above it. Two of three
+test panels left the block above as it stands and shared one white, one grey, one ink; the third did this and looked like nobody else's. Worst
+case over 72 hues, measured in Chrome: ink 10.4, muted 6.3, control 3.6 on the ground; more on the paper.
+
+```css
+:root {
+  --bg:      light-dark(oklch(.84 .05 var(--h)),    oklch(.22 .035 var(--h)));
+  --surface: light-dark(oklch(.975 .012 var(--h)),  oklch(.30 .04 var(--h)));  /* the paper: lists, forms, what is read for long */
+  --ink:     light-dark(oklch(.22 .045 var(--h)),   oklch(.95 .015 var(--h)));
+  --muted:   light-dark(oklch(.37 .05 var(--h)),    oklch(.80 .03 var(--h)));
+  --control: light-dark(oklch(.50 .06 var(--h)),    oklch(.66 .05 var(--h)));
+  --line:    light-dark(oklch(.70 .05 var(--h)),    oklch(.42 .04 var(--h)));
+}
+```
+
 - Two line colours, not one: a divider may be faint, the border that makes
   an input recognisable may not.
 - On a coloured ground, tint the neutrals toward its hue (pure grey beside

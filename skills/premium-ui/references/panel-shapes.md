@@ -11,7 +11,8 @@ diagram. Because the identity is data, it survives greyscale, dark mode and dail
 frame, the typeface and the accent stay quiet; never decorate the shell instead. One small carrier may
 repeat on every screen: the trade's own **number plate** (a unit as "60 | 14", power and
 number; a berth, a tooth, a wagon), always drawn the same, so it is found by shape. Without
-it, quiet frame + ink buttons + white ground can end up correct and faceless.
+it, quiet frame + ink buttons + white ground can end up correct and faceless: then the ground takes
+the trade's material (`craft-baseline.md` §1, the second ladder).
 
 **Silent test:** screenshot in greyscale with all text hidden. The *shape* must still be readable
 (what is compared, what is late, what is wrong), and at best the trade.
