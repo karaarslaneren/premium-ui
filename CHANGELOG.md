@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Taze ajan sınaması: akşam okulu.** Fiyatta dalgalanan eski biçim rakamlar yakalanıyor (`oldFigures`);
+  `icons.mjs` yolları sayfanın yerine göre yazıyor; kapalı kutudaki yazı kelime sayısına girmiyor.
 - **Bozulmuş panelde bulunan kaçaklar (`verify.js`).** Satırları tutmayan toplam (`tableSum`), boş seçim listesi
   (`emptySelect`), karışık yazılan tarih ve telefonlar, ekranda kalan kod adı ("ORDER_PENDING_APPROVAL").
 - **Duvardaki çizelge (`panel-patterns.md` 8s).** Dolap derecesi, temizlik, yangın tüpü: tekrar eden işler

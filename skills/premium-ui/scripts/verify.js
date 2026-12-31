@@ -989,7 +989,7 @@
     const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     while (tw.nextNode()) {
       const el = tw.currentNode.parentElement;
-      if (!el || !shown(el) || el.closest('nav, header, footer, code, pre, table, form, [data-credits], [role=dialog]')) continue;
+      if (!el || !shown(el) || el.closest('nav, header, footer, code, pre, table, form, [data-credits], [role=dialog]') || (el.closest('details:not([open])') && !el.closest('summary'))) continue;
       const words = (tw.currentNode.textContent.match(/\p{L}[\p{L}\p{N}'’-]*/gu) || []).length;
       const i = Math.floor((el.getBoundingClientRect().top + scrollY) / innerHeight);
       buckets.set(i, (buckets.get(i) || 0) + words);
@@ -1303,6 +1303,14 @@
     const dead = [...document.querySelectorAll('body *')].filter((el) => { const t = el.innerText?.trim().replace(/\s+/g, ' ') || ''; if (!t || t.length > 90 || !shown(el)) return false; const g = t.match(/\d+/g) || [];
       return (g.length >= 3 && g.every((x) => !+x) && /:|gün|saat|dakika|day|hour|min/i.test(t) && !/[₺$€%]|TL/.test(t)) || /(kaldı|bitiyor|son|ends? in|left)\W*:\s*:\s*$/i.test(t); });
     add('deadCountdown', dead.length ? 'warn' : 'pass', uniq(dead.filter((el) => !dead.some((x) => x !== el && el.contains(x))).map((el) => `"${el.innerText.trim().replace(/\s+/g, ' ').slice(0, 50)}" ${sel(el)}`)), 'a countdown at zero: take the offer down on the server when it ends; better, write the day it ends');
+
+    // Old-style figures: 3, 4, 5, 7, 9 hang below the line. Lovely in a novel, a wobble in a price or a phone number.
+    const pen = document.createElement('canvas').getContext('2d'), hang = new Map();
+    for (const el of document.querySelectorAll('body *')) { const t = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' '); if (!/(₺\s?\d|\d\s?(TL|₺)|(?:\+90|0)\s?\(?\d{3}\)?\s?\d{3})/.test(t) || !/[34579]/.test(t) || !shown(el)) continue;
+      const c = getComputedStyle(el); if (/lining/.test(c.fontVariantNumeric) || /lnum/.test(c.fontFeatureSettings)) continue; const f = `${c.fontWeight} 100px ${c.fontFamily}`; if (hang.has(f)) continue;
+      pen.font = f; const low = (s) => pen.measureText(s).actualBoundingBoxDescent; hang.set(f, low('7') - low('0') > 6 ? `"${t.trim().slice(0, 30)}" in ${c.fontFamily.split(',')[0]}` : ''); }
+    const wobble = [...hang.values()].filter(Boolean);
+    add('oldFigures', wobble.length ? 'warn' : 'pass', uniq(wobble), 'font-variant-numeric: lining-nums, with tabular-nums in columns; the font: shorthand resets it, so write it after');
 
     // "Kargo 120" at the end of a line, "TL" on the next: the number and its unit are one word.
     const torn = [], texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

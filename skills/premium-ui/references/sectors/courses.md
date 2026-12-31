@@ -25,7 +25,7 @@ the paper, and who accepts it?** Do I have to come? What if I miss a week?
 - **The next one to start is the page:** "Ney, 12 Ocak Salı 19:00, 8 hafta, 4 yer kaldı, ₺4.800" (`recipes.md` "A course or a tour").
 - The timetable of the week as the picture, or what one makes: the first week's work beside the last week's.
 - The certificate itself, legible, with the authority's exact name, and the page that checks it ("Is this certificate real?").
-  Never "onaylı" or "e-Devlet'te görünür" without the owner's proof.
+  Never "onaylı" or "e-Devlet'te görünür" without the owner's proof. No certificate? Say it on the first screen: "Sertifika verilmez".
 - The teacher at work, not a smiling stranger with a laptop. One lesson open to all beats ten promises.
 - A long catalogue: a search field and real numbers per subject, as text in the HTML. No slider, no spinner.
 

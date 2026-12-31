@@ -3,8 +3,8 @@
 //   node icons.mjs mark.svg|logo.png --ground "#f2c14e" [--ink "#3b1f0b"] [--name "Taş Fırın"] [--out icons]     --ink fills in for currentColor
 // Writes favicon.ico (16, 32, 48), icon.svg, apple-touch-icon.png (180), icon-192.png, icon-512.png, icon-maskable.png, site.webmanifest,
 // and look.png: the tab as it is, light and dark, and 16 px enlarged. Look at that one; a mark that is fine at 200 px is often mud at 16.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { browser, outDir } from './cdp.mjs';
 
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(`--${n}`); return i < 0 ? d : args.splice(i, 2)[1]; };
@@ -35,7 +35,7 @@ try {
   small.forEach((p, i) => { const o = 6 + 16 * i; head[o] = head[o + 1] = [16, 32, 48][i]; head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6); head.writeUInt32LE(p.length, o + 8); head.writeUInt32LE(at, o + 12); at += p.length; });
   writeFileSync(join(out, 'favicon.ico'), Buffer.concat([head, ...small])); if (!photo) writeFileSync(join(out, 'icon.svg'), tab);
   for (const [file, svg, px] of [['apple-touch-icon.png', phone, 180], ['icon-192.png', tab, 192], ['icon-512.png', tab, 512], ['icon-maskable.png', masked, 512]]) writeFileSync(join(out, file), await draw(svg, px));
-  writeFileSync(join(out, 'site.webmanifest'), JSON.stringify({ name: name || 'ADI', short_name: (name || 'ADI').slice(0, 12), icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png' }, { src: '/icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }], background_color: ground, theme_color: ground, display: 'browser' }, null, 2));
+  writeFileSync(join(out, 'site.webmanifest'), JSON.stringify({ name: name || 'ADI', short_name: (name || 'ADI').slice(0, 12), icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }], background_color: ground, theme_color: ground, display: 'browser' }, null, 2));
   // What is left of it at 16 px: how many of its pixels are clearly mark or clearly ground, and whether the two can be told apart.
   const seen = await b.run(`(async () => { const i = new Image(); i.src = 'data:image/png;base64,${small[0].toString('base64')}'; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: 16, height: 16 }), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); const d = g.getImageData(3, 3, 10, 10).data;
     const rgb = (s) => { g.fillStyle = s; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }, G = rgb(${JSON.stringify(ground)}), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); const px = Array.from({ length: 100 }, (_, k) => [...d.slice(k * 4, k * 4 + 3)]);
@@ -49,5 +49,7 @@ try {
   if (!seen.mark && !seen.mud) notes.push('nothing of the mark is left at 16 px'); else if (seen.mud > seen.mark * 1.5) notes.push(`at 16 px it is mud: ${seen.mud} of 100 pixels are half mark, half ground, ${seen.mark} clearly mark. Fewer and thicker shapes, or one letter`);
   if (seen.contrast < 3) notes.push(`mark and ground are too close at 16 px (${seen.contrast.toFixed(1)}:1, 3 at least)`);
   if (!name) notes.push('--name is missing: site.webmanifest says "ADI"');
-  console.log(`${out}/  look at look.png. The files belong in the site's root, or change the paths below. Old icons and their <link> tags in the project go, or browsers keep the old one\n\n<link rel="icon" href="/favicon.ico" sizes="32x32">${photo ? '\n<link rel="icon" href="/icon-192.png" sizes="192x192">' : '\n<link rel="icon" href="/icon.svg" type="image/svg+xml">'}\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n<link rel="manifest" href="/site.webmanifest">${notes.length ? `\n\n${notes.map((n) => `! ${n}`).join('\n')}` : ''}`);
+  // The page that will use them: an index.html up to three folders above. None found: the site's root.
+  let base = '/'; for (let d = resolve(out), n = 0; n < 4; n++, d = dirname(d)) if (existsSync(join(d, 'index.html'))) { const r = relative(d, resolve(out)); base = r ? `${r.split(sep).join('/')}/` : ''; break; }
+  console.log(`${out}/  look at look.png. The paths below fit ${base === '/' ? 'the site\'s root: put the files there, or change them' : 'the page beside this folder'}. Old icons and their <link> tags in the project go, or browsers keep the old one\n\n<link rel="icon" href="${base}favicon.ico" sizes="32x32">${photo ? '\n<link rel="icon" href="${base}icon-192.png" sizes="192x192">' : '\n<link rel="icon" href="${base}icon.svg" type="image/svg+xml">'}\n<link rel="apple-touch-icon" href="${base}apple-touch-icon.png">\n<link rel="manifest" href="${base}site.webmanifest">${notes.length ? `\n\n${notes.map((n) => `! ${n}`).join('\n')}` : ''}`);
 } catch (e) { console.error(e.message); process.exitCode = 1; } finally { b.close(); }
