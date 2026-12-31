@@ -178,7 +178,7 @@ const tab = async (w, h, media) => {
       await press(false, i < 3 ? 260 : 120); // skip links and rings may fade in
       const s = await b.run(`(() => { const e = document.activeElement; if (!e || e === document.body) return null;
         const r = e.getBoundingClientRect(); window.__n ??= new Map(); if (!__n.has(e)) __n.set(e, __n.size);
-        return { n: __n.get(e), id: __id(e),
+        return { n: __n.get(e), id: __id(e), modal: !!e.closest('dialog:modal, [aria-modal="true"]'),
           changed: !__rest.has(e) || __rest.get(e).some(([p, was, w]) => __look(p, w) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
           hidden: r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true }) || (+getComputedStyle(e).opacity < .1 && !/^(radio|checkbox|range|file)$/.test(e.type || '')),
           off: r.bottom < 0 || r.top > innerHeight, covered: __cover(e),
@@ -188,6 +188,8 @@ const tab = async (w, h, media) => {
       if (last && s.n === last.n) { if (++stuck > 1) { issues.add(`${s.id}: focus is stuck here`); break; } continue; }
       stuck = 0;
       if (steps.length && s.n === steps[0].n) break; // wrapped around
+      const been = steps.findIndex((x) => x.n === s.n); // back at a control in the middle of the page: Tab goes round and never gets out (an open dialog may)
+      if (been > 1) { if (!s.modal) issues.add(`keyboard trap: Tab goes round between ${steps.slice(been).map((x) => x.id).slice(0, 4).join(', ')} and never leaves; whatever comes after is out of reach`); break; }
       if (!s.changed && !s.native) issues.add(`${s.id}: no visible change on focus`);
       if (s.hidden) issues.add(`${s.id}: focused while invisible (use inert or display: none)`);
       else if (s.off) issues.add(`${s.id}: focused outside the screen`);
