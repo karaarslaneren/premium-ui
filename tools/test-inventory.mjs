@@ -40,6 +40,11 @@ x = await cmp({ head: C, body: '<table><tr><td>ISO</td><td>22.09.2017</td></tr><
 x = await cmp(html({ head: C }).replace('20 yıllık tecrübe', '%20 KDV, 2026')); is('"20" is not found inside "%20" or "2026"', (x.r.lost.warn.facts || []).join(), '20');
 x = await cmp(html({ head: C }).replace('Asansörünüzü her ay kontrol ederiz.', '').replace('<h2 id="fiyat">Fiyatlar</h2>', '')); is('a word people search for is gone', x.w, /fiyatlar/);
 const { seo, ...plain } = before; await at(html({ head: C })); is('a record from the old version still compares', (await b.run(`window.__PUI_BEFORE = ${JSON.stringify(plain)}; ${src}`)).status, 'pass');
+{ // two links to one address made into one, and "2001'de" written as "2001": nothing lost. Two buttons on "#" made into one: a function gone
+  const old = (menu) => html({ head: C, body: `${menu}<p>Firma 2001'de kuruldu.</p>` }); await at(old('<a href="/urunler">Ürünler</a><a href="/urunler">Ürünleri görün</a><a href="#">Yazdır</a><a href="#">Paylaş</a>')); const was = await b.run(src);
+  const now = async (menu, y) => { await at(html({ head: C, body: `${menu}<p>Kuruluş: ${y}</p>` })); return (await b.run(`window.__PUI_BEFORE = ${JSON.stringify(was)}; ${src}`)).lost; };
+  const one = await now('<a href="/urunler">Ürünler</a><a href="#">Yazdır</a><a href="#">Paylaş</a>', '2001'); is('two links to one address may become one', `${(one.fail.links || []).length} ${(one.warn.links || []).length}`, '0 1'); is('a year without its ending is the same year', (one.warn.facts || []).join(), ''); is('two on "#" may not', ((await now('<a href="/urunler">Ürünler</a><a href="/urunler">Ürünleri görün</a><a href="#">Yazdır</a>', '2001')).fail.links || []).join(), /paylaş/i);
+}
 // The same on many pages, from the command line.
 const dir = mkdtempSync(join(tmpdir(), 'pui-test-')), cli = (...a) => new Promise((ok) => { const p = spawn(process.execPath, [fileURLToPath(new URL('../skills/premium-ui/scripts/inventory.mjs', import.meta.url)), ...a, '--dir', dir]); let t = ''; p.stdout.on('data', (d) => { t += d; }); p.stderr.on('data', (d) => { t += d; }); p.on('close', (code) => ok(`${code} ${t}`)); }), host = 'http://127.0.0.1:8854';
 try {

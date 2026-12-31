@@ -103,7 +103,7 @@ what the engine reads can be kept, and shown.
   sitemap then name the new address. [site-move-with-url-changes, 301-redirects]
 - **Titles and h1 that name the trade and the place stay as they are.** Here this beats the odd-fact h1
   (`human-look.md` step 2): the fact goes in the line below. Rewrite what is empty, the same on several
-  pages, or names an old year. [title-link]
+  pages, names an old year or nothing at all ("Hoşgeldiniz"). [title-link]
 - **Text:** a service that had its own heading and sentences keeps them. Behind an accordion is fine;
   loaded after a tap, or missing on the phone, is not. [mobile-sites-mobile-first-indexing]
 - **Structured data:** carry over every type; add only what the visitor can see and what is still true.
@@ -115,6 +115,8 @@ what the engine reads can be kept, and shown.
   expects the old bytes and mails "GÃ¼neÅŸ". Until it changes: `<form accept-charset="windows-1254">`. An
   `<option>` without `value` sends its text, so don't reword it. `curl -I` the live page: a charset
   in the header beats the one in the page.
+
+**Not facts:** a visitor counter, "Hoşgeldiniz", the year beside ©, keywords. They go, and the reply names them.
 
 **Facts the calendar has overtaken** (expired certificate, "20 yıllık" beside 1996, last year's prices, a
 campaign that ended): §2 says carry facts over, but not as if they were current. Print the date with its

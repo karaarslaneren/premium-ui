@@ -113,9 +113,9 @@
     const l = lost(k); if (l.length) fail[k] = l;
     kept[k] = `${(before[k] || []).length - l.length}/${(before[k] || []).length}`;
   }
-  for (const [h, names] of Object.entries(before.linkNames || {})) { // the address is still there, but fewer links lead to it
+  for (const [h, names] of Object.entries(before.linkNames || {})) { // the address is still there, but fewer links lead to it: a fault for "#", where each one does its own job; for a real address two may become one
     const now = tell(inv.linkNames[h]), was = tell(names); if (!now.length || now.length >= was.length) continue;
-    (fail.links ||= []).push(...was.filter((n) => !now.includes(n)).map((n) => `"${names.find((x) => fold(x) === n)}" → ${h}`));
+    ((h === '#' ? fail : warn).links ||= []).push(...was.filter((n) => !now.includes(n)).map((n) => `"${names.find((x) => fold(x) === n)}" → ${h}`));
   }
   if (before.buttons) { const l = lost('buttons'), added = foldAll(inv.buttons).filter((x) => !foldAll(before.buttons).includes(x)); kept.buttons = `${before.buttons.length - l.length}/${before.buttons.length}`; if (l.length) (l.length > added.length ? fail : warn).buttons = l; }
   const shows = (text, x) => { // "20" is not on the page because "%20" or "2026" is
@@ -123,7 +123,7 @@
     return new RegExp((/^\d/.test(x) ? '(?<![\\d%]|\\d[.,:])' : '') + e + (/\d$/.test(x) ? '(?!\\d|[.,:]\\d)' : '')).test(text);
   };
   if (before.facts) { // a cell may have become a sentence: look for it anywhere in the new page's text
-    const text = tidy(document.body.textContent).toLocaleLowerCase('tr'), l = lost('facts').filter((x) => !shows(text, fold(x))); kept.facts = `${before.facts.length - l.length}/${before.facts.length}`; if (l.length) warn.facts = l;
+    const text = tidy(document.body.textContent).toLocaleLowerCase('tr'), l = lost('facts').filter((x) => !shows(text, fold(x)) && !shows(text, fold(x).replace(/['’]\p{L}+$/u, ''))); /* "2001'de" stands there as "2001" */ kept.facts = `${before.facts.length - l.length}/${before.facts.length}`; if (l.length) warn.facts = l;
   }
   const names = Object.entries(before.linkNames || {}), total = names.reduce((n, [, v]) => n + tell(v).length, 0);
   if (total) kept.links = `${total - names.reduce((n, [h, v]) => n + Math.max(0, tell(v).length - tell(inv.linkNames[h]).length), 0)}/${total}`;
