@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **İndirim kodu (`recipes.md` "A discount code", `assets/coupon.js`).** "Geçersiz kod" yerine nedeni:
+  "₺200 daha eklerseniz bu kod geçerli olur". İndirim ürünlere kuruşu kuruşuna bölünüyor, iadede gerekiyor.
 - **Rehber araması 25 kelimeyi daha tanıyor (`guide.py find`).** "Rezervasyon", "istatistik", "yükleniyor",
   "buton", "kısayol", "mutfak ekranı" gibi kelimeler var olan bölümü bulamıyor ya da yanlışına gidiyordu.
 - **Çizgisiz listede alta kayan satır içeriden başlıyor (`recipes.md` menü ve fiyat listesi).** Yoksa

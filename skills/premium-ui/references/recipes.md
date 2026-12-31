@@ -739,10 +739,30 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
 - "Sepette kalan ürün ayrılmaz" if that is so: no countdown that isn't counted on the server.
 - After adding: the count changes and a short line says so. Don't throw people into the basket.
 - Empty: the way back to where they were, not "Alışverişe başla".
-- The coupon field is a small link: an open box sends people off to search for a code.
+- The coupon field is a small link: an open box sends people off to search for a code ("A discount code").
 - **In Turkey** (the same regulation, "Sending something back"): right before the button stand the goods, the total with all charges, the right to
   send back and its exceptions, and that ordering means paying (art. 6, 8): "Siparişi onayla ve öde, ₺1.369,90", not "Devam". Nothing that costs money is ticked beforehand.
 - The server computes the total again. What the page sends is ids and quantities, never prices.
+
+## A discount code (kupon)
+
+"Geçersiz kod" is the sentence that loses the order: the person has a code, was promised something, and learns nothing.
+The arithmetic and the reasons: `assets/coupon.js` (`discount(c, lines)` → `off`, `why`, `shares`; `plain(text)` for comparing what was typed).
+
+```html
+<details class="kod"><summary>İndirim kodum var</summary>
+  <form><label for="kod">Kod</label><div><input id="kod" name="kod" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="kod-n"><button>Uygula</button></div>
+  <p id="kod-n" role="status"></p></form></details>
+```
+
+- **Every no has its reason,** and what was typed stays: "₺200 daha eklerseniz bu kod geçerli olur", "Bu kodun son günü geçti: 30 Aralık
+  Çarşamba", "Bu kodu bulamadık, yazımına bakın". Phones write "İNDİRİM10" for "INDIRIM10": compare `plain()` of both.
+- A code that came in a link (`?kod=`) is already applied and named; nobody types what you know.
+- Applied, it is a line of the total: "BAHAR10, yüzde 10: −₺72,10" with "Kaldır". A line taken out of the basket may end it: the code
+  stays with its sentence and works again by itself.
+- Two codes: keep the better one and say so. Free delivery counted before or after the code: ask the owner, write it once.
+- **Something comes back:** refund what was paid for it, price less its `shares`. They add up to the kuruş.
+- The list of codes never ships in the page's script. The server decides, and slows down whoever tries many.
 
 ## It is a present
 
