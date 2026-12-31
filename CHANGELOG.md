@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Bozulmuş panelde bulunan kaçaklar (`verify.js`).** Satırları tutmayan toplam (`tableSum`), boş seçim listesi
+  (`emptySelect`), karışık yazılan tarih ve telefonlar, ekranda kalan kod adı ("ORDER_PENDING_APPROVAL").
 - **Duvardaki çizelge (`panel-patterns.md` 8s).** Dolap derecesi, temizlik, yangın tüpü: tekrar eden işler
   tek dokunuşla imzalanıyor. Dünkü eksik bir kez söyleniyor, sonradan doldurulamıyor.
 - **Bitmiş sayfa bozularak bulunan altı kaçak (`verify.js`).** Ezilmiş fotoğraf (`squeezed`), "₺250" ile "350 TL",
