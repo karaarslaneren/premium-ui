@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Bülten ve kampanya izni (`recipes.md` "A letter now and then").** Ticari ileti yönetmeliği okundu: izin kutusu
+  işaretli gelemez, satışa şart koşulamaz, üç iş günü içinde İYS'ye girmezse verilmemiş sayılır.
 - **Kapalı menüye giren klavye odağı yakalanıyor (`probe.mjs`).** Kapsayıcısı saydam ya da ekranın soluna çekilmiş
   menüyü klavye turu görmüyordu. `cures` satırları on örnek sayfada uygulanıp sınandı.
   `snapshot.py` çok yüklü bilgisayarda çökmüyor, bir kez daha deniyor.

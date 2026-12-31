@@ -1063,7 +1063,7 @@ function whoGets(people, { ad = true, now = new Date(), rest = 7 } = {}) {
 - It leaves in ten minutes or at a chosen hour, and can be stopped until then. Not at night, not on Sunday morning.
 - An offer and a notice about an order are two kinds (`ad`): "Siparişiniz hazır" goes to those who wanted no offers too, so nobody may put an offer into it.
 - After: how many arrived, how many asked for no more, how many numbers are dead, each opening its list. Not opened / clicked in bright colours.
-- In Turkey offers need consent on record and a way to refuse in every message (ticari elektronik ileti, İYS). The rules weren't read for this page: the owner or their provider confirms them.
+- In Turkey offers need consent on record in İYS and a way to refuse in every message: `recipes.md` "A letter now and then".
 
 ## 13. Roles and tenant scope
 

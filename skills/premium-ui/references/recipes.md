@@ -1831,6 +1831,30 @@ const paidFor = (order, line) => Math.round(order.paid * line.price / order.line
     Phones and computers can come back again. A standard size sewn after the order may not count as "own wish": ask.
   - An exchange is the shop's offer beside this right, never instead of it.
 
+## A letter now and then (bülten, kampanya izni)
+
+"Bültenimize abone olun" promises nothing. Say what comes and how often: "Yeni hasat çıkınca yazarız, yılda üç dört kez."
+
+```html
+<form class="mektup" action="/mektup" method="post">
+  <h2>Yeni hasat çıkınca yazalım mı?</h2><p>Yılda üç dört kez.</p>
+  <label>Ad soyad <input name="ad" autocomplete="name" required></label>
+  <label>E-posta <input name="eposta" type="email" data-tr="email" autocomplete="email" required></label>
+  <label><input type="checkbox" name="izin" required> Yamaç Arıcılık bana kampanya ve haber e-postası gönderebilir.</label>
+  <button>Bana da yazın</button> <small>Her mektupta vazgeçme bağlantısı var.</small>
+</form>
+```
+
+- Never a box over the page. It stands where the wish arises: beside "Tükendi", after an order, at the end of an article.
+- The last letter, shown: people see what they will get. No list yet: a WhatsApp channel or nothing beats a letter nobody writes.
+- **In Turkey** (Ticari İletişim ve Ticari Elektronik İletiler Hakkında Yönetmelik, the text with the changes of 2020, read in December 2026; a later
+  change wasn't found, the owner checks):
+  - The yes is an act of its own with name and address, never ticked beforehand, never a condition for buying, and no message may be sent to ask for it (art. 7).
+  - Within 24 hours a message says that it was given and how to take it back; within three working days it is entered in İYS, **or it counts as not given** (art. 7).
+  - Every message offers the way out, on the same channel, easy and free; it takes effect within three working days (art. 9, 10).
+  - Order, delivery, payment and booking notices need no such yes, but then they may not advertise anything (art. 6).
+- Taken back in one press, without signing in and without "Neden gidiyorsunuz?" before it.
+
 ## E-mail the site sends
 
 Order, appointment, password link: often the only design a customer sees twice. Start from
