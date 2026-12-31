@@ -256,8 +256,18 @@ The footer's job is navigation, contact, legal and a way back to the top.
 A giant brand wordmark is one possible device, and it has been overused by
 this skill. Use it only when the brand name itself is the direction's idea,
 the user hasn't seen one in this project or recently (`learn.py recall`),
-and you can say why in one sentence. Otherwise: a well-organised, quiet
-footer.
+and you can say why in one sentence.
+
+The other default is as worn: dark band, slogan, two small columns, "Tüm hakları saklıdır". For a business with
+one phone and one address, two that belong to somebody (drawn and read at 1280 and 375 px):
+
+- **What the owner would say at the door,** as one sentence in the headline's size, its links inside: "Telefonu
+  Hasan Bey açar: 0370 000 00 00, her gün 9'dan 19'a. Yerimiz Yenice yolu 4. km, değirmenin karşısı."
+- **The way there, drawn:** the road, its kilometres, the landmark people really turn at, on its true side ("karşısı" is across the road), "Haritada açın".
+  Ask where the kilometres are counted from. On a phone fewer labels, none under 12 px.
+
+Page links and © stay one small line below. Numbers and e-mail addresses never break: `white-space: nowrap`.
+Columns only for ten links or more, on the same grid lines as the section above. Its ground differs from that section's.
 
 ## Level check (score before showing)
 

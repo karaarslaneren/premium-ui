@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Sayfa altı için iki sahici seçenek (`high-end.md` "The footer is not a signature").** Koyu zemin,
+  slogan ve iki küçük sütun yerine: sahibinin kapıda söyleyeceği cümle ya da oraya giden yolun çizimi.
 - **Canlı sayfalarda üç yanlış alarm düzeldi (`verify.js`).** Barkod telefon sayılmıyor; dokununca da
   açılan kart ve başka nedenle gizli duran düğme "yalnızca fareyle görünür" sayılmıyor.
 - **Cümle içindeki ikinci yazı tipi küçük kalmıyor (`type-library.md`, `verify.js` `fontMatch`).** Aynı
