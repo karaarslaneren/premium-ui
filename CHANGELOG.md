@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Duvardaki çizelge (`panel-patterns.md` 8s).** Dolap derecesi, temizlik, yangın tüpü: tekrar eden işler
+  tek dokunuşla imzalanıyor. Dünkü eksik bir kez söyleniyor, sonradan doldurulamıyor.
 - **Bitmiş sayfa bozularak bulunan altı kaçak (`verify.js`).** Ezilmiş fotoğraf (`squeezed`), "₺250" ile "350 TL",
   "sen" ile "siz" (`oneVoice`), iki yana yaslı dar metin (`justified`), virgülden önce boşluk, "tıklayınız" bağlantısı.
 - **Yazan numarayla aranan numara farklıysa yakalanıyor (`verify.js` `wrongNumber`).** Düğmede yeni numara yazıyor,

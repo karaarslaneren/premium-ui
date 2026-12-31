@@ -848,6 +848,33 @@ const sum = (list) => list.reduce((t, o) => t + o.n, 0);
 - "2. tura çıkar" is the one button. Pressed, that load is fixed; later orders go into the spare ones or the next trip.
 - One van has three trips, the other one: offer a district, don't move it.
 
+## 8s. The sheet on the wall (opening, cleaning, fridge, yearly checks)
+
+A shop's tasks come back: not a project board but the sheet by the door, with initials.
+
+```js
+// jobs: { id, name, place, days: [1, 2, 3], by?: "10:00" } (0 = Pazar), or { …, each: 90, from: "2026-10-01" } days after the last time
+// log: [{ job, on: '2026-12-31', at: '09:40', who: 'NK', value? }]
+function sheet(jobs, log, day, hour) {
+  const plus = (d, n) => new Date(Date.parse(`${d}T00:00Z`) + n * 864e5).toISOString().slice(0, 10), dow = (d) => new Date(`${d}T00:00Z`).getUTCDay(), was = (j, d) => log.find((l) => l.job === j.id && l.on === d);
+  const open = [], done = [], missed = [];
+  for (const j of jobs) {
+    if (j.each) { const last = log.filter((l) => l.job === j.id && l.on <= day).map((l) => l.on).sort().at(-1), due = last ? plus(last, j.each) : j.from;
+      if (last === day) done.push({ ...j, ...was(j, day) }); else if (due <= day) open.push({ ...j, late: Math.round((Date.parse(day) - Date.parse(due)) / 864e5) }); continue; } // stays until done
+    for (let i = 1, d; i < 8; i++) if (j.days.includes(dow(d = plus(day, -i)))) { if (log.some((l) => l.job === j.id && l.on < d) && !was(j, d)) missed.push({ ...j, on: d }); break; } // said once, never piled up
+    if (j.days.includes(dow(day))) was(j, day) ? done.push({ ...j, ...was(j, day) }) : open.push({ ...j, late: 0, now: !!j.by && hour >= j.by });
+  }
+  return { open: open.sort((a, b) => b.late - a.late || !!b.now - !!a.now || (a.by ?? '99').localeCompare(b.by ?? '99')), done, missed };
+}
+```
+
+- One tap writes initials and hour. No "all".
+- **What was missed stays missed:** "Dün dolap derecesi yazılmadı". A sheet filled in afterwards proves nothing.
+- A job with a number asks for it: "Dolap 1: __ °C". Out of range, it says what to do: "Ürünleri öbür dolaba alın".
+- In walking order: kapı, salon, mutfak, depo.
+- No percentage, no streak. All done: "Bugünlük bu kadar, 21:40".
+- The month prints as that sheet: days across, jobs down, initials in the boxes.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back
