@@ -776,6 +776,30 @@ const next = (now) => ({ '+': '-', '-': 'g', g: 'i', i: '+' })[now]; // one butt
 - No signal in the basement: saved on the phone first, "Gönderilecek" beside it (`recipes.md`, "When a save doesn't go through").
 - Corrected later with who and when ("16:20, geç yazıldı"). A message to the parents goes out after ten minutes, not at the tap: the child is often still in the corridor.
 
+## 8p. The phone rings: an order in twenty seconds (water, pide, gas)
+
+One hand holds the phone. Most want the usual, and say only "Ben Fatma, iki tane".
+
+```js
+// people: [{ id, name, address, phone, last: '2026-12-28' }]; orders of one person, oldest first: [{ items: { damacana: 2 }, pay: 'nakit' }]
+const flat = (s) => s.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/\p{M}/gu, '');
+function callers(q, people, max = 6) { // every word begins one of the name or address ("fat ova"), or the digits end the number ("0017")
+  const digits = q.replace(/\D/g, ''), words = flat(q).split(/\s+/).filter(Boolean); if (!words.length) return [];
+  const fits = (p) => /^[\d\s()+]+$/.test(q) && digits.length > 1 && p.phone.replace(/\D/g, '').endsWith(digits.replace(/^0/, '')) || words.every((w) => flat(`${p.name} ${p.address}`).split(/[\s,/.]+/).some((x) => x.startsWith(w)));
+  return people.filter(fits).sort((a, b) => b.last.localeCompare(a.last)).slice(0, max);
+}
+function usual(orders, of = 5) { // sure: at least three of the last five were the same
+  const key = (o) => JSON.stringify([Object.entries(o.items).filter(([, n]) => n).sort(), o.pay]), last = orders.slice(-of), n = {}; for (const o of last) n[key(o)] = (n[key(o)] ?? 0) + 1;
+  const best = last.findLast((o) => n[key(o)] === Math.max(...Object.values(n))); return best && (n[key(best)] >= 3 ? { ...best, sure: true } : { ...last.at(-1), sure: false });
+}
+```
+
+- **Enter opens the caller, Enter writes the usual order.** It stands there filled in; a digit changes the count, one letter the payment. Not `sure`: the last
+  order, called "Geçen sefer". In a test 2 keys, 6 with a change, 24 for a new customer.
+- One sentence to read back: "İki damacana, Ova Caddesi 40/6, nakit." The customer hears the mistake.
+- Two people with one name: the street stands as large as the name. An unknown number is already in the new form.
+- A second call: the half order stays as a tab ("Yarım: Fatma Yıldız"). What was written shows for 10 s, with "Geri al".
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

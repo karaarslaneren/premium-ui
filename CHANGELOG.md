@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Telefonla sipariş (`panel-patterns.md` 8p).** Arayan bulunuyor, "her zamanki" sipariş dolu geliyor:
+  iki Enter. Alışkanlık yoksa "Geçen sefer" yazıyor, tahmin kesinmiş gibi durmuyor.
 - **Taze ajan sınaması: su bayisi paneli.** Denetim artık işin gerçek ekranını da ölçüyor (`probe.mjs --size
   1366x768`); yanıp sönen imleç ve ayrı dosyadaki ekran geçişleri yanlış uyarı almıyor; bildirim telefonda üstte.
 - **Favori listesi (`recipes.md` "Put aside").** Üyelik istemiyor; liste bir bağlantı, WhatsApp'tan
