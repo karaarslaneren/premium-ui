@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Çizgisiz listede alta kayan satır içeriden başlıyor (`recipes.md` menü ve fiyat listesi).** Yoksa
+  uzun bir yemek adı iki ayrı yemek gibi okunuyor.
 - **Sayfa altı için iki sahici seçenek (`high-end.md` "The footer is not a signature").** Koyu zemin,
   slogan ve iki küçük sütun yerine: sahibinin kapıda söyleyeceği cümle ya da oraya giden yolun çizimi.
 - **Canlı sayfalarda üç yanlış alarm düzeldi (`verify.js`).** Barkod telefon sayılmıyor; dokununca da

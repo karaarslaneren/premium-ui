@@ -414,6 +414,8 @@ welcome screen, no PDF, no app, no photo of every dish.
 
 - `assets/section-nav.js` marks the section being read and keeps its name in view in the strip.
 - Price on the right edge of the same line, digits aligned, one currency sign style. No leader dots.
+- Set close without lines between, a name that wraps reads as two dishes. Its second line starts further in:
+  `padding-inline-start: 1.4em; text-indent: -1.4em`. Same for any list without bullets: names, addresses, sources.
 - "Bugün bitti" stays in its place: a dish that vanishes gets asked about. The owner changes it from
   a phone in two taps, or the list lies by noon.
 - Two or three photos at most, of what people don't know by name. Allergens and "acı" as words.
