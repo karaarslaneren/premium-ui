@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Taze ajan sınaması: piyano akortçusu ve ayakkabı tamircisi.** İkisi de eski alışkanlıkları kırdı, ama aynı köşeye
+  kaçtı: beyaz zemin, tırnaklı yazı. Rehberden örnek kaçış yolları çıkarıldı. "Dursun" artık "sen" sayılmıyor.
 - **Dört sitede aynı cümle (`recipes.md`).** Ajanlar WhatsApp düğmesinin altındaki örnek cümleyi olduğu gibi almıştı; örnek
   çıkarıldı, yerine ne söyleneceği yazıldı. Renklerde ve öteki metinlerde kopya bulunmadı.
 - **Menülere artık gerçekten basılıyor (`probe.mjs` `menus`).** Denetim menüyü hiç açmıyordu. Fareyle açılıp tıklayınca

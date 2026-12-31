@@ -527,7 +527,7 @@
     }
     add('imageQuality', poor.length ? 'warn' : 'pass', poor, 'show a small photo small, or get a larger file (art-direction.md §2b)');
     add('lazyAboveFold', lazyAbove.length ? 'warn' : 'pass', lazyAbove.map((i) => i.currentSrc || i.src), 'above-the-fold (likely LCP) images should not be loading="lazy"');
-    const fonts = [...document.fonts].filter((f) => f.status === 'loaded' && !['swap', 'optional', 'fallback'].includes(f.display));
+    const fonts = [...document.fonts].filter((f) => f.status === 'loaded' && !['swap', 'optional', 'fallback'].includes(f.display) && !/ fallback$/i.test(f.family.replace(/["']/g, ''))); // a local() stand-in downloads nothing
     add('fontDisplay', fonts.length ? 'warn' : 'pass', fonts.map((f) => `${f.family} ${f.weight} display=${f.display}`), 'use font-display: swap (Google Fonts: &display=swap)');
   }
 
@@ -1505,7 +1505,7 @@
       const p = n.parentElement, t = n.data; if (!/\p{L}|₺/u.test(t) || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|TITLE)$/.test(p.tagName) || !shown(p) || p.closest('blockquote, q, cite, svg, [lang]:not([lang^="tr"]), [class*="review" i], [class*="testimonial" i], [class*="yorum" i], [class*="quote" i]')) continue;
       for (const [k, re] of [['₺350', /₺\s?\d[\d.,]*/g], ['350₺', /(?<![₺\d.,]\s?)\d[\d.,]*\s?₺(?!\s?\d)/g], ['350 TL', /\d[\d.,]*\s?TL(?!\p{L})/gu]]) for (const m of t.match(re) || []) if (!kinds.has(k)) kinds.set(k, m.trim());
       const plain = t.replace(/["“”„«»][^"“”„«»]*["“”„«»]/g, ' ');
-      spoke.sen.push(...plain.match(/(?<!\p{L})(sen|senin|sana|seni|senden|seninle)(?!\p{L})|(?<!\p{L})\p{L}+[ıiuüae]rs[ıiuü]n(?!\p{L})/giu) || []); spoke.siz.push(...plain.match(/(?<!\p{L})(siz|sizin|size|sizi|sizden|sizinle)(?!\p{L})|(?<!\p{L})\p{L}+[ıiuü]n[ıiuü]z(?:[ıiuüae]|d[ae]n?|[ıiuü]n|[ae])?(?!\p{L})/giu) || []); } }
+      spoke.sen.push(...plain.match(/(?<!\p{L})(sen|senin|sana|seni|senden|seninle)(?!\p{L})|(?<!\p{L})\p{L}+(?:yor|bilir|bılır|acak|ecek|m[ae]z)s[ıiuü]n(?!\p{L})/giu) || []); spoke.siz.push(...plain.match(/(?<!\p{L})(siz|sizin|size|sizi|sizden|sizinle)(?!\p{L})|(?<!\p{L})\p{L}+[ıiuü]n[ıiuü]z(?:[ıiuüae]|d[ae]n?|[ıiuü]n|[ae])?(?!\p{L})/giu) || []); } }
     // The same for figures a panel is full of: dates in digits, phone numbers.
     const day = new Map(), call = new Map(), screen = turkish ? document.body.innerText : '';
     for (const [k, re] of [['.', /(?<![\d.])\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})(?![\d.])/g], ['-', /(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)/g], ['/', /(?<![\d/])\d{1,2}\/\d{1,2}\/(?:\d{4}|\d{2})(?![\d/])/g]]) { const m = screen.match(re); if (m) day.set(k, m[0]); }

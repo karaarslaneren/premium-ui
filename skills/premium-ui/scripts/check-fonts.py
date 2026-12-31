@@ -209,6 +209,9 @@ def fallback(family, weight, TTFont):
 
 
 def main(argv):
+    if not argv or {"-h", "--help"} & set(argv):
+        print(__doc__)
+        return 0
     chars = DEFAULT_CHARS
     if "--chars" in argv:
         i = argv.index("--chars")

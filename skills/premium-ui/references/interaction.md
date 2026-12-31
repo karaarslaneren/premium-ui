@@ -36,7 +36,8 @@ input[type=range]::-moz-range-thumb { pointer-events: auto; width: 44px; height:
 ```
 
   A range's thumb stops half its width before each end: hence the input 44 px wider than the
-  drawing. Without it the edge drifts off the pointer.
+  drawing. Without it the edge drifts off the pointer. An answer beside the slider gets a fixed width: longer words
+  shorten an `auto` track mid-drag, and the thumb slides away from the finger (it did in a test).
   The lower edge (a rug, a table top): the same with `writing-mode: vertical-lr`, height + 44 px. On a phone `touch-action: pan-y` on the
   side handle, `none` on the lower one, and that one short (76 px): along the whole edge it would swallow the scroll.
 - **The owner's smallest job belongs to the tool:** "En az 600 TL'lik iş alıyoruz, 60 TL eksik" beside the total. Don't open on a size
@@ -87,7 +88,7 @@ addEventListener('pagereveal', (e) => { const u = globalThis.navigation?.activat
 
 - `navigator.vibrate(8)` once, on touch, only where letting go changes meaning (a threshold). Chrome
   on Android only, so never the only signal.
-- Sound is off by default, starts after an action, has a visible switch.
+- Sound is off by default, starts after an action, has a visible switch; what it says is also seen (a tuner's beat as a wave), for those with the sound off.
 
 ## 6. A page that knows today
 
@@ -177,7 +178,7 @@ For a trade with two or three questions before the price: painter, movers, trans
 </form>
 ```
 ```css
-.cumle p { margin: 0; font-size: clamp(1.75rem, 7.4vw, 4rem); line-height: 1.32; letter-spacing: -.02em; text-wrap: pretty; }
+.cumle > p:first-child { margin: 0; font-size: clamp(1.75rem, 7.4vw, 4rem); line-height: 1.32; letter-spacing: -.02em; text-wrap: pretty; }
 .cumle select, .cumle input { appearance: none; font: inherit; letter-spacing: inherit; color: var(--accent); background: none; border: 0; border-bottom: 3px solid; border-radius: 0; padding: 0 .1em; margin: 0; cursor: pointer; max-width: 100%; field-sizing: content; }
 .cumle select { padding-right: .62em; background: linear-gradient(45deg, #0000 50%, currentColor 0) right .2em top .72em / .17em .17em no-repeat, linear-gradient(-45deg, #0000 50%, currentColor 0) right .03em top .72em / .17em .17em no-repeat; }
 .cumle :is(select, input):focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; } .cumle input { cursor: text; min-width: 1.2em; text-align: center; font-variant-numeric: tabular-nums; }

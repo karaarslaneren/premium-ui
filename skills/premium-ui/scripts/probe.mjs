@@ -38,14 +38,15 @@
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Other clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
 import { browser, decodePng, outDir, pixelContrast, sleep } from './cdp.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
+args.forEach((a, i) => { if (/\.html?([?#].*)?$/.test(a) && !/^\w+:/.test(a) && !/^--/.test(args[i - 1] ?? '') && existsSync(a.replace(/[?#].*$/, ''))) args[i] = pathToFileURL(resolve(a.replace(/[?#].*$/, ''))).href + (a.match(/[?#].*$/)?.[0] ?? ''); }); // a plain path will do
 const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel'), storage = opt('storage') && JSON.parse(readFileSync(opt('storage'), 'utf8')), // { "localStorage": { "sepet": [...] } }: a full basket, a signed-in shop
    size = /^(\d{3,4})x(\d{3,4})$/.exec(opt('size', '')); // --size 1366x768: the screen the work is really done on
 if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait 2500] [--waivers FILE]'); process.exit(2); }
