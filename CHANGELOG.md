@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Paylaşım kartında yarım kalan yazı (`share.mjs`).** Kartın kenarında ya da kutusunun içinde kesilen büyük yazıyı artık adıyla
+  söylüyor; 65 karakterden uzun başlığı da. Eskiden sağdan taşan başlığa hiçbir şey demiyordu. Çerez şeridi de karttan gizleniyor.
 - **`probe.mjs --size` artık birden çok ekran boyu alıyor** (`--size 1366x768,1024x768`). Eskiden ikincisini sessizce atlıyordu; okuyamadığı
   boyu da artık söylüyor.
 - **"Hangisi sizsiniz?" (`interaction.md` §9).** Müşterinin geldiği üç cümle ilk ekranın kendisi oluyor; seçilen durum düğmeye ve

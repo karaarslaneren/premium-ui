@@ -1736,10 +1736,10 @@ A small firm's link is passed on in WhatsApp, and there a bare address looks lik
 spam. The card is a design of its own: 1200 × 630, seen about 300 px wide.
 
 `node scripts/share.mjs <url>` shoots it from the page (class `share` on `<html>`, so CSS can compose it),
-keeps it small enough, and prints the tags for `<head>`. Look at `og-small.jpg`, not at the big one.
+keeps it small enough, and prints the tags for `<head>`. It names big words that are cut on the card. Look at `og-small.jpg`, not at the big one: a consent bar gets into the picture too.
 
 ```css
-html.share :is(header nav, .cta, footer, .bar) { display: none; } html.share h1 { font-size: 96px; }  /* one line of words, one picture */
+html.share :is(header nav, .cta, footer, .bar, #cerez) { display: none; } html.share h1 { font-size: 96px; }  /* one line of words, one picture */
 ```
 
 - One fact and the thing itself: the headline, the drawing or photo, the name. No button, no menu, no
