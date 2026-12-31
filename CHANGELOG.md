@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Masa planı (`panel-patterns.md` 8t).** Masa, stant ya da yatak yerleştirme: sürüklenen parça komşusuyla
+  hizalanıyor, dar geçişi söylüyor: "Masa 4 ile arası 40 cm". Ok tuşlarıyla ve telefonda düğmelerle de oluyor.
 - **Verilmemiş izin yakalanıyor (`verify.js` `takenConsent`).** Önceden işaretli kampanya kutusu, sözleşmeyle aynı
   kutuya konan izin, üyeliğin şartı yapılan izin ve sepete işaretli gelen ücretli ek.
 - **Bülten ve kampanya izni (`recipes.md` "A letter now and then").** Ticari ileti yönetmeliği okundu: izin kutusu

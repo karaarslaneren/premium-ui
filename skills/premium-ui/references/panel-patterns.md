@@ -875,6 +875,29 @@ function sheet(jobs, log, day, hour) {
 - No percentage, no streak. All done: "Bugünlük bu kadar, 21:40".
 - The month prints as that sheet: days across, jobs down, initials in the boxes.
 
+## 8t. Arranging a room (tables, stalls, beds, chairs)
+
+```js
+// All in cm: item { id, name, x, y, w, h }, room { w, h }. A neighbour's edge or middle pulls first, then the grid
+function put(item, x, y, others, room, { near = 12, grid = 10, gap = 60 } = {}) { // gap: the passage the owner wants
+  const pull = (v, at, size) => {
+    const line = others.flatMap((o) => [0, 1, 2].map((k) => Math.round(o[at] + (o[size] - item[size]) * k / 2))).filter((l) => Math.abs(l - v) <= near).sort((a, b) => Math.abs(a - v) - Math.abs(b - v))[0];
+    return Math.max(0, Math.min(line ?? Math.round(v / grid) * grid, room[size] - item[size]));
+  };
+  const me = { ...item, x: pull(x, 'x', 'w'), y: pull(y, 'y', 'h') };
+  const [first] = others.map((o) => { const dx = Math.max(o.x - me.x - me.w, me.x - o.x - o.w), dy = Math.max(o.y - me.y - me.h, me.y - o.y - o.h);
+    return { o, on: dx < 0 && dy < 0, cm: Math.round(Math.hypot(Math.max(dx, 0), Math.max(dy, 0))) }; }).filter((n) => n.on || n.cm < gap).sort((a, b) => b.on - a.on || a.cm - b.cm);
+  return { ...me, problem: !first ? '' : first.on ? `${first.o.name} ile üst üste` : `${first.o.name} ile arası ${first.cm} cm` };
+}
+```
+
+- **Store centimetres, draw percent:** the same plan fits phone and print. Never store pixels.
+- Arrow keys move one grid step with `near: 0`; with the pull on, a table never leaves its neighbour's line.
+- Each item is a `<button>` whose name says the problem. On a bare canvas a screen reader hears nothing.
+- The side box belongs to the selected item: its name, its problem, its few settings. Nothing selected: the room's sum.
+- A tight passage warns, it doesn't refuse. One drag is one undo (§12).
+- Phone: an 8 m room makes an 80 cm table 34 px. Tap selects, four 44 px arrows under the plan move it.
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back
