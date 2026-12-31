@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **"Hangisi sizsiniz?" (`interaction.md` §9).** Müşterinin geldiği üç cümle ilk ekranın kendisi oluyor; seçilen durum düğmeye ve
+  forma taşınıyor. Betiksiz de açılıp kapanıyor.
 - **`verify.js` `textOverText`: yazının üstüne binen yazı.** Üç ajan aynı kusuru gözle bulmuştu: tablette saatlerin üstüne taşan telefon
   numarası, üst üste iki düğme. `probe.mjs` ara genişliklerde de (1280, 1024, 768) bakıyor.
 - **Reklam yasağı olan meslekler: avukat ve mali müşavir (`sectors/professions.md`).** İki yönetmeliğin sitede izin verdiği kapalı liste,

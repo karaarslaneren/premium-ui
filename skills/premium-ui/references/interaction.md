@@ -198,3 +198,29 @@ form.addEventListener('input', say); say();
 - **The answer is a sentence as well,** and says something at every combination, also "Dış cepheyi kışın boyamıyoruz, martta arayalım".
 - The gaps look different from the text by more than colour: a line under them, an arrow at the ones that open.
 - `field-sizing: content` makes a gap as wide as its word. An older browser shows the width of the longest choice: a wide gap, nothing broken.
+
+## 9. Which of these is you?
+
+For a trade whose customers arrive with one of three sentences: an accountant ("Vergi dairesinden yazı geldi."), a vet, a locksmith, a lawyer. No slogan
+could answer all three, so the first screen **is** the three, in the customer's own words, and the choice goes on with them.
+
+```html
+<div class="haller">
+  <details class="hal" name="hal" id="kur"><summary><h2>İş kuracağım.</h2></summary><p>Önce ne satacağınızı konuşuruz.</p></details>…
+  <details class="hal" name="hal" id="yazi" open><summary><h2>Vergi dairesinden yazı geldi.</h2></summary><p>Bütün sayfaların fotoğrafını gönderin.</p></details>
+</div>
+```
+```css
+.haller { display: flex; min-height: 70svh; } .hal { flex: 1; min-width: 0; padding: 20px; } .hal[open] { flex: 1.5; }
+.hal summary { list-style: none; cursor: pointer; } .hal summary::-webkit-details-marker { display: none; }
+.hal h2 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2.75rem); line-height: 1.15; hyphens: manual; }
+@media (max-width: 700px) { .haller { display: block; min-height: 0; } }
+```
+```js
+const tell = () => { const id = document.querySelector('.hal[open]')?.id; if (id) for (const a of document.querySelectorAll('a[data-hal]')) { const [path, q] = a.getAttribute('href').split('?'), s = new URLSearchParams(q); s.set('hal', id); a.setAttribute('href', `${path}?${s}`); } };
+document.querySelectorAll('.hal').forEach((d) => { d.addEventListener('toggle', tell); d.querySelector('summary').addEventListener('click', (e) => { if (d.open) e.preventDefault(); }); }); tell(); // one is always open
+```
+
+- **Open on arrival: the most worried one.** On a phone put it last, or it pushes the others off the screen.
+- Behind each the same three lines: what you do, what we do, what we don't. Then the one button, and the form or message already names the case.
+- Each has its colour, and the colour stays with it down to the form. Four at most; the fifth is "Başka bir şey" with the phone number.
