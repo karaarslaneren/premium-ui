@@ -188,19 +188,19 @@ const tab = async (w, h, media) => {
       await b.run('new Promise((ok) => { let y = scrollY, still = 0, n = 0; const t = setInterval(() => { still = scrollY === y ? still + 1 : 0; y = scrollY; if (still > 1 || ++n > 40) { clearInterval(t); ok(1); } }, 40); })'); // smooth scrolling
     };
     const steps = [], issues = new Set(), dead = new Map();
-    let stuck = 0;
-    for (let i = 0; i < 60; i++) {
+    let stuck = 0, inner = 0; // day, month and year of a date field, a player's buttons, an embed's links: many stops on one element
+    for (let i = 0; i < 60 + inner; i++) {
       await press(false, i < 3 ? 260 : 120); // skip links and rings may fade in
       const s = await b.run(`(() => { const e = document.activeElement; if (!e || e === document.body) return null;
         const r = e.getBoundingClientRect(); window.__n ??= new Map(); if (!__n.has(e)) __n.set(e, __n.size);
-        return { n: __n.get(e), id: __id(e), modal: !!e.closest('dialog:modal, [aria-modal="true"]'),
+        return { n: __n.get(e), id: __id(e), room: e.matches('iframe') ? 25 : e.matches('video, audio, input:is([type=date], [type=time], [type=datetime-local], [type=month], [type=week])') ? 12 : 1, modal: !!e.closest('dialog:modal, [aria-modal="true"]'),
           changed: !__rest.has(e) || __rest.get(e).some(([p, was, w]) => __look(p, w) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
           hidden: r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true }) || (+getComputedStyle(e).opacity < .1 && !/^(radio|checkbox|range|file)$/.test(e.type || '')),
           off: r.bottom < 0 || r.top > innerHeight, covered: __cover(e), dead: __dead(e),
           y: r.top + scrollY, x: r.left, fixed: !!(function f(p) { return p && p !== document.body && (/fixed|sticky/.test(getComputedStyle(p).position) || f(p.parentElement)); })(e) }; })()`);
       if (!s) break; // left the page: done
       const last = steps.at(-1);
-      if (last && s.n === last.n) { if (++stuck > 1) { issues.add(`${s.id}: focus is stuck here`); break; } continue; }
+      if (last && s.n === last.n) { if (++stuck > s.room) { issues.add(s.room === 25 ? `${s.id}: the walk ended inside this embed after 25 stops; Tab past it by hand` : `${s.id}: focus is stuck here`); break; } if (s.room > 1) inner++; continue; }
       stuck = 0;
       if (steps.length && s.n === steps[0].n) break; // wrapped around
       const been = steps.findIndex((x) => x.n === s.n); // back at a control in the middle of the page: Tab goes round and never gets out (an open dialog may)
@@ -216,7 +216,7 @@ const tab = async (w, h, media) => {
     for (const [why, ids] of dead) issues.add(`${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ` and ${ids.length - 3} more` : ''}: a click or tap does not reach it, ${why}`);
     // Back up with Shift+Tab: the browser counts a control under a sticky header as on screen and doesn't scroll to it.
     const under = new Set();
-    if (!stuck) for (let i = 0; i < steps.length; i++) {
+    if (!stuck) for (let i = 0; i < steps.length + inner; i++) {
       await press(true, 40);
       const id = await b.run(`(() => { const e = document.activeElement; if (!e || e === document.body) return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight && __cover(e) ? __id(e) : ''; })()`);
       if (id === null && i) break;

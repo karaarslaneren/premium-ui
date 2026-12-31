@@ -2,6 +2,10 @@
 
 ## Yayımlanmamış
 
+- **Tarih alanı olan sayfada denetim yarıda kalmıyor (`probe.mjs`).** Gün, ay ve yıl ayrı Tab durağı; gezinti bunu
+  "takıldı" sanıp duruyor, alttaki düğmenin örtüldüğünü görmüyordu. Oynatıcı ve gömülü harita için de düzeldi.
+- **Formda üç kaçak daha (`verify.js` `formFields`).** Üstteki alanı gösteren etiket, son günü geçmiş randevu
+  takvimi, ayrı adlar yüzünden hepsi birden seçilebilen seçenekler.
 - **Manav kasası çizimi (`ink.mjs` `crate()`, `drawing.md` 3n).** Portakal, limon, elma, domates, incir: kasadaki
   sayı gerçek stok. Beş tane kalınca kasa küçülmüyor, boşalıyor.
 - **Tam denetim artık çareyi de yazıyor (`probe.mjs` `cures`).** Çıkan her uyarı türü için bir satır: ne yapılacağı.

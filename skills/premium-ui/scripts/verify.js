@@ -1176,6 +1176,18 @@
       }
       if (known && best < 3) faint.push(`${id} ${best.toFixed(2)}:1`);
     }
+    // A label that names the field before its own; a booking window that has closed; choices that don't release each other.
+    for (const l of deep('label[for]')) {
+      const el = l.control, own = el && [...el.labels].find((x) => x !== l && x.textContent.trim()); if (!own || !shown(l) || !l.textContent.trim() || l.contains(el)) continue;
+      const next = fields.find((f) => l.compareDocumentPosition(f) & 4);
+      if (next && next !== el && !next.labels?.length && el.compareDocumentPosition(l) & 4) form.push(`label "${l.textContent.trim().slice(0, 30)}" has for="${l.htmlFor}", the field before it: ${sel(next)} is the one it stands over`);
+    }
+    const now = new Date().toLocaleDateString('sv'), since = `${+now.slice(0, 4) - 3}`; // a window that opened long ago is a birthday or an archive
+    for (const el of fields) if (/^(date|datetime-local|month)$/.test(el.type) && el.min >= since && el.max && el.max < now.slice(0, el.max.length)) form.push(`${sel(el)}${el.name ? ` [${el.name}]` : ''}: max="${el.max}" is over, no day can be chosen: count it from today`);
+    for (const g of deep('fieldset, [role=radiogroup]')) {
+      const all = [...g.querySelectorAll('input[type=radio]')].filter((x) => x.closest('fieldset, [role=radiogroup]') === g && x.getClientRects().length);
+      if (all.length > 1 && all.every((x) => x.name) && new Set(all.map((x) => x.name)).size === all.length) form.push(`${sel(g)}: ${all.length} choices with ${all.length} names (${all.slice(0, 3).map((x) => x.name).join(', ')}): all can be chosen at once; give them one name`);
+    }
     // An empty field already painted wrong (or right) by :invalid / :valid: switch those rules off for a moment and see whether its colours change.
     const early = []; walkRules((r) => { if (/:(in)?valid\b/.test(r.selectorText || '')) early.push([r, r.selectorText]); });
     const empty = early.length ? fields.filter((el) => !el.value && !el.matches('[aria-invalid=true]')) : [];

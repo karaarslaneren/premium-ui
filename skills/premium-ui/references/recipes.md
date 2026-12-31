@@ -80,7 +80,7 @@ submit and "Saat, 14:30, radio" for screen readers come free.
 - The button repeats the choice: "30 Aralık 14:30'a al". If someone took the slot
   meanwhile, keep the form and show the nearest free times.
 - Over 12 free times: show the first one and the full and half hours, the rest behind "Aradaki saatler, 19 tane daha".
-- Far dates: a "Başka gün" field (`type="date"` with `min` / `max`) after the strip.
+- Far dates: a "Başka gün" field (`type="date"`, `min` / `max` counted from today at render: a typed year closes the calendar on 1 January) after the strip.
 
 **Hotel nights and rental days** (first day → last day): `assets/date-range.js` on two native date
 fields. One calendar, two clicks; a taken night can still be the morning of leaving; the reason is
