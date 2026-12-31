@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`verify.js` `wrongDate`: gününü tutmayan tarih.** "12 Ocak 2027 Pazartesi" (o gün salı) ve "31 Nisan" artık yakalanıyor. "20%", "6:00 PM",
+  "ve ve" ile sekmede kalan "Vite App" başlığı da.
 - **`verify.js`: iki yanlış alarm daha düzeldi.** Kayan şeridin sıradaki resimlerine ve kapalı menüdekilere "ilk ekranda tembel yükleniyor"
   demiyor; "içeriğe geç" bağlantısının kayarak gelmesini de kusur saymıyor.
 - **"100 tanesi kaça?" (`recipes.md` "How many pieces").** Adet kademesi, bir kerelik kalıp, en az adet; 90 adet 100 adetten pahalı

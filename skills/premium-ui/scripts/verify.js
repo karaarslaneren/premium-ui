@@ -660,6 +660,7 @@
     else if (!/^(tr|az|crh|tt|ku)/i.test(tongue) && (words.match(/[ğşıİ]/g) || []).length > 5 && (words.match(/(?<!\p{L})(ve|bir|için|ile|değil|kadar)(?!\p{L})/giu) || []).length > 2) items.push(`<html lang="${tongue}"> on a Turkish page: read aloud with an English voice, capitals lose their İ`);
     if (!document.querySelector('meta[name=viewport]')) items.push('no viewport meta');
     if (!document.title.trim()) items.push('empty <title>');
+    else if (/^(vite( \+ \w+)*( app)?|react app|create next app|next\.?js( app)?|nuxt( app)?|laravel|document|untitled( document)?|my app|home ?page|index)$/i.test(document.title.trim())) items.push(`the tab says "${document.title.trim()}"`);
     const h1s = [...document.querySelectorAll('h1')].filter((h) => h.checkVisibility?.() !== false).length; // a second state of the page may wait hidden
     if (h1s !== 1) items.push(`${h1s} <h1> elements`);
     // A step left out in the outline is a chapter somebody who listens looks for in vain.
@@ -1476,6 +1477,23 @@
     }
     add('tinyText', tiny.length ? 'warn' : 'pass', tiny, 'nothing meant to be read under 12px');
 
+    // A date typed by hand: the weekday that doesn't belong to it, or a day the month doesn't have. Without a year the last and the next one count.
+    {
+      const MONTHS = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'], WEEK = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'], bad = [];
+      const day = 'pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar', date = `(?:(\\d{1,2}) (${MONTHS.join('|')})(?!\\p{L})(?: (\\d{4}))?|(\\d{1,2})\\.(\\d{1,2})\\.(\\d{4}))(?!\\d)`;
+      const text = (document.body.innerText || '').replace(/\u00a0/g, ' ').toLocaleLowerCase('tr'), re = new RegExp(`(?<![\\p{L}\\d.])${date}`, 'gu');
+      for (const m of text.matchAll(re)) {
+        const d = +(m[1] ?? m[4]), at = m[2] ? MONTHS.indexOf(m[2]) : m[5] - 1, y = +(m[3] ?? m[6] ?? 0); if (!d || at < 0 || at > 11) continue;
+        const has = new Date(Date.UTC(y || 2028, at + 1, 0)).getUTCDate(), name = (n) => new Date(n).toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' });
+        if (d > has) { bad.push(`"${m[0]}": that month has ${has} days`); continue; }
+        const near = [text.slice(0, m.index).match(new RegExp(`(?<!\\p{L})(${day})[ ,]{1,2}$`, 'u'))?.[1], text.slice(m.index + m[0].length).match(new RegExp(`^[ ,]{1,2}(${day})`, 'u'))?.[1]].filter(Boolean); if (!near.length) continue;
+        // "… 12 Ocak, Çarşamba, 13 Ocak": between two dates a weekday may belong to either; enough to acquit, not to accuse
+        const between = [new RegExp(`${date}[ ,]{1,2}(${day})[ ,]{1,2}$`, 'u').test(text.slice(0, m.index)), new RegExp(`^[ ,]{1,2}(${day})[ ,]{1,2}${date}`, 'u').test(text.slice(m.index + m[0].length))].filter(Boolean).length;
+        const now = new Date(), years = y ? [y] : [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1], when = years.map((x) => Date.UTC(x, at, d)).sort((a, b) => Math.abs(a - now) - Math.abs(b - now)).slice(0, 2);
+        if (between < near.length && !when.some((t) => near.includes(WEEK[new Date(t).getUTCDay()]))) bad.push(`"${m[0]}" is a ${name(when[0])}, the page says ${near.join(' / ')}`);
+      }
+      add('wrongDate', bad.length ? 'warn' : 'pass', uniq(bad), 'let Intl.DateTimeFormat write the weekday: a customer comes on the wrong day');
+    }
     // Turkish capitals: without lang="tr" CSS prints "IPTAL" for "iptal"; tight lines collide (İ, Ğ over Ş, Ç).
     const caps = [];
     const turkish = /[ğışİ]/.test(document.body.innerText) || /^tr/i.test(document.documentElement.lang);
@@ -1538,6 +1556,9 @@
         [/(?:₺\s?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?\s?(?:₺|TL(?!\p{L})))(?!\d)/gu, 'thousands with a dot, kuruş with a comma: ₺1.250,00'],
         [/(?:₺\s?\d+\.\d{2}|(?<![\d.,])\d+\.\d{2}\s?(?:₺|TL(?!\p{L})))(?![\d.,])/gu, 'kuruş with a comma: ₺12,50'],
         [/(?<![\d/])(?:0?[1-9]|1[0-2])\/(?:1[3-9]|2\d|3[01])\/(?:19|20)\d\d(?!\d)/g, 'month before day: 30.12.2026'],
+        [/(?<![\d.,%])\d+(?:[.,]\d+)?\s?%(?![\d\p{L}])/gu, 'the sign stands in front: %20'],
+        [/(?<!\d)\d{1,2}[:.]\d\d\s?(?:AM|PM)(?!\p{L})/gu, 'a 24-hour clock: 18:00'],
+        [/(?<!\p{L})(ve|ile|veya|olarak|bu) \1(?!\p{L})/giu, 'written twice'],
       ]) for (const m of text.match(re) || []) stiff.push(`"${m.trim().slice(0, 48)}": ${why}`);
       for (const a of document.querySelectorAll('a[href]')) if (/^(buraya|buradan|burası|bura|tıkla|tıklayın|tıklayınız|(lütfen )?buraya tıklayın(ız)?)[.…]?$/i.test(a.textContent.trim()) && shown(a)) stiff.push(`"${a.textContent.trim()}": the link's own words say where it leads: "Fiyat listesi"`);
       // A component's own English: only where the whole text is such a phrase, so names and quotes pass.
