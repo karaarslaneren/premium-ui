@@ -270,6 +270,12 @@ that reason on the board:
 - purple-to-blue gradient SaaS with glassy cards
 - Inter or Instrument Sans for everything, pill buttons, 24–28px cards
 
+**This skill's own hand.** Six sites by six readers of these guides, side by side (Dec 2026): the ideas were far apart, the handwriting was
+one. A flat, saturated colour over the whole first screen (6 of 6), a sans headline in weight 800 (5), words or drawing left and the tool right (5),
+yellow as the second colour (3), a serif **0**. A signature is fine; five alike in one page is a uniform. Break at least two, each with a reason from
+this trade: a serif or a written face where the trade has one (binder, notary, winery), 400 at 140 px instead of 800 at 70, white with one loud thing
+on it, a surface with a grain, the tool as the whole screen or under the sentence.
+
 At most one direction on a board may use an overused default. A board also
 doesn't need "one light, one mid, one dark": include a dark direction only
 when the moment of use calls for it, and say why.

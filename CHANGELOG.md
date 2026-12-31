@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Skill'in kendi el yazısı (`direction-finding.md` §4).** Altı ajanın altı sitesi yan yana ölçüldü: fikirler ayrı,
+  düz renkli zemin, 800 kalınlıkta başlık ve sağdaki araç ortak, tırnaklı yazı hiç yok. Her işte en az ikisi bozulur.
 - **Aynı yazı tipi herkese (`guide.py type-library`, `type-library.md`).** Üç ayrı ajanın yaptığı üç site de listenin ilk
   satırını, Alegreya Sans'ı seçmişti. Liste artık her proje klasöründe başka satırdan başlıyor.
 - **Kod, havale indirimi ve bedava kargo tek hesapta (`coupon.js` `total`).** Sıra, işletme sahibinin üç cevabı.
