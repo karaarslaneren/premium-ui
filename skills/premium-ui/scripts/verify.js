@@ -9,7 +9,8 @@
 // animated properties, images without alt / size, blurry or squashed, fonts without swap,
 // document basics, performance (LCP, CLS, weight, long frames; lab numbers, warn only).
 // Font match (`fontMatch`): weights used but not loaded, letters outside the
-// loaded subset, form controls on the system face, too many families.
+// loaded subset, form controls on the system face, a second face that looks
+// shrunk in its line, too many families.
 // Heuristic: focus styles (confirm with the Tab key), and the countable AI
 // tells from visual-critique.md §2b (`ai*` checks, warn only), hijacked
 // scroll (`nativeScroll`) and per-letter split text (`splitText`).
@@ -577,9 +578,21 @@
       });
       if (controls.length) items.push(`${controls.length} form controls use "${famOf(getComputedStyle(controls[0]))}" instead of "${bodyFam}" (${sel(controls[0])}): add button, input, select, textarea { font: inherit }`);
     }
+    // A second face inside a line, set at the same size but with much lower small letters: the word looks shrunk.
+    const xOf = (cs) => { const px = parseFloat(cs.fontSize), set = cs.fontSizeAdjust ?? 'none'; if (set !== 'none') return +set * px; // "cap-height .7" gives NaN: matched by capitals on purpose
+      mctx.font = `${cs.fontStyle} ${cs.fontWeight} 100px ${cs.fontFamily}`; return mctx.measureText('x').actualBoundingBoxAscent * px / 100; };
+    const small = new Map();
+    for (const el of document.querySelectorAll('p *, li *, h1 *, h2 *, h3 *, h4 *, blockquote *, dd *, td *')) {
+      const cs = getComputedStyle(el), up = el.parentElement, ps = getComputedStyle(up), key = `${famOf(cs)} in ${famOf(ps)}`;
+      if (small.has(key) || cs.display !== 'inline' || famOf(cs) === famOf(ps) || iconFont.test(famOf(cs)) || Math.abs(parseFloat(cs.fontSize) / parseFloat(ps.fontSize) - 1) > .02 || cs.textTransform === 'uppercase') continue;
+      const words = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && /\p{Ll}{3}/u.test(n.data));
+      if (!words(el) || !words(up) || !visible(el)) continue;
+      const part = xOf(cs) / xOf(ps); if (part < .85) small.set(key, `"${famOf(cs)}" inside a "${famOf(ps)}" line looks ${Math.round((1 - part) * 100)} % smaller at the same size: ${sel(el)}. Give it font-size-adjust: ${(xOf(ps) / parseFloat(ps.fontSize)).toFixed(2)} (type-library.md, "Wiring the faces")`);
+    }
+    items.push(...small.values());
     const families = [...used.keys()];
     if (families.length > 3) items.push(`${families.length} text families in use (${families.join(', ')}): a page needs 1–2, plus a mono at most`);
-    add('fontMatch', items.length ? 'warn' : 'pass', items, 'missing weights (faux bold), letters outside the loaded subset, form controls on the system face, too many families');
+    add('fontMatch', items.length ? 'warn' : 'pass', items, 'missing weights (faux bold), letters outside the loaded subset, form controls on the system face, a second face that looks shrunk in its line, too many families');
   }
 
   // 6b. Performance (lab numbers from this load; warn only — confirm at 4× CPU slowdown in DevTools)
@@ -1208,6 +1221,21 @@
       }
     }
     add('tableNumbers', nums.length ? 'warn' : 'pass', uniq(nums), 'quantities in tables: right-aligned, tabular-nums (panel-patterns.md §8)');
+
+    // A locked send button over an empty form: what is missing? Not "Kaydet" with nothing changed, not a form being sent.
+    const locked = [...document.querySelectorAll('button:disabled, input[type=submit]:disabled')].filter((b) => {
+      if (!shown(b) || b.closest('fieldset:disabled, [aria-busy=true]')) return false;
+      const says = (b.innerText || b.value || '').trim(), f = b.form, buys = /sepete (ekle|at)|satın al|sipariş (ver|et)|ödemeye geç|add to (cart|bag|basket)|buy now|checkout/i.test(says);
+      const open = f && b.type === 'submit' && [...f.elements].some((x) => x !== b && x.matches('input:not([type=hidden], [type=submit], [type=button], [type=search]), select, textarea') && shown(x) && !x.disabled && (!x.validity.valid || (!x.value && x.matches('input, textarea'))));
+      if (!(buys || open) || /\.\.\.|…$|tüken|kalmadı|dolu|bekle|sold out|out of stock/i.test(says)) return false;
+      const told = (b.getAttribute('aria-describedby') || '').split(/\s+/).some((id) => id && document.getElementById(id)?.innerText.trim());
+      const r = b.getBoundingClientRect(), near = [...(f || b.parentElement.parentElement || b.parentElement).querySelectorAll('p, small, span, output, div, li, [role=status], [role=alert]')].some((t) => {
+        if (t.contains(b) || t.closest('label, button, a, legend, h1, h2, h3') || t.querySelector('input, select, textarea, button, p, div') || !shown(t)) return false;
+        const q = t.getBoundingClientRect(); return t.innerText.trim().split(/\s+/).length > 1 && q.bottom > r.top - 60 && q.top < r.bottom + 60;
+      });
+      return !told && !near;
+    });
+    add('lockedButton', locked.length ? 'warn' : 'pass', locked.slice(0, MAX).map((b) => `${sel(b)} "${(b.innerText || b.value).trim().slice(0, 30)}" is locked and nothing beside it says why`), 'leave it open and name what is missing on the press, or write the reason beside it: "Önce beden seçin" (craft-baseline.md)');
 
     // Headings over nothing: is it loading, broken, or is there really none?
     const bare = [...document.querySelectorAll('table')].filter((t) => shown(t) && t.tHead && t.querySelector('th') && !t.closest('[aria-busy=true]') && ![...t.tBodies].some((b) => b.innerText.trim() || b.querySelector('img, svg, input, progress')));

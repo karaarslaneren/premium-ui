@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Nedenini söylemeyen kilitli düğme yakalanıyor (`verify.js` `lockedButton`).** Boş formun basılamayan
+  "Gönder"i ve beden seçilmeden kilitli "Sepete ekle"; yanında nedeni yazıyorsa uyarı yok.
 - **Hafızadaki iki ders rehbere geçti (`pitfalls.md`).** "Bugün, yarın, öbür gün" takvim gününden ve
   İstanbul saatiyle hesaplanıyor; dikey çekilen videonun kutusu videoya uyuyor, video kutuya değil.
 - **Ara genişliklere de bakılıyor (`probe.mjs` `between`).** 1440 ve telefonda düzgün görünen panelde
