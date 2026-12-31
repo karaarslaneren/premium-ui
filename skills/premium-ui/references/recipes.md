@@ -707,6 +707,30 @@ const link = () => `${location.origin}/listem?liste=${Object.keys(read()).map(en
 - The button's name stays, `aria-pressed` changes. 44 px, in a corner of the picture.
 - Never "Kaydetmek için üye olun". Offer an account later, on the list.
 
+## Ask at home: "Bu olur mu?" (share this page)
+
+A kilim or a holiday is decided by two people, one of them not here. The button asks the question for them, with what was chosen. Not five network logos.
+
+```html
+<button type="button" id="sor" data-ad="Kilim" data-fiyat="₺9.400" data-soru="Salona bu olur mu?">Evdekine sorun</button> <p id="sor-not" role="status"></p>
+```
+```js
+const sor = document.querySelector('#sor'), sorNot = document.querySelector('#sor-not'), chosen = Object.fromEntries(new URLSearchParams(location.search)); // open the page on it
+const picked = {}, choose = (key, value) => { picked[key] = chosen[key] = value; const u = new URL(location.href); try { u.searchParams.set(key, value); history.replaceState(history.state, '', u); } catch {} };
+const clean = (href) => { const u = new URL(href); for (const k of [...u.searchParams.keys()]) if (/^(utm_|gclid|gbraid|wbraid|fbclid|msclkid|igsh|_gl)/.test(k)) u.searchParams.delete(k); return u.href; }; // the advert's trail
+sor.addEventListener('click', async () => {
+  const { ad, fiyat, soru } = sor.dataset, text = `${[ad, ...Object.values(picked), fiyat].join(', ')}. ${soru}`, url = clean(location.href); sorNot.textContent = '';
+  if (navigator.share) try { return await navigator.share({ text, url }); } catch (e) { if (e.name === 'AbortError') return; } // they closed the sheet
+  try { await navigator.clipboard.writeText(`${text} ${url}`); sorNot.textContent = 'Kopyalandı, sohbete yapıştırın.'; } catch {
+    const line = Object.assign(document.createElement('input'), { readOnly: true, value: `${text} ${url}` }); line.setAttribute('aria-label', 'Kopyalanacak satır'); sorNot.replaceChildren(line); line.select();
+  }
+});
+```
+
+- Every choice (size, colour, date) calls `choose()`; the page opens on `chosen`, with today's price and no pop-up in front.
+- Call `share()` straight from the tap, nothing awaited before it. It needs https.
+- Words for the thing: "Eşinize sorun", "Ekibe gönderin". What the chat shows: "When the link is shared".
+
 ## Two or three side by side (compare)
 
 Somebody who compares has nearly decided. A table of forty rows with ticks sends them back to the search engine.

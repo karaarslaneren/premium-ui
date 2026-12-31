@@ -274,6 +274,19 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       is('on the way', await go(6), '3 kahve daha, sonraki bizden | Son damga 6 Aralık. | 6 | 10'); is('empty', await go(0), '9 kahve daha, sonraki bizden | İlk damga bir sonraki kahvede. | 0 | 10'); is('full', await go(9), 'Bu kahve bizden | Kasada söylemeniz yeter. | 9 | 10');
       is('the present taken, what was over goes on', await go(11, 1), '7 kahve daha, sonraki bizden | Son damga 11 Aralık. | 2 | 10'); is('five in a row fit a narrow card', await b.run(`(() => { const k = document.querySelector('.kart'); return k.scrollWidth <= k.clientWidth && new Set([...k.querySelectorAll('li')].map((l) => l.offsetTop)).size; })()`), 2);
     } },
+  'recipe: ask at home': { page: () => { const x = recipe('Ask at home'); return doc(x.html, `${x.js}
+      window.share = (how) => { window.sent = null; Object.defineProperty(navigator, 'share', { configurable: true, value: how && (async (d) => { if (how !== 'ok') throw new DOMException('x', how); sent = d; }) }); };
+      window.board = (open) => { window.copied = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { if (!open) throw new DOMException('x', 'NotAllowedError'); copied = t; } } }); };
+      Object.assign(window, { clean, choose });`); },
+    run: async ({ b, is }) => {
+      const press = async () => { await b.run('document.querySelector("#sor").click()'); await sleep(60); return b.run('document.querySelector("#sor-not").textContent'); };
+      is('the visitor\'s own trail is left out, the choice stays', await b.run("clean('https://x.test/kilim?utm_source=ig&olcu=160x230&fbclid=1&gclid=2#yorum')"), 'https://x.test/kilim?olcu=160x230#yorum');
+      const file = await b.run('location.protocol') === 'file:' || await b.run('location.protocol') === 'data:'; await b.run('choose("olcu", "200x300"), share("ok"), board(true)');
+      await press(); is('the sentence holds what was chosen', await b.run('sent.text'), 'Kilim, 200x300, ₺9.400. Salona bu olur mu?'); is('the address goes beside it, once', await b.run('!sent.text.includes(":") && !!sent.url'), true); if (!file) is('and opens the same choice', await b.run('sent.url.includes("olcu=200x300")'), true);
+      await b.run('share("AbortError"), board(true)'); is('the sheet closed: nothing is said, nothing copied', `${await press()}|${await b.run('copied')}`, '|null');
+      await b.run('share("NotAllowedError"), board(true)'); is('refused: copied instead', `${(await press()).includes('Kopyalandı')} ${(await b.run('copied')).startsWith('Kilim, 200x300')}`, 'true true');
+      await b.run('share(null), board(false)'); await press(); is('no sheet, no clipboard: a line to copy by hand, selected', await b.run('(() => { const i = document.querySelector("#sor-not input"); return i.value.startsWith("Kilim") && i.selectionEnd === i.value.length && !!i.getAttribute("aria-label"); })()'), true);
+    } },
   'recipe: put aside': { page: () => { const x = recipe('Put aside'); return doc(x.html + x.html.replaceAll('gomlek', 'havlu').replace(/<a href[\s\S]*$/, ''), `${x.js}\nObject.assign(window, { link, read, write });`); },
     run: async ({ b, is, soon }) => {
       const st = () => b.run('[...document.querySelectorAll(".ayir")].map((x) => x.getAttribute("aria-pressed") + x.textContent[0]).join() + " " + (listem.hidden ? "-" : listem.textContent)'), tap = (n) => b.run(`document.querySelectorAll('.ayir')[${n}].click()`);

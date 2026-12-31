@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **"Evdekine sorun" düğmesi (`recipes.md` "Ask at home").** Seçilen ölçü, fiyat ve soru tek cümleyle sohbete gidiyor; bağlantı aynı seçimle
+  açılıyor. Reklam izi bağlantıdan siliniyor; paylaşım penceresi olmayan tarayıcıda kopyalıyor.
 - **`verify.js` `linesTouch`: büyük başlıkta alt satıra değen harf.** "ç"nin kuyruğu alttaki "Ü"nün noktasına değince söylüyor; satır
   kutusuna değil, boyanan piksele bakıyor. Gereken satır aralığı 24 yazı tipinde ölçüldü (`craft-baseline.md` §1).
 - **Taze ajan sınaması: matbaa sitesi ve veteriner paneli.** İçerideki kişiyi iki dokunuşla kaydeden ekran (`panel-patterns.md` §8u),
