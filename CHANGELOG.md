@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Mor geçişli zemin yakalanıyor (`verify.js` `aiPurple`).** Lacivertten mora, pembeye akan
+  hazır kart ve başlık zemini; mürdüm kumaş, gün batımı ya da düz lavanta rengine dokunmuyor.
 - **Üç sessiz hata yakalanıyor (`verify.js`).** Türkçe sayfada `lang="en"`, başlık sırasında
   atlanan basamak, "IMG_2034.jpg" gibi resim açıklaması; bilerek bozulan bir sayfada kaçmışlardı.
 - **Gizli başlıklara yanlış alarm yok (`verify.js` `phoneBasics`).** Ekran okuyucu için konan 1

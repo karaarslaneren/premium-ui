@@ -890,6 +890,11 @@
       return false;
     });
     add('aiGradientText', gradText.length ? 'warn' : 'pass', gradText.map((e) => sel(e)), 'gradient-filled heading text: solid ink; colour belongs to one signal, not the headline');
+    // Indigo into violet into pink: the ground nobody chose, it came with the template.
+    const hue = (c) => { const { r, g, b, a } = rgba(c), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (a < .5 || d < 70) return null; const h = hi === r ? (g - b) / d % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
+    const purple = [...document.querySelectorAll('body, body *')].filter((e) => { if (!shown(e) && e !== document.body) return false; const g = getComputedStyle(e).backgroundImage, box = e.getBoundingClientRect(); if (!/gradient/.test(g) || /url\(/.test(g) || box.width * box.height < 4000) return false;
+      const hs = (g.match(/(?:rgba?|hsla?|oklch|oklab|color|lab|lch)\([^)]*\)/g) || []).map(hue).filter((h) => h !== null); return hs.length > 1 && hs.every((h) => h > 205 && h < 345) && hs.some((h) => h > 238 && h < 300) && Math.max(...hs) - Math.min(...hs) > 14; });
+    add('aiPurple', purple.length ? 'warn' : 'pass', purple.slice(0, MAX).map((e) => `${sel(e)}: a gradient from indigo or violet`), 'the look people name first when they say "yapay zekâ yapmış": a colour from the product instead (direction-finding.md); their own brand colour: a waiver');
   }
 
   // 9. Scroll and split text (craft-baseline.md "Viewport hygiene"). Hard to see by eye.
