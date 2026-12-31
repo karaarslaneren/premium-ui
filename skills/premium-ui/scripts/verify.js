@@ -1339,6 +1339,16 @@
     }
     add('tornUnit', torn.length ? 'warn' : 'pass', uniq(torn), 'broken over two lines: a no-break space between number and unit (120&nbsp;TL), at every such place, since the line ends elsewhere on another screen');
 
+    // A yes nobody gave: offers ticked beforehand, made a condition, or hidden in the box for the terms; and extras that cost money and are already in.
+    const taken = [], OFFER = /(kampanya|ticari\s+(elektronik\s+)?ileti|bülten|tanıtım|fırsat|indirim|promosyon|pazarlama)/i, WANT = /(almak|gönder|bilgilendir|haberdar|izin|onay|istiyorum|kabul|ileti|e-?posta|sms|arama)/i, TERMS = /(aydınlatma|kvkk|kullanım koşul|üyelik sözleşme|mesafeli satış|gizlilik|şartlar)/i;
+    for (const c of document.querySelectorAll('input[type=checkbox]')) { const t = ([...(c.labels || [])].map((l) => l.innerText).join(' ') || c.getAttribute('aria-label') || c.parentElement?.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 400), box = c.labels?.[0] || c; if (!t || !shown(box) || c.disabled) continue;
+      const offer = OFFER.test(t) && WANT.test(t), says = `"${t.slice(0, 60)}"`;
+      if (offer && TERMS.test(t)) taken.push(`${says}: offers and terms in one box`);
+      else if (offer && c.defaultChecked) taken.push(`${says}: ticked beforehand`);
+      else if (offer && c.required && c.form && [...c.form.elements].some((f) => /password|cc-|street|address/.test(`${f.type} ${f.autocomplete}`))) taken.push(`${says}: a condition for signing up or buying`);
+      if (c.defaultChecked && /\+\s?(₺\s?\d|\d[\d.,]*\s?(₺|TL))/.test(t)) taken.push(`${says}: costs money and is already in`); }
+    add('takenConsent', taken.length ? 'warn' : 'pass', uniq(taken), 'offers get a box of their own, empty and optional (in Turkey such a yes counts for nothing: recipes.md "A letter now and then"); a paid extra is added by the buyer');
+
     // Dots that say something by colour alone: green paid, red not. A legend, a dot beside its word, a named one are fine.
     const dots = new Map();
     for (const d of document.querySelectorAll('tr span, tr i, tr div, tr b, li span, li i, li div, li b, [role=row] span, [role=row] i')) {
