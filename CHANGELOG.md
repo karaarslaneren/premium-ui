@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yanlış yazılan e-posta soruluyor (`assets/tr-fields.js` `data-tr="email"`).** "gmial.com", "gmail,com",
+  "aydın@": "Şunu mu demek istediniz: ayse@gmail.com". Kendisi değiştirmiyor, ymail.com gerçek.
 - **Damga kartı (`recipes.md` "The tenth coffee is free").** "1.240 puanınız var" yerine çizilmiş kart:
   "3 kahve daha, sonraki bizden". Artan damga sonraki karta geçiyor.
 - **Yana kaydığı belli olmayan tablo yakalanıyor (`verify.js` `quietScroll`).** Telefonda kaydırma çubuğu

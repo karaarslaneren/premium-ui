@@ -865,6 +865,16 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       await b.run('ad.value = "Batı"; bar.check()'); await press('Kaydet'); await b.run('bar.saved(new Date(2026, 0, 5, 14, 2))'); is('says when', await bar(), 'saved|Kaydedildi · 14:02'); is('saved: no question', await asks(), false);
       await b.run('ad.value = "Doğu"; bar.check(); window.post = true; addEventListener("submit", (e) => { window.q = !dispatchEvent(new Event("beforeunload", { cancelable: true })); e.preventDefault(); })'); await press('Kaydet'); is('a normal post is not asked about', await b.run('q'), false);
     } },
+  'tr-fields.js: e-mail': { page: () => doc('<form><label for="e">E-posta</label><div><input id="e" type="email" data-tr="email"></div><button id="g">Gönder</button></form>', `${asset('tr-fields.js')}\nwindow.parse = parse;`),
+    run: async ({ b, key, type, is, soon }) => {
+      const p = (s) => b.run(`(() => { const r = parse.email(${JSON.stringify(s)}); return [r.value ?? '-', r.ask ?? '-', r.error ?? '-'].join(' | '); })()`);
+      for (const [s, want] of [['ayse@gmail.com', 'ayse@gmail.com | - | -'], ['ayse@gmial.com', 'ayse@gmial.com | ayse@gmail.com | -'], ['ayse@gmail.con', 'ayse@gmail.con | ayse@gmail.com | -'], ['ayse@gmail.co', 'ayse@gmail.co | ayse@gmail.com | -'], ['ayse@gmail.com.tr', 'ayse@gmail.com.tr | ayse@gmail.com | -'], ['ayse@hotmial.com', 'ayse@hotmial.com | ayse@hotmail.com | -'],
+        ['ayse@ymail.com', 'ayse@ymail.com | - | -'], ['ayse@mail.com', 'ayse@mail.com | - | -'], ['info@ornekfirma.com.tr', 'info@ornekfirma.com.tr | - | -'], ['ayse@yandex.com.tr', 'ayse@yandex.com.tr | - | -'], ['ali@türkiye.com.tr', 'ali@türkiye.com.tr | - | -'],
+        ['aydın@gmail.com', '- | aydin@gmail.com | E-posta adresinin başında ı, ş, ğ gibi harfler olmaz.'], ['ayse@gmail,com', '- | ayse@gmail.com | Virgül yerine nokta olmalı.'], ['ayse@gmail', '- | ayse@gmail.com | Adresin sonu eksik, .com gibi.'], ['ayse gmail.com', '- | - | E-posta adresinde @ işareti eksik: ad@ornek.com']]) is(s, await p(s), want);
+      await b.run('e.focus()'); await type('ayse@gmial.com'); is('nothing while typing', await b.run('document.querySelector(".tr-ask").textContent'), ''); const y = await b.run('g.getBoundingClientRect().top'); await key('Tab'); is('the button stays put while it is pressed', await b.run('g.getBoundingClientRect().top'), y);
+      await soon('then it asks', () => b.run('document.querySelector(".tr-ask").textContent'), 'Şunu mu demek istediniz: ayse@gmail.com'); is('it does not decide', await b.run('e.value + e.validity.valid'), 'ayse@gmial.comtrue');
+      await b.run('document.querySelector(".tr-ask button").click()'); is('one press puts it right', await b.run('[e.value, e.dataset.value, document.querySelector(".tr-ask").textContent, document.activeElement.id].join("|")'), 'ayse@gmail.com|ayse@gmail.com||e');
+    } },
   'tr-fields.js': { page: () => doc('<form><label for="t">Telefon</label><input id="t" data-tr="phone"><label for="i">IBAN</label><input id="i" data-tr="iban"></form>', `${asset('tr-fields.js')}\nwindow.parse = parse;`),
     run: async ({ b, key, type, is }) => {
       const p = (k, s) => b.run(`JSON.stringify(parse.${k}(${JSON.stringify(s)}).value ?? null)`);

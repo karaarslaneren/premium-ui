@@ -120,7 +120,8 @@ Three colour swaps of one input are one variant. Vary on these axes:
   blur (`+90 5xx xxx xx xx`, IBAN `TR` + groups of four, `GG.AA.YYYY`).
   Never block paste. Live masks break the caret and autofill. For Turkish forms
   `assets/tr-fields.js` does it: phone, IBAN, T.C. kimlik, vergi no, date and money, with
-  checksums and messages that name the mistake.
+  checksums and messages that name the mistake. E-mail (`data-tr="email"`): a quote sent to "gmial.com" is lost and nobody
+  hears of it, so it asks "Şunu mu demek istediniz: ayse@gmail.com" and never corrects by itself: ymail.com is real.
 - Show a count when there is a limit (`32/160`). Textareas grow: `field-sizing: content; min-height: 3lh; max-height: 12lh`
   (all engines since June 2026).
 

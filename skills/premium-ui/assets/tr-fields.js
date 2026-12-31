@@ -1,5 +1,5 @@
 // Turkish form fields: take what people type, tidy it on leaving the field, say exactly what is wrong.
-//   <input data-tr="phone" type="text" inputmode="tel" autocomplete="tel">    phone · iban · tckn · vkn · date · money
+//   <input data-tr="phone" type="text" inputmode="tel" autocomplete="tel">    phone · email · iban · tckn · vkn · date · money
 // While typing nothing moves (masks break the caret, paste and autofill). The message goes into setCustomValidity, so the form
 // code in references/component-craft.md ("Form flow") shows it. Each parser also runs on the server or in a test:
 //   parse.money('1.249,9') → { value: 1249.9, text: '1.249,90' }   ·   parse.iban('TR12…') → { error: '…' }
@@ -8,7 +8,21 @@
 // Needs <script type="module"> (it exports); on a page opened by double-click browsers block module files: paste it into the tag.
 const digits = (s) => s.replace(/\D/g, ''), sum = (a) => a.reduce((x, y) => x + y, 0);
 const count = (n, need, what) => (n < need ? `${what} ${need} rakam olmalı, ${need - n} rakam eksik.` : `${what} ${need} rakam olmalı, ${n - need} rakam fazla.`);
+const BIG = 'gmail.com hotmail.com outlook.com outlook.com.tr icloud.com yahoo.com yahoo.com.tr yandex.com yandex.com.tr'.split(' '), REAL = ['ymail.com', 'mail.com', 'email.com']; // look like a slip and aren't
+const latin = (s) => s.replace(/[ıİğüşöçĞÜŞÖÇ]/g, (c) => 'iigusocGUSOC'['ıİğüşöçĞÜŞÖÇ'.indexOf(c)]);
+const slip = (a, b) => { // one letter wrong, missing, too many, or two swapped
+  let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i);
+  return a !== b && (x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2)); };
 export const parse = {
+  email(s) { // ask: "did you mean", never put in by itself: a firm's own address may look like a slip
+    const v = s.trim().replace(/^mailto:/i, ''), at = v.lastIndexOf('@'); if (at < 1) return { error: 'E-posta adresinde @ işareti eksik: ad@ornek.com' };
+    const name = v.slice(0, at), typed = v.slice(at + 1).toLowerCase(), home = latin(typed).replace(/,/g, '.').replace(/\s/g, '');
+    const big = BIG.includes(home) ? home : home === 'gmail.com.tr' ? 'gmail.com' : REAL.includes(home) ? '' : BIG.find((d) => slip(home, d) || d.startsWith(`${home.replace(/\.$/, '')}.`)), clean = latin(name).replace(/\s/g, ''), ask = `${clean}@${big || typed.replace(/,/g, '.')}`;
+    if (/[^\x21-\x7e]/.test(name)) return { error: /\s/.test(name) ? 'E-posta adresinde boşluk olmaz.' : 'E-posta adresinin başında ı, ş, ğ gibi harfler olmaz.', ask };
+    if (/,/.test(typed)) return { error: 'Virgül yerine nokta olmalı.', ask };
+    if (!/^[^\s@]+\.[^\s@.]{2,}$/.test(typed)) return { error: 'Adresin sonu eksik, .com gibi.', ...(big ? { ask } : {}) };
+    return { value: `${name}@${typed}`, text: `${name}@${typed}`, ...(big && big !== typed ? { ask } : {}) };
+  },
   phone(s) {
     if (/^\s*(\+|00)(?!\s*90)/.test(s)) { const d = digits(s).replace(/^00/, ''); return d.length > 7 && d.length < 16 ? { value: `+${d}`, text: s.trim().replace(/^00/, '+') } : { error: 'Ülke koduyla birlikte tam numarayı yazın.' }; }
     let d = digits(s); if (/^\s*(\+|00)/.test(s) || d.length === 12) d = d.replace(/^(00)?90/, ''); d = d.replace(/^0/, '');
@@ -50,7 +64,11 @@ export const parse = {
   },
 };
 export function setup(input) {
-  const check = (tidy) => { const s = input.value; if (!s.trim()) { delete input.dataset.value; return input.setCustomValidity(''); } const r = parse[input.dataset.tr](s); input.setCustomValidity(r.error || ''); if (tidy && !r.error) { const same = input.value === input.defaultValue; input.value = r.text; if (same) input.defaultValue = r.text; } if (!r.error) input.dataset.value = r.value; else delete input.dataset.value; };
+  let late, hint = input.dataset.tr === 'email' && (input.parentElement.querySelector('.tr-ask') || input.insertAdjacentElement('afterend', Object.assign(document.createElement('p'), { className: 'tr-ask' })));
+  if (hint) hint.setAttribute('role', 'status');
+  const offer = (ask) => { clearTimeout(late); if (!hint) return; hint.replaceChildren(); if (!ask) return; // a moment later: leaving the field is often a press on "Gönder", and a line put in at once moves the button away from the finger
+    late = setTimeout(() => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: ask, onclick: () => { input.value = ask; check(true); input.focus(); } }); hint.replaceChildren('Şunu mu demek istediniz: ', b); }, 300); };
+  const check = (tidy) => { const s = input.value; if (!s.trim()) { offer(); delete input.dataset.value; return input.setCustomValidity(''); } const r = parse[input.dataset.tr](s); input.setCustomValidity(r.error || ''); offer(tidy && r.ask); if (tidy && !r.error) { const same = input.value === input.defaultValue; input.value = r.text; if (same) input.defaultValue = r.text; } if (!r.error) input.dataset.value = r.value; else delete input.dataset.value; };
   input.addEventListener('change', () => check(true)); input.addEventListener('input', () => check(false)); input.form?.addEventListener('reset', () => setTimeout(check)); check(true);
 }
 if (typeof document !== 'undefined') document.querySelectorAll('input[data-tr]').forEach(setup);
