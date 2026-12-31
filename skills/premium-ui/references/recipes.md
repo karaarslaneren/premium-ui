@@ -781,6 +781,7 @@ function sum(lines, { shipping = 0, freeOver = Infinity } = {}) {
   doesn't ask them for a landing page's hero.
 - Quantity: − and + of 44 px around a number that can be typed. Down from 1 removes, with "Geri al".
 - Name, variant and picture lead back to the product; the variant can be changed here.
+- Goods that break travel in full boxes: `boxes(lines, 6, { large: 2 })` says how many and what still fits ("Kutuda iki kavanozluk yer var"). The box, drawn, is a better basket than a list.
 - The same product again raises the quantity. Signing in joins the two baskets, it replaces neither.
 - "Sepette kalan ürün ayrılmaz" if that is so: no countdown that isn't counted on the server.
 - After adding: the count changes and a short line says so. Don't throw people into the basket.
@@ -806,8 +807,11 @@ The arithmetic and the reasons: `assets/coupon.js` (`discount(c, lines)` → `of
 - A code that came in a link (`?kod=`) is already applied and named; nobody types what you know.
 - Applied, it is a line of the total: "BAHAR10, yüzde 10: −₺72,10" with "Kaldır". A line taken out of the basket may end it: the code
   stays with its sentence and works again by itself.
-- Two codes: keep the better one and say so. Free delivery counted before or after the code: ask the owner, write it once.
-- **Something comes back:** refund what was paid for it, price less its `shares`. They add up to the kuruş.
+- Two codes: keep the better one and say so.
+- **Code, free delivery and "havalede yüzde 3" meet in `total(lines, shop, { code, pay })`.** Ask the owner three things: is the limit for free
+  delivery looked at before or after the code (`freeOn`), does the payment discount also take from the delivery (`payOn`), may both be used together?
+  Two of 145, one of 180, a code of 10 %, delivery 89: 499,31 or 496,64. Card and transfer stand side by side, each with its own sum.
+- **Something comes back:** refund what was paid for it, `paid[id]`, every discount taken off. The lines add up to the kuruş.
 - The list of codes never ships in the page's script. The server decides, and slows down whoever tries many.
 
 ## It is a present

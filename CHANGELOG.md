@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Kod, havale indirimi ve bedava kargo tek hesapta (`coupon.js` `total`).** Sıra, işletme sahibinin üç cevabı.
+  Aynı sepet 499,31 ya da 496,64 TL edebiliyor. `boxes` ürünleri kutuya sığdırıyor, kalan yeri söylüyor.
 - **Rehber araması yirmiden fazla mesleği daha tanıyor (`guide.py find`).** Matbaa, balıkçı, kırtasiye, optik, tiyatro, apartman
   yönetimi. "Halı saha" halı dokumaya, "oto kuaför" saç çizimine gitmiyor.
 - **Taze ajan sınaması: turşucu mağazası.** Denetim dolu sepeti görebiliyor (`probe.mjs --storage`), yana kaydıran

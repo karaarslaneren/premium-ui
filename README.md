@@ -278,7 +278,7 @@ JavaScript yokken sıradan form alanı olarak çalışır.
 | [`save-bar.js`](skills/premium-ui/assets/save-bar.js) | Ayar formu: neyin değiştiğini söyleyen kaydet çubuğu, çıkarken uyarı |
 | [`palette.js`](skills/premium-ui/assets/palette.js) | Panelde Ctrl K ile hızlı geçiş: sayfa, kayıt ve işlem arama |
 | [`price-change.js`](skills/premium-ui/assets/price-change.js) | Toplu fiyat değişikliğinin hesabı: yuvarlama, uyarılar, geri alma |
-| [`coupon.js`](skills/premium-ui/assets/coupon.js) | İndirim kodu: ne kadar düşer, hangi üründen, çalışmıyorsa nedeni |
+| [`coupon.js`](skills/premium-ui/assets/coupon.js) | İndirim kodu, havale indirimi ve kargo tek sırada; çalışmıyorsa nedeni; ürünleri kutuya sığdırma |
 | [`count.js`](skills/premium-ui/assets/count.js) | Telefonda stok sayımının hesabı: dükkân açıkken de doğru |
 | [`approval.js`](skills/premium-ui/assets/approval.js) | Onay zinciri: talep kimde, ne zamandır; izin, geri gönderme, geri alma |
 | [`undo-log.js`](skills/premium-ui/assets/undo-log.js) | Tek bir işlemi geri alma; sonradan yapılanlar silinmez |
