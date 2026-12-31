@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Hafızadaki iki ders rehbere geçti (`pitfalls.md`).** "Bugün, yarın, öbür gün" takvim gününden ve
+  İstanbul saatiyle hesaplanıyor; dikey çekilen videonun kutusu videoya uyuyor, video kutuya değil.
 - **Ara genişliklere de bakılıyor (`probe.mjs` `between`).** 1440 ve telefonda düzgün görünen panelde
   1280'de düğmeler kartından taşıyordu; tam denetim artık 1280, 1024 ve 768'i de geziyor.
 - **Sık sorulan sorularda büyük olan cevap (`recipes.md` "Accordion").** Sekiz soruya kadar açılır
