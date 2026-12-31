@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Rehber araması 25 kelimeyi daha tanıyor (`guide.py find`).** "Rezervasyon", "istatistik", "yükleniyor",
+  "buton", "kısayol", "mutfak ekranı" gibi kelimeler var olan bölümü bulamıyor ya da yanlışına gidiyordu.
 - **Çizgisiz listede alta kayan satır içeriden başlıyor (`recipes.md` menü ve fiyat listesi).** Yoksa
   uzun bir yemek adı iki ayrı yemek gibi okunuyor.
 - **Sayfa altı için iki sahici seçenek (`high-end.md` "The footer is not a signature").** Koyu zemin,
