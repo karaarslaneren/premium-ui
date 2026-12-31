@@ -909,6 +909,28 @@ Gloves on, tablet at arm's length, the next one waits.
 - **One button saves and calls:** "Kaydet, sıradaki: Minnoş". Two taps for the ordinary visit, and the name says who comes in.
 - A number starts from the last one with − and +, and a jump is asked about ("3,6 idi, 36 mı?"). The screen shows what the doctor wrote and never suggests a diagnosis or a drug.
 
+## 8v. One dress, two weddings (a piece that exists once, for a fixed day)
+
+The fear is the same dress promised twice.
+
+```js
+// events: this piece's weddings. gap: the owner's rule, in days. fit: last fitting before a wedding; back: working days until it returns; clean: days
+const at = (d) => Date.parse(`${d}T00:00Z`) / 864e5, on = (n) => new Date(n * 864e5).toISOString().slice(0, 10);
+function goes(events, day, today, { gap = 7, fit = 4, back = 2, clean = 3 } = {}) {
+  const ready = (d) => { let n = at(d); for (let k = back; k > 0;) if ((++n + 4) % 7 % 6) k--; return n + clean; }, hits = (n) => events.filter((x) => Math.abs(at(x) - n) < gap); // (n + 4) % 7: 0 = Sunday
+  const n = at(day), stands = hits(n).sort((a, b) => Math.abs(at(a) - n) - Math.abs(at(b) - n))[0], near = [];
+  if (stands) for (const way of [-1, 1]) for (let k = 1; k < 60; k++) if (n + way * k > at(today) && !hits(n + way * k).length) { near.push(on(n + way * k)); break; }
+  const all = [...events, day].sort(), tight = stands ? [] : all.slice(1).map((next, i) => [all[i], next]).filter((p) => p.includes(day) && ready(p[0]) > at(p[1]) - fit).map(([, next]) => ({ ready: on(ready(all[all.indexOf(next) - 1])), needed: on(at(next) - fit) }));
+  return { ok: !stands, stands, near, tight }; // tight: allowed, but clean only after the next last fitting
+}
+```
+
+- **Every piece where it hangs, in its own place on the rail.** Fits and free: seen from the front, with its code. Fits but promised: dashed, with the wedding that
+  stands in the way. The rest from the side. Tap one: a tape with the wedding in the middle and its neighbours, or the two nearest days as buttons.
+- **Check the owner's rule against her own steps.** Seven days sounded safe, but with return and cleaning the next fitting was over. Say it, don't forbid it.
+- Saving asks `goes()` again, on the server. The tailor gets one rail a day, each piece on its last fitting.
+- Not back: an empty hanger, the next wedding soonest on top. Not out for a year: all of them, "Satılığa ayır".
+
 ## 9. Finding things
 
 - **State in the URL:** filters, sort, page, tab, open record, so refresh, Back

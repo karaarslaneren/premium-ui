@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Taze ajan sınaması: gelinlik kiralama paneli (`panel-patterns.md` §8v).** Tek olan parçanın iki düğüne verilmemesi, en yakın boş iki gün,
+  sahibin "7 gün" kuralının kendi temizlik ve prova takvimine sığmadığını söyleyen uyarı.
 - **`probe.mjs` daha çabuk.** İlk açılış sayfanın ne zaman durulduğunu izliyor, öbür 29 iş o kadar bekliyor. Üç sayfada bulgular
   birebir aynı, süre beşte bir kısa. `--wait` verilirse o süre geçerli.
 - **`verify.js` `wrongDate`: gününü tutmayan tarih.** "12 Ocak 2027 Pazartesi" (o gün salı) ve "31 Nisan" artık yakalanıyor. "20%", "6:00 PM",

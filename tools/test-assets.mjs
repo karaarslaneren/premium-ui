@@ -472,6 +472,12 @@ const tests = { ...cases({ doc, asset, recipe, sleep }),
       await b.run('A.saved()'); is('the reader and the list refresh, the writer keeps the text, others stay', await read(), "B yeniler | C: Bu kaydı öbür sekmede değiştirdiniz (SS:DD). Yazdıklarınız burada duruyor. | L yeniler");
       await b.run('hide(true), A.saved(), A.saved()'); is('a hidden tab waits', (await read()).includes('yeniler'), false); await b.run('hide(false)'); is('and catches up once when it is shown', await read(), 'B yeniler | L yeniler');
       await b.run('hide(true), hide(false)'); is('nothing new, nothing to do', await read(), ''); await b.run('A.leave()'); is('signing out empties every other tab', await read(), 'B çıkar | C çıkar | D çıkar | L çıkar | M çıkar'); } },
+  'panel: one dress, two weddings': { page: () => doc('', `${code('panel-patterns', '8v. One dress')[0]}\nwindow.go = (events, day, today = '2027-05-01') => { const r = goes(events, day, today); return [r.ok ? 'verilir' : 'verilmez', r.stands ?? '-', r.near.join('/') || '-', r.tight.map((t) => t.ready.slice(5) + '>' + t.needed.slice(5)).join() || '-'].join(' '); };`),
+    run: async ({ b, is }) => { const go = (...a) => b.run(`go(...${JSON.stringify(a)})`);
+      is('nobody near', await go(['2027-05-08'], '2027-06-12'), 'verilir - - -'); is('six days after: no, and the two nearest days', await go(['2027-06-12'], '2027-06-18'), 'verilmez 2027-06-12 2027-06-05/2027-06-19 -');
+      is('seven days after: yes, but the cleaning ends after the last fitting', await go(['2027-06-12'], '2027-06-19'), 'verilir - - 06-18>06-15'); is('seven days before: the next bride is the tight one', await go(['2027-06-19'], '2027-06-12'), 'verilir - - 06-18>06-15');
+      is('ten days: room for all of it', await go(['2027-06-12'], '2027-06-22'), 'verilir - - -'); is('the same day, between two', await go(['2027-06-12', '2027-06-19', '2027-06-26'], '2027-06-19'), 'verilmez 2027-06-19 2027-06-05/2027-07-03 -'); is('no day in the past is offered', await go(['2027-05-05'], '2027-05-05'), 'verilmez 2027-05-05 2027-05-12 -');
+    } },
   'panel: ordinary day': { page: () => doc('', `${code('panel-patterns', '7. Charts')[0]}\nObject.assign(window, { ordinary });`),
     run: async ({ b, is }) => {
       const o = (n, w) => b.run(`(() => { const r = ordinary(${n}, ${w}); return [r.total, r.day, r.agree, r.now.join('+') || '-', r.was.join('+') || '-'].join(' '); })()`), days = (v, put = '') => `Array(28).fill(${v})${put}`;
