@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **"100 tanesi kaça?" (`recipes.md` "How many pieces").** Adet kademesi, bir kerelik kalıp, en az adet; 90 adet 100 adetten pahalı
+  çıkıyorsa sayfa bunu kendisi söylüyor.
 - **Telefonun "düzelttiği" kodlar.** Kupon, plaka, takip numarası ve kullanıcı adı alanında `autocorrect="off"` (eylülden beri her tarayıcıda):
   kural `component-craft.md`'de, denetimi `verify.js` `autocorrected`, skill'in arama kutularına da eklendi.
 - **"Evdekine sorun" düğmesi (`recipes.md` "Ask at home").** Seçilen ölçü, fiyat ve soru tek cümleyle sohbete gidiyor; bağlantı aynı seçimle

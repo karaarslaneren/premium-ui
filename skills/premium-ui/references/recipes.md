@@ -378,6 +378,28 @@ page became 963 in a test):
 }
 ```
 
+## How many pieces, how much? (print, packaging, promotion, wholesale)
+
+"100 tanesi kaça?" The price falls in steps, a mould is paid once, and there is a trap: 90 pieces can cost more than 100.
+
+```js
+// tiers: from this many on, one piece costs so much (kuruş). once: mould, plate, set-up. step: sold in tens
+function priced(n, { tiers, once = 0, min = tiers[0][0], step = 1, max = Infinity }, again = false) { // again: the mould is on the shelf
+  if (n > max) return { ask: true, max };
+  const q = Math.max(min, Math.ceil((n || 0) / step) * step), fixed = again ? 0 : once, unit = (k) => (tiers.findLast(([from]) => k >= from) ?? tiers[0])[1], total = (k) => k * unit(k) + fixed;
+  const up = tiers.map(([from]) => from).filter((k) => k > q && total(k) <= total(q)).sort((a, b) => total(a) - total(b))[0]; // more pieces, no more money
+  return { q, min, unit: unit(q), total: total(q), each: Math.round(total(q) / q), once: fixed, better: up ? { q: up, total: total(up), saves: total(q) - total(up) } : null };
+}
+const lira = (k) => '₺' + (k / 100).toLocaleString('tr', { minimumFractionDigits: k % 100 ? 2 : 0 }), num = (x) => x.toLocaleString('tr');
+const inWords = (p, n) => p.ask ? `${num(p.max)} adetten fazlası için arayın, fiyatı birlikte çıkaralım.`
+  : `${n < p.min ? `En az ${num(p.min)} adet yapıyoruz:` : `${num(p.q)} adet`} ${lira(p.total)}. Tanesi ${lira(p.each)}${p.once ? `, bir kerelik kalıp ${lira(p.once)} içinde` : ''}.${p.better ? ` ${num(p.better.q)} adet ${p.better.saves ? `${lira(p.better.saves)} daha ucuz` : 'aynı fiyat'}: ${lira(p.better.total)}.` : ''}`;
+```
+
+- **Say the cheaper step yourself.** The total is the promise, the price of one is rounded.
+- Three usual quantities stand ready to press, each with its total and the price of one; a field for the rest. Say the least beforehand.
+- First and second order side by side: "İlk baskı ₺4.000, tekrarı ₺3.400".
+- The steps stand as a table too, for no script. Firms ask without KDV, a consumer must see it with KDV: say which.
+
 ## What is inside this price?
 
 For work that costs more than its look-alike: a chair made by hand, a restored door, a tailored coat. "Kaliteli malzeme"
