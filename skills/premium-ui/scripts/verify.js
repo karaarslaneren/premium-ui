@@ -481,7 +481,8 @@
   // 6. Images and fonts (CLS / LCP hygiene)
   {
     const imgs = deep('img');
-    add('imageAlt', imgs.some((i) => !i.hasAttribute('alt')) ? 'fail' : 'pass', imgs.filter((i) => !i.hasAttribute('alt')).map((i) => i.currentSrc || i.src), 'decorative images need alt=""');
+    const nothing = imgs.filter((i) => /^(img|dsc|dscn|pxl|screenshot|ekran[ _-]?görüntüsü|whatsapp image)[ _-]?\d|\.(jpe?g|png|webp|avif|gif|svg|heic)$|^(image|picture|photo|resim|görsel|foto(ğraf)?|untitled|adsız)\s?\d*$/i.test((i.alt || '').trim())); // read aloud: "IMG 2034 nokta jpg"
+    add('imageAlt', imgs.some((i) => !i.hasAttribute('alt')) ? 'fail' : nothing.length ? 'warn' : 'pass', [...imgs.filter((i) => !i.hasAttribute('alt')).map((i) => i.currentSrc || i.src), ...nothing.map((i) => `alt="${i.alt.trim().slice(0, 40)}" says nothing about the picture`)], 'decorative images need alt=""; the others what is to be seen');
     const unsized = imgs.filter((i) => !(i.getAttribute('width') && i.getAttribute('height')) && !getComputedStyle(i).aspectRatio.match(/\d/) && visible(i));
     add('imageSize', unsized.length ? 'warn' : 'pass', unsized.map((i) => i.currentSrc || i.src), 'set width/height or aspect-ratio to avoid layout shift');
     const lazyAbove = imgs.filter((i) => i.loading === 'lazy' && i.getBoundingClientRect().top < innerHeight && visible(i));
@@ -609,11 +610,15 @@
   // 7. Document basics
   {
     const items = [];
-    if (!document.documentElement.lang) items.push('<html> has no lang');
+    const tongue = document.documentElement.lang, words = document.body.innerText;
+    if (!tongue) items.push('<html> has no lang');
+    else if (!/^(tr|az|crh|tt|ku)/i.test(tongue) && (words.match(/[ğşıİ]/g) || []).length > 5 && (words.match(/(?<!\p{L})(ve|bir|için|ile|değil|kadar)(?!\p{L})/giu) || []).length > 2) items.push(`<html lang="${tongue}"> on a Turkish page: read aloud with an English voice, capitals lose their İ`);
     if (!document.querySelector('meta[name=viewport]')) items.push('no viewport meta');
     if (!document.title.trim()) items.push('empty <title>');
     const h1s = [...document.querySelectorAll('h1')].filter((h) => h.checkVisibility?.() !== false).length; // a second state of the page may wait hidden
     if (h1s !== 1) items.push(`${h1s} <h1> elements`);
+    // A step left out in the outline is a chapter somebody who listens looks for in vain.
+    let level = 0; for (const h of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) { if (!h.checkVisibility?.() || !h.textContent.trim() || h.closest('dialog, aside, nav, footer')) continue; const n = +h.tagName[1]; if (level && n > level + 1) { items.push(`h${level} is followed by h${n} "${h.textContent.trim().slice(0, 30)}": h${level + 1}, and its size in CSS`); break; } level = n; }
     add('document', items.length ? 'warn' : 'pass', items);
     // What a chat shows when somebody sends the link. App screens and pages kept out of search have no need for it.
     const tag = (n) => document.querySelector(`meta[property="${n}"], meta[name="${n}"]`)?.content?.trim() || '', card = [];

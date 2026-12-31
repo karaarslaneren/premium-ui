@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Üç sessiz hata yakalanıyor (`verify.js`).** Türkçe sayfada `lang="en"`, başlık sırasında
+  atlanan basamak, "IMG_2034.jpg" gibi resim açıklaması; bilerek bozulan bir sayfada kaçmışlardı.
 - **Gizli başlıklara yanlış alarm yok (`verify.js` `phoneBasics`).** Ekran okuyucu için konan 1
   piksellik başlıklara "kelime sığmıyor" diyordu; 14 gerçek sayfanın 4'ünde görüldü.
 - **Birbirini tutan rakamlar denklem gibi yazılıyor (`panel-patterns.md` §3b).** Açılış + giren − çıkan =
