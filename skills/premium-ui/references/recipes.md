@@ -1,8 +1,8 @@
 # Recipes: page pieces that are easy to get wrong
 
 Native-first code for pieces most sites need, each tested with a keyboard, on a
-phone width and without extra libraries. Take the behaviour; the look comes from
-the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent`,
+phone width and without extra libraries. Take the behaviour. **The Turkish sentences are examples, not copy:** one of them stood word for word on
+four of six sites; write the shop's own, with its names and hours. The look comes from the direction's tokens (`--surface`, `--control`, `--line`, `--muted`, `--accent`,
 `--ring`, `--ease`).
 
 The code is tested; the advice around it is judgement from building such pages, except where a source or a count is named.
@@ -1340,7 +1340,7 @@ the first ten minutes go on "Hangi ürün?", "Hangi gün?". Send them off with t
   <label for="arac">Araç ve yılı</label><input id="arac" name="arac" required>
   <label for="gun">Hangi gün?</label><select id="gun" name="gun"><option value="Bugün">Bugün</option><option value="Yarın">Yarın</option></select>
   <button>WhatsApp’tan isteyin</button>
-  <p id="wa-not">Mesaj hazır açılır, siz gönderince bize ulaşır. WhatsApp yoksa <a href="tel:+905550000000">0555 000 00 00</a>.</p>
+  <p id="wa-not">… <a href="tel:+905550000000">0555 000 00 00</a>.</p>
 </form>
 ```
 ```js
@@ -1357,7 +1357,8 @@ wa.addEventListener('submit', (e) => {
 ```
 
 - **Nothing has been sent yet.** No "Talebiniz alındı": the visitor still has to press send, and the
-  site never learns whether they did. Say so beside the button. If a request must not get lost, save it
+  site never learns whether they did. Say that beside the button, and the phone number for those without
+  WhatsApp, as this owner would say it ("Yazıyı siz gönderirsiniz, Zehra akşam bakar"). If a request must not get lost, save it
   with a normal form first and offer WhatsApp on the page after.
 - Three questions at most. A plain product page needs none: a ready link per product, with its name and code in the text.
 - The text travels in the address: no health details, identity or card numbers.

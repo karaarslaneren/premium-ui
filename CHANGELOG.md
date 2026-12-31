@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Dört sitede aynı cümle (`recipes.md`).** Ajanlar WhatsApp düğmesinin altındaki örnek cümleyi olduğu gibi almıştı; örnek
+  çıkarıldı, yerine ne söyleneceği yazıldı. Renklerde ve öteki metinlerde kopya bulunmadı.
 - **Menülere artık gerçekten basılıyor (`probe.mjs` `menus`).** Denetim menüyü hiç açmıyordu. Fareyle açılıp tıklayınca
   kapanan menü, ölü düğme, küçük telefonda altı kesilen liste, Esc ile kapanmayan ve "kapalı" diyen açık menü yakalanıyor.
 - **Skill'in kendi el yazısı (`direction-finding.md` §4).** Altı ajanın altı sitesi yan yana ölçüldü: fikirler ayrı,
