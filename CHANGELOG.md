@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Tam denetim artık çareyi de yazıyor (`probe.mjs` `cures`).** Çıkan her uyarı türü için bir satır: ne yapılacağı.
+  "Focus is stuck here" ya da "selected looks like the others" yalnızca kusuru söylüyordu.
 - **Kimse görmezken çalışan hareket yakalanıyor (`probe.mjs` `busyAtRest`, `motion-engine.md` §7).** Yukarıda kalan
   çizim ya da kayan şerit, ekran dururken de pil harcıyor. Ölçülen yedi canlı sayfanın dördünde vardı.
 - **Yüksek kontrastta okunmayan çizim yazısı: uyarı artık çareyi de söylüyor (`probe.mjs` `forcedColors`).**

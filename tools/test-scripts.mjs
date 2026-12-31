@@ -112,7 +112,7 @@ const tests = {
   },
   trap: async () => { // two buttons that keep Tab to themselves
     const [a, b] = await Promise.all(['tuzak', 'tuzaksiz'].map((p) => run('probe.mjs', `${host}/${p}`, '--wait', '300', '--out', join(dir, p)))), i = (r) => JSON.stringify(JSON.parse(r.out).keyboard?.desktop?.issues ?? []);
-    is('probe: a keyboard trap is named', /keyboard trap.*C.*D/.test(i(a)), i(a) + a.err); is('probe: an ordinary row of buttons is not', !/trap/.test(i(b)), i(b) + b.err); is('probe: a slider held by its thumb only is not covered', !/covered/.test(i(b)), i(b));
+    is('probe: a keyboard trap is named', /keyboard trap.*C.*D/.test(i(a)), i(a) + a.err); is('probe: an ordinary row of buttons is not', !/trap/.test(i(b)), i(b) + b.err); { const c = (r) => JSON.parse(r.out).cures ?? {}; is('probe: what to do stands with it, and only then', /showModal/.test(c(a)['keyboard trap']) && !c(b)['keyboard trap'], JSON.stringify([c(a), c(b)])); } is('probe: a slider held by its thumb only is not covered', !/covered/.test(i(b)), i(b));
   },
   deaf: async () => { // a browser that opens its port and then takes no connection: say so and stop, don't wait for ever
     const fake = join(dir, 'sagir.mjs'); writeFileSync(fake, `#!${process.execPath}
@@ -135,7 +135,7 @@ const s = createServer((q, r) => r.end(JSON.stringify([{ type: 'page', id: 'x', 
   },
   between: async () => { // fine at 1440 and on a phone, the second button hangs out of its card on a small laptop
     const [a, b] = await Promise.all(['arada', 'aradaiyi'].map((p) => run('probe.mjs', `${host}/${p}`, '--wait', '300', '--out', join(dir, p)))), r = (x) => JSON.stringify(JSON.parse(x.out).between ?? 'yok');
-    is('probe: a button that leaves its card between the usual widths', /"1024":\[[^\]]*Gelmedi[^\]]*sticks/.test(r(a)), r(a) + a.err); is('probe: silent when it wraps', r(b) === '{}', r(b) + b.err);
+    is('probe: a button that leaves its card between the usual widths', /"1024":\[[^\]]*Gelmedi[^\]]*sticks/.test(r(a)), r(a) + a.err); is('probe: silent when it wraps', r(b) === '{}', r(b) + b.err); is('probe: a way out for it too', /flex-wrap/.test(JSON.parse(a.out).cures?.between) && !JSON.parse(b.out).cures?.between, a.out.slice(-300));
   },
   webkit: async () => { if (!available()) return lines.push('--   webkit: needs a Mac with swiftc'); const r = await run('webkit.mjs', `${host}/`, '--out', 'w'); is('webkit: two sizes, light and dark', r.code === 0 && ['1440.png', '375.png', '1440-dark.png', '375-dark.png'].every((x) => existsSync(join(dir, 'w', x))), r.out + r.err); },
 };

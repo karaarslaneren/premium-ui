@@ -593,5 +593,27 @@ else {
   const lost = [...res.js].filter((t) => !plain.has(digits(t)));
   report.noJs = { textWithJs: res.js.size, missingWithoutJs: lost.length, examples: lost.slice(0, 12), ...(res.js.turns.length && { changingText: res.js.turns.slice(0, 6).map(({ n, last }) => `${n} texts in one place; without JavaScript its last one ${plain.has(digits(last)) ? 'is there' : 'is missing'}: "${last}"`) }) };
 }
+// What to do about it, once for each kind that turned up: a reader who only learned what is wrong has made it worse before.
+const said = JSON.stringify(report), any = (x) => ['desktop', 'phone'].some((k) => Array.isArray(x?.[k]) && x[k].length);
+const cures = Object.fromEntries([
+  ['focus is stuck here', 'a script puts the focus back (focus() on blur or keydown). Let Tab go on; hold it only inside a modal <dialog>'],
+  ['keyboard trap', 'only a <dialog> opened with showModal() may keep Tab, and Esc leaves it. Elsewhere no preventDefault() on Tab; inside a widget the arrow keys move'],
+  ['no visible change on focus', ':focus-visible { outline: 3px solid; outline-offset: 2px }. It is there and still missing? A parent cuts it off (overflow, clip-path): outline-offset: -3px'],
+  ['focused while invisible', 'the closed menu or drawer gets inert (or display: none), not only opacity: 0'],
+  ['focused outside the screen', 'a parked drawer gets inert until it opens; a skip link moves into view on :focus'],
+  ['covered by another layer while focused', 'html { scroll-padding-block } as high as the fixed bars; a layer that is only decoration: pointer-events: none and below the control'],
+  ['focus jumps back up', 'Tab follows the HTML, not the picture: change the order there instead of order, grid-area, row-reverse or a positive tabindex'],
+  ['keeps moving at scroll', '@media (prefers-reduced-motion: reduce) for CSS, matchMedia with the same words before a canvas, GSAP or timer loop starts, no autoplay on video: a still that says the same'],
+  ['selected looks like the others', 'this theme drops backgrounds: a line or a tick only the chosen one has, or forced-color-adjust: none with Highlight and HighlightText (craft-baseline.md §2)'],
+  [': vanishes', 'drawn by a background alone, which this theme drops: @media (forced-colors: active) { forced-color-adjust: none; background: CanvasText }, or a transparent border where the edge is'],
+  ['prints over every sheet', '@media print { position: static }, or display: none for a bar nobody needs on paper'],
+  ['at opacity 0 print', '@media print { opacity: 1 !important; transform: none !important; animation: none !important } on everything that is revealed by scrolling'],
+  ['ignores the setting', 'that size stands in px: rem, and the box in min-height or rem'],
+  ['sideways', 'the child that is too wide: min-width: 0 in flex and grid, flex-wrap, overflow-wrap: anywhere for one long word, overflow: clip on the section for decoration'],
+].filter(([k]) => said.includes(k)));
+if (any(report.staysBlank)) cures.staysBlank = 'visible without the script: hide only under a class the script itself sets (.js .reveal), show it when it is on screen at load too, and once shown never again';
+if (any(report.textCut) || any(report.textSpacing)) cures.textCut = 'min-height instead of height, no nowrap without room, line-clamp only with a way to read the rest';
+if (Object.keys(report.between || {}).length) cures.between = 'the row wraps (flex-wrap) or the card answers to its own width (@container), not to the window\'s (panel-patterns.md §2)';
+if (Object.keys(cures).length) report.cures = cures;
 console.log(JSON.stringify(report, null, 2));
 process.exitCode = Object.values(res).some((r) => r?.error || Object.keys(r?.fail || {}).length) || res.hover?.length || res.hoverDark?.length || res.blank?.length || res.blankPhone?.length || res.tab.issues?.length ? 1 : 0;
