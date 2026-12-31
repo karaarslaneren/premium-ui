@@ -8,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync } from 'node:zlib';
 import { sleep } from '../skills/premium-ui/scripts/cdp.mjs';
 // Safari's engine picks the unreadable address and shows no picture; and it reports a link on a clamped line at another place.
+// Its window keeps one width here, so the phone cases run in Chrome only.
 // Its test window never counts as focused, so :focus matches nothing there and no ring is drawn.
-const otherwise = new Set(['a broken srcset does not stop the audit', 'a link after the cut', 'ring: cut by its own clip-path', 'ring: cut by a tight parent', 'ring: a box-shadow ring cut by a tight parent']);
+const otherwise = new Set(['a broken srcset does not stop the audit', 'a link after the cut', 'ring: cut by its own clip-path', 'ring: cut by a tight parent', 'ring: a box-shadow ring cut by a tight parent', 'rows turned into tall cards on a phone', 'two lines a row on a phone']);
 const safari = process.env.ENGINE === 'webkit', { browser } = await import(safari ? '../skills/premium-ui/scripts/webkit.mjs' : '../skills/premium-ui/scripts/cdp.mjs');
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'premium-ui', 'scripts', 'verify.js'), 'utf8'), only = process.argv[2] || '';
@@ -82,6 +83,10 @@ const cases = [
   ['turkishCopy', 'an empty table in English', '<table><tr><td>No data available</td></tr></table><button>Submit</button>', 'left in English'], ['turkishCopy', 'a library\'s names for its parts', '<nav aria-label="Main navigation"><a href="/">Ana sayfa</a></nav>', 'Main navigation'], ['turkishCopy', 'the same in Turkish', '<nav aria-label="Ana menü"><a href="/" aria-label="Menü">Menü</a></nav><div aria-label="Görsel">x</div>', null], ['turkishCopy', 'a close button named in English', '<button aria-label="Close">×</button>', 'screen readers'],
   ['turkishCopy', 'names, quotes, English on purpose', '<h2>Search Engine Kursu</h2><p>"Save changes" düğmesine basın</p><p lang="en">Submit</p><code>delete</code><button aria-label="Kapat">×</button><a href="/n">Next.js</a>', null],
   ['emptyTable', 'headings over nothing', '<table><thead><tr><th>Ad</th><th>Tutar</th></tr></thead><tbody></tbody></table>', 'only headings'], ['emptyTable', 'nothing, and it says so; loading; rows', '<table><thead><tr><th>Ad</th></tr></thead><tbody><tr><td>Bu hafta sipariş yok</td></tr></tbody></table><table aria-busy="true"><thead><tr><th>Ad</th></tr></thead><tbody></tbody></table><table><tbody><tr><th>Ad</th><td>Ali</td></tr></tbody></table>', null],
+  ...(() => { const table = (cell, n = 9, css = '') => `<style>${css}</style><table><thead><tr><th>İş</th><th>Durum</th><th>Tarih</th></tr></thead><tbody>${Array.from({ length: n }, (_, k) => `<tr><td>Fiş ${k}</td><td>${cell(k)}</td><td>${k + 1} Mart</td></tr>`).join('')}</tbody></table>`;
+    return [['sameColumn', 'one word all the way down', table(() => 'Atanmadı'), 'in all 9 rows'], ['sameColumn', 'dashes all the way down', table(() => '—'), '"Durum" is "—"'], ['sameColumn', 'one row differs', table((k) => (k === 4 ? 'Ali' : 'Atanmadı')), null],
+      ['sameColumn', 'a button in each row; ticks; nothing; a short table', table(() => '<button>Öde</button>') + table(() => '✓') + table(() => '') + table(() => 'Atanmadı', 5), null],
+      ['cardRows', 'rows turned into tall cards on a phone', table((k) => `Durum ${k}`, 9, 'td{display:block;height:60px}'), '9 rows of', '', 375], ['cardRows', 'two lines a row on a phone', table((k) => `Durum ${k}`, 9, 'td{display:block;height:24px}'), null, '', 375], ['cardRows', 'cards, wide', table((k) => `Durum ${k}`, 9, 'td{display:block;height:60px}'), null]]; })(),
   ['sameId', 'two rows of a loop, a label for each', '<label for="tel">Ev</label><input id="tel"><label for="tel">İş</label><input id="tel">', 'a label pointing at it'], ['sameId', 'a dialog button', '<button commandfor="p" command="show-modal">Aç</button><dialog id="p">1</dialog><dialog id="p">2</dialog>', 'a button'],
   ['sameId', 'repeated but nobody asks for it; gradients in drawings', '<p id="a">1</p><p id="a">2</p><svg><g id="b"></g></svg><svg><g id="b"></g></svg><a href="#c">c</a><h2 id="c">C</h2>', null],
   ['formFields', 'a phone number in a text field', '<label>Telefonunuz <input name="t1" autocomplete="on"></label>', 'number pad'], ['formFields', 'the same with its type, or a number pad', '<label>Telefon <input type="tel" autocomplete="tel" name="telefon"></label><label>Cep numarası <input inputmode="tel" autocomplete="tel" name="cep"></label>', null],
@@ -215,10 +220,11 @@ const cases = [
   })(),
   ['aiNumberedEyebrows', 'unit numbers on an app screen', '<p style="font-size:12px;letter-spacing:.1em;text-transform:uppercase">01 — Vinç</p><h2>Vinç</h2>', null, 'data-app'],
 ];
-let bad = 0, n = 0; const b = await browser(1280, 800);
+let bad = 0, n = 0, now = 1280; const b = await browser(1280, 800);
 try {
-  for (const [check, what, html, want, attr = ''] of cases) {
+  for (const [check, what, html, want, attr = '', width = 1280] of cases) {
     if (!`${check} ${what}`.includes(only) || (safari && otherwise.has(what))) continue; n++;
+    if (width !== now) await b.send('Emulation.setDeviceMetricsOverride', { width: now = width, height: 800, deviceScaleFactor: 1, mobile: false });
     const page = `<!doctype html><html ${attr} lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Durum</title></head><body style="font:16px system-ui;background:#fff">${html}</body></html>`;
     if (safari) await b.run(`document.open(); document.write(${JSON.stringify(page)}); document.close()`); else await b.send('Page.setDocumentContent', { frameId: (await b.send('Page.getFrameTree')).frameTree.frame.id, html: page }); await sleep(30);
     const r = await b.run(`eval(${JSON.stringify(src)})`), c = r?.checks?.[check], items = c && c.status !== 'pass' ? c.items : [];

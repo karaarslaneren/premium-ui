@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Hep aynı şeyi yazan sütun yakalanıyor (`verify.js` `sameColumn`, `cardRows`).** Ölçülen bir iş listesinde
+  ekrandaki 17 satırın üç sütunu birebir aynıydı; telefonda her satır etiketli karta dönünce 500 iş
+  167 ekran tutuyordu. İkisi de artık uyarıyor; kural `panel-patterns.md` §8'de.
 - **Mor geçişli zemin yakalanıyor (`verify.js` `aiPurple`).** Lacivertten mora, pembeye akan
   hazır kart ve başlık zemini; mürdüm kumaş, gün batımı ya da düz lavanta rengine dokunmuyor.
 - **Üç sessiz hata yakalanıyor (`verify.js`).** Türkçe sayfada `lang="en"`, başlık sırasında

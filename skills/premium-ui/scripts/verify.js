@@ -22,7 +22,7 @@
 // under 12px, Turkish capitals and stiff copy, fixed bars trapped in a
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
 // read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), a table column
-// hidden by its box (`tableCut`), Tab running against the eye (`tabOrder`),
+// hidden by its box (`tableCut`), the same in every row (`sameColumn`), rows as tall cards on a phone (`cardRows`), Tab running against the eye (`tabOrder`),
 // text against the screen edge (`textAtEdge`), links to a spot on the page that is missing or lands under the
 // bar (`jumpLinks`), fixed bars eating a phone screen, color-scheme.
 //
@@ -1209,6 +1209,25 @@
     // Headings over nothing: is it loading, broken, or is there really none?
     const bare = [...document.querySelectorAll('table')].filter((t) => shown(t) && t.tHead && t.querySelector('th') && !t.closest('[aria-busy=true]') && ![...t.tBodies].some((b) => b.innerText.trim() || b.querySelector('img, svg, input, progress')));
     add('emptyTable', bare.length ? 'warn' : 'pass', bare.map((t) => `${sel(t)} "${[...t.querySelectorAll('th')].slice(0, 3).map((h) => h.innerText.trim()).join(' | ').slice(0, 40)}": only headings`), 'say what is missing and offer the next step: "Bu hafta sipariş yok" (panel-patterns.md); aria-busy="true" while it loads');
+
+    // A column that says the same in every row tells nothing; and on a phone, a table whose rows turned into label–value cards.
+    const flat = [], tall = [];
+    for (const t of document.querySelectorAll('table')) {
+      const heads = [...([...(t.tHead?.rows || [])].at(-1)?.cells || [])];
+      if (!shown(t) || heads.length < 3 || heads.some((h) => h.colSpan > 1)) continue;
+      const rows = [...t.tBodies].flatMap((b) => [...b.rows]).filter((r) => shown(r) && r.cells.length === heads.length && ![...r.cells].some((c) => c.colSpan > 1 || c.rowSpan > 1));
+      if (rows.length < 8) continue;
+      heads.forEach((h, i) => {
+        const cells = rows.map((r) => r.cells[i]), first = cells[0].textContent.trim(), name = h.textContent.trim();
+        // Ticks compare plans, a day off belongs to a timetable, controls are actions.
+        if (!first || !name || /^([✓✔✕✗×]|var|yok|evet|hayır|dahil|kapalı|yes|no)$/i.test(first) || cells.some((c) => c.textContent.trim() !== first || c.querySelector('a, button, input, select, img, svg, [role=button]'))) return;
+        flat.push(`${sel(t)}: "${name.slice(0, 24)}" is "${first.slice(0, 24)}" in all ${rows.length} rows`);
+      });
+      const high = rows.map((r) => r.getBoundingClientRect().height).sort((a, b) => a - b)[rows.length >> 1];
+      if (vw < 600 && high > 150 && getComputedStyle(rows[0].cells[1]).display !== 'table-cell') tall.push(`${sel(t)}: ${rows.length} rows of ${Math.round(high)}px, ${Math.round(rows.length * high / Math.min(innerHeight, document.documentElement.clientHeight))} screens to scroll`);
+    }
+    add('sameColumn', flat.length ? 'warn' : 'pass', uniq(flat), 'say it once above the table and drop the column (panel-patterns.md §8)');
+    add('cardRows', tall.length ? 'warn' : 'pass', uniq(tall), 'two lines per row on a phone: name and deciding fact, then the rest without labels (panel-patterns.md §8)');
 
     // One id on two elements: whatever points at it reaches the first one only.
     const twice = new Map(), same = []; for (const el of document.querySelectorAll('[id]')) if (el.id && !el.closest('svg')) twice.set(el.id, [...(twice.get(el.id) || []), el]);

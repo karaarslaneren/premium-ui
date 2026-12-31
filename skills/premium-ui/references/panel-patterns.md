@@ -345,8 +345,11 @@ bulk selection described here (tested; `data-remote` for sorting on the server).
 right with `tabular-nums` and equal decimals; headers aligned like their cells.
 A left-aligned column after a right-aligned one needs ≥ 24px between them, or
 "38 kg Merkez" reads as one value.
-5–8 by default, others in a column picker; a column with one repeated value
-becomes a filter.
+5–8 by default, others in a column picker. **A column has to differ:** if every row says the same, say it once above
+the table ("312 açık iş") and drop it; if nearly all do, print only the rest ("atanmadı" is an empty cell, a name is
+news). Measured on a live list: 3 of 9 columns said the same in all 17 rows on screen, and over 500 rows one never
+changed. Decide it from the filtered rows, not once: under "Açık" the state column repeats the filter. `verify.js`
+lists them (`sameColumn`).
 
 **Labels** on a row: at most two, those that change what you do next; the rest in the detail and the filter. One that half
 the rows carry says nothing. Measured: 7 a row made rows 86 px instead of 62.
@@ -397,7 +400,8 @@ and feeds, with a jump to date. Live lists page by cursor: with offset, a new ro
 makes the last one appear again on the next page.
 
 **Narrow screens.** Columns compared: sideways scroll with sticky identity. Rows
-opened one by one: two-line rows. Never a label–value card per row.
+opened one by one: two-line rows. Never a label–value card per row: the same list was 270 px a row on a phone,
+three rows a screen and 167 screens long (`cardRows`).
 
 ## 8b. Schedules: lanes on a time axis
 
