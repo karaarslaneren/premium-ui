@@ -170,6 +170,8 @@ s.listen(0, '127.0.0.1', () => writeFileSync(at + '/DevToolsActivePort', s.addre
   },
   size: async () => { // the size the work is really done at, and a field that waits for typing
     const [q, f] = await Promise.all([run('probe.mjs', `${host}/ekran`, '--quick', '--size', '1366x768', '--wait', '300', '--out', join(dir, 'ek')), run('probe.mjs', `${host}/ekran`, '--wait', '300', '--out', join(dir, 'et'))]), a = JSON.parse(q.out), c = JSON.parse(f.out).conditions;
+    const [m, y, t] = await Promise.all([run('probe.mjs', `${host}/ekran`, '--quick', '--size', '1366x768', '--size', '1024x768', '--wait', '300', '--out', join(dir, 'ek2')), run('probe.mjs', `${host}/ekran`, '--quick', '--size', '1366', '--out', join(dir, 'ek3')), run('probe.mjs', `${host}/ekran`, '--size', '1366x768,1024x768', '--wait', '300', '--out', join(dir, 'ek4'))]), z = JSON.parse(m.out), k = Object.keys(JSON.parse(t.out).conditions);
+    is('probe: two sizes, both reported', !!z['1366x768'] && !!z['1024x768'] && ['1366x768', '1024x768'].every((n) => k.includes(n) && existsSync(join(dir, 'ek4', `${n}.png`))), m.out.slice(0, 300) + k); is('probe: a size it cannot read is said, not skipped', y.code === 2 && /1366x768/.test(y.err), y.err);
     is('probe: the size asked for is audited too', !!a['1366x768']?.fail?.contrast && !a.desktop?.fail?.contrast && q.code === 1, q.out + q.err); is('probe: a blinking caret is no motion', !/movesReduced/.test(JSON.stringify(c)), JSON.stringify(c));
   },
   menus: async () => { // pressed for real, with a mouse and with a finger

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`probe.mjs --size` artık birden çok ekran boyu alıyor** (`--size 1366x768,1024x768`). Eskiden ikincisini sessizce atlıyordu; okuyamadığı
+  boyu da artık söylüyor.
 - **"Hangisi sizsiniz?" (`interaction.md` §9).** Müşterinin geldiği üç cümle ilk ekranın kendisi oluyor; seçilen durum düğmeye ve
   forma taşınıyor. Betiksiz de açılıp kapanıyor.
 - **`verify.js` `textOverText`: yazının üstüne binen yazı.** Üç ajan aynı kusuru gözle bulmuştu: tablette saatlerin üstüne taşan telefon

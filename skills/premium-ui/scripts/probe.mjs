@@ -3,7 +3,7 @@
 // Loads the page in several conditions at once and reports only what is wrong.
 //
 //   node probe.mjs <url> --quick      while building: verify.js at 1440 and 375 (and dark), under 15 s
-//   node probe.mjs <url> [more urls] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait MS] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
+//   node probe.mjs <url> [more urls] [--panel] [--size 1366x768[,1024x768]] [--storage FILE] [--out DIR] [--wait MS] [--waivers FILE]   (.premium-ui/waivers.json is read by itself)
 //   Give one URL per screen or state (hash and query count); --panel: an app screen, landing-page rules off.
 //
 // 1. verify.js at 1440 light, 1440 dark, 1440 reduced motion, 375, 375 dark, 360×640.
@@ -48,7 +48,8 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i > -1 ? args[i + 1] : d; };
 args.forEach((a, i) => { if (/\.html?([?#].*)?$/.test(a) && !/^\w+:/.test(a) && !/^--/.test(args[i - 1] ?? '') && existsSync(a.replace(/[?#].*$/, ''))) args[i] = pathToFileURL(resolve(a.replace(/[?#].*$/, ''))).href + (a.match(/[?#].*$/)?.[0] ?? ''); }); // a plain path will do
 const urls = args.filter((a) => /^(https?|file):/.test(a)), url = urls[0], panel = args.includes('--panel'), storage = opt('storage') && JSON.parse(readFileSync(opt('storage'), 'utf8')), // { "localStorage": { "sepet": [...] } }: a full basket, a signed-in shop
-   size = /^(\d{3,4})x(\d{3,4})$/.exec(opt('size', '')); // --size 1366x768: the screen the work is really done on
+   sizes = args.flatMap((a, i) => (args[i - 1] === '--size' ? a.split(',') : [])); // --size 1366x768 --size 1024x768: the screens the work is really done on
+if (sizes.some((s) => !/^\d{3,4}x\d{3,4}$/.test(s))) { console.error(`--size ${sizes.join(',')}: write it as 1366x768, several with a comma`); process.exit(2); }
 if (!url) { console.error('usage: node probe.mjs <http(s) or file URL> [more URLs] [--quick] [--panel] [--size 1366x768] [--storage FILE] [--out DIR] [--wait MS] [--waivers FILE]'); process.exit(2); }
 const out = opt('out', '.premium-ui/probe'), wait = +opt('wait', 2500);
 const verify = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'verify.js'), 'utf8');
@@ -604,7 +605,7 @@ const menus = async (w, h, touch) => {
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
-  ...(size && { size: () => audit(size[0], +size[1], +size[2]) }),
+  ...Object.fromEntries(sizes.map((s) => [s, () => audit(s, ...s.split('x').map(Number))])),
   pixels: () => pixels(1440, 900), pixelsPhone: () => pixels(375, 812),
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
@@ -614,10 +615,10 @@ const jobs = {
 };
 const res = {};
 if (args.includes('--quick')) { // while building: the audit at two sizes (and dark, if the page has it), seconds instead of minutes
-  const [d, p, k, z] = await Promise.all(['desktop', 'phone', 'dark', ...(size ? ['size'] : [])].map((n) => jobs[n]().catch((e) => ({ name: n, error: String(e.message || e) }))));
+  const [d, p, k, ...z] = await Promise.all(['desktop', 'phone', 'dark', ...sizes].map((n) => jobs[n]().catch((e) => ({ name: n, error: String(e.message || e) }))));
   const brief = ({ name, look, whole, ...r }) => { for (const s of ['warn', 'unverified']) delete r[s]?.performance; for (const s of ['fail', 'warn', 'unverified']) if (r[s] && !Object.keys(r[s]).length) delete r[s]; return Object.keys(r).length ? r : 'nothing to fix'; };
-  writeFileSync(1, JSON.stringify({ ...(d.whole?.tells.length ? { aiWhole: d.whole } : {}), desktop: brief(d), phone: brief(p), ...(z && { [size[0]]: brief(z) }), ...(k.look !== d.look ? { dark: brief(k) } : {}), screenshots: out, next: 'before showing the result, run once without --quick' }, null, 2) + '\n');
-  process.exit([d, p, k, ...(z ? [z] : [])].some((r) => r.error || Object.keys(r.fail || {}).length) ? 1 : 0);
+  writeFileSync(1, JSON.stringify({ ...(d.whole?.tells.length ? { aiWhole: d.whole } : {}), desktop: brief(d), phone: brief(p), ...Object.fromEntries(z.map((r, i) => [sizes[i], brief(r)])), ...(k.look !== d.look ? { dark: brief(k) } : {}), screenshots: out, next: 'before showing the result, run once without --quick' }, null, 2) + '\n');
+  process.exit([d, p, k, ...z].some((r) => r.error || Object.keys(r.fail || {}).length) ? 1 : 0);
 }
 res.desktop = await jobs.desktop().catch((e) => ({ name: 'desktop', error: String(e.message || e) })); // alone, so its performance numbers aren't disturbed by the others
 // Longest first, so none of them runs alone at the end. More at once only on an idle machine: a busy one gives late frames and false results.
@@ -645,12 +646,12 @@ const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res
 if (lostForced.error || lostForced.length) report.forcedColors = lostForced;
 const themed = res.dark.look !== res.desktop.look;
 if (!themed) report.dark = 'the page looks the same with a dark system theme; if it has its own switch, probe.mjs could not find it: set it and run again';
-for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small', ...(size ? ['size'] : [])]) {
+for (const k of ['desktop', 'dark', 'reduced', 'phone', 'phoneDark', 'small', ...sizes]) {
   if (!themed && /dark/i.test(k)) continue;
   const { name, look, whole, ...r } = res[k];
   if (k !== 'desktop') delete r.warn?.performance;
   // Repeat only what this condition adds to its light, full-motion twin.
-  const twin = { dark: 'desktop', reduced: 'desktop', phoneDark: 'phone', small: 'phone', size: 'desktop' }[k];
+  const twin = { dark: 'desktop', reduced: 'desktop', phoneDark: 'phone', small: 'phone' }[k] ?? (sizes.includes(k) ? 'desktop' : undefined);
   if (twin) for (const s of ['fail', 'warn', 'unverified']) for (const c of Object.keys(r[s] || {})) if (JSON.stringify(r[s][c]) === JSON.stringify(res[twin][s]?.[c])) delete r[s][c];
   report.conditions[name || k] = Object.fromEntries(Object.entries(r).filter(([, v]) => typeof v === 'string' || Object.keys(v).length));
 }
