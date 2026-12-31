@@ -523,7 +523,7 @@ const BETWEEN = `(() => { const out = [], name = (e) => e.tagName.toLowerCase() 
       const box = s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderLeftWidth) > 0 || /hidden|clip/.test(s.overflowX); if (!box) { if (/absolute|fixed/.test(s.position)) break; continue; }
       const q = p.getBoundingClientRect(), by = Math.round(Math.max(r.right - q.right, q.left - r.left)); if (by > 3) out.push(name(e) + ' "' + says(e) + '" sticks ' + by + 'px out of ' + name(p)); break; } }
   const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (wide > 1) out.unshift('the page scrolls sideways by ' + wide + 'px' + ${WIDEST}); return [...new Set(out)].slice(0, 6); })()`;
-const between = async () => { const all = {}; for (const [w, h] of [[1280, 800], [1024, 768], [768, 1024]]) { const b = await open(w, h); try { const r = await b.run(BETWEEN); if (r?.length) all[w] = r; } finally { b.close(); } } return all; };
+const between = async () => { const all = {}; for (const [w, h] of [[1280, 800], [1024, 768], [768, 1024]]) { const b = await open(w, h); try { const r = [...(await b.run(BETWEEN) ?? []), ...((await b.run(verify))?.checks?.textOverText?.items ?? [])]; if (r.length) all[w] = r; } finally { b.close(); } } return all; };
 
 // Processor time, not clock time (a very busy machine only doubles it), while the reader stands still on a still screen.
 const REST = 50; // ms per second; an empty frame loop takes 3, a page that sleeps 0

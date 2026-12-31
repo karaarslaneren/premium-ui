@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **`verify.js` `textOverText`: yazının üstüne binen yazı.** Üç ajan aynı kusuru gözle bulmuştu: tablette saatlerin üstüne taşan telefon
+  numarası, üst üste iki düğme. `probe.mjs` ara genişliklerde de (1280, 1024, 768) bakıyor.
 - **Reklam yasağı olan meslekler: avukat ve mali müşavir (`sectors/professions.md`).** İki yönetmeliğin sitede izin verdiği kapalı liste,
   yasaklar ve metinde adı geçmeyenler ayrı ayrı. Müşteri yorumu, "referanslar", arama için kelime burada yok.
 - **Taze ajan sınaması: gelinlik kiralama paneli (`panel-patterns.md` §8v).** Tek olan parçanın iki düğüne verilmemesi, en yakın boş iki gün,

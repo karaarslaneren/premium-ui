@@ -263,6 +263,37 @@
     || [...document.querySelectorAll('table')].some((t) => t.rows.length > 5 && visible(t) // a price or timetable on a site is no data table: the page has a footer, the rows hold nothing to press
       && (!document.querySelector('body > footer, [role=contentinfo], body > * > footer') || t.querySelector('button, input, select, [role=button]')));
 
+  // Text printed over other text: a number too long for its column, two buttons set by hand. A layer with its own ground covers; that is a menu, not a fault.
+  {
+    const lines = [], over = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), seen = new Map();
+    const solid = (el) => { if (!seen.has(el)) { let o = 1; for (let p = el; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; seen.set(el, o > 0.3 && visible(el) && !el.closest('[aria-hidden="true"], script, style, noscript, option') && !srOnly(el)); } return seen.get(el); };
+    while (walk.nextNode() && lines.length < 4000) {
+      const n = walk.currentNode, el = n.parentElement; if (!n.data.trim() || !solid(el)) continue;
+      const range = document.createRange(); range.selectNodeContents(n); const size = parseFloat(getComputedStyle(el).fontSize);
+      for (const r of range.getClientRects()) if (r.width > 4 && r.height > 4) { const mid = r.top + r.height / 2; lines.push({ el, n, l: r.left, r: r.right, t: mid - size * 0.35 + scrollY, b: mid + size * 0.35 + scrollY }); } // the letters, not the line box
+    }
+    lines.sort((a, b) => a.t - b.t); const pairs = new Map(), sx = scrollX, sy = scrollY;
+    lines.forEach((a, i) => { for (let j = i + 1; j < lines.length && lines[j].t < a.b; j++) { const b = lines[j], w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - b.t;
+      if (a.n === b.n || w < 6 || h < 4 || h < Math.min(a.b - a.t, b.b - b.t) * 0.3 || a.n.data.trim() === b.n.data.trim() || (a.el.closest('h1, h2, h3, h4, p') ?? a) === (b.el.closest('h1, h2, h3, h4, p') ?? b)) continue;
+      const key = `${sel(a.el)}|${sel(b.el)}`; if (!pairs.has(key) && pairs.size < 40) pairs.set(key, [a, b, (Math.max(a.l, b.l) + Math.min(a.r, b.r)) / 2, (b.t + Math.min(a.b, b.b)) / 2]); } });
+    if (pairs.size) {
+      const all = new CSSStyleSheet(); all.replaceSync('*, ::before, ::after { pointer-events: auto !important }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, all];
+      for (const [a, b, x, y] of pairs.values()) {
+        const at = () => document.elementsFromPoint(x, y - scrollY); if (y - scrollY < 0 || y - scrollY > innerHeight) scrollTo({ top: y - innerHeight / 2, behavior: 'instant' });
+        const stack = at(), i = stack.indexOf(a.el), j = stack.indexOf(b.el); let upper = stack.slice(Math.min(i, j), Math.max(i, j));
+        if (i < 0 || j < 0) { // Chrome doesn't hit text that hangs out of its box: it shows unless something cuts it off or covers it
+          const lost = i < 0 ? a.el : b.el; if (i < 0 && j < 0) continue; let cut = false;
+          for (let p = lost; p && p !== document.body; p = p.parentElement) { const q = p.getBoundingClientRect(); if (getComputedStyle(p).overflowX !== 'visible' && (x < q.left || x > q.right || y - scrollY < q.top || y - scrollY > q.bottom)) cut = true; }
+          if (cut || lost.getBoundingClientRect().width >= x - lost.getBoundingClientRect().left) continue; upper = stack.filter((e) => !e.contains(lost));
+        }
+        if (upper.some((e) => { const c = getComputedStyle(e); return rgba(c.backgroundColor).a > 0.7 || c.backgroundImage !== 'none' || /^(IMG|VIDEO|CANVAS)$/.test(e.tagName); })) continue;
+        over.push(`"${a.n.data.trim().slice(0, 30)}" and "${b.n.data.trim().slice(0, 30)}" are printed over each other (${sel(b.el)})`);
+      }
+      document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== all); scrollTo({ left: sx, top: sy, behavior: 'instant' });
+    }
+    add('textOverText', over.length ? 'warn' : 'pass', [...new Set(over)].slice(0, MAX), 'minmax(0, 1fr) and a size that follows its column (cqi), or let it wrap');
+  }
+
   // 3. Text contrast (WCAG AA: 4.5, large text 3)
   {
     const items = []; let checked = 0, skipped = 0;
