@@ -2,6 +2,9 @@
 
 ## Yayımlanmamış
 
+- **Yazan numarayla aranan numara farklıysa yakalanıyor (`verify.js` `wrongNumber`).** Düğmede yeni numara yazıyor,
+  bağlantı eskisini arıyordu; e-posta ve WhatsApp için de bakıyor, başında 0 olan `wa.me` adresini de söylüyor.
+  `sampleData` artık "NaN" yazısını ve Instagram'ın kendi ana sayfasına giden hazır simgeleri de görüyor.
 - **Yüklenmesi bitmeyen ilk ekran ve ölü geri sayım yakalanıyor (`verify.js` `stillLoading`, `deadCountdown`).**
   Ölçülen 15 kurs sitesinin beşinde ilk ekran 5 saniye sonra eksikti, iki geri sayımın ikisi de sıfır ya da boştu.
 - **Donan denetim (`cdp.mjs`).** Tarayıcı bağlantıyı kabul etmezse betikler sonsuza dek bekliyordu; artık üç kez

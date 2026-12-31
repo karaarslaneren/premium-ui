@@ -2082,6 +2082,7 @@ In this order; each line has bitten somebody.
    that never got a photo go.
 2. **Every way to reach the shop, once, for real,** from a phone on mobile data: the call, WhatsApp, the form
    (does the mail arrive, not in spam, with ş and ğ intact?), directions, a booking and its cancellation.
+   Print a number and its link from one value: change the text alone and the button still calls the old one (`verify.js` `wrongNumber`).
 3. One address: https, with or without www, the other one redirects. `noindex` is gone from the public pages
    (quotes and order pages keep it), and so is the test password.
 4. The link sent to yourself shows its card ("When the link is shared"); title and business data are in

@@ -24,6 +24,7 @@
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
 // read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), a table column
 // hidden by its box (`tableCut`), the same in every row (`sameColumn`), rows as tall cards on a phone (`cardRows`), Tab running against the eye (`tabOrder`),
+// a link that calls another number than it shows (`wrongNumber`),
 // text against the screen edge (`textAtEdge`), links to a spot on the page that is missing or lands under the
 // bar (`jumpLinks`), fixed bars eating a phone screen, color-scheme.
 //
@@ -658,9 +659,24 @@
     }
     // Sample data still in the page: fine in a draft, embarrassing on launch day.
     const left = [], said = `${document.title}\n${document.body.innerText || ''}`, reach = [...document.querySelectorAll('a[href], form[action], img[src], iframe[src]')].map((e) => e.getAttribute('href') || e.getAttribute('action') || e.getAttribute('src') || '');
-    for (const [re, what] of [[/lorem ipsum|dolor sit amet/i, 'filler text'], [/(?<!\d)(?:\+?90\s?|0)?\(?\d{3}\)?(?:\s000\s\d\d\s?\d\d|0000000)(?!\d)|(?<!\d)0?\s?5\d\d\s?123\s?45\s?67(?!\d)/, 'sample phone number'], [/örnek veri|sample data|buraya (metin|başlık|yazı)|(başlık|metin) gelecek/i, 'a note about sample content'], [/\S+@(ornek|örnek|example|test|domain|site|firma)\.(com|com\.tr|org|net)\b/i, 'sample e-mail'], [/CANLI-ADRES|\{\{\s*[\w.$]+\s*\}\}|\bundefined\b|\[object Object\]/, 'a value nobody filled in']]) { const m = said.match(re); if (m) left.push(`${what}: "${m[0].trim().slice(0, 40)}"`); }
+    for (const [re, what] of [[/lorem ipsum|dolor sit amet/i, 'filler text'], [/(?<!\d)(?:\+?90\s?|0)?\(?\d{3}\)?(?:\s000\s\d\d\s?\d\d|0000000)(?!\d)|(?<!\d)0?\s?5\d\d\s?123\s?45\s?67(?!\d)/, 'sample phone number'], [/örnek veri|sample data|buraya (metin|başlık|yazı)|(başlık|metin) gelecek/i, 'a note about sample content'], [/\S+@(ornek|örnek|example|test|domain|site|firma)\.(com|com\.tr|org|net)\b/i, 'sample e-mail'], [/CANLI-ADRES|\{\{\s*[\w.$]+\s*\}\}|\bundefined\b|\bNaN\b|\bInvalid Date\b|\[object Object\]/, 'a value nobody filled in']]) { const m = said.match(re); if (m) left.push(`${what}: "${m[0].trim().slice(0, 40)}"`); }
     const dev = reach.filter((h) => /^https?:\/\/(localhost|127\.|192\.168\.|[^/]*\.(test|local)(?=[:/]|$)|(www\.)?example\.(com|org))|CANLI-ADRES/i.test(h)); if (dev.length) left.push(`links to an address visitors can't reach: ${dev.slice(0, 3).join(', ').slice(0, 120)}`);
+    // The theme's own icons: they open the network's front page, not the shop's.
+    const front = app ? [] : reach.filter((h) => /^(https?:)?\/\/(www\.)?(instagram|facebook|twitter|x|youtube|tiktok|linkedin|pinterest)\.com\/?#?$/i.test(h.trim())); if (front.length) left.push(`links to a network's front page, not to an account: ${[...new Set(front)].slice(0, 3).join(', ')}`);
     add('sampleData', left.length ? 'warn' : 'pass', left, 'replace before launch (recipes.md "Launch day"); in a draft say so on the page and in the reply');
+    // The page says one number and the link calls another: the old one stayed in the href. Nobody sees it by looking.
+    const wrong = [];
+    for (const a of document.querySelectorAll('a[href]')) {
+      const href = a.getAttribute('href').trim(), says = (a.innerText || a.textContent || '').trim(); let to = href; try { to = decodeURIComponent(href); } catch {}
+      if (/^mailto:/i.test(to)) { const box = to.slice(7).split('?')[0].toLowerCase(), seen = says.toLowerCase().match(/[^\s<>():,;]+@[^\s<>():,;]+\.[a-z]{2,}/); if (box && seen && !box.includes(seen[0])) wrong.push(`"${seen[0]}" writes to ${box.slice(0, 50)}`); continue; }
+      const chat = to.match(/^(?:(?:https?:)?\/\/)?(?:wa\.me\/|(?:api|web)\.whatsapp\.com\/send\/?\?(?:.*&)?phone=)\+?([\d\s()-]{7,})(?=$|[/?&#])/i), dial = chat ? chat[1] : /^tel:/i.test(to) ? to.slice(4).split(/[,;p]/i)[0] : '';
+      const digits = dial.replace(/\D/g, ''); if (digits.length < 7) continue;
+      if (chat && (/^0[1-9]\d{9}$/.test(digits) || (/^tr/i.test(tongue) && /^5\d{9}$/.test(digits)))) wrong.push(`WhatsApp link to ${digits} opens no chat: country code first, no 0 (wa.me/90${digits.replace(/^0/, '')})`);
+      const home = digits.replace(/^(90)?0?(?=[2-58]\d{9}$)/, ''), key = home.length === 10 ? home : digits.slice(-6);
+      const runs = (says.replace(/\d{1,2}[./]\d{1,2}[./]\d{4}/g, ' : ').match(/\+?\(?\d[\d \u00a0()./-]{5,}\d/g) || []).filter((r) => { const d = r.replace(/\D/g, ''); return d.length >= 10 || /^444\d{4}$/.test(d); });
+      if (runs.length && !runs.some((r) => r.replace(/\D/g, '').includes(key))) wrong.push(`"${runs[0].trim()}" ${chat ? 'opens a chat with' : 'calls'} ${digits}`);
+    }
+    add('wrongNumber', wrong.length ? 'warn' : 'pass', [...new Set(wrong)].slice(0, MAX), 'the link must reach the number or address it shows: print both from one value');
     // An option without value sends its text: the visitor's browser translates the page, and the server gets "South" for "Güney".
     const loose = [...document.querySelectorAll('select[name]')].filter((s) => !s.closest('[translate="no"]')).flatMap((s) => { const o = [...s.options].filter((x) => !x.hasAttribute('value') && /\p{L}{3}/u.test(x.text)); return o.length ? [`select "${s.name}": ${o.slice(0, 3).map((x) => x.text.trim().slice(0, 24)).join(', ')}`] : []; });
     add('optionValues', loose.length ? 'warn' : 'pass', loose, 'write value="…" on each: without it the text is sent, translated if the browser translated the page');
