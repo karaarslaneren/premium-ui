@@ -288,8 +288,10 @@ forth quickly or drag.
   167 ms, a turning `@property` angle 187, a wider layer moved with `transform` 43, a
   still picture 0. So first ask what the drift says about the product; usually still wins.
   If it stays: `transform` in an `overflow: clip` box, paused off-screen (`verify.js` `endlessPaint`).
-- Every `requestAnimationFrame` loop has a stop condition: settled,
-  off-screen, or tab hidden (§10 stops when settled).
+- Everything endless stops when settled (§10), off-screen or in a hidden tab: canvas loops, timers that poll the
+  page, and CSS loops that repaint. `probe.mjs` `busyAtRest` names what still runs under a still screen. For CSS, an
+  IntersectionObserver sets `animation-play-state: paused`; `content-visibility: auto` is no substitute: Chrome
+  kept such a loop running about a screen away (measured).
 - One animation system per component tree: GSAP and Motion both measure
   layout; mixing them on the same elements causes fights and jumps.
 - React: pointer and scroll values never go through `useState` (a

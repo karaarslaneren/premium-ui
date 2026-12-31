@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Kimse görmezken çalışan hareket yakalanıyor (`probe.mjs` `busyAtRest`, `motion-engine.md` §7).** Yukarıda kalan
+  çizim ya da kayan şerit, ekran dururken de pil harcıyor. Ölçülen yedi canlı sayfanın dördünde vardı.
 - **Yüksek kontrastta okunmayan çizim yazısı: uyarı artık çareyi de söylüyor (`probe.mjs` `forcedColors`).**
   Bir ajan eski uyarıyı yanlış anlayıp kusuru büyütmüştü.
 - **Haftalık kurs (`recipes.md` "A course or a tour").** Kurs başlayınca sayfa kendini düzeltiyor: "Başladı, 2. derse

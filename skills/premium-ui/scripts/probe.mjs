@@ -30,6 +30,8 @@
 //    Text that stays small because its size is in px, and text that gets cut because its box is. Advice.
 // 12. Browser zoom at 400 %: a 1280×1024 window becomes 320×256 (WCAG 1.4.10). Fixed bars that cover half of it or
 //    more, controls of a fixed box that lie outside it and can't be scrolled to, sideways scroll. Advice.
+// 13. The page at rest, at its end and halfway at 1440: nobody touches it, nothing on the screen moves, and it still
+//    computes. A canvas, a carousel or a timer that never stops when it leaves the screen; costs battery. Advice.
 // Writes one first-screen PNG per condition to DIR (default ./probe). Exit code 1 on a fail.
 // http(s) or file: URL; Node 22+, Chrome / Chromium / Edge (CHROME=/path overrides).
 // Clicks and drags depend on the page: script those with cdp.mjs (send('Input.dispatchMouseEvent', …)).
@@ -505,6 +507,33 @@ const BETWEEN = `(() => { const out = [], name = (e) => e.tagName.toLowerCase() 
   const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (wide > 1) out.unshift('the page scrolls sideways by ' + wide + 'px'); return [...new Set(out)].slice(0, 6); })()`;
 const between = async () => { const all = {}; for (const [w, h] of [[1280, 800], [1024, 768], [768, 1024]]) { const b = await open(w, h); try { const r = await b.run(BETWEEN); if (r?.length) all[w] = r; } finally { b.close(); } } return all; };
 
+// Processor time, not clock time (a very busy machine only doubles it), while the reader stands still on a still screen.
+const REST = 50; // ms per second; an empty frame loop takes 3, a page that sleeps 0
+const atRest = async () => {
+  const b = await open(1440, 900);
+  try {
+    await b.send('Performance.enable', { timeDomain: 'threadTicks' }); await b.send('Profiler.enable');
+    const now = async () => Object.fromEntries((await b.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+    const H = await b.run('document.documentElement.scrollHeight - innerHeight');
+    for (let i = 1; i <= 5 && H > 0; i++) await b.scroll(Math.round(H * i / 5)); // whatever starts on sight has started
+    for (const y of H > 900 ? [H, Math.round(H / 2)] : [Math.max(0, H)]) {
+      await b.scroll(y); await sleep(1500);
+      const one = decodePng(await b.shot()); await sleep(300);
+      await b.send('Profiler.start'); const from = await now(), t = Date.now(); await sleep(2000);
+      const to = await now(), s = (Date.now() - t) / 1000, { profile } = await b.send('Profiler.stop'), two = decodePng(await b.shot());
+      let moved = 0; for (let o = 0; o < one.px.length; o += one.bpp) if (Math.abs(one.px[o] - two.px[o]) + Math.abs(one.px[o + 1] - two.px[o + 1]) + Math.abs(one.px[o + 2] - two.px[o + 2]) > 24) moved++;
+      const per = (k, by = 1) => Math.round((to[k] - from[k]) * by / s), ms = per('TaskDuration', 1000);
+      if (ms < REST || moved > one.width * one.height / 2000) continue; // something moves here: that is what the work is for
+      const nodes = new Map(profile.nodes.map((n) => [n.id, n.callFrame])), own = new Map();
+      profile.samples.forEach((id, i) => { const c = nodes.get(id); if (!c.url) return; const k = `${c.functionName || 'unnamed function'} (${c.url.split(/[?#]/)[0].split('/').pop() || 'inline'}:${c.lineNumber + 1})`; own.set(k, (own.get(k) || 0) + profile.timeDeltas[i] / 1000 / s); });
+      const code = [...own].sort((p, q) => q[1] - p[1]).filter(([, v]) => v >= 2).slice(0, 3).map(([k]) => k);
+      const css = await b.run(`[...new Set(document.getAnimations().filter((a) => { const r = a.effect?.target?.getBoundingClientRect(); return a.playState === 'running' && r && (r.bottom < 0 || r.top > innerHeight) && a.effect.getComputedTiming().endTime === Infinity; }).map((a) => { const e = a.effect.target; return e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join('')); }))].slice(0, 4)`);
+      return [`at scroll ${y}px nothing moves, yet the page works ${ms} ms of every second (${per('RecalcStyleCount')} restyles, ${per('LayoutCount')} layouts)${code.length ? `; busiest: ${code.join(', ')}` : ''}${css?.length ? `; endless animations off the screen: ${css.join(', ')}` : ''}. Stop it when it leaves the screen (motion-engine.md §7)`];
+    }
+    return [];
+  } finally { b.close(); }
+};
+
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
@@ -513,7 +542,7 @@ const jobs = {
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
   between, empties: () => empties(0), emptiesBelow: () => empties(3), print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
-  larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32), zoomed,
+  larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32), zoomed, atRest,
   forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
 const res = {};
@@ -542,6 +571,7 @@ report.textCut = part('atRest'); // no wider spacing needed: letters are missing
 report.textSpacing = part('wider');
 if (res.larger.error || res.larger.length || res.largerPhone.error || res.largerPhone.length) report.largerText = { desktop: res.larger, phone: res.largerPhone };
 if (res.zoomed.error || res.zoomed.length) report.zoom400 = res.zoomed;
+if (res.atRest.error || res.atRest.length) report.busyAtRest = res.atRest;
 if (res.print?.error || res.print?.length) report.print = res.print; // needed where people print: lists, slips, invoices
 const lostForced = res.forced.error ? res.forced : res.forced.filter((i) => !res.tab.issues?.includes(i)).slice(0, 20); // not what the normal Tab walk already says
 if (lostForced.error || lostForced.length) report.forcedColors = lostForced;
