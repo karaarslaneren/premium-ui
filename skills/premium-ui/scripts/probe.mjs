@@ -480,13 +480,23 @@ const texts = async (noJs) => {
   } finally { b.close(); }
 };
 
+// Between the two widths everybody looks at: a small laptop, a tablet both ways. What spills out of its card there, and does the page scroll sideways?
+const BETWEEN = `(() => { const out = [], name = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : [...e.classList].slice(0, 2).map((c) => '.' + c).join('')), says = (e) => (e.innerText || e.getAttribute('aria-label') || e.value || '').trim().replace(/\\s+/g, ' ').slice(0, 30);
+  for (const e of document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, [role=button]')) { if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || e.closest('[aria-hidden="true"], [inert]')) continue;
+    const r = e.getBoundingClientRect(), own = getComputedStyle(e); if (r.width < 4 || r.height < 4 || /absolute|fixed/.test(own.position)) continue;
+    for (let p = e.parentElement, i = 0; p && p !== document.body && i < 4; p = p.parentElement, i++) { const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowX) || s.transform !== 'none') break;
+      const box = s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderLeftWidth) > 0 || /hidden|clip/.test(s.overflowX); if (!box) { if (/absolute|fixed/.test(s.position)) break; continue; }
+      const q = p.getBoundingClientRect(), by = Math.round(Math.max(r.right - q.right, q.left - r.left)); if (by > 3) out.push(name(e) + ' "' + says(e) + '" sticks ' + by + 'px out of ' + name(p)); break; } }
+  const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth; if (wide > 1) out.unshift('the page scrolls sideways by ' + wide + 'px'); return [...new Set(out)].slice(0, 6); })()`;
+const between = async () => { const all = {}; for (const [w, h] of [[1280, 800], [1024, 768], [768, 1024]]) { const b = await open(w, h); try { const r = await b.run(BETWEEN); if (r?.length) all[w] = r; } finally { b.close(); } } return all; };
+
 const jobs = {
   desktop: () => audit('desktop', 1440, 900), dark: () => audit('desktop-dark', 1440, 900, { dark: true }), reduced: () => audit('desktop-reduced', 1440, 900, { reduced: true }),
   phone: () => audit('phone', 375, 812), phoneDark: () => audit('phone-dark', 375, 812, { dark: true }), small: () => audit('phone-small', 360, 640),
   pixels: () => pixels(1440, 900), pixelsPhone: () => pixels(375, 812),
   hover: () => hover(false), hoverDark: () => hover(true),
   blank: () => blank(1440, 900), blankPhone: () => blank(375, 812),
-  empties: () => empties(0), emptiesBelow: () => empties(3), print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
+  between, empties: () => empties(0), emptiesBelow: () => empties(3), print, space: () => spacing(1440, 900), spacePhone: () => spacing(375, 812),
   larger: () => larger(1440, 900, 24), largerPhone: () => larger(375, 812, 32), zoomed,
   forced, tab: () => tab(1440, 900), tabPhone: () => tab(375, 812), js: () => texts(false), noJs: () => texts(true),
 };
@@ -511,6 +521,7 @@ report.staysBlank = { desktop: res.blank, phone: res.blankPhone }; // a fail
 const part = (k) => ({ desktop: res.space[k] || res.space, phone: res.spacePhone[k] || res.spacePhone });
 const wiped = res.empties.error ? res.empties : res.emptiesBelow.error ? res.emptiesBelow : [...new Set([...res.empties, ...res.emptiesBelow])];
 if (wiped.error || wiped.length) report.emptyFrames = wiped; // the loop's restart shows a blank mock-up
+report.between = res.between; // 1280, 1024 and 768 px
 report.textCut = part('atRest'); // no wider spacing needed: letters are missing for everyone
 report.textSpacing = part('wider');
 if (res.larger.error || res.larger.length || res.largerPhone.error || res.largerPhone.length) report.largerText = { desktop: res.larger, phone: res.largerPhone };

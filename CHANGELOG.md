@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Ara genişliklere de bakılıyor (`probe.mjs` `between`).** 1440 ve telefonda düzgün görünen panelde
+  1280'de düğmeler kartından taşıyordu; tam denetim artık 1280, 1024 ve 768'i de geziyor.
 - **Sık sorulan sorularda büyük olan cevap (`recipes.md` "Accordion").** Sekiz soruya kadar açılır
   kapanır liste yok: soru küçük, "Hayır, 1 yaşına kadar verilmez" büyük; uyarı ürünün yanında da durur.
 - **İlk ekran denetiminde üç yanlış alarm düzeldi (`verify.js`).** Geniş sipariş düğmesini görüyor,
