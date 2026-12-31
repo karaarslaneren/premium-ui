@@ -1349,6 +1349,21 @@
       if (c.defaultChecked && /\+\s?(₺\s?\d|\d[\d.,]*\s?(₺|TL))/.test(t)) taken.push(`${says}: costs money and is already in`); }
     add('takenConsent', taken.length ? 'warn' : 'pass', uniq(taken), 'offers get a box of their own, empty and optional (in Turkey such a yes counts for nothing: recipes.md "A letter now and then"); a paid extra is added by the buyer');
 
+    // Three columns kept on a phone: two words a line, eight lines high.
+    const thin = vw > 600 ? [] : [...document.querySelectorAll('p, li, dd, td, div, span')].filter((e) => { if (e.childElementCount && !/^(P|LI|DD|TD)$/.test(e.tagName) || e.closest('table, svg, [aria-hidden="true"]')) return false; const own = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data.trim()).join(' '); if (own.length < 38 || !shown(e)) return false;
+      const c = getComputedStyle(e), r = e.getBoundingClientRect(), px = parseFloat(c.fontSize), w = r.width - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); return w > 20 && w < px * 8.5 && r.height > px * 4.5 && !/scroll|auto/.test(getComputedStyle(e.parentElement).overflowX); });
+    add('thinColumns', thin.length ? 'warn' : 'pass', uniq(thin.slice(0, MAX).map((e) => `${sel(e)} "${e.innerText.trim().slice(0, 36)}": ${Math.round(e.getBoundingClientRect().width)}px wide, ${Math.round(e.getBoundingClientRect().height)}px high`)), 'one column on a phone, or two for labels of a word or two (mobile.md §1)');
+    // Links set line under line with nothing between them: the thumb takes the neighbour. Links inside a sentence are another matter.
+    const near = []; if (vw <= 600) for (const p of document.querySelectorAll('p, div, td, li, address, nav, footer')) { const l = [...p.children].filter((x) => x.matches('a[href]') && shown(x)); if (l.length < 2 || near.length >= MAX) continue;
+      const words = [...p.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('').replace(/[\s|·•,/-]+/g, ''); if (words) continue;
+      for (let i = 1; i < l.length; i++) { const a = l[i - 1].getBoundingClientRect(), b = l[i].getBoundingClientRect(), gap = (b.top + b.bottom) / 2 - (a.top + a.bottom) / 2; if (gap > 4 && gap < 24 && a.left < b.right && b.left < a.right) { near.push(`"${l[i - 1].innerText.trim().slice(0, 20)}" and "${l[i].innerText.trim().slice(0, 20)}": ${Math.round(gap)}px from middle to middle`); break; } } }
+    add('crowdedLinks', near.length ? 'warn' : 'pass', uniq(near), 'a list with display: block and padding: 44px a row, 24 at the very least');
+    // The page itself is cut: height 100vh and overflow hidden on the box that holds everything. Not while a dialog locks it.
+    const whole = document.body.innerText.length, cutOff = document.querySelector('dialog[open], [role=dialog]:not([hidden])') ? [] : [document.documentElement, document.body, ...document.querySelectorAll('main, #app, #root, #__next, .app, .wrapper, .page')].filter((e, i) => { const c = getComputedStyle(e); if (!/hidden|clip/.test(c.overflowY) || (i < 2 && e.scrollHeight <= innerHeight * 1.15)) return false;
+      const high = i < 2 ? innerHeight : e.clientHeight; return high >= innerHeight * .5 && e.scrollHeight > high * 1.15 && e.innerText.length > whole * .5 && (i > 1 || document.scrollingElement.scrollHeight <= innerHeight * 1.02 || c.overflowY === 'hidden' && getComputedStyle(document.documentElement).overflowY !== 'visible'); });
+    if (cutOff.length && [...document.querySelectorAll('body *')].some((e) => { if (getComputedStyle(e).position !== 'fixed' || !shown(e)) return false; const r = e.getBoundingClientRect(); return r.width >= vw * .9 && r.height >= innerHeight * .8; })) cutOff.length = 0; // a popup that doesn't call itself a dialog holds the page still
+    add('cutPage', cutOff.length ? 'fail' : 'pass', uniq(cutOff.map((e) => `${sel(e)}: ${e.scrollHeight - (e.clientHeight || innerHeight)}px of the page can't be reached`)), 'min-height: 100dvh instead of height, and no overflow: hidden on the box that holds the page');
+
     // Dots that say something by colour alone: green paid, red not. A legend, a dot beside its word, a named one are fine.
     const dots = new Map();
     for (const d of document.querySelectorAll('tr span, tr i, tr div, tr b, li span, li i, li div, li b, [role=row] span, [role=row] i')) {
