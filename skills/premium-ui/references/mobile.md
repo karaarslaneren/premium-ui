@@ -290,7 +290,8 @@ at a time, inputs near its top.
   `html { -webkit-text-size-adjust: 100%; text-size-adjust: 100% }` in the base CSS unless a
   reset already has it (Tailwind's does). The prefixed line is the one iPhones read. Chrome's
   phone emulation doesn't show the problem: turn a real iPhone.
-- 600–900 px is its own layout: two columns, sheets become centred dialogs.
+- 600–900 px is its own layout: two columns, sheets become centred dialogs. A drawing that fills a phone's width is 800 px tall
+  at 768 and pushes its own controls off the screen (two of four test sites): cap it at about `55svh`, or set the controls beside it.
 - An unfolded foldable is nearly square and resizes live: container queries
   (`panel-patterns.md` §2), state kept on resize, no text or buttons across the middle.
 

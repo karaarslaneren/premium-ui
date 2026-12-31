@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Tablette bakınca çıkan iki kusur.** "Kargo 120" satır sonunda, "TL" altta: `verify.js` `tornUnit`.
+  Dik tablette ekranı yutan çizim kendi düğmelerini aşağı itiyor (`mobile.md` §10).
 - **Yalnızca renkle konuşan nokta yakalanıyor (`verify.js` `colourOnly`).** Listede yeşil ve kırmızı
   noktalar var, yanında "Ödedi" yazmıyorsa; gösterge açıklaması ve biçimi de değişen işaret sayılmıyor.
 - **Tıklanamayan düğme yakalanıyor (`probe.mjs`).** Kartın üstüne serilen süs katmanı ya da bütün kartı kaplayan

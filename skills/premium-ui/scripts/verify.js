@@ -1270,6 +1270,17 @@
     });
     add('quietScroll', quiet.length ? 'warn' : 'pass', quiet.slice(0, MAX).map((s) => `${sel(s)} goes on for ${s.scrollWidth - s.clientWidth}px to the right and ends cleanly at the edge`), 'let a column or card be cut in half there (change its width), or fade the edge; phones show no scrollbar (panel-patterns.md §8)');
 
+    // "Kargo 120" at the end of a line, "TL" on the next: the number and its unit are one word.
+    const torn = [], texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = texts.nextNode()) && torn.length < MAX;) {
+      if (!/\d\s+\S/.test(n.data) || !shown(n.parentElement) || n.parentElement.closest('script, style, noscript, pre, code, textarea')) continue;
+      for (const m of n.data.matchAll(/(?<![\d.,])(\d[\d.,]*)([ \t\r\n]+)(TL|₺|kg|gr|g|ml|cl|cm|mm|km|m²|m|dk|kW|°C)(?![\p{L}\d²])/gu)) { // a no-break space doesn't match
+        const top = (at) => { const r = document.createRange(); r.setStart(n, at); r.setEnd(n, at + 1); return r.getClientRects()[0]; }, a = top(m.index + m[1].length - 1), b = top(m.index + m[1].length + m[2].length);
+        if (a && b && b.top > a.top + a.height * .6 && b.left < a.left) torn.push(`"${m[1]} ${m[3]}" ${sel(n.parentElement)}`);
+      }
+    }
+    add('tornUnit', torn.length ? 'warn' : 'pass', uniq(torn), 'broken over two lines: a no-break space between number and unit (120&nbsp;TL), at every such place, since the line ends elsewhere on another screen');
+
     // Dots that say something by colour alone: green paid, red not. A legend, a dot beside its word, a named one are fine.
     const dots = new Map();
     for (const d of document.querySelectorAll('tr span, tr i, tr div, tr b, li span, li i, li div, li b, [role=row] span, [role=row] i')) {
