@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Telefonun "düzelttiği" kodlar.** Kupon, plaka, takip numarası ve kullanıcı adı alanında `autocorrect="off"` (eylülden beri her tarayıcıda):
+  kural `component-craft.md`'de, denetimi `verify.js` `autocorrected`, skill'in arama kutularına da eklendi.
 - **"Evdekine sorun" düğmesi (`recipes.md` "Ask at home").** Seçilen ölçü, fiyat ve soru tek cümleyle sohbete gidiyor; bağlantı aynı seçimle
   açılıyor. Reklam izi bağlantıdan siliniyor; paylaşım penceresi olmayan tarayıcıda kopyalıyor.
 - **`verify.js` `linesTouch`: büyük başlıkta alt satıra değen harf.** "ç"nin kuyruğu alttaki "Ü"nün noktasına değince söylüyor; satır

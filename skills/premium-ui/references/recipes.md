@@ -822,7 +822,7 @@ The arithmetic and the reasons: `assets/coupon.js` (`discount(c, lines)` → `of
 
 ```html
 <details class="kod"><summary>İndirim kodum var</summary>
-  <form><label for="kod">Kod</label><div><input id="kod" name="kod" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="kod-n"><button>Uygula</button></div>
+  <form><label for="kod">Kod</label><div><input id="kod" name="kod" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="kod-n"><button>Uygula</button></div>
   <p id="kod-n" role="status"></p></form></details>
 ```
 

@@ -9,7 +9,7 @@ let made; // one per page: a second call (React's development mode) only replace
 export function palette({ items = [], search, button, max = 8, placeholder = 'Sayfa, kayıt ya da işlem' }) {
   if (made) { made.set(items, search); return made; }
   const box = document.createElement('dialog'); box.className = 'palet'; box.setAttribute('aria-label', 'Hızlı geçiş');
-  box.innerHTML = '<input type="text" role="combobox" aria-expanded="true" aria-controls="palet-liste" aria-autocomplete="list" autocomplete="off" spellcheck="false"><ul role="listbox" id="palet-liste" aria-label="Sonuçlar"></ul><p role="status"></p>';
+  box.innerHTML = '<input type="text" role="combobox" aria-expanded="true" aria-controls="palet-liste" aria-autocomplete="list" autocomplete="off" autocorrect="off" spellcheck="false"><ul role="listbox" id="palet-liste" aria-label="Sonuçlar"></ul><p role="status"></p>';
   document.body.append(box); const [input, list, say] = box.children; input.placeholder = placeholder; input.setAttribute('aria-label', placeholder);
   let rows = [], at = 0, asked = null; const KEY = 'palet-son', recent = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const mark = (i) => { at = i; [...list.children].forEach((li, n) => li.setAttribute('aria-selected', n === i)); const li = list.children[i]; if (li) { input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant'); };

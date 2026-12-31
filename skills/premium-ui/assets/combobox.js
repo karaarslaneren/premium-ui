@@ -11,7 +11,7 @@ export function combobox(select, { max = 50, none = 'Eşleşen yok' } = {}) {
   const say = Object.assign(document.createElement('span'), { className: 'cb-say' }); say.setAttribute('role', 'status');
   say.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
   box.className = 'cb'; box.style.position = 'relative'; list.id = `${id}-list`; list.hidden = true; list.setAttribute('role', 'listbox');
-  for (const [k, v] of Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': list.id })) input.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ role: 'combobox', autocorrect: 'off', spellcheck: 'false', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': list.id })) input.setAttribute(k, v);
   for (const a of ['aria-describedby', 'aria-invalid', 'aria-label']) if (select.hasAttribute(a)) input.setAttribute(a, select.getAttribute(a));
   const label = select.labels?.[0]; if (label) { label.id ||= `${id}-label`; list.setAttribute('aria-labelledby', label.id); }
   select.id = `${id}-value`; if (label) label.htmlFor = id;

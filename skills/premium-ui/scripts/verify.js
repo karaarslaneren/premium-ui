@@ -1165,7 +1165,7 @@
 
     // Fields: names, autofill, wrong types, iOS zoom, borders you can't see.
     const fields = [...deep('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=submit], [type=button], [type=reset], [type=image], [type=file], [type=color]), select, textarea')].filter(shown);
-    const form = [], zoom = [], faint = [];
+    const form = [], zoom = [], faint = [], corrected = [];
     for (const el of fields) {
       const id = `${sel(el)}${el.name ? ` [${el.name}]` : ''}`, cs = getComputedStyle(el);
       const search = el.type === 'search' || el.closest('[role=search]');
@@ -1177,6 +1177,9 @@
       if (el.type === 'text' && !/tel|numeric/.test(el.inputMode) && /telefon|phone|gsm|cep (no|numara)|whatsapp/i.test(`${el.name} ${el.id} ${el.autocomplete} ${el.labels?.[0]?.innerText || ''}`) && !/,|\b(ya da|veya|or)\b/i.test(el.labels?.[0]?.innerText || '')) // a search box takes the name too
          form.push(`${id}: a phone number: type="tel" autocomplete="tel" brings the number pad`);
       if (el.type === 'number' && /kart|card|iban|cvc|cvv|otp|kod|code|zip|posta|tckn|vergi|phone|telefon/i.test(`${el.name} ${el.id} ${el.autocomplete}`)) form.push(`${id}: an identifier, not a quantity: type="text" inputmode="numeric"`);
+      // A phone "corrects" what is no word: KLM12, 34 ABC 123, ayse.k
+      if (el.tagName === 'INPUT' && el.type === 'text' && !/numeric|decimal|tel|none/.test(el.inputMode) && !el.readOnly && (el.getAttribute('autocorrect') ?? el.form?.getAttribute('autocorrect')) !== 'off'
+        && (el.autocomplete === 'username' || /(^|[^\p{L}])(kupon|plaka|iban|seri no|şasi|(ürün|indirim|hediye|takip|kupon|davet|referans|parça|stok) (kodu|numarasi|no)|kullanici adi|coupon|promo code|username|serial number)(?![\p{L}])/u.test((el.labels?.[0]?.innerText || el.getAttribute('aria-label') || el.placeholder).toLocaleLowerCase('tr').replace(/ı/g, 'i')))) corrected.push(id);
       if (vw <= 480 && parseFloat(cs.fontSize) < 16) zoom.push(`${id} ${cs.fontSize}`);
       // The frame may be drawn by a wrapper (icon + input in one box) or as a shadow ring.
       const e = el.getBoundingClientRect(); let best = 0, known = !el.disabled && !el.readOnly && !search;
@@ -1215,6 +1218,7 @@
       empty.forEach((el, i) => { if (on[i] !== off[i]) form.push(`${sel(el)}${el.name ? ` [${el.name}]` : ''}: marked ${el.validity.valid ? 'right' : 'wrong'} while still empty and untouched: use :user-${el.validity.valid ? '' : 'in'}valid`); });
     }
     add('fieldBorder', faint.length ? 'warn' : 'pass', uniq(faint), 'the edge that shows where a field is needs 3:1; a divider colour is too faint for it'); // first: its marks need the names registered above
+    add('autocorrected', corrected.length ? 'warn' : 'pass', corrected, 'codes, plates and user names are no words: autocorrect="off" spellcheck="false", or the phone changes them on the way out of the field');
     add('formFields', form.length ? 'warn' : 'pass', uniq(form), 'every field: a label, the right type, autocomplete (component-craft.md)');
     add('inputZoom', zoom.length ? 'warn' : 'pass', uniq(zoom), vw <= 480 ? 'iOS zooms the page when a focused field is under 16px' : 'checked only at ≤ 480px wide');
 

@@ -98,6 +98,9 @@ Three colour swaps of one input are one variant. Vary on these axes:
   `autocomplete` (`email`, `tel`, `name`, `street-address`, `address-level1`
   = il, `address-level2` = ilçe, `postal-code`, `one-time-code`,
   `current-password`, `new-password`, `cc-number`, `cc-exp`, `cc-csc`).
+- **Not a word? Tell the keyboard.** Codes, plates, serial and tracking numbers, user names, IBAN, and a search over people's names:
+  `autocorrect="off" spellcheck="false"` (every engine since Sep 2026; on the `<form>` it counts for all its fields). `autocapitalize="characters"` for a
+  plate or code; a Turkish keyboard then writes İ, so compare codes folded (`plain()` in `assets/coupon.js`). Leave it on where sentences are written.
 - **The filled-in look:** Chrome paints fields it filled pale blue with black text, `!important`, so
   `background` and `color` lose; without `color-scheme: dark` that is a row of white boxes on a dark
   form. Cover it from inside:

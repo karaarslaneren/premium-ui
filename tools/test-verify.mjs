@@ -44,6 +44,11 @@ const cases = [
     ['the server said it is wrong', 'input:invalid{border-color:red}', '<label>Ad <input name="ad" required aria-invalid="true"></label>', null],
   ].map(([what, css, html, want]) => ['formFields', `early: ${what}`, `<style>${css}</style>${html}`, want]),
   ['formFields', 'a label that names the field before its own', '<label for="ad">Ad</label><input id="ad" name="ad"><label for="ad">Semt</label><input id="semt" name="semt" aria-label="Semt">', 'the field before it'],
+  ...[
+    ['a discount code', '<label>İndirim kodu <input name="kupon"></label>', 'kupon'], ['IBAN in capitals', '<label>IBAN <input name="ib"></label>', 'ib'], ['a number plate', '<label>Plaka <input name="p"></label>', '[p]'], ['a user name', '<label>Kullanıcı adı <input name="u" autocomplete="username"></label>', '[u]'],
+    ['the same, switched off on the form', '<form autocorrect="off"><label>Plaka <input name="p"></label></form>', null], ['switched off on the field', '<label>Kupon <input name="k" autocorrect="off"></label>', null],
+    ['a code of digits', '<label>Doğrulama kodu <input name="kod" inputmode="numeric" autocomplete="one-time-code"></label>', null], ['a sentence, and a post code', '<label>Notunuz <textarea name="not"></textarea></label><label>Posta kodu <input name="pk" inputmode="numeric"></label>', null], ['a place that only sounds like it', '<label>Plaj adı <input name="yer"></label><label>Kodlama deneyimi <input name="d"></label>', null],
+  ].map(([what, html, want]) => ['autocorrected', what, html, want]),
   ['formFields', 'a second label that is a hint', '<label for="ad">Ad</label><input id="ad" name="ad"><label for="ad">Faturadaki gibi</label><label for="semt">Semt</label><input id="semt" name="semt">', null],
   ['formFields', 'a booking window that has closed', `<label>Gün <input type="date" name="gun" min="${new Date().getFullYear() - 1}-01-01" max="${new Date().getFullYear() - 1}-12-30"></label>`, 'is over'],
   ['formFields', 'a birthday, and an open window', `<label>Doğum <input type="date" name="d" min="1920-01-01" max="2010-12-31"></label><label>Gün <input type="date" name="gun" min="2025-01-01" max="${new Date().getFullYear() + 1}-01-01"></label>`, null],
