@@ -145,8 +145,9 @@ sync(); // the bar must live outside mainForm, or sync triggers itself
   follows the last field **in the flow**, bottom bars hide while a field has
   focus, and errors go under the field, not in a bottom toast.
 - Something that must sit on the keyboard (chat composer):
-  `interactive-widget=resizes-content` in the viewport meta for Chrome on
-  Android; Safari has to be measured:
+  `interactive-widget=resizes-content` in the viewport meta (Chrome and Firefox on Android,
+  Safari 27.3). It shrinks the whole page, so every fixed bottom bar and `dvh` box moves up too:
+  only on the chat page. Older iPhones have to be measured; where the meta works, `kb` stays 0:
 
 ```js
 const vv = window.visualViewport;

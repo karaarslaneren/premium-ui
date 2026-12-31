@@ -298,6 +298,7 @@ motif, one shape or letter of it: `scripts/icons.mjs mark.svg --ground … --ink
     300 × 150: the same card came out squashed, 150 px high instead of 309.
   - `loading="lazy"`; without it `auto` is ignored. The first image keeps real `sizes`.
   - in a `<picture>`, `auto` on the `<img>` too, not only on the `<source>`.
+  - no SVG: with `object-fit`, Safari squashes it (a circle came out an oval). It needs no `srcset` anyway.
 
   Check `img.currentSrc` in a fresh tab: Chrome reuses a larger file it already has.
 - **Next page before the click** (multi-page sites). Fetch a link's HTML when the

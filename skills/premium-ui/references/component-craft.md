@@ -312,7 +312,9 @@ document.querySelectorAll('.date').forEach((label) => {
   `overscroll-behavior: contain`, `max-height: 85dvh` with only the body
   scrolling, scrim 40–60 %. Check that focus returns to the trigger.
 - `closedby="any"` (outside click closes; all engines only since Dec 2026) is
-  for harmless dialogs; with typed input, ask before closing. No dialog
+  for harmless dialogs; with typed input, ask before closing. On a phone, Firefox and
+  Chrome before 154 pass that tap on to the button underneath: over a list with "Sil" or
+  "Öde", close from a `click` whose target is the dialog itself (no padding on it). No dialog
   on top of a dialog.
 - **Toasts:** a `role="status"` container present from load; 5 s, ≥ 10 s with
   an action, paused on hover/focus. Errors that need a fix stay inline instead.
