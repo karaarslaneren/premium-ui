@@ -1253,6 +1253,23 @@
     });
     add('lockedButton', locked.length ? 'warn' : 'pass', locked.slice(0, MAX).map((b) => `${sel(b)} "${(b.innerText || b.value).trim().slice(0, 30)}" is locked and nothing beside it says why`), 'leave it open and name what is missing on the press, or write the reason beside it: "Önce beden seçin" (craft-baseline.md)');
 
+    // A strip or table that goes on to the right, and nothing at its edge says so: phones draw no scrollbar until it moves.
+    const quiet = innerWidth > 820 ? [] : [...document.querySelectorAll('div, ul, ol, nav, section, figure, table, p')].filter((s) => {
+      const cs = getComputedStyle(s); if (!/auto|scroll/.test(cs.overflowX) || s.scrollWidth < s.clientWidth + 24 || s.clientWidth < 160 || Math.abs(s.scrollLeft) > 2 || cs.direction === 'rtl' || !shown(s) || s.closest('pre, code')) return false;
+      const at = s.getBoundingClientRect(); if (at.right < 40 || at.left > innerWidth - 40) return false; // in a closed drawer
+      for (let p = s, i = 0; p && i < 3; p = p.parentElement, i++) { const c = getComputedStyle(p); if ((c.maskImage || c.webkitMaskImage || 'none') !== 'none') return false; // faded
+        for (const x of ['::before', '::after']) { const a = getComputedStyle(p, x); if (a.content !== 'none' && /gradient/.test(a.backgroundImage)) return false; } if (i < 2 && p !== document.body && /kaydır|sağa|swipe|scroll/i.test([...p.children].filter((k) => !k.contains(s) && k !== s).map((k) => k.innerText || k.ariaLabel || '').join(' ').slice(0, 400))) return false; }
+      if (/gradient/.test(cs.backgroundImage) || s.parentElement.querySelector(':scope > button, :scope > div > button[aria-label]')) return false;
+      const edge = Math.min(s.getBoundingClientRect().right, innerWidth), over = (r) => r.width > 2 && r.left < edge - 8 && r.right > edge + 2, across = document.createRange();
+      const walk = document.createTreeWalker(s, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); let n, seen = 0;
+      while ((n = walk.nextNode()) && seen++ < 1500) { // something cut in half at the edge is the cue: a letter, a picture, a card with a ground or a border. A line under the whole row isn't
+        if (n.nodeType === 3) { if (!n.data.trim()) continue; across.selectNodeContents(n); if ([...across.getClientRects()].some(over)) return false; continue; }
+        const r = n.getBoundingClientRect(); if (r.width >= s.scrollWidth - 48 || !over(r)) continue; const c = getComputedStyle(n);
+        if (/^(IMG|SVG|VIDEO|CANVAS)$/i.test(n.tagName) || c.backgroundImage !== 'none' || !/^rgba\(.*, 0\)$|transparent/.test(c.backgroundColor) && c.backgroundColor !== cs.backgroundColor || parseFloat(c.borderLeftWidth) > 0 || c.boxShadow !== 'none') return false; }
+      return true;
+    });
+    add('quietScroll', quiet.length ? 'warn' : 'pass', quiet.slice(0, MAX).map((s) => `${sel(s)} goes on for ${s.scrollWidth - s.clientWidth}px to the right and ends cleanly at the edge`), 'let a column or card be cut in half there (change its width), or fade the edge; phones show no scrollbar (panel-patterns.md §8)');
+
     // Headings over nothing: is it loading, broken, or is there really none?
     const bare = [...document.querySelectorAll('table')].filter((t) => shown(t) && t.tHead && t.querySelector('th') && !t.closest('[aria-busy=true]') && ![...t.tBodies].some((b) => b.innerText.trim() || b.querySelector('img, svg, input, progress')));
     add('emptyTable', bare.length ? 'warn' : 'pass', bare.map((t) => `${sel(t)} "${[...t.querySelectorAll('th')].slice(0, 3).map((h) => h.innerText.trim()).join(' | ').slice(0, 40)}": only headings`), 'say what is missing and offer the next step: "Bu hafta sipariş yok" (panel-patterns.md); aria-busy="true" while it loads');

@@ -85,6 +85,9 @@ const cases = [
   ['hoverOnly', 'opens on a tap too; hidden for another reason', '<style>.pin p{visibility:hidden}.pin:hover p{visibility:visible}.pin.is-open p{visibility:visible}.gizli{display:none}button:hover{display:block}</style><div class="pin"><button>+</button><p>Pamuk saten nevresim</p></div><button class="gizli">Seçime izin ver</button>', null],
   ['hoverOnly', 'transparent until pointed at', '<style>.ad{opacity:0}.ad:hover{opacity:1}</style><p class="ad">Pamuk saten nevresim</p>', 'Pamuk'],
   ['phoneBasics', 'a barcode is not a phone number', '<p>Parfüm 100 ml 8005610481005</p>', null],
+  ...(() => { const row = (w, cell = '') => `<table style="border-collapse:collapse;table-layout:fixed;width:${w * 6}px"><tr>${['Ad', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz'].map((x) => `<td style="box-sizing:border-box;width:${w}px;padding:0 8px;${cell}">${x}</td>`).join('')}</tr></table>`, box = (inner, css = '') => `<div class="kay" style="overflow-x:auto;width:300px;${css}">${inner}</div>`, phone = (what, html, want) => ['quietScroll', what, html, want, '', 375];
+    return [phone('three columns exactly, three more unseen', box(row(100)), 'kay'), phone('the fourth word is cut in half', box(row(90)), null), phone('the cell is cut, its word is not', box(row(112)), 'kay'), phone('that cell has a ground', box(row(112, 'background:#eee')), null),
+      phone('a faded edge', box(row(100), 'mask-image:linear-gradient(90deg,#000 80%,#0000)'), null), phone('said in words', `<div>${box(row(100))}<p>Öteki aylar için sağa kaydırın</p></div>`, null), phone('it all fits', box(row(50)), null), phone('in a closed drawer', `<div style="position:fixed;top:0;left:-320px">${box(row(100))}</div>`, null)]; })(),
   ['lockedButton', 'an empty form that cannot be sent', '<form><label>Ad <input required></label><button disabled>Gönder</button></form>', 'says why'],
   ['lockedButton', 'a size is missing, nobody says so', '<div><div><b>Kazak</b></div><div><button disabled>Sepete ekle</button></div></div>', 'Sepete ekle'],
   ['lockedButton', 'said, sold out, nothing changed, being sent, a pager', '<form><label>Ad <input required></label><button disabled>Gönder</button><p>Adınızı yazınca açılır</p></form><div><button disabled>Sepete ekle</button> <small>Önce beden seçin</small></div><hr style="margin:90px 0"><div><button disabled>Satın al: tükendi</button></div><form><label>Ad <input value="Ayşe" required></label><button disabled>Kaydet</button></form><form aria-busy="true"><input aria-label="Ad" required><button disabled>Gönder</button></form><button disabled>Önceki</button>', null],
@@ -253,7 +256,7 @@ const cases = [
 let bad = 0, n = 0, now = 1280; const b = await browser(1280, 800);
 try {
   for (const [check, what, html, want, attr = '', width = 1280] of cases) {
-    if (!`${check} ${what}`.includes(only) || (safari && otherwise.has(what))) continue; n++;
+    if (!`${check} ${what}`.includes(only) || (safari && (width !== 1280 || otherwise.has(what)))) continue; n++;
     if (width !== now) await b.send('Emulation.setDeviceMetricsOverride', { width: now = width, height: 800, deviceScaleFactor: 1, mobile: false });
     const page = `<!doctype html><html ${attr} lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Durum</title></head><body style="font:16px system-ui;background:#fff">${html}</body></html>`;
     if (safari) await b.run(`document.open(); document.write(${JSON.stringify(page)}); document.close()`); else await b.send('Page.setDocumentContent', { frameId: (await b.send('Page.getFrameTree')).frameTree.frame.id, html: page }); await sleep(30);

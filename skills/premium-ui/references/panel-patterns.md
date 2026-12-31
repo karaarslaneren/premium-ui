@@ -399,7 +399,7 @@ with a total are the default; infinite scroll with virtual rows only for logs
 and feeds, with a jump to date. Live lists page by cursor: with offset, a new row
 makes the last one appear again on the next page.
 
-**Narrow screens.** Columns compared: sideways scroll with sticky identity. Rows
+**Narrow screens.** Columns compared: sideways scroll with sticky identity, and a word cut in half at the edge: a phone shows no scrollbar, a table that ends cleanly looks complete (`quietScroll`). Rows
 opened one by one: two-line rows. Never a label–value card per row: the same list was 270 px a row on a phone,
 three rows a screen and 167 screens long (`cardRows`).
 

@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Yana kaydığı belli olmayan tablo yakalanıyor (`verify.js` `quietScroll`).** Telefonda kaydırma çubuğu
+  görünmez; sütunlar tam kenarda bitince tablo bitmiş sanılıyor.
 - **Durmadan yeniden boyanan zemin yakalanıyor (`verify.js` `endlessPaint`, `motion-engine.md` §7).** Başlığın
   arkasında hiç durmadan akan renk geçişi, aynı görüntünün kaydırılan hâlinden dört kat çok işlemci harcıyor
   (ölçüldü). Özel CSS değişkeniyle genişlik değiştiren hareket de artık gözden kaçmıyor.
