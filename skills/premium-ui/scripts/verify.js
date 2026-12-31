@@ -945,7 +945,7 @@
     const split = [];
     for (const el of document.querySelectorAll('body *')) {
       const kids = [...el.children];
-      if (kids.length < 4 || /^(TR|SELECT|OPTGROUP|DATALIST)$/.test(el.tagName) || !visible(el)) continue; // a row or a list of 1, 6, 20 is data
+      if (kids.length < 4 || /^(TR|SELECT|OPTGROUP|DATALIST|OL|UL)$/.test(el.tagName) || !visible(el)) continue; // a row or a list of 1, 6, 20 is data
       const single = kids.filter((k) => !k.children.length && !/^(BUTTON|INPUT|OUTPUT)$/.test(k.tagName) && (k.textContent || '').trim().length === 1).length;
       if (single / kids.length < 0.6) continue;
       if (el.closest('[aria-hidden="true"]') || kids.every((k) => k.getAttribute('aria-hidden') === 'true')) continue;
@@ -1296,7 +1296,7 @@
     add('colourOnly', mute.length ? 'warn' : 'pass', mute.slice(0, MAX).map((l) => `${sel(l[0].d)}: ${l.length} dots in ${new Set(l.map((x) => x.fill)).size} colours, nothing else says what they mean`), 'a word beside it ("Ödedi", "3 gün geçti"), or a different shape and an aria-label: one man in twelve can\'t tell red from green (panel-patterns.md §8)');
 
     // Headings over nothing: is it loading, broken, or is there really none?
-    const bare = [...document.querySelectorAll('table')].filter((t) => shown(t) && t.tHead && t.querySelector('th') && !t.closest('[aria-busy=true]') && ![...t.tBodies].some((b) => b.innerText.trim() || b.querySelector('img, svg, input, progress')));
+    const bare = [...document.querySelectorAll('table')].filter((t) => shown(t) && t.tHead && t.querySelector('th') && !t.closest('[aria-busy=true]') && ![...t.tBodies].some((b) => b.textContent.trim() || b.querySelector('img, svg, input, progress')));
     add('emptyTable', bare.length ? 'warn' : 'pass', bare.map((t) => `${sel(t)} "${[...t.querySelectorAll('th')].slice(0, 3).map((h) => h.innerText.trim()).join(' | ').slice(0, 40)}": only headings`), 'say what is missing and offer the next step: "Bu hafta sipariş yok" (panel-patterns.md); aria-busy="true" while it loads');
 
     // A column that says the same in every row tells nothing; and on a phone, a table whose rows turned into label–value cards.

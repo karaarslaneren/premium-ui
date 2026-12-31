@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Skill kendi denetiminden geçirildi.** Bütün hazır parçalar tarandı: grafiğin "Tablo olarak göster"i 18
+  pikseldi, "Nasıl oldu?" alanı ekrandan taşıyordu; numaralı liste ve kapalı tablo yanlış uyarı alıyordu.
 - **Tablette bakınca çıkan iki kusur.** "Kargo 120" satır sonunda, "TL" altta: `verify.js` `tornUnit`.
   Dik tablette ekranı yutan çizim kendi düğmelerini aşağı itiyor (`mobile.md` §10).
 - **Yalnızca renkle konuşan nokta yakalanıyor (`verify.js` `colourOnly`).** Listede yeşil ve kırmızı

@@ -60,6 +60,7 @@ const cases = [
     ['corner-shape leaves the ring whole', 'button{border-radius:12px;corner-shape:bevel}', null], ['an absolute control escapes a static parent', 'div{overflow:hidden;width:60px;height:22px}button{position:absolute;width:60px;height:22px}', null],
   ].map(([what, css, want]) => ['focusStyles', `ring: ${what}`, `<style>button{border:1px solid;background:#eee}button:focus{outline:3px solid red;outline-offset:2px}${css}</style><div><button>Gönder</button></div>`, want]),
   ['splitText', 'a heading cut into letters', '<h1><span>D</span><span>e</span><span>n</span><span>i</span><span>z</span></h1>', 'Deniz'],
+  ['splitText', 'a numbered list', '<ol><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li></ol>', null],
   ['splitText', 'a stepper', '<div><span>Yorgan</span><button>−</button><output>0</output><button>+</button><i>x</i></div>', null],
   ['splitText', 'a list of 1 to 5', `<select aria-label="Sıra">${options}</select>`, null],
   ['aiDashSeparators', 'dash as decoration', '<p>Hızlı – güvenli – kolay</p>', 'Hızlı'],
@@ -97,6 +98,7 @@ const cases = [
   ['lockedButton', 'an empty form that cannot be sent', '<form><label>Ad <input required></label><button disabled>Gönder</button></form>', 'says why'],
   ['lockedButton', 'a size is missing, nobody says so', '<div><div><b>Kazak</b></div><div><button disabled>Sepete ekle</button></div></div>', 'Sepete ekle'],
   ['lockedButton', 'said, sold out, nothing changed, being sent, a pager', '<form><label>Ad <input required></label><button disabled>Gönder</button><p>Adınızı yazınca açılır</p></form><div><button disabled>Sepete ekle</button> <small>Önce beden seçin</small></div><hr style="margin:90px 0"><div><button disabled>Satın al: tükendi</button></div><form><label>Ad <input value="Ayşe" required></label><button disabled>Kaydet</button></form><form aria-busy="true"><input aria-label="Ad" required><button disabled>Gönder</button></form><button disabled>Önceki</button>', null],
+  ['emptyTable', 'rows in a closed box', '<details><summary>Tablo</summary><table><thead><tr><th>Ad</th></tr></thead><tbody><tr><td>Ayşe</td></tr></tbody></table></details>', null],
   ['emptyTable', 'headings over nothing', '<table><thead><tr><th>Ad</th><th>Tutar</th></tr></thead><tbody></tbody></table>', 'only headings'], ['emptyTable', 'nothing, and it says so; loading; rows', '<table><thead><tr><th>Ad</th></tr></thead><tbody><tr><td>Bu hafta sipariş yok</td></tr></tbody></table><table aria-busy="true"><thead><tr><th>Ad</th></tr></thead><tbody></tbody></table><table><tbody><tr><th>Ad</th><td>Ali</td></tr></tbody></table>', null],
   ...(() => { const table = (cell, n = 9, css = '') => `<style>${css}</style><table><thead><tr><th>İş</th><th>Durum</th><th>Tarih</th></tr></thead><tbody>${Array.from({ length: n }, (_, k) => `<tr><td>Fiş ${k}</td><td>${cell(k)}</td><td>${k + 1} Mart</td></tr>`).join('')}</tbody></table>`;
     return [['sameColumn', 'one word all the way down', table(() => 'Atanmadı'), 'in all 9 rows'], ['sameColumn', 'dashes all the way down', table(() => '—'), '"Durum" is "—"'], ['sameColumn', 'one row differs', table((k) => (k === 4 ? 'Ali' : 'Atanmadı')), null],

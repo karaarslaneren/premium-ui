@@ -2189,7 +2189,7 @@ The code is `assets/before-after.html` (mouse, touch, arrow keys, focus ring).
 ```css
 .cevap { display: grid; gap: 10px; margin-top: 20px; } .cevap button { min-height: 60px; padding: 0 18px; text-align: left; font: inherit; font-size: 1.125rem; font-weight: 650; color: inherit; background: none; border: 1px solid var(--control); border-radius: 6px; }
 .cevap [aria-pressed="true"] { background: var(--ink); color: #fff; } @media (forced-colors: active) { .cevap [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
-#devam { margin-top: 28px; } #devam h2 { margin: 0 0 12px; font-size: 1.25rem; } #devam textarea { display: block; width: 100%; margin-top: 6px; padding: 10px; font: inherit; border: 1px solid var(--control); border-radius: 6px; }
+#devam { margin-top: 28px; } #devam h2 { margin: 0 0 12px; font-size: 1.25rem; } #devam textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 6px; padding: 10px; font: inherit; border: 1px solid var(--control); border-radius: 6px; }
 #devam .ara { display: flex; align-items: center; gap: 10px; min-height: 48px; } #devam .ara input { width: 22px; height: 22px; margin: 0; }
 ```
 ```js
