@@ -12,7 +12,7 @@
 //    The reduced run also compares pixels down the page (first 8 screens): whatever still moves
 //    is `movesReduced`, however it is driven (canvas, requestAnimationFrame, GSAP, video, GIF).
 // 2. Tab walk at 1440 and 375: controls without a visible focus change, focus on
-//    something invisible or covered, focus that jumps back up, focus that gets stuck; then back with Shift+Tab (sticky headers).
+//    something invisible or covered, a control no click reaches, focus that jumps back up, focus that gets stuck; then back with Shift+Tab (sticky headers).
 // 3. Wider text spacing (WCAG 1.4.12: a reader's own style, dyslexia tools) at 1440 and 375:
 //    text that gets cut or spills out of its box, and pages that start to scroll sideways.
 // 4. Hover at 1440, light and dark: text that only becomes unreadable under the pointer.
@@ -166,13 +166,26 @@ const tab = async (w, h, media) => {
         __rest.set(e, at); });
       window.__cover = (e) => { if (e.type === 'range' && getComputedStyle(e).pointerEvents === 'none') return false; const r = e.getBoundingClientRect(), x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1), top = document.elementFromPoint(x, y);
         return !!top && !e.contains(top) && !top.contains(e) && ![...(e.labels || [])].some((l) => l.contains(top)) && !e.parentElement?.contains(top); };
+      // Tab gets there, a finger doesn't: a card's own ::after or a link stretched over the whole card takes every press.
+      window.__dead = (e) => { if (!e.matches('a[href], button, summary, select, textarea, [role=button], input:not([type=range], [type=radio], [type=checkbox], [type=file])') || e.disabled || getComputedStyle(e).pointerEvents === 'none') return '';
+        const cuts = [], up = []; for (let p = e; p && p !== document.body; p = p.parentElement) { up.push(p); if (p !== e && getComputedStyle(p).overflow !== 'visible') cuts.push(p.getBoundingClientRect()); }
+        const tops = []; for (const r of e.getClientRects()) if (r.width > 3 && r.height > 3) for (const [x, y] of [[.5, .5], [.2, .5], [.8, .5], [.5, .25], [.5, .75]].map(([a, c]) => [r.left + r.width * a, r.top + r.height * c])) if (x >= 0 && y >= 0 && x < innerWidth && y < innerHeight && cuts.every((c) => x > c.left && x < c.right && y > c.top && y < c.bottom)) tops.push(document.elementFromPoint(x, y));
+        if (!tops.length || tops.some((t) => !t || e.contains(t) || [...(e.labels || [])].some((l) => l.contains(t)))) return '';
+        const top = tops[0], over = top.contains(e);
+        if (!over && !e.parentElement?.contains(top)) return ''; // __cover speaks of that one
+        const press = top.closest('a[href], button, label, summary, [role=button], [onclick]');
+        if (press?.contains(e) || (over && getComputedStyle(top).cursor === 'pointer') || (press?.href && press.href === e.href) || (!over && !e.matches('a, button, summary, [role=button]'))) return '';
+        const by = (p) => p.tagName.toLowerCase() + (p.id ? '#' + p.id : [...p.classList].slice(0, 2).map((c) => '.' + c).join(''));
+        const drawn = over && ['::after', '::before'].find((w) => { const s = getComputedStyle(top, w); return s.content !== 'none' && /absolute|fixed/.test(s.position) && s.pointerEvents !== 'none'; });
+        if (over && !drawn && !up.some((p) => p !== top && top.contains(p) && +getComputedStyle(p).zIndex < 0)) return '';
+        return press ? by(press) + ' lies over it and is pressed instead: lift this one above it (position: relative; z-index: 1)' : over && !drawn ? 'it lies behind ' + by(top) + ' (negative z-index)' : by(top) + (drawn || '') + ' lies over it: pointer-events: none on that layer; controls only for show: inert'; };
       window.__id = (e) => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' "' + (e.getAttribute('aria-label') || e.innerText || e.labels?.[0]?.innerText || e.name || '').trim().replace(/\\s+/g, ' ').slice(0, 40) + '"'; })()`);
     const press = async (back, ms) => {
       for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9, modifiers: back ? 8 : 0 });
       await sleep(ms);
       await b.run('new Promise((ok) => { let y = scrollY, still = 0, n = 0; const t = setInterval(() => { still = scrollY === y ? still + 1 : 0; y = scrollY; if (still > 1 || ++n > 40) { clearInterval(t); ok(1); } }, 40); })'); // smooth scrolling
     };
-    const steps = [], issues = new Set();
+    const steps = [], issues = new Set(), dead = new Map();
     let stuck = 0;
     for (let i = 0; i < 60; i++) {
       await press(false, i < 3 ? 260 : 120); // skip links and rings may fade in
@@ -181,7 +194,7 @@ const tab = async (w, h, media) => {
         return { n: __n.get(e), id: __id(e), modal: !!e.closest('dialog:modal, [aria-modal="true"]'),
           changed: !__rest.has(e) || __rest.get(e).some(([p, was, w]) => __look(p, w) !== was), native: /^(range|radio|checkbox|file|color|date)$/.test(e.type || ''),
           hidden: r.width < 2 || r.height < 2 || !e.checkVisibility({ visibilityProperty: true }) || (+getComputedStyle(e).opacity < .1 && !/^(radio|checkbox|range|file)$/.test(e.type || '')),
-          off: r.bottom < 0 || r.top > innerHeight, covered: __cover(e),
+          off: r.bottom < 0 || r.top > innerHeight, covered: __cover(e), dead: __dead(e),
           y: r.top + scrollY, x: r.left, fixed: !!(function f(p) { return p && p !== document.body && (/fixed|sticky/.test(getComputedStyle(p).position) || f(p.parentElement)); })(e) }; })()`);
       if (!s) break; // left the page: done
       const last = steps.at(-1);
@@ -194,9 +207,11 @@ const tab = async (w, h, media) => {
       if (s.hidden) issues.add(`${s.id}: focused while invisible (use inert or display: none)`);
       else if (s.off) issues.add(`${s.id}: focused outside the screen`);
       else if (s.covered) issues.add(`${s.id}: covered by another layer while focused`);
+      else if (s.dead) dead.set(s.dead, [...(dead.get(s.dead) || []), s.id]);
       if (last && !s.fixed && !last.fixed && s.y < last.y - h * 0.6 && Math.abs(s.x - last.x) < w * 0.25) issues.add(`${s.id}: focus jumps back up ${Math.round(last.y - s.y)}px after ${last.id}`);
       steps.push(s);
     }
+    for (const [why, ids] of dead) issues.add(`${ids.slice(0, 3).join(', ')}${ids.length > 3 ? ` and ${ids.length - 3} more` : ''}: a click or tap does not reach it, ${why}`);
     // Back up with Shift+Tab: the browser counts a control under a sticky header as on screen and doesn't scroll to it.
     const under = new Set();
     if (!stuck) for (let i = 0; i < steps.length; i++) {

@@ -263,6 +263,8 @@ motif, one shape or letter of it: `scripts/icons.mjs mark.svg --ground … --ink
 - **Hit areas**: ≥ 24×24px (WCAG 2.5.8; `verify.js` fails only under 22),
   44 on touch for primary actions, ≥ 8px between neighbours. Enlarge a small
   icon with padding or an `::after { inset: -8px }`, not by drawing it bigger.
+  A decorative `::after { inset: 0 }` over a card gets `pointer-events: none`, and a button in a card
+  with a stretched link gets `position: relative; z-index: 1`: else Tab reaches them and a click doesn't (`probe.mjs`).
 - **Viewport hygiene**: never disable zoom; full-height scenes use
   `min-height: 100svh` (`100vh` hides the CTA behind mobile browser bars;
   `100dvh` resizes while they move, so keep it for app shells); fixed bars respect `env(safe-area-inset-*)`; `touch-action: manipulation`

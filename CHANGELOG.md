@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Tıklanamayan düğme yakalanıyor (`probe.mjs`).** Kartın üstüne serilen süs katmanı ya da bütün kartı kaplayan
+  bağlantı, altındaki düğmeye tıklamayı yutuyordu; klavyeyle çalıştığı için denetim susuyordu. Artık örten katmanı söylüyor.
 - **Sorularda bir cevap öne çıkıyor (`recipes.md` "Accordion").** Eş boyda dört cevap alt alta gelince
   yeni bir kalıp oluyordu; en çok sorulan iki kat büyük, yanında kanıtı: halıya dikilen numara.
 - **Araç hangi gün gelir (`recipes.md` "Which day does the van come?").** Belli günlerde gidilen yer
