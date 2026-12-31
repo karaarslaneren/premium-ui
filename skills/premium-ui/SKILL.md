@@ -35,7 +35,7 @@ Where a step below names a guide or a `§`, read that section the same way, once
 - `references/redesign.md` — before touching a screen that already works: depth, what may never change, keeps check, waivers.
 - `references/sectors/<sector>.md` — a sector's default looks to stand apart from, conversion and legal limits. So far
   `womens-health.md` (also useful for any single-doctor site), `boutique-hotels.md` (pansiyon, bungalov, villa),
-  `restaurants.md` (lokanta, kafe, fırın), `courses.md` (kurs, sertifika), `manufacturers.md` (makine, sanayi, üretici),
+  `restaurants.md` (lokanta, kafe, fırın), `courses.md` (kurs, sertifika), `professions.md` (avukat, mali müşavir), `manufacturers.md` (makine, sanayi, üretici),
   `housing-projects.md` (inşaat, konut projesi, arsa).
 
 **Motion and depth**

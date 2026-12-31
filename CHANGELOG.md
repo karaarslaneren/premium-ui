@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Reklam yasağı olan meslekler: avukat ve mali müşavir (`sectors/professions.md`).** İki yönetmeliğin sitede izin verdiği kapalı liste,
+  yasaklar ve metinde adı geçmeyenler ayrı ayrı. Müşteri yorumu, "referanslar", arama için kelime burada yok.
 - **Taze ajan sınaması: gelinlik kiralama paneli (`panel-patterns.md` §8v).** Tek olan parçanın iki düğüne verilmemesi, en yakın boş iki gün,
   sahibin "7 gün" kuralının kendi temizlik ve prova takvimine sığmadığını söyleyen uyarı.
 - **`probe.mjs` daha çabuk.** İlk açılış sayfanın ne zaman durulduğunu izliyor, öbür 29 iş o kadar bekliyor. Üç sayfada bulgular

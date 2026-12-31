@@ -88,7 +88,8 @@ TRADES = {
     "atolye yoga pilates spor.salon dans kres": 'no sector guide · recipes "A course or a tour" "An event page" "When is it quiet?"',
     "dugun nisan.salon kir.bahce organizasyon konser festival": 'no sector guide · recipes "An event page" "Booking"',
     "mimar peyzaj fotografci grafiker": 'no sector guide · recipes "Jobs done" "Photo gallery" "Contact"',
-    "avukat muhasebe musavir danisman sigorta dernek belediye eczane": 'no sector guide · recipes "Contact" "After sending"',
+    "avukat hukuk.buro muhasebe musavir smmm": 'professions · recipes "Contact"',
+    "danisman sigorta dernek belediye eczane": 'no sector guide · recipes "Contact" "After sending"',
     "magaza e-ticaret eticaret online.satis": "guide.py shop",
 }
 
