@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Öğle arası ve cuma arası (`recipes.md` "Contact").** "Şu an açık" hesabı günde birden çok aralık biliyor:
+  "Şu an ara, 13:30 açılış". Kapısı kapalı dükkânı açık göstermiyor.
 - **Yeni sipariş zili (`assets/sound.js`).** Kimse almadıkça 25 saniyede bir çalıyor. Gece yenilenen ekran dokunulana dek
   sessizdir; bunu artık ekran söylüyor, siparişler sessizce birikmiyor.
 - **Taze ajan sınaması: piyano akortçusu ve ayakkabı tamircisi.** İkisi de eski alışkanlıkları kırdı, ama aynı köşeye

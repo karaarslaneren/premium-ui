@@ -2011,23 +2011,26 @@ const place = (d) => { // the shop's clock, not the visitor's
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
 };
+const spans = (h) => (!h ? [] : Array.isArray(h[0]) ? h : [h]); // one stretch, or several with a break between: [['08:30', '12:30'], ['13:30', '19:00']]
 function openText(hours, closed = [], now = new Date()) {
   const { date, time } = place(now);
   const past = new Date(`${date}T12:00:00Z`), late = (h) => h && h[1] <= h[0]; // ['18:00', '02:00'] and ['10:00', '00:00'] end the next day
-  past.setUTCDate(past.getUTCDate() - 1); const before = hours[past.getUTCDay()];
+  past.setUTCDate(past.getUTCDate() - 1); const before = spans(hours[past.getUTCDay()]).at(-1);
   if (late(before) && !closed.includes(past.toISOString().slice(0, 10)) && time < before[1]) return `Şu an açık, ${before[1]} kapanış`;
   for (let i = 0; i < 8; i++) {
     const day = new Date(`${date}T12:00:00Z`); day.setUTCDate(day.getUTCDate() + i);
-    const iso = day.toISOString().slice(0, 10), h = hours[day.getUTCDay()];
-    if (!h || closed.includes(iso) || (i === 0 && !late(h) && time >= h[1])) continue;
-    if (i === 0 && time >= h[0]) return `Şu an açık, ${h[1]} kapanış`;
-    return `Şu an kapalı. ${i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : DAYS[day.getUTCDay()]} ${h[0]} açılış`;
+    const list = closed.includes(day.toISOString().slice(0, 10)) ? [] : spans(hours[day.getUTCDay()]); if (!list.length) continue;
+    if (i) return `Şu an kapalı. ${i === 1 ? 'Yarın' : DAYS[day.getUTCDay()]} ${list[0][0]} açılış`;
+    const at = list.findIndex((h) => time >= h[0] && (late(h) || time < h[1])), after = list.find((h) => time < h[0]);
+    if (at >= 0) return `Şu an açık, ${after ? `ara ${list[at][1]}-${after[0]}, ` : ''}${list.at(-1)[1]} kapanış`;
+    if (after) return after === list[0] ? `Şu an kapalı. Bugün ${after[0]} açılış` : `Şu an ara, ${after[0]} açılış`;
   }
   return '';
 }
-// openText({ 1: ['09:00', '18:30'], …, 6: ['09:00', '12:30'] }, ['2027-01-01']): keys are weekdays, 0 = Pazar
+// openText({ 1: ['09:00', '18:30'], …, 5: [['09:00', '12:30'], ['13:30', '18:30']], 6: ['09:00', '12:30'] }, ['2027-01-01']): keys are weekdays, 0 = Pazar
 ```
 
+- Ask about the break: lunch, Friday noon, a clinic's afternoon. "Açık" in front of a locked door is the one mistake people drive home with.
 - Print the hours as a table too: that is what works without JavaScript. Both come
   from one source (settings), or they will disagree.
 - **Not "Adres | Saatler | İletişim" in three columns:** in two of our tests that block was what still looked like a template. It is the end of the visit, so it answers: the heading says
