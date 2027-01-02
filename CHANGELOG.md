@@ -2,6 +2,8 @@
 
 ## Yayımlanmamış
 
+- **Tutmayan indirim yakalanıyor (`verify.js` `wrongDiscount`).** Üstü çizili fiyat yenisinden düşükse ("~~450 TL~~ 600 TL") ya da "%40"
+  yazıp iki fiyat %25 ediyorsa söylüyor. Taksit, kupon ve sepette indirimin hesabı ayrı; onlara karışmıyor.
 - **Paylaşım kartında yarım kalan yazı (`share.mjs`).** Kartın kenarında ya da kutusunun içinde kesilen büyük yazıyı artık adıyla
   söylüyor; 65 karakterden uzun başlığı da. Eskiden sağdan taşan başlığa hiçbir şey demiyordu. Çerez şeridi de karttan gizleniyor.
 - **`probe.mjs --size` artık birden çok ekran boyu alıyor** (`--size 1366x768,1024x768`). Eskiden ikincisini sessizce atlıyordu; okuyamadığı

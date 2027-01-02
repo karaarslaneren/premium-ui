@@ -24,7 +24,7 @@
 // transformed parent, sticky parts that never stick (`stickyStuck`), shortened names that
 // read the same (`cutAlike`), a line clamp that leaks (`clampBroken`), a table column
 // hidden by its box (`tableCut`), the same in every row (`sameColumn`), rows as tall cards on a phone (`cardRows`), Tab running against the eye (`tabOrder`),
-// a link that calls another number than it shows (`wrongNumber`),
+// a link that calls another number than it shows (`wrongNumber`), a discount its two prices don't give (`wrongDiscount`),
 // text against the screen edge (`textAtEdge`), links to a spot on the page that is missing or lands under the
 // bar (`jumpLinks`), fixed bars eating a phone screen, color-scheme.
 //
@@ -1524,6 +1524,28 @@
         if (between < near.length && !when.some((t) => near.includes(WEEK[new Date(t).getUTCDay()]))) bad.push(`"${m[0]}" is a ${name(when[0])}, the page says ${near.join(' / ')}`);
       }
       add('wrongDate', bad.length ? 'warn' : 'pass', uniq(bad), 'let Intl.DateTimeFormat write the weekday: a customer comes on the wrong day');
+    }
+    // A crossed-out price: lower than the price asked now, or a "%40" the two prices don't give. One old and one new price side by side, or silence.
+    {
+      const N = '\\d[\\d.,]*\\d|\\d', money = new RegExp(`(₺|€|\\$)\\s?(${N})|(${N})\\s?(₺|€|\\$|TL(?!\\p{L}))`, 'gu'), bad = [];
+      const prices = (t) => [...t.matchAll(money)].map((m) => { const raw = m[2] ?? m[3], cents = raw.match(/[.,](\d{1,2})$/); return { text: m[0], sign: (m[1] ?? m[4]).replace('TL', '₺'), value: +(cents ? raw.slice(0, cents.index) : raw).replace(/[.,]/g, '') + (cents ? +cents[1].padEnd(2, '0') / 100 : 0) }; });
+      for (const el of document.body.querySelectorAll('*')) {
+        if (el.textContent.length > 60 || !/\d/.test(el.textContent) || !getComputedStyle(el).textDecorationLine.includes('line-through') || !shown(el)) continue;
+        const struck = el.innerText.trim(), was = prices(struck); if (was.length !== 1) continue;
+        let now, around = '';
+        for (let box = el.parentElement, up = 0; box && box !== document.body && up < 5; box = box.parentElement, up++) {
+          const t = box.innerText, at = t.indexOf(struck); if (at < 0 || t.length > 300) break;
+          const rest = `${t.slice(0, at)} | ${t.slice(at + struck.length)}`, others = prices(rest); if (others.length > 1) break;
+          if (others.length) { now = others[0]; around = rest; }
+        }
+        if (!now || now.sign !== was[0].sign || !was[0].value) continue;
+        if (now.value >= was[0].value) { bad.push(`"${was[0].text}" is crossed out, but the price now is "${now.text}": not lower`); continue; }
+        // instalments, coupons and "up to" have a sum of their own
+        if (/taksit|aylık|\/\s?ay|sepette|kupon|kod|havale|varan|üye|ilk sipariş|\bek\b/iu.test(around)) continue;
+        const said = [...around.matchAll(/[-−–]\s?%\s?(\d{1,2})(?!\d)|%\s?(\d{1,2})\s+indirim|indirim:?\s+%\s?(\d{1,2})(?!\d)/giu)].map((m) => +(m[1] ?? m[2] ?? m[3])), real = (1 - now.value / was[0].value) * 100;
+        if (said.length === 1 && Math.abs(said[0] - real) > 1) bad.push(`"%${said[0]}" beside "${was[0].text}" and "${now.text}": that is %${Math.floor(real)}`);
+      }
+      add('wrongDiscount', bad.length ? 'warn' : 'pass', uniq(bad), 'count the percentage from the two prices, rounded down; the old one is the lowest of the ten days before (recipes.md "What customers say")');
     }
     // Turkish capitals: without lang="tr" CSS prints "IPTAL" for "iptal"; tight lines collide (İ, Ğ over Ş, Ç).
     const caps = [];

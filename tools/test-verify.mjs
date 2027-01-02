@@ -190,6 +190,12 @@ const cases = [
     ['the right day, any way round', '12 Ocak 2027 Salı, Salı 12 Ocak 2027, 12.01.2027 Salı günü, 16 Ocak 2027 Cumartesiye kadar', null], ['days in a row', '11 Ocak 2027 Pazartesi, 12 Ocak 2027 Salı, 13 Ocak 2027 Çarşamba. Pazartesi, 11 Ocak 2027, Salı, 12 Ocak 2027', null],
     ['a day the month has not', 'Son gün 31 Nisan.', '30 days'], ['a leap day in an ordinary year', '29 Şubat 2027', '28 days'], ['a leap day', '29 Şubat 2028 Salı, 29 Şubat', null], ['no date at all', '12 Ocaklı bir mutfak, 31 numara, sürüm 31.4.2 ve 0312.31.04', null],
   ].map(([what, text, want]) => ['wrongDate', what, `<p>${text}</p>`, want]),
+  ...[
+    ['an old price below the new one', '<del>450 TL</del> <b>600 TL</b>', 'not lower'], ['the same price twice', '<s>₺1.250,00</s> ₺1.250', 'not lower'], ['crossed out by CSS, in a flex row', '<div style="display:flex"><span style="text-decoration:line-through">1.200 TL</span><span>1.350 TL</span></div>', 'not lower'],
+    ['a percentage the prices do not give', '<del>200 TL</del> <b>150 TL</b> (%40 indirim)', 'that is %25'], ['on a badge outside the price row', '<div><span>-%50</span><h3>Kilim</h3><div><del>1.000 TL</del> <b>700 TL</b></div></div>', 'that is %30'],
+    ['a right one, rounded', '<del>₺1.499,90</del> <b>₺999,90</b> <i>%33 indirim</i>', null], ['two products side by side', '<ul><li><del>200 TL</del> 150 TL</li><li>Yeni 900 TL</li></ul>', null], ['instalments', '<del>1.200 TL</del> 900 TL, %10 indirim sepette', null],
+    ['tax beside it', '<del>200 TL</del> 150 TL, %20 KDV dahil', null], ['a finished task', '<s>3 çuval un</s> 5 çuval şeker', null], ['two prices to choose from', '<del>300 TL</del> 400 TL büyük, 250 TL küçük', null], ['another currency', '<del>100 €</del> 4.900 TL', null],
+  ].map(([what, html, want]) => ['wrongDiscount', what, `<div>${html}</div>`, want]),
   ...[['the sign after the figure', 'Bugün 20% indirim', '%20'], ['the sign in front', 'Bugün %20 indirim, 5 %18', null], ['a clock from elsewhere', '9:00 AM ile 6:00 PM arası', '24'], ['a word twice', 'Yıkar ve ve ütüleriz.', 'twice'], ['doubled on purpose', 'Yavaş yavaş, bir bir, çok çok iyi. Ve veda.', null]].map(([what, text, want]) => ['turkishCopy', what, `<p>${text}</p>`, want]),
   ['document', 'the title the tool wrote', '<script>document.title = "Vite App"</script><h1>Tekli Matbaa</h1>', 'Vite App'],
   ...[
